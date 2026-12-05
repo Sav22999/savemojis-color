@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-SavEmojis Color — builds the fonts from savemojis/svg/.
+SavEmojis Color — builds the fonts from svg/.
 
-    python3 savemojis/tools/build-font.py [--version 0.1]
+    python3 tools/build-font.py [--version 0.1]
 
-Writes into savemojis/fonts/:
+Writes into fonts/:
 
     SavEmojisColor.ttf    TrueType outlines + COLRv0/CPAL + OpenType-SVG
     SavEmojisColor.otf    CFF outlines      + COLRv0/CPAL + OpenType-SVG

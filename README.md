@@ -4,7 +4,11 @@ An open-source colour emoji font: soft shapes, a glass shine and a darker rim th
 [SavComponents](https://www.savcomponents.com) Glass, in the family of flat emoji sets, drawn from scratch.
 Made for the Emoji add-on and [emojiaddon.com](https://www.emojiaddon.com).
 
-**Version 1.3.2 — complete: every emoji of Unicode (Emoji) 18.0**, 3,972 drawings: all the fully-qualified emojis of
+**Download:** [the latest release](https://github.com/Sav22999/savemojis-color/releases/latest) (fonts, drawings,
+animated emojis) · **See them all:** [emojiaddon.com/emojis/savemojis-color](https://www.emojiaddon.com/emojis/savemojis-color/)
+and [the animated ones](https://www.emojiaddon.com/emojis/savemojis-color/animated/)
+
+**Version 1.3.3 — complete: every emoji of Unicode (Emoji) 18.0**, 3,972 drawings: all the fully-qualified emojis of
 `data/emoji-test.txt` with every skin tone and combination, plus the components (skin tones, hair).
 
 ## Files
@@ -21,16 +25,16 @@ Made for the Emoji add-on and [emojiaddon.com](https://www.emojiaddon.com).
 | `tools/draw.py` | Writes `svg/` from the sets, tells what is missing, draws review sheets |
 | `tools/build-font.py` | Builds the fonts from `svg/` |
 | `tools/preview.py` | Writes `preview/index.html` |
-| `animated/svg/`, `animated/webp/`, `animated/gif/` | **SavEmojis Color Animated**: 168 emojis that move (see below) |
+| `animated/svg/`, `animated/webp/`, `animated/gif/` | **SavEmojis Color Animated**: 264 emojis that move (see below) |
 | `tools/animate.py` | Writes `animated/` from `svg/` |
 | `data/emoji-test.txt` | Unicode's list of emojis (Unicode License v3): the coverage and every way of writing an emoji |
 
 ```sh
-python3 savemojis/tools/draw.py                       # every set -> svg/ (+ coverage)
-python3 savemojis/tools/draw.py --set animals --sheet # one set, with a review sheet in preview/sheets/
-python3 savemojis/tools/build-font.py --version 1.0   # fonts/ (pip install fonttools; brotli for WOFF2)
-python3 savemojis/tools/preview.py
-python3 savemojis/tools/animate.py --export           # animated/ (needs Chrome, img2webp and ffmpeg)
+python3 tools/draw.py                       # every set -> svg/ (+ coverage)
+python3 tools/draw.py --set animals --sheet # one set, with a review sheet in preview/sheets/
+python3 tools/build-font.py --version 1.0   # fonts/ (pip install fonttools; brotli for WOFF2)
+python3 tools/preview.py
+python3 tools/animate.py --export           # animated/ (needs Chrome, img2webp and ffmpeg)
 ```
 
 When Unicode adds emojis: replace `data/emoji-test.txt`, run `draw.py --set <name> --missing` for each set, draw what is
@@ -63,13 +67,17 @@ On a website:
 
 ## SavEmojis Color Animated
 
-168 of the most used emojis, moving in a short loop: 😀 😃 😁 😄 😆 😂 🤣 😅 🙂 😊 ☺️ 😇 🙃 😉 😌 😋 🥲 😍 🥰 😘 😗 😚 😛 😜 😝 🤪
-🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😏 😒 🙄 😬 🫨 🤥 😔 😪 🤤 😴 😷 🤒
-🤕 🫠 🤓 🧐 🥸 🤠 😎 🤩 🥳 😕 🙁 🥺 🥹 😢 😭 😮 😯 😲 😳 😦 😨 😱 😰 😥 😓 😖
-😞 😩 😫 😤 😠 😡 🤬 🤯 🥵 🥶 🥴 😵 🤢 🤮 🤧 🥱 😈 👿 💀 🤡 👻 👽 👾 🤖 💩 😺
-😸 😹 😻 😼 😽 🙀 😿 🙈 🙉 🙊 👀 ❤️ 🧡 💛 💙 💜 💔 💕 💞 💓 💗 💖 💘 💝 💋 💯
-💥 💫 💦 💨 💤 ✨ ⭐ 🌟 ⚡ ☀️ 🌈 ❄️ 🔥 🍀 🎉 🎊 🎈 🎁 🎂 🏆 🎶 💡 🔔 🚀 👍 👎
-👌 🤞 🤘 🤙 👊 👋 👏 🙌 🙏 ✌️ 🫶 💪.
+264 of the most used emojis, moving in a short loop: 😀 😃 😁 😄 😆 😂 🤣 😅 🙂 🙂‍↔️ 🙂‍↕️ 😊 ☺️ 😇 🙃 😉 😌 😋 🥲 😍 🥰 😘 😗 😚 😛 😜
+😝 🤪 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 😶‍🌫️ 🫥 😏 😒 🙄 😬 😮‍💨 🫨 🤥 😔 😪
+🤤 😴 🫩 😷 🤒 🤕 🫠 🤓 🧐 🥸 🤠 😎 🤩 🥳 😕 🫤 😟 🙁 ☹️ 🥺 🥹 😢 😭 😮 😯 😲
+😳 😦 😧 😨 😱 😰 😥 😓 😖 😣 😞 😩 😫 😤 😠 😡 🤬 🤯 🥵 🥶 🥴 😵 😵‍💫 🤢 🤮 🤧
+🥱 😈 👿 💀 ☠️ 🤡 👹 👺 👻 👽 👾 🤖 💩 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🐵 🙈 🙉 🙊
+👀 ❤️ 🩷 🧡 💛 💚 💙 🩵 💜 🤎 🖤 🩶 🤍 💔 ❤️‍🔥 ❤️‍🩹 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 💋
+🫦 💯 💢 💥 💫 💦 💨 💤 💬 💭 ✨ ⭐ 🌟 🌠 🌙 🌛 🌝 🌚 🌞 🪐 ⚡ ☀️ ⛅ ☁️ 🌧️ ⛈️
+🌈 ❄️ 🔥 💧 🌊 🌸 🌹 🌻 🍀 🍁 🦋 🐶 🐱 🐰 🦊 🐼 🐸 🐧 🦄 🐝 🐙 ☕ 🍕 🍿 🍩 🥂
+🍾 🎃 🎄 🎆 🪄 🎉 🎊 🎈 🎀 🎁 🎂 🏆 ⚽ 🏀 🎯 🎲 🎮 🎵 🎶 🎤 🎧 🎸 💎 💰 💌 ⏰
+💡 🔔 🚀 ✅ ❌ 👍 👎 👌 🤌 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ✊ 👊 👋 ✋ 🖖 👏 🙌 🤲 🤝
+🙏 ✌️ 🫶 💪.
 They are the drawings of `svg/`, not drawn again: `tools/animate.py` splits each one into its parts (head, eyes,
 mouth, tears, tongue, hands…) and moves them with CSS animations, so the animated emoji always matches the still one.
 
@@ -84,9 +92,17 @@ pictures, to put in a page or send as images. Same licence as the drawings (CC B
 
 ## Licence
 
-- Fonts: [SIL Open Font License 1.1](OFL.txt) — free to use, embed, share and modify; the fonts cannot be sold on their own.
+Three licences, one for each kind of file (details in [LICENSE.md](LICENSE.md)):
+
+- Fonts (`fonts/`): [SIL Open Font License 1.1](OFL.txt) — free to use, embed, share and modify; the fonts cannot be sold on their own.
 - Drawings (`svg/`, `animated/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) — credit "SavEmojis by Saverio Morelli".
-- Tools: MPL 2.0, like the add-on. `data/emoji-test.txt`: © Unicode, Inc., Unicode License v3.
+- Tools (`tools/`, `preview/`): [MPL 2.0](LICENSES/MPL-2.0.txt), like the add-on. `data/emoji-test.txt`: © Unicode, Inc.,
+  [Unicode License v3](https://www.unicode.org/license.txt).
 
 The drawings are original: every emoji was drawn from its meaning, not traced from or based on Twemoji, Noto, Apple,
 OpenMoji, Fluent or any other set. National flags follow their official designs (simplified emblems).
+
+## History
+
+Until version 1.3.2 SavEmojis Color lived in the `savemojis/` folder of [Sav22999/emoji](https://github.com/Sav22999/emoji),
+the repository of the Emoji add-on. It moved here with its whole history; the releases 1.0 to 1.3.2 are here too.

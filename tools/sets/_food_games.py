@@ -11,8 +11,26 @@ def bullseye():
     out = C(60, 66, 54, ('#e8403c', '#b8232b'), 4)
     for r, c in ((43, '#ffffff'), (32, '#e8403c'), (21, '#ffffff'), (10, '#e8403c')):
         out.append(circle(60, 66, r, c))
-    out += [line(62, 64, 108, 18, 6, '#3a3f4b'), path('M100 10L118 4L112 22L104 26L96 18Z', '#ffc83a'), path('M58 68L66 56L70 62Z', '#9aa6b6'),
-            shine(34, 40, 10, 5, -35, .4)]
+    out += [shine(34, 40, 10, 5, -35, .4)] + dart(60, 66, -45)
+    return out
+
+
+def dart(x, y, angle):
+    """A throwing dart stuck in the board at (x, y), flying back along `angle`: a steel point sunk in the board, a
+    knurled metal barrel, a thin shaft and a flight of two vanes; its shadow falls on the board."""
+    def body(c=None, o=None):
+        k = lambda col: c or col
+        return [path('M2 0L13 -2.2L13 2.2Z', k('#c3ccd8'), o),                                      # steel point
+                path('M12 -2.8L17 -5.6H35.5Q40 -5.6 40 0Q40 5.6 35.5 5.6H17L12 2.8Z', k('#4a5263'), o),  # barrel
+                rect(39, -2.1, 24, 4.2, 2.1, k('#2a2e38'), o),                                     # shaft
+                path('M50 -1.5L60 -13Q66 -17 72 -14.5L69 -1.5Z', k('#4fb3f0'), o),                # upper vane
+                path('M50 1.5L60 13Q66 17 72 14.5L69 1.5Z', k('#2f86c7'), o)]                     # lower vane
+    tf = f'translate({num(x)} {num(y)}) rotate({num(angle)})'
+    out = [g(body('#5a0d12', .22), f'translate({num(x + 3)} {num(y + 4)}) rotate({num(angle)})')]   # the shadow
+    out += [circle(x, y, 2.6, '#7a1418')]                                                          # the hole
+    out += [g(body() + [rect(19 + 4.5 * i, -5.6, 1.8, 11.2, .9, '#7c879b') for i in range(4)]
+              + [path('M14 -2.4L17 -4.4H37Q38.8 -4.4 39.2 -2.6Z', '#ffffff', .35), path('M4 -.6L12 -1.6L12 0Z', '#ffffff', .6),
+                 path('M54 -3L61 -11Q65 -13.6 69 -12.6L67 -3Z', '#ffffff', .22)], tf)]
     return out
 
 

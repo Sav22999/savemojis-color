@@ -2,10 +2,10 @@
 """
 SavEmojis Color — writes the SVG files of every set, checks the coverage, draws review sheets.
 
-    python3 savemojis/tools/draw.py                      # every set -> svg/ (and removes SVG files no set draws)
-    python3 savemojis/tools/draw.py --set animals        # one set only (nothing is removed)
-    python3 savemojis/tools/draw.py --set animals --missing        # what that set still has to draw
-    python3 savemojis/tools/draw.py --set animals --sheet          # + preview/sheets/animals.png to look at
+    python3 tools/draw.py                      # every set -> svg/ (and removes SVG files no set draws)
+    python3 tools/draw.py --set animals        # one set only (nothing is removed)
+    python3 tools/draw.py --set animals --missing        # what that set still has to draw
+    python3 tools/draw.py --set animals --sheet          # + preview/sheets/animals.png to look at
 
 The sets live in tools/sets/<name>.py; each owns some groups of data/emoji-test.txt (see SETS) and has
 drawings() -> {file name: [SVG elements]}. The style and the shared shapes are in tools/kit.py and ../STYLE.md.

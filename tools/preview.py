@@ -3,7 +3,7 @@
 SavEmojis Color — writes preview/index.html: every emoji of data/emoji-test.txt written as text with the font, by
 group, with a switch between the font files (TTF, OTF, WOFF) and the SVG pictures.
 
-    python3 savemojis/tools/preview.py
+    python3 tools/preview.py
 """
 
 import html

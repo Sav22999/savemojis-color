@@ -195,10 +195,23 @@ def cat(features):
     return cat_head() + features
 
 
+def cat_paw(x, y, angle, fur=('#ffc46e', '#e2781c')):
+    """A cat's paw seen from the back, pointing up: a soft round mitten with three toes, no fingers."""
+    base, shade = fur
+
+    def shape(fill, e=0.0):
+        return [rect(-12 - e, -14 - e, 24 + 2 * e, 36 + 2 * e, 11 + e, fill),
+                circle(-7.5, -13, 6.5 + e, fill), circle(0, -16, 6.8 + e, fill), circle(7.5, -13, 6.5 + e, fill)]
+
+    toes = polyline([(-3.8, -16.5), (-3.6, -9.5)], 2, shade) + polyline([(3.8, -16.5), (3.6, -9.5)], 2, shade)
+    parts = ([g(shape(shade, 1.4), 'translate(2.4 3)')] + shape(shade, 1.4) + shape(base) + toes
+             + [ellipse(-5, -4, 3.2, 6, WHITE, .45, rotate=-10)])
+    return [g(parts, f'translate({num(x)} {num(y)}) rotate({num(angle)})')]
+
+
 def weary_paws():
-    """🙀 both paws pressed on the cheeks: the hands of the hands set in the cat's fur colour, short fingers."""
-    h = covering(k_len=.78)
-    return put(h, 20, 106, .44, 12, True, PAW) + put(h, 108, 106, .44, -12, PAW)
+    """🙀 both paws pressed on the cheeks: round cat paws in the colour of the fur."""
+    return cat_paw(24, 100, 14) + cat_paw(104, 100, -14)
 
 
 def cat_tears():

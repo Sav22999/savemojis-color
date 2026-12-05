@@ -127,14 +127,33 @@ def hibiscus():
 
 
 def sunflower():
-    Y, YS = '#ffcc2a', '#f0a010'
-    out = petals(64, 64, 16, 40, 9, 17, Y, -90, YS)
-    out += petals(64, 64, 16, 32, 7, 13, '#ffe066', -78.75)
-    out += sc(64, 64, 26, '#7a4a22', '#5a3214')
-    for i in range(14):
-        x, y = polar(64, 64, 16 + (i % 2) * 5, i * 25.7)
-        out.append(circle(x, y, 2.2, '#a8682e'))
-    out += [circle(64, 64, 5, '#a8682e'), gloss(52, 52, 7, 3.5, -30, .35)]
+    """🌻 a sunflower as it grows: a big head facing us on a green stem with two broad leaves; around the head two rings
+    of long pointed golden petals, the back ring darker, in between; a large brown disc of seeds packed in spirals
+    (the golden angle), lighter in the middle where the florets are still young."""
+    cx, cy = 64, 50
+    out = []
+    # stem and leaves
+    out += solid(lambda c: [seg(64, 124, 63, 84, 8, c)], STEM, '#3a7a2e')
+    out += leaf(63, 108, 26, 92, .36) + leaf(64, 102, 102, 84, .36)
+    # petals: the back ring between the front ones, both pointed and a little uneven
+    def ring(n, r0, r1, w, start):
+        return lambda c: [path(leaf_d(*polar(cx, cy, r0, start + k * 360 / n), *polar(cx, cy, r1 + (k % 3 - 1) * 1.2,
+                                                                                     start + k * 360 / n), w), c)
+                          for k in range(n)]
+    out += solid(ring(16, 16, 45, .27, -78.75), '#f2a812', '#d08000')
+    out += solid(ring(16, 16, 43, .3, -90), '#ffd12e', '#f0a810')
+    out += [path(leaf_d(*polar(cx, cy, 21, -90 + k * 22.5), *polar(cx, cy, 38, -90 + k * 22.5), .09), '#ffe680', .7)
+            for k in range(16)]
+    # the disc of seeds
+    out += sc(cx, cy, 21, '#6e3f1a', '#4a2810')
+    out += [circle(cx, cy, 19, '#7c4a20')]
+    for k in range(1, 90):
+        r = 1.95 * k ** .5
+        if r > 18.2:
+            break
+        x, y = polar(cx, cy, r, k * 137.508)
+        out.append(circle(x, y, .9 + r * .045, '#4f2a10' if k % 2 else '#9a6430'))
+    out += [circle(cx, cy, 5.5, '#8a6a2a', .55), gloss(52, 40, 6, 3, -35, .35)]
     return out
 
 

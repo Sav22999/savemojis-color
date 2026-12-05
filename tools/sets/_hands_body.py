@@ -217,22 +217,88 @@ def mouth():
 
 
 def biting_lip():
-    """🫦 full lips, the upper front teeth biting down into the lower lip a little to one side: the lip is pressed in
-    under them, the corners of the mouth stay closed."""
-    upper = 'M8 58C22 44 36 30 50 32C56 33 60 38 64 38C68 38 72 33 78 32C92 30 106 44 120 58C104 60 92 56 80 58C72 54 56 54 48 58C36 56 24 60 8 58Z'
-    lower = 'M10 60C30 64 40 64 48 62C58 66 76 66 82 62C92 64 104 64 118 60C110 86 90 104 64 104C38 104 18 86 10 60Z'
-    gap = 'M10 59C26 61 38 60 48 58L50 62C38 64 26 63 10 61Z'
-    gap2 = 'M118 59C102 61 92 60 82 58L80 62C92 64 104 63 118 61Z'
-    teeth = 'M44 54C56 52 74 52 84 54L83 66C80 72 74 74 68 72C66 74 62 74 60 72C54 74 48 72 46 66Z'
-    out = sp(lower, LIPS)
-    # the lower lip pressed in where the teeth sink into it
-    out += [path('M40 64C50 80 78 80 88 64C86 76 74 84 64 84C54 84 42 76 40 64Z', '#c22f46'), path('M44 66C54 76 74 76 84 66C80 72 72 76 64 76C56 76 48 72 44 66Z', '#9e2238'),
-            path(gap, '#8a1e33'), path(gap2, '#8a1e33')]
-    out += [path(teeth, IVORY[1], transform='translate(0 1.5)'), path(teeth, IVORY[0]),
-            rect(63, 55, 2.2, 16, 1.1, IVORY[1]), rect(52.5, 56, 1.8, 12, .9, IVORY[1]), rect(73.8, 56, 1.8, 12, .9, IVORY[1])]
+    """🫦 the upper teeth biting the left side of the lower lip, drawn from how a bite works. The upper teeth are an arch
+    seen from the front (big central incisors, smaller laterals, short pointed canines, the premolars almost hidden in
+    the corners). On the left the tips rest on the lower lip and press it into the mouth: the lip curls inward under
+    them, so its bright outer surface ends in a rounded edge a little below the tips, and between that edge and the
+    teeth we see the darker side of the lip turning away from us; above the tips, in the corner and between the teeth,
+    the inside of the mouth is in the shadow. On the right the lip is free: a dark gap between it and the tips, and
+    where it comes out from under the teeth its wet inner side shows for a moment."""
+    upper = ('M10 62C24 48 38 32 52 34C58 35 62 40 64 40C66 40 70 35 76 34C90 32 104 48 118 62'
+             'C102 57 86 55 64 57C44 55 28 58 10 62Z')
+    inside = 'M9.5 62C30 52.5 98 50.5 121 65.5C116 82 88 84 70 82C52 79 30 71 9.5 62Z'
+
+    def edge(x):                                            # the lower edge of the upper lip, where the teeth come out
+        return 57 + ((x - 64) / 48) ** 2 * 5
+
+    tips = [(10, 62), (20, 63.4), (28, 65.6), (31, 66.4), (38.6, 68.4), (47.3, 70.1), (58, 72.1), (66, 72.2), (74, 72)]
+
+    def tip(x):                                             # the line of the tips of the upper teeth
+        for (x0, y0), (x1, y1) in zip(tips, tips[1:]):
+            if x <= x1:
+                return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+        return tips[-1][1]
+
+    def depth(x):                                           # how far below the tips the lip curls in: most in the middle
+        return 5.2 * math.sin(math.pi * max(0.0, min(1.0, (x - 10) / 62))) ** .6
+
+    def crest(x):                                           # the rounded edge of the outer surface of the lower lip
+        return tip(x) + depth(x)
+
+    def curve(pts):                                         # a smooth line through the points (Catmull-Rom)
+        d = ''
+        for i in range(len(pts) - 1):
+            p0, p1, p2 = pts[max(i - 1, 0)], pts[i], pts[i + 1]
+            p3 = pts[min(i + 2, len(pts) - 1)]
+            c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+            c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+            d += f'C{num(c1[0])} {num(c1[1])} {num(c2[0])} {num(c2[1])} {num(p2[0])} {num(p2[1])}'
+        return d
+
+    def band(xs, top, bottom):                              # the area between two lines, given as functions of x
+        up = [(x, top(x)) for x in xs]
+        down = [(x, bottom(x)) for x in reversed(xs)]
+        return (f'M{num(up[0][0])} {num(up[0][1])}' + curve(up) + f'L{num(down[0][0])} {num(down[0][1])}'
+                + curve(down) + 'Z')
+
+    xs = [10, 13, 16, 22, 28, 34, 40, 46, 52, 58, 64, 70]
+    # the outer surface of the lower lip: on the left its edge is the crest under the teeth, on the right it is free
+    rim = [(x, crest(x)) for x in xs] + [(78, 76.4), (88, 76.8)]
+    lower = (f'M10 62' + curve(rim) + 'C100 76.6 109 70 118 62C112 86 92 104 66 104C40 104 22 92 10 62Z')
+
+    out = [path(inside, '#3f1220')] + sp(lower, LIPS)
+    # above the tips: the inside of the mouth, in the shadow (it shows in the corner and between the teeth)
+    out += [path(band(xs[1:], lambda x: max(edge(x) + .4, tip(x) - 6), lambda x: tip(x) - .3), '#4a1020')]
+    # the side of the lip that curls in under the teeth, darker near the tips where it turns away; on the right it
+    # comes out from under them, its wet inner side showing above the free lip
+    turn = [(x, tip(x) - .6) for x in xs] + [(78, 74.4), (88, 76.8)]
+    out += [path(f'M10 62' + curve(turn) + curve([(88, 76.8)] + rim[::-1][1:]) + 'Z', '#b0263e'),
+            path(band(xs, lambda x: tip(x) - .6, lambda x: tip(x) + depth(x) * .45), '#861a2e', .8),
+            path('M70 72.6C76 73.4 82 74.8 87 76.2C81 75.6 76 74.6 70 73.6Z', '#ff9aa8', .6)]
+    # the rounded edge catches the light
+    out += [path(band(xs[2:-1], lambda x: crest(x) + .5, lambda x: crest(x) + .5 + depth(x) * .45), WHITE, .38)]
+
+    def tooth(x0, x1, h, kind, dx=0.0, dy=0.0):
+        x0, x1 = x0 + dx, x1 + dx
+        top, b = 50 + dy, edge((x0 + x1) / 2) + h + dy
+        c = (x0 + x1) / 2
+        if kind == 'canine':                                # short, with a rounded point
+            return (f'M{num(x0)} {num(top)}V{num(b - 4)}Q{num(x0)} {num(b - 1.6)} {num(c)} {num(b)}'
+                    f'Q{num(x1)} {num(b - 1.6)} {num(x1)} {num(b - 4)}V{num(top)}Z')
+        r = min(3.2, (x1 - x0) * .32)                       # incisors and premolars: a flat edge, round corners
+        return (f'M{num(x0)} {num(top)}V{num(b - r)}Q{num(x0)} {num(b)} {num(x0 + r)} {num(b)}'
+                f'H{num(x1 - r)}Q{num(x1)} {num(b)} {num(x1)} {num(b - r)}V{num(top)}Z')
+
+    # x from, x to, length, kind, colour (a little greyer as they turn away)
+    teeth = [(28, 34.2, 7, 'premolar', '#e6e9ef'), (35, 42.2, 10, 'canine', '#f1f2f5'), (43, 51.6, 12.5, 'incisor', '#f8f8f6'),
+             (52.4, 63.6, 15, 'incisor', IVORY[0]), (64.4, 75.6, 15, 'incisor', IVORY[0]),
+             (76.4, 85, 12.5, 'incisor', '#f8f8f6'), (85.8, 93, 10, 'canine', '#f1f2f5'), (93.8, 100, 7, 'premolar', '#e6e9ef')]
+    out += [path(tooth(x0, x1, h, k, .5, 1.2), IVORY[1]) for x0, x1, h, k, _ in teeth]
+    out += [path(tooth(x0, x1, h, k), c) for x0, x1, h, k, c in teeth]
     out += sp(upper, LIPS)
-    out += [gloss(36, 88, 12, 5, -12, .45), gloss(90, 86, 7, 3, 14, .3), gloss(38, 42, 7, 3.2, -25, .4)]
+    out += [gloss(92, 90, 11, 4.4, 12, .42), gloss(38, 46, 8, 3.4, -25, .4)]
     return out
+
 TONED = {
     '1f4aa': biceps,
     '1f9b5': lambda t: fit(leg(t), .9, 0, 4),

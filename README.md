@@ -92,9 +92,9 @@ pictures, to put in a page or send as images. Same licence as the drawings (CC B
 
 ## Licence
 
-Three licences, one for each kind of file (details in [LICENSE.md](LICENSE.md)):
+Three licences, one for each kind of file (details in [LICENSING.md](LICENSING.md)):
 
-- Fonts (`fonts/`): [SIL Open Font License 1.1](OFL.txt) — free to use, embed, share and modify; the fonts cannot be sold on their own.
+- Fonts (`fonts/`): [SIL Open Font License 1.1](LICENSE) — free to use, embed, share and modify; the fonts cannot be sold on their own.
 - Drawings (`svg/`, `animated/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) — credit "SavEmojis by Saverio Morelli".
 - Tools (`tools/`, `preview/`): [MPL 2.0](LICENSES/MPL-2.0.txt), like the add-on. `data/emoji-test.txt`: © Unicode, Inc.,
   [Unicode License v3](https://www.unicode.org/license.txt).

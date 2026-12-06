@@ -2,7 +2,8 @@
 
 An open-source colour emoji font: soft shapes, a glass shine and a darker rim that gives volume — the look of
 [SavComponents](https://www.savcomponents.com) Glass, in the family of flat emoji sets, drawn from scratch.
-Made for the Emoji add-on and [emojiaddon.com](https://www.emojiaddon.com).
+Made for the Emoji add-on and [emojiaddon.com](https://www.emojiaddon.com), with the support of AI (see
+[How it was made](#how-it-was-made)).
 
 **Download:** [the latest release](https://github.com/Sav22999/savemojis-color/releases/latest) (fonts, drawings,
 animated emojis) · **See them all:** [emojiaddon.com/emojis/savemojis-color](https://www.emojiaddon.com/emojis/savemojis-color/)
@@ -89,6 +90,12 @@ mouth, tears, tongue, hands…) and moves them with CSS animations, so the anima
 
 A font cannot move: copying an emoji still copies the character, drawn by the still font. The animated files are
 pictures, to put in a page or send as images. Same licence as the drawings (CC BY 4.0).
+
+## How it was made
+
+SavEmojis Color and SavEmojis Color Animated are made by Saverio Morelli with the support of AI: AI tools helped write
+the code that draws the emojis (`tools/sets/`), builds the fonts (`tools/build-font.py`) and animates them
+(`tools/animate.py`).
 
 ## Licence
 

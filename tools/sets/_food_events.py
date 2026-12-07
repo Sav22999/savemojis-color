@@ -88,12 +88,26 @@ def balloon():
 
 def confetti_ball():
     out = []
-    for i, x in enumerate((30, 44, 58, 72, 86, 98)):
-        out.append(curve((x, 66), (x + 6 - (i % 2) * 12, 122), 10 if i % 2 else -10, 5, CONFETTI[i]))
-    for i, (x, y) in enumerate(((20, 80), (110, 84), (40, 104), (90, 110), (64, 96), (14, 108), (116, 112))):
+    hx, hy = 64, 26
+    # streamers and confetti bursting out between the two halves
+    for i, (x1, y1, b) in enumerate(((22, 118, 12), (40, 124, -10), (58, 122, 12), (76, 124, -12), (94, 120, 10), (110, 112, -10))):
+        out.append(curve((64 + (i - 2.5) * 6, 40), (x1, y1), b, 5, CONFETTI[i]))
+    for i, (x, y) in enumerate(((14, 84), (114, 86), (34, 100), (96, 102), (64, 92), (10, 112), (118, 110), (48, 76), (82, 74))):
         out.append(rect(x - 3, y - 6, 6, 12, 2, CONFETTI[i % 6], rotate=(i * 40, x, y)))
-    out += P('M16 60A48 48 0 0 1 112 60Z', GOLD, 3.5)
-    out += [rect(12, 56, 104, 10, 5, '#d98a1c'), rect(58, 4, 12, 10, 3, '#d98a1c'), shine(42, 32, 10, 5, -30, .5)]
+    # the two halves of the ball, opened at the hinge at the top
+    for s in (-1, 1):
+        a = math.radians(90 + s * 42)
+        q = (hx + 60 * math.cos(a), hy + 60 * math.sin(a))
+        mx, my = (hx + q[0]) / 2, (hy + q[1]) / 2
+        sweep = 0 if s < 0 else 1
+        d = f'M{num(hx)} {num(hy)}A30 30 0 0 {sweep} {num(q[0])} {num(q[1])}Z'
+        out += P(d, GOLD, 3)
+        rim = f'M{num(hx)} {num(hy)}L{num(q[0])} {num(q[1])}'
+        ang = math.degrees(math.atan2(q[1] - hy, q[0] - hx))
+        out += [ellipse(mx, my, 31, 10, '#d98a1c', rotate=ang), ellipse(mx + s * 1.5, my + 1.5, 27, 7, '#9a5a12', rotate=ang)]
+        sx, sy = mx + s * 14 * math.cos(math.radians(28)), my - 4
+        out.append(shine(mx - s * 4, my - 14, 7, 3.5, 30 * s, .5))
+    out += [circle(hx, hy, 6, '#d98a1c'), circle(hx, hy, 3.5, '#ffd84d'), rect(hx - 2, 6, 4, 16, 2, '#d98a1c'), circle(hx, 6, 4, '#f2445f')]
     return out
 
 
@@ -168,10 +182,19 @@ def moon_viewing():
 
 
 def red_envelope():
-    out = R(22, 10, 84, 110, 10, ('#e8303c', '#a8182a'), 4)
-    out += [path('M22 20C22 14 26 10 32 10H96C102 10 106 14 106 20V40C90 56 38 56 22 40Z', '#c8202e')]
-    out += C(64, 50, 14, GOLD, 2) + [rect(58, 44, 12, 12, 2, '#e8303c'), rect(42, 82, 44, 6, 3, '#ffc83a', .9), rect(48, 94, 32, 6, 3, '#ffc83a', .9),
-                                     shine(32, 70, 3.5, 16, 0, .4)]
+    """🧧 a red envelope for gifts of money: a tall red envelope, its pointed flap a darker red, closed by a round gold
+    seal with a square hole, like an old coin; a gold border and gold patterns at the bottom."""
+    body = ('#e8323c', '#a8151f')
+    out = RP([(24, 12), (104, 12), (104, 118), (24, 118)], 8, body, 3.5)
+    out += [path('M24 20C24 15.6 27.6 12 32 12H96C100.4 12 104 15.6 104 20V40C92 54 78 62 64 64C50 62 36 54 24 40Z', '#c41d2a'),
+            path('M24 38C36 52 50 60 64 62C78 60 92 52 104 38V42C92 56 78 64 64 66C50 64 36 56 24 42Z', '#8f1019', .5)]
+    out += C(64, 64, 13, ('#ffd23f', '#d99a16'), 2) + [rect(58.5, 58.5, 11, 11, 2, '#c9851a'),
+                                                    circle(60, 59, 3, WHITE, .55)]
+    for y in (96, 104):
+        out.append(rect(34, y, 60, 3, 1.5, '#ffcf3d', .95))
+    for x in (40, 52, 64, 76, 88):
+        out += [rect(x - 3.2, 108.5, 6.4, 6.4, 1.2, '#ffcf3d', .95, rotate=(45, x, 111.7))]
+    out += [rect(28, 16, 72, 98, 6, '#ffcf3d', .0), shine(36, 28, 4, 10, 0, .35)]
     return out
 
 
@@ -191,10 +214,25 @@ def wrapped_gift():
 
 
 def reminder_ribbon():
-    c = ('#ffc83a', '#e09a1c')
-    out = P('M60 64L30 118L46 116L54 124L76 76Z', c, 3) + P('M68 64L98 118L82 116L74 124L52 76Z', ('#ffd84d', '#e09a1c'), 3)
-    out += [band(64, 38, 20, 14, 115, 425, c[1]), band(62, 36, 20, 14, 115, 425, c[0])]
-    out += [path('M48 54L60 64L54 72Z', c[1]), shine(50, 22, 6, 3, -30, .5)]
+    """🎗️ the awareness ribbon: one gold ribbon folded into a loop at the top; its two ends cross in the middle and hang
+    down to the left and right, cut at a slant. Where they cross, the one coming from the right of the loop lies on top."""
+    def pts_of(ctrl, n=10):
+        out = []
+        for i in range(len(ctrl) - 1):
+            p0, p1 = ctrl[max(i - 1, 0)], ctrl[i]
+            p2, p3 = ctrl[i + 1], ctrl[min(i + 2, len(ctrl) - 1)]
+            for k in range(n):
+                u = k / n
+                out.append(tuple(.5 * (2 * p1[j] + (-p0[j] + p2[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u * u
+                                       + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * u ** 3) for j in (0, 1)))
+        return out + [ctrl[-1]]
+    gold, back = ('#ffcb3f', '#d8901a'), ('#f0aa22', '#c27b12')
+    under = pts_of([(100, 122), (82, 100), (64, 80), (48, 58), (42, 36), (52, 18), (66, 14), (80, 22), (86, 40)])
+    over = pts_of([(66, 14), (80, 22), (86, 40), (82, 60), (64, 80), (46, 100), (28, 122)])[10:]
+    out = P(strip_d(under, 17, cut0=-8), back, 3)
+    out += [path(strip_d(under[14:], 17), gold[0])]                 # the loop seen from the front
+    out += P(strip_d(over, 17, cut1=8), gold, 3)
+    out += [path(strip_d(under[16:40], 5), WHITE, .35), path(strip_d(over[2:16], 4), WHITE, .3)]
     return out
 
 

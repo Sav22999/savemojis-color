@@ -312,22 +312,33 @@ def frog_face():
 
 
 def dragon_face():
-    B, S, L, H = '#4cb45a', '#2f8a40', '#a6e08a', ('#fff0c4', '#e0c47e')
+    B, S, L, Y, R = '#4cb45a', '#2f8a40', '#a6e08a', ('#ffc83a', '#e09a1c'), ('#ff7a3a', '#d8541e')
     out = []
+    for i in range(9):                                                         # the spiky mane behind the head
+        a = -170 + i * 20
+        base = polar(64, 54, 36, a)
+        tip = polar(64, 54, 58, a)
+        out.append(path(rounded_polygon([polar(64, 54, 34, a - 11), tip, polar(64, 54, 34, a + 11)], 3), R[1] if i % 2 else R[0]))
     for s in (1, -1):
-        pts = 'M{0} 38C{1} 28 {2} 14 {3} 2C{4} 14 {5} 28 {6} 42Z'.format(*(64 - x * s for x in (24, 30, 36, 46, 30, 24, 16)))
-        out += sp(pts, *H)
-        fin = f'M{64 - 44 * s} 50C{64 - 56 * s} 40 {64 - 62 * s} 36 {64 - 62 * s} 30C{64 - 54 * s} 34 {64 - 46 * s} 38 {64 - 40 * s} 44Z'
-        out += sp(fin, '#f2c94a', '#d9a62a')
-    out += solid(lambda c: [ellipse(64, 56, 44, 34, c), ellipse(64, 90, 38, 28, c)], B, S)
-    out += [ellipse(64, 96, 30, 20, L)]
-    out += [rect(32, 40, 22, 7, 3.5, '#2f8a40', rotate=(14, 43, 43)), rect(74, 40, 22, 7, 3.5, '#2f8a40', rotate=(-14, 85, 43))]
-    out += eyes(56, 21, rx=6, ry=8)
-    out += [ellipse(54, 84, 4, 3, '#2a5e2a'), ellipse(74, 84, 4, 3, '#2a5e2a')]
-    out += [band(64, 92, 16, 4.5, 25, 155, '#2a5e2a'), path('M50 104L54 112L57 105Z', WHITE), path('M78 104L74 112L71 105Z', WHITE)]
-    for x in (52, 64, 76):
-        out.append(circle(x, 26, 3, '#f2c94a'))
-    out += [gloss(42, 36, 10, 5, -30, .45)]
+        X = lambda v: 64 + (v - 64) * s
+        horn = f'M{X(46)} 34C{X(40)} 20 {X(36)} 10 {X(24)} 2C{X(30)} 14 {X(32)} 26 {X(36)} 40Z'
+        out += sp(horn, '#fff0c4', '#e0c47e')
+        fin = f'M{X(26)} 56L{X(6)} 44L{X(14)} 58L{X(2)} 66L{X(26)} 70Z'
+        out += sp(fin, *Y)
+    out += solid(lambda c: [ellipse(64, 52, 40, 32, c), ellipse(64, 92, 34, 26, c)], B, S)
+    out += [ellipse(64, 96, 28, 20, L)]
+    for x, y in ((52, 28), (64, 24), (76, 28), (58, 36), (70, 36)):            # scales on the forehead
+        out.append(band(x, y + 4, 5, 2.2, 200, 340, S))
+    for s in (1, -1):
+        X = lambda v: 64 + (v - 64) * s
+        out += [ellipse(X(44), 56, 9, 8, '#ffd84d'), ellipse(X(44), 56, 2.6, 7, '#2f2a26'), circle(X(46), 52, 2, WHITE, .9)]
+        out.append(path(f'M{X(30)} 44L{X(56)} 50L{X(54)} 54L{X(32)} 50Z', S))
+        out += [ellipse(X(54), 82, 5, 3.5, '#2a5e2a', rotate=-20 * s)]
+        whisker = [(X(36), 92), (X(22), 96), (X(12), 108), (X(14), 122)]
+        out.append(path(strip_d(_cr2(whisker), 3, taper=lambda u: 1 - .75 * u), Y[0]))
+    out += [band(64, 94, 15, 4.5, 20, 160, '#2a5e2a'),
+            path('M50 104L53 113L57 105Z', WHITE), path('M78 104L75 113L71 105Z', WHITE)]
+    out += [gloss(44, 32, 10, 5, -30, .45)]
     return out
 
 
@@ -340,3 +351,14 @@ def faces():
         '1f43b-200d-2744': bear_face('#f8f6f1', '#d7d1c8', '#ffffff', '#e9e2d8'),
         '1f428': koala_face(), '1f43c': panda_face(), '1f438': frog_face(), '1f432': dragon_face(),
     }
+def _cr2(pts, n=10):
+    out = []
+    for i in range(len(pts) - 1):
+        p0, p1, p2, p3 = pts[max(i - 1, 0)], pts[i], pts[i + 1], pts[min(i + 2, len(pts) - 1)]
+        for k in range(n):
+            u = k / n
+            out.append(tuple(.5 * (2 * p1[j] + (-p0[j] + p2[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u * u
+                                   + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * u ** 3) for j in (0, 1)))
+    return out + [pts[-1]]
+
+

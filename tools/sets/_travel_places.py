@@ -175,12 +175,27 @@ def plain_mountain():
 
 
 def landslide():
-    out = sp('M4 118V96L58 30C70 18 86 16 98 22L124 36V118Z', ('#b88456', '#8c5f39'))
-    out += [path('M58 30C70 18 86 16 98 22L124 36V46C104 38 86 36 72 44Z', LAND[0]),
-            path('M30 70L62 44C72 52 70 70 54 80C46 84 36 80 30 70Z', '#8c5f39')]
-    for x, y, r in ((22, 92, 9), (40, 104, 7), (16, 110, 6), (52, 92, 5), (8, 82, 4)):
-        out += [circle(x + 2, y + 2.5, r, '#5f6978'), circle(x, y, r, '#a4adba'), circle(x - r * .3, y - r * .3, r * .3, WHITE, .4)]
-    out += [circle(34, 60, 10, '#e9dccb', .7), circle(46, 52, 8, '#e9dccb', .7), circle(24, 74, 7, '#e9dccb', .6)]
+    earth, scar, flow = ('#c08a55', '#93633a'), '#7a4c2a', ('#a9733f', '#83552c')
+    hill = 'M2 122V104C24 96 38 72 52 50C64 30 84 16 104 14C114 13 124 16 124 22V122Z'
+    out = sp(hill, earth)
+    out += [path('M52 50C64 30 84 16 104 14C114 13 124 16 124 22V36C110 30 96 32 84 38C74 42 64 48 56 56Z', '#6cc45c'),
+            path('M56 56C64 48 74 42 84 38C96 32 110 30 124 36V40C110 36 96 38 86 44C76 48 66 54 58 60Z', '#4a9e42')]
+    # the bite left by the slide, with its crumbled edge
+    out += [path('M56 58C66 52 76 48 86 46C94 46 98 54 96 64C94 76 84 84 70 86C60 86 52 80 50 72Z', scar),
+            path('M58 60C66 55 76 51 86 49C80 56 74 60 64 64C60 66 57 64 58 60Z', '#5e391e', .7)]
+    # the tongue of earth sliding down to the left
+    tongue = 'M50 70C58 80 70 86 80 88C76 98 64 104 50 110C40 114 22 118 2 120V104C18 100 30 92 38 80Z'
+    out += sp(tongue, ('#d9a467', '#a9733f'))
+    for x, y, w in ((14, 112, 10), (34, 104, 8), (54, 96, 7), (66, 90, 5)):
+        out.append(ellipse(x, y, w, 1.8, '#83552c', .8, -18))
+    # dust
+    for x, y, r, o in ((30, 70, 11, .7), (44, 60, 9, .65), (20, 84, 9, .6), (40, 80, 7, .5), (60, 52, 6, .5)):
+        out.append(circle(x, y, r, '#efe2cf', o))
+    # rocks: on the slide and in the air, with speed marks
+    out += boulder(26, 108, 10, 1) + boulder(48, 98, 8, 2) + boulder(10, 96, 6, 3) + boulder(66, 84, 6, 4)
+    out += boulder(28, 54, 8, 5) + boulder(12, 70, 6, 6) + boulder(46, 40, 5, 7)
+    for x0, y0, x1, y1 in ((38, 46, 46, 38), (36, 52, 46, 44), (18, 64, 26, 56), (52, 34, 58, 28)):
+        out.append(bar(x0, y0, x1, y1, 2.4, '#ffffff', .85))
     return out
 
 
@@ -660,31 +675,56 @@ def liberty():
 
 
 def church():
-    c = PAPER
-    out = [rect(80, 4, 5, 22, 2, '#d4901c'), rect(74, 10, 17, 5, 2, '#d4901c')]
-    out += srpoly([(68, 48), (82, 18), (96, 48)], 3, ('#4f6a8f', '#33496a'))
-    out += sr(70, 46, 24, 74, 3, c) + [path('M76 70V62C76 58 79 56 82 56C85 56 88 58 88 62V70Z', '#3a4252')]
-    out += srpoly([(4, 74), (38, 40), (72, 74)], 4, ('#4f6a8f', '#33496a'))
-    out += sr(10, 72, 60, 48, 3, c)
-    out += [path('M30 120V102C30 96 34 92 40 92C46 92 50 96 50 102V120Z', '#8c5326'), circle(40, 82, 6, '#8fd0f5')]
-    out += window(16, 92, 8, 14, 4) + window(56, 92, 8, 14, 4)
+    wall, roof, gold = ('#f7f9fc', '#c6d0dc'), ('#5b6f94', '#3c4d6e'), ('#ffc83a', '#d4901c')
+    out = []
+    # nave behind: gable front
+    out += srpoly([(8, 74), (64, 40), (120, 74)], 4, roof)
+    out += sr(14, 70, 100, 52, 3, wall) + [rect(14, 70, 97, 4, 2, '#dfe5ee')]
+    for x in (22, 94):
+        out += window(x, 84, 12, 20, 6) + [rect(x - 1, 103, 14, 3, 1.5, '#c6d0dc')]
+    # bell tower in the middle
+    out += sr(48, 34, 32, 88, 3, wall)
+    out += [path('M54 62V50C54 45 58 42 64 42C70 42 74 45 74 50V62Z', '#3a4252'),
+            path('M58 58C58 52 60 48 64 48C68 48 70 52 70 58Z', gold[0]), rect(56, 57, 16, 3, 1.5, gold[1]),
+            circle(64, 60, 2, gold[1]), rect(46, 62, 36, 5, 2.5, roof[1])]
+    out += srpoly([(44, 38), (64, 6), (84, 38)], 3, roof) + [path('M64 6L84 38H72Z', roof[1], .5)]
+    out += [rect(62, 0, 4, 14, 1.5, gold[1]), rect(57.5, 3, 13, 4, 1.5, gold[1]),
+            rect(62, 0, 3, 13, 1.5, gold[0]), rect(57.5, 3, 12, 3, 1.5, gold[0])]
+    # rose window and door
+    out += [circle(64, 78, 7, '#9fb6d6'), circle(64, 78, 5.5, '#8fd0f5'), rect(63, 72.5, 2, 11, 1, WHITE, .8),
+            rect(58.5, 77, 11, 2, 1, WHITE, .8)]
+    out += [path('M52 122V100C52 93 57 89 64 89C71 89 76 93 76 100V122Z', '#6a3f1e'),
+            path('M54 122V101C54 95 58 91 64 91C70 91 74 95 74 101V122Z', '#9b5c2c'),
+            rect(63, 92, 2, 30, 1, '#6a3f1e'), circle(60, 108, 1.4, gold[0]), circle(68, 108, 1.4, gold[0])]
     return out
 
 
 def mosque():
-    dome = ('#3dbb9a', '#26907a')
+    dome, wall, gold = ('#3dbb9a', '#26907a'), ('#fff1dc', '#e2c49c'), ('#ffc83a', '#d4901c')
     out = []
-    for x in (10, 106):
-        out += [rect(x, 30, 12, 90, 4, '#d1b98e'), rect(x, 30, 10, 88, 4, '#fff1dc'), path(f'M{x - 1} 32L{x + 6} 14L{x + 13} 32Z', dome[0]),
-                rect(x - 2, 52, 16, 5, 2, '#d1b98e')]
-    out += [path('M64 2L66 8H62Z', '#ffc83a'), rect(62.5, 6, 3, 14, 1.5, '#ffc83a'),
-            path(crescent_path(64, 4, 5, -2, -2.5, 4.4), '#ffc83a')]
-    out += [path('M30 64C30 40 46 30 64 18C82 30 98 40 98 64Z', dome[1], transform=SH), path('M30 64C30 40 46 30 64 18C82 30 98 40 98 64Z', dome[0]),
-            gloss(48, 42, 6, 12, 30, .4)]
-    out += sr(24, 62, 80, 58, 3, ('#fff1dc', '#e6cba6'))
-    out += [path('M54 120V96C54 88 58 84 64 82C70 84 74 88 74 96V120Z', '#26907a')]
-    for x in (32, 84):
-        out.append(path(f'M{x} 96V84C{x} 80 {x + 3} 78 {x + 6} 76C{x + 9} 78 {x + 12} 80 {x + 12} 84V96Z', '#3a4252'))
+    for x in (14, 114):                                    # minarets (x = centre)
+        out += [rect(x - 6, 30, 12, 92, 3, wall[1]), rect(x - 6, 30, 10, 90, 3, wall[0]),
+                rect(x - 9, 54, 18, 6, 3, wall[1]), rect(x - 9, 54, 16, 4, 2, '#f7e4c6'),
+                rect(x - 2, 38, 4, 10, 2, '#3a4252'), rect(x - 2, 70, 4, 10, 2, '#3a4252'),
+                path(f'M{x - 7} 32C{x - 7} 24 {x - 3} 18 {x} 10C{x + 3} 18 {x + 7} 24 {x + 7} 32Z', dome[1], transform='translate(1.5 1.5)'),
+                path(f'M{x - 7} 32C{x - 7} 24 {x - 3} 18 {x} 10C{x + 3} 18 {x + 7} 24 {x + 7} 32Z', dome[0]),
+                rect(x - 1, 3, 2, 9, 1, gold[1]), circle(x, 5, 2.4, gold[0])]
+    # main dome on a drum
+    onion = 'M34 62C28 50 36 38 50 30C58 26 62 20 64 12C66 20 70 26 78 30C92 38 100 50 94 62Z'
+    out += sp(onion, dome) + [gloss(48, 42, 5, 11, 30, .45),
+                              path('M64 12C64 24 60 44 58 62H62C62 44 64 26 64 12Z', dome[1], .35)]
+    out += [rect(62.8, 2, 2.4, 12, 1.2, gold[1]), circle(64, 10, 2.6, gold[0]),
+            path(crescent_path(64, 3.5, 4, -1.6, -2, 3.4), gold[0])]
+    out += sr(34, 58, 60, 10, 3, wall) + [rect(40, 60, 4, 6, 2, '#3a4252'), rect(52, 60, 4, 6, 2, '#3a4252'),
+                                           rect(72, 60, 4, 6, 2, '#3a4252'), rect(84, 60, 4, 6, 2, '#3a4252')]
+    # prayer hall
+    out += sr(22, 66, 84, 56, 3, wall) + [rect(22, 66, 81, 6, 2, '#e9d3b0'), rect(22, 76, 81, 2.5, 1, dome[0])]
+    door = 'M52 122V100C52 92 58 88 64 82C70 88 76 92 76 100V122Z'
+    out += [path('M48 122V98C48 90 56 84 64 78C72 84 80 90 80 98V122Z', dome[1]), path(door, '#1f6f5e'),
+            rect(63, 92, 2, 30, 1, '#26907a')]
+    for x in (30, 88):
+        out += [path(f'M{x} 108V94C{x} 90 {x + 3} 87 {x + 5} 84C{x + 7} 87 {x + 10} 90 {x + 10} 94V108Z', '#3a4252'),
+                path(f'M{x + 2} 98C{x + 2} 94 {x + 3} 91 {x + 5} 89V96Z', '#8fd0f5', .8)]
     return out
 
 
@@ -706,16 +746,33 @@ def hindu_temple():
 
 
 def synagogue():
-    c = ('#cfe0f5', '#9fb6d6')
-    out = [path('M18 56C18 30 40 16 64 16C88 16 110 30 110 56Z', '#4f6a8f', transform=SH), path('M18 56C18 30 40 16 64 16C88 16 110 30 110 56Z', '#5f84b8')]
-    out += sr(14, 54, 100, 66, 4, ('#fff1dc', '#e6cba6'))
-    out += [circle(64, 38, 15, WHITE)]
-    t1 = [polar(64, 38, 12, -90 + i * 120) for i in range(3)]
-    t2 = [polar(64, 38, 12, 90 + i * 120) for i in range(3)]
-    out += [poly(t1, '#2f67cf'), poly(t2, '#2f67cf'), poly([polar(64, 38, 5.5, -90 + i * 60) for i in range(6)], WHITE)]
-    out += [path('M52 120V94C52 87 57 82 64 82C71 82 76 87 76 94V120Z', '#8c5326')]
-    for x in (24, 92):
-        out += window(x, 70, 12, 22, 6)
+    wall, blue = ('#f5e6cf', '#d8bd96'), ('#3f6fd0', '#2a4f9e')
+    out = []
+    for x in (6, 98):                                          # side towers
+        out += sr(x, 40, 24, 82, 3, wall)
+        out += [path(f'M{x - 1} 42C{x - 1} 30 {x + 5} 22 {x + 12} 20C{x + 19} 22 {x + 25} 30 {x + 25} 42Z', blue[1], transform='translate(2 2)'),
+                path(f'M{x - 1} 42C{x - 1} 30 {x + 5} 22 {x + 12} 20C{x + 19} 22 {x + 25} 30 {x + 25} 42Z', blue[0]),
+                rect(x + 11, 12, 2, 9, 1, '#d4901c'), circle(x + 12, 12, 2.4, '#ffc83a'),
+                gloss(x + 6, 30, 2.5, 5, 30, .4)]
+        out += window(x + 7, 58, 10, 18, 5) + window(x + 7, 90, 10, 18, 5)
+    # central facade with a round pediment
+    out += [path('M28 58C28 34 44 22 64 22C84 22 100 34 100 58Z', wall[1], transform='translate(3 3.5)'),
+            path('M28 58C28 34 44 22 64 22C84 22 100 34 100 58Z', wall[0])]
+    out += sr(28, 56, 72, 66, 3, wall) + [rect(26, 54, 76, 6, 3, '#d8bd96'), rect(26, 54, 74, 4, 2, '#e8d2b0')]
+    out += [circle(64, 40, 14, blue[1]), circle(64, 40, 12, WHITE)]
+    t1 = [polar(64, 40, 10.5, -90 + i * 120) for i in range(3)]
+    t2 = [polar(64, 40, 10.5, 90 + i * 120) for i in range(3)]
+    out += [poly(t1, blue[0]), poly(t2, blue[0]), poly([polar(64, 40, 4.6, -90 + i * 60) for i in range(6)], WHITE)]
+    # the two tablets above the door
+    for x in (55, 64):
+        out += [path(f'M{x} 80V70C{x} 67 {x + 2} 65 {x + 4.5} 65C{x + 7} 65 {x + 9} 67 {x + 9} 70V80Z', '#7a8597'),
+                path(f'M{x + 1} 79V70C{x + 1} 68 {x + 2.5} 66.5 {x + 4.5} 66.5C{x + 6.5} 66.5 {x + 8} 68 {x + 8} 70V79Z', '#e8edf3')]
+        for y in (70, 73, 76):
+            out.append(rect(x + 2.5, y, 4, 1.2, .6, '#7a8597'))
+    out += [path('M50 122V98C50 90 56 85 64 85C72 85 78 90 78 98V122Z', '#6a3f1e'),
+            path('M52 122V99C52 92 57 87 64 87C71 87 76 92 76 99V122Z', '#9b5c2c'), rect(63, 88, 2, 34, 1, '#6a3f1e')]
+    for x in (34, 84):
+        out += window(x, 72, 10, 20, 5)
     return out
 
 
@@ -738,15 +795,42 @@ def kaaba():
 
 
 def fountain():
-    water = ('#7fd0f7', '#4fb3f0')
+    water, deep, stone = ('#8fd8fa', '#55b8ee'), '#3c9ad8', ('#c9c2bc', '#8e8580')
     out = []
-    out += [band(42, 44, 22, 6, 200, 360, water[0]), band(86, 44, 22, 6, 180, 340, water[0]), rect(61, 12, 6, 36, 3, water[0]),
-            circle(64, 12, 5, water[0])]
-    out += [band(30, 82, 20, 5, 200, 330, water[1]), band(98, 82, 20, 5, 210, 340, water[1])]
-    out += sr(52, 46, 24, 10, 4, STONE) + [rect(58, 54, 12, 24, 3, '#8e8580')]
-    out += [path('M30 76H98L92 84H36Z', '#8e8580'), rect(26, 72, 76, 6, 3, '#bcb5b0')]
-    out += sr(10, 96, 108, 26, 8, STONE) + [rect(16, 98, 96, 8, 4, water[0]), rect(24, 99, 20, 3, 1.5, WHITE, .6)]
-    return out
+    # basin
+    out += [path('M6 100C6 92 32 86 64 86C96 86 122 92 122 100V112C122 120 96 124 64 124C32 124 6 120 6 112Z', stone[1]),
+            path('M6 100C6 92 32 86 64 86C96 86 122 92 122 100V110C122 117 96 121 64 121C32 121 6 117 6 110Z', stone[0]),
+            path('M6 100C6 108 32 114 64 114C96 114 122 108 122 100V104C122 112 96 118 64 118C32 118 6 112 6 104Z', '#b2aaa3'),
+            ellipse(64, 99, 52, 10, deep), ellipse(64, 98.5, 49, 8.5, water[1])]
+    for rx, ry in ((40, 6), (26, 4)):
+        out.append(ering(64, 99, rx, ry, rx - 1.6, ry - 1, WHITE, .5))
+    # falling water from the middle bowl
+    for s in (-1, 1):
+        x0 = 64 + s * 30
+        out += [path(f'M{x0} 62C{x0 + s * 10} 64 {x0 + s * 16} 76 {x0 + s * 16} 98H{x0 + s * 10}C{x0 + s * 10} 80 {x0 + s * 6} 70 {x0 - s * 2} 66Z', water[1], .9),
+                path(f'M{x0 + s * 3} 64C{x0 + s * 10} 68 {x0 + s * 13} 78 {x0 + s * 13} 96', 'none')]
+    # stem and middle bowl
+    out += [rect(58, 60, 12, 40, 3, stone[1]), rect(58, 60, 10, 38, 3, stone[0]), rect(54, 92, 20, 6, 3, stone[1])]
+    out += [path('M32 60C32 72 50 80 64 80C78 80 96 72 96 60Z', stone[1], transform='translate(2 2)'),
+            path('M32 60C32 72 50 80 64 80C78 80 96 72 96 60Z', stone[0]),
+            ellipse(64, 60, 33, 7, '#b2aaa3'), ellipse(64, 59.5, 30, 5.5, water[1]), ellipse(58, 58.5, 14, 2, WHITE, .5)]
+    # falling water from the top bowl
+    for s in (-1, 1):
+        x0 = 64 + s * 14
+        out.append(path(f'M{x0} 34C{x0 + s * 6} 36 {x0 + s * 8} 46 {x0 + s * 8} 58H{x0 + s * 4}C{x0 + s * 4} 48 {x0 + s * 2} 40 {x0 - s * 2} 37Z', water[1], .9))
+    out += [rect(60, 34, 8, 26, 3, stone[1]), rect(60, 34, 6, 24, 3, stone[0])]
+    out += [path('M48 34C48 42 56 46 64 46C72 46 80 42 80 34Z', stone[1], transform='translate(1.5 1.5)'),
+            path('M48 34C48 42 56 46 64 46C72 46 80 42 80 34Z', stone[0]), ellipse(64, 34, 17, 4.5, '#b2aaa3'),
+            ellipse(64, 33.6, 15, 3.4, water[1])]
+    # the jet and its spray
+    out += [path('M61 34C61 22 62 12 64 4C66 12 67 22 67 34Z', water[0]), path('M63 32C63 22 63.5 14 64 8V32Z', WHITE, .7)]
+    for s in (-1, 1):
+        out += [path(f'M64 6C{64 + s * 10} 4 {64 + s * 18} 10 {64 + s * 20} 22', 'none'),
+                bar(64 + s * 4, 7, 64 + s * 12, 8, 3, water[0]), bar(64 + s * 12, 8, 64 + s * 17, 14, 3, water[0]),
+                circle(64 + s * 20, 22, 2.2, water[0]), circle(64 + s * 22, 30, 1.8, water[0])]
+    for x, y in ((18, 92), (110, 92), (28, 104), (100, 104)):
+        out.append(ellipse(x, y, 4, 1.6, WHITE, .7))
+    return [p for p in out if 'fill="none"' not in p]
 
 
 def tent():
@@ -794,25 +878,41 @@ def hot_springs():
 
 def carousel_horse():
     gold = ('#ffc83a', '#d4901c')
-    horse = ('#fbf3ea', '#cfb79a')
-    mane = '#9a72ee'
-    out = [rect(60, 2, 8, 124, 4, gold[1]), rect(60, 2, 6, 124, 3, gold[0])]
-    out += [path('M30 54C16 52 8 64 10 82C16 74 22 70 32 66Z', mane)]                       # tail
-    legs = [((84, 72), (100, 82), (96, 98)), ((74, 76), (80, 102), None), ((40, 74), (28, 92), (34, 104)), ((50, 76), (48, 106), None)]
-    for a, b, c in legs:
-        out.append(bar(a[0], a[1], b[0], b[1], 8, horse[1]))
-        if c:
-            out.append(bar(b[0], b[1], c[0], c[1], 8, horse[1]))
-        end = c or b
-        out.append(circle(end[0], end[1] + 2, 5, '#6a4632'))
-    body = 'M26 60C26 48 38 44 52 44H82C94 44 100 52 100 62C100 72 92 78 80 78H46C34 78 26 72 26 60Z'
-    neck = 'M78 56L88 22C90 14 96 10 104 12C110 14 112 20 110 26L98 62Z'
-    head = 'M92 14C98 8 108 10 116 18L122 28C124 34 118 38 112 34L98 28Z'
+    horse = ('#fbf5ee', '#d2bda2')
+    mane = ('#a07af0', '#7a55cc')
+    out = [rect(60, 6, 8, 120, 4, gold[1]), rect(60, 6, 6, 120, 3, gold[0])]
+    # tail
+    out += [path(smooth_d([(34, 58), (22, 60), (14, 72), (16, 88), (22, 96), (24, 84), (26, 74), (34, 66)]), mane[1]),
+            path(smooth_d([(34, 60), (24, 64), (20, 76), (22, 88), (26, 78), (34, 66)]), mane[0])]
+    # far legs (darker)
+    for pts in (((84, 72), (100, 72), (106, 84)), ((46, 74), (36, 90), (26, 100))):
+        out += [bar(pts[0][0], pts[0][1], pts[1][0], pts[1][1], 8, horse[1]), bar(pts[1][0], pts[1][1], pts[2][0], pts[2][1], 7, horse[1]),
+                circle(pts[2][0], pts[2][1] + 1, 4.5, gold[1])]
+    body = 'M30 62C30 50 42 46 56 46H80C92 46 98 54 96 64C94 74 86 80 74 80H46C36 80 30 72 30 62Z'
+    neck = 'M78 54C80 40 86 28 96 20L110 26C104 36 100 48 98 64Z'
+    head = 'M92 18C96 10 106 8 112 14L122 28C126 34 122 40 116 38L104 34C96 30 90 26 92 18Z'
     out += sp(neck, horse) + sp(body, horse) + sp(head, horse)
-    out += [path('M88 18C82 28 80 40 78 54L86 58C88 44 90 32 96 24Z', mane), path('M94 12L98 0L104 12Z', horse[1]),
-            circle(106, 20, 3, INK), circle(119, 30, 1.8, '#6a4632'),
-            path('M50 44H76L74 62H52Z', '#f2445f'), rect(48, 60, 30, 5, 2.5, gold[0]), circle(62, 72, 3, gold[0]),
-            rect(60, 2, 6, 42, 3, gold[0]), rect(60, 78, 6, 46, 3, gold[0]), gloss(44, 50, 8, 3, -10, .6)]
+    # near legs
+    for pts in (((88, 74), (102, 80), (98, 94)), ((50, 76), (44, 96), (42, 112))):
+        out += [bar(pts[0][0], pts[0][1], pts[1][0], pts[1][1], 9, horse[0]), bar(pts[1][0], pts[1][1], pts[2][0], pts[2][1], 8, horse[0]),
+                circle(pts[2][0], pts[2][1] + 1.5, 5, gold[0])]
+    out += [path('M96 10L100 0L104 12Z', horse[1]), path('M97 10L100 3L102 11Z', '#f7b6c8')]
+    # mane along the neck
+    out += [path(smooth_d([(94, 12), (86, 20), (80, 30), (76, 42), (74, 54), (80, 52), (84, 42), (90, 32), (98, 22)]), mane[1]),
+            path(smooth_d([(94, 14), (88, 22), (82, 32), (78, 44), (78, 50), (84, 40), (92, 28), (98, 20)]), mane[0])]
+    # bridle, eye, nostril
+    out += [bar(104, 16, 108, 32, 2.4, '#f2445f'), bar(108, 32, 122, 34, 2.4, '#f2445f'), circle(108, 32, 2.2, gold[0]),
+            circle(103, 21, 2.8, '#3a2a20'), circle(102.2, 20.2, .9, WHITE), ellipse(119, 33, 1.6, 1.2, '#b3907a')]
+    # saddle
+    out += [path('M48 46H78C80 54 78 62 74 66H52C48 62 46 54 48 46Z', '#e0355a'),
+            path('M48 46H78C79 50 79 54 78 56H48C47 52 47 50 48 46Z', '#f2445f'),
+            rect(46, 64, 32, 4, 2, gold[0]), circle(58, 70, 3, gold[0]), circle(58, 70, 1.4, gold[1])]
+    # pole in front of the body
+    out += [rect(60, 6, 6, 40, 3, gold[0]), rect(60, 78, 6, 48, 3, gold[0]), circle(64, 6, 5, gold[1]), circle(63, 5, 4.2, gold[0]),
+            circle(61.5, 3.5, 1.4, WHITE, .7)]
+    for y in (16, 26, 36, 86, 98, 110, 122):
+        out.append(path(f'M60 {y}L66 {y - 4}V{y - 1}L60 {y + 3}Z', gold[1], .7))
+    out += [gloss(40, 54, 7, 3, -10, .6), gloss(100, 16, 3, 1.6, -40, .6)]
     return out
 
 
@@ -887,6 +987,16 @@ def circus_tent():
         x = 6 + i * 19.33
         out.append(path(f'M{num(x)} 70H{num(x + 19.33)}Q{num(x + 9.66)} 84 {num(x)} 70Z', '#ffc83a' if i % 2 == 0 else '#4f8df5'))
     return out
+
+
+def boulder(cx, cy, r, seed=0, c=('#a9b2bf', '#6b7482')):
+    import random
+    rnd = random.Random(seed)
+    pts = [polar(cx, cy, r * (0.82 + 0.3 * rnd.random()), i * 360 / 7 + rnd.random() * 20) for i in range(7)]
+    d = rounded_polygon(pts, r * .35)
+    return [path(d, c[1], transform='translate(2 2.5)'), path(d, c[0]),
+            path(rounded_polygon([pts[3], pts[4], pts[5], (cx + r * .15, cy + r * .2)], r * .2), c[1], .45),
+            ellipse(cx - r * .3, cy - r * .35, r * .32, r * .2, WHITE, .45, -30)]
 
 
 def drawings():

@@ -178,16 +178,33 @@ def unicorn():
     W, WS = '#fbf7fb', '#ddd0e6'
     head = ('M114 124C114 96 106 70 92 50C82 36 70 28 58 28C46 28 38 34 32 44L14 70C10 80 14 90 24 90C32 90 38 86 44 82'
             'C52 78 58 80 62 88C68 100 70 112 70 124Z')
+    mane = ['#ff6a9e', '#ffa53a', '#ffd84a', '#5ccf96', '#4aa8f0', '#9670ee']
+
+    def lock(p0, p1, bend, w, c):
+        mx, my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
+        dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+        L = math.hypot(dx, dy) or 1
+        c1 = (p0[0] + dx * .3 - dy / L * bend, p0[1] + dy * .3 + dx / L * bend)
+        c2 = (p0[0] + dx * .7 + dy / L * bend, p0[1] + dy * .7 - dx / L * bend)
+        d = strip_d(bezier_pts(p0, c1, c2, p1, 24), w, taper=lambda u: 1.0 - .75 * u ** 1.5)
+        return [path(d, WS, transform='translate(2 2.5)'), path(d, c)]
     out = [path(rounded_polygon([(62, 34), (72, 8), (82, 38)], 4), WS)]
+    # the mane: locks down the back of the neck, from the top, each one a colour of the rainbow
+    starts = [(70, 30), (82, 38), (92, 50), (100, 64), (106, 80), (110, 96)]
     out += sp(head, W, WS)
+    for (x, y), c in reversed(list(zip(starts, mane))):
+        out += lock((x - 8, y + 2), (min(x + 16, 120), y + 24), 7, 17, c)
     out += [path(rounded_polygon([(66, 32), (72, 16), (77, 36)], 2), '#f6b6cf')]
+    # horn with its spiral
     out += sp('M50 32L34 2L60 28Z', '#f6c04f', '#d9962a')
-    out += [rect(40, 12, 12, 3, 1.5, '#d9962a', rotate=(25, 46, 13)), rect(45, 21, 12, 3, 1.5, '#d9962a', rotate=(25, 51, 22))]
-    mane = ['#ff7aa8', '#ffb547', '#ffe066', '#6fd6a8', '#59b8f0', '#a07cf0']
-    for (x, y), c in zip(((80, 28), (94, 40), (103, 55), (108, 71), (111, 87), (112, 104)), mane):
-        out.append(circle(x, y, 11.5, c))
-    out += eye(50, 50, 4.4, 5.8) + [ellipse(20, 78, 3, 2.2, '#9a7f9a'), band(28, 82, 7, 2.6, 60, 130, '#9a7f9a')]
-    out += [gloss(46, 38, 8, 4, -25, .55), ellipse(40, 66, 7, 4.5, '#ff9ab8', .4)]
+    out += [rect(40, 12, 12, 3, 1.5, '#d9962a', rotate=(25, 46, 13)), rect(45, 21, 12, 3, 1.5, '#d9962a', rotate=(25, 51, 22)),
+            gloss(42, 12, 2, 5, -30, .6)]
+    # forelock over the brow
+    out += lock((60, 30), (48, 42), -5, 12, mane[0]) + lock((66, 30), (58, 46), -4, 10, mane[1])
+    out += eye(50, 52, 4.4, 5.8) + [rect(42, 44, 5, 2, 1, INK, rotate=(-30, 44, 45)), rect(43, 48, 5, 2, 1, INK, rotate=(-60, 45, 49))]
+    out += [ellipse(20, 78, 3, 2.2, '#9a7f9a'), band(28, 82, 7, 2.6, 60, 130, '#9a7f9a')]
+    out += [path('M44 82C52 78 58 80 62 88C56 84 50 84 44 86Z', WS)]
+    out += [gloss(46, 38, 8, 4, -25, .55), ellipse(40, 68, 7, 4.5, '#ff9ab8', .45)]
     return out
 
 

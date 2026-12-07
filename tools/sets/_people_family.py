@@ -126,12 +126,47 @@ def footprints():
 
 
 def fingerprint():
-    col = '#5b8ee6'
-    out = [ellipse(64, 66, 46, 56, '#e8f0fc')]
-    for i, r in enumerate((8, 16, 24, 32, 40)):
-        a0, a1 = (200 - i * 6, 520 - i * 10) if i % 2 == 0 else (160, 470)
-        out.append(band(64, 70, r, 5, a0, min(a1, a0 + 340), col))
-    return out + [gloss(42, 30, 10, 5, -35, .5)]
+    import math as m
+    col = '#5b7fe0'
+    out = [ellipse(66, 67, 46, 56, '#c9d8f5'), ellipse(64, 64, 46, 56, '#eaf1fd')]
+    cx, cy, ex, ey = 64, 60, 40, 50
+    inside = lambda x, y: ((x - 64) / ex) ** 2 + ((y - 64) / ey) ** 2 < 1
+
+    def ridge(pts):
+        segs, cur = [], []
+        for p in pts:
+            if inside(*p):
+                cur.append(p)
+            elif cur:
+                segs.append(cur); cur = []
+        if cur:
+            segs.append(cur)
+        res = []
+        for s in segs:
+            if len(s) < 3:
+                continue
+            res += [path(strip_d(s, 3.6), col), circle(s[0][0], s[0][1], 1.8, col), circle(s[-1][0], s[-1][1], 1.8, col)]
+        return res
+    for k in range(9):
+        r = 3 + 5.6 * k
+        pts = []
+        for i in range(30):                          # left leg, up
+            y = cy + 70 - i * 70 / 30
+            pts.append((cx - r - .3 * (y - cy), y))
+        for i in range(31):                          # the round top
+            a = m.pi + m.pi * i / 30
+            pts.append((cx + r * m.cos(a), cy + r * 1.15 * m.sin(a)))
+        for i in range(1, 31):                       # right leg, down
+            y = cy + i * 70 / 30
+            pts.append((cx + r - .3 * (y - cy), y))
+        if k in (3, 6):                              # a break in the ridge
+            n = len(pts)
+            j = 18 + 7 * k
+            out += ridge(pts[:j]) + ridge(pts[j + 3:])
+        else:
+            out += ridge(pts)
+    out += [circle(cx, cy + 6, 2.2, col)]
+    return out + [gloss(42, 26, 10, 5, -35, .55)]
 
 
 # ---------------------------------------------------------------- dispatch

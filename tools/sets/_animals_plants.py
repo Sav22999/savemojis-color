@@ -72,12 +72,22 @@ def lotus():
 
 
 def rosette():
-    O, OS, R, Y = '#ff8a3a', '#d8641a', '#e8403c', '#ffd23f'
-    out = petals(64, 64, 12, 40, 14, 18, O, -90, OS)
-    out += solid(lambda c: [circle(64, 64, 38, c)], O, OS)
-    out += petals(64, 64, 10, 26, 11, 13, R, -72)
-    out += [circle(64, 64, 26, R)] + petals(64, 64, 8, 14, 8, 9, Y, -90) + [circle(64, 64, 13, Y), circle(66, 66, 6, '#f0a81c')]
-    out += [gloss(40, 36, 10, 5, -35, .5)]
+    O, OS, R, RS, Y = '#ff9a3a', '#d8641a', '#ef4a3c', '#b8302a', '#ffd23f'
+    out = []
+    for k, (r, n, rx, ry, c, sc_, off) in enumerate(((42, 12, 13, 18, O, OS, 0), (28, 10, 11, 14, R, RS, 18), (14, 8, 8, 10, Y, '#f0a81c', 0))):
+        for i in range(n):
+            a = -90 + off + i * 360 / n
+            x, y = polar(64, 64, r, a)
+            out.append(ellipse(x + 2, y + 2.5, rx, ry, sc_, rotate=a + 90))
+        for i in range(n):
+            a = -90 + off + i * 360 / n
+            x, y = polar(64, 64, r, a)
+            out += [ellipse(x, y, rx, ry, c, rotate=a + 90),
+                    ellipse(*polar(64, 64, r - ry * .35, a), rx * .35, ry * .4, sc_, .45, rotate=a + 90)]
+        out.append(circle(64, 64, r - ry * .55, c))
+    for i in range(7):
+        out.append(circle(*polar(64, 64, 5, i * 360 / 7), 1.8, '#d8641a'))
+    out += [circle(64, 64, 2, '#d8641a'), gloss(38, 30, 9, 4.5, -35, .5)]
     return out
 
 
@@ -91,10 +101,11 @@ def rose_head(cx, cy, s, R=('#e8343c', '#b8202a'), inner='#c8202c'):
 
 
 def rose():
-    out = [seg(64, 120, 64, 60, 6, STEM)]
-    out += leaf(64, 96, 30, 80, .4) + leaf(64, 86, 100, 70, .4)
-    out += sp('M38 52C36 64 46 74 64 74C82 74 92 64 90 52Z', *LEAF)
-    out += rose_head(64, 38, 1.15)
+    out = [seg(64, 124, 64, 66, 6, STEM)]
+    for y, m in ((108, 1), (92, -1), (78, 1)):
+        out.append(path(f'M{64 + 2.5 * m} {y - 4}L{64 + 9 * m} {y - 7}L{64 + 2.5 * m} {y + 2}Z', STEM))
+    out += leaf(64, 100, 28, 84, .45) + leaf(64, 86, 102, 70, .45)
+    out += rose_bloom(64, 42, 1.25)
     return out
 
 
@@ -197,17 +208,24 @@ def hyacinth():
 
 def bouquet():
     out = []
-    out += [seg(64, 90, 44, 40, 4, STEM), seg(64, 90, 84, 40, 4, STEM), seg(64, 90, 64, 34, 4, STEM)]
-    out += leaf(64, 70, 26, 56, .35) + leaf(64, 70, 102, 56, .35)
-    out += rose_head(40, 40, .7)
-    out += solid(lambda c: [circle(*polar(88, 40, 11, -90 + i * 72), 9, c) for i in range(5)], '#ffd84a', '#f0a81c')
-    out += [circle(88, 40, 6, '#ff9a2e')]
-    out += solid(lambda c: [circle(*polar(64, 26, 10, -90 + i * 60), 8, c) for i in range(6)], '#9adcff', '#5ab0e8')
-    out += [circle(64, 26, 5, '#ffffff')]
-    out += sp('M28 58L100 58L74 120H54Z', '#c9a8f0', '#9a78d0')
-    out += [path('M28 58L100 58L90 74H38Z', '#dcc4fa')]
-    out += [path('M52 92L64 100L76 92L74 106L64 100L54 106Z', '#ff6f9a'), circle(64, 100, 5, '#e8508a')]
-    out += [gloss(46, 66, 8, 3, -10, .5)]
+    # stems and greens behind the flowers
+    for x1, y1 in ((36, 34), (92, 34), (64, 22), (50, 30), (78, 30)):
+        out.append(seg(64, 92, x1, y1, 4, STEM))
+    out += leaf(62, 70, 14, 52, .4) + leaf(66, 70, 114, 52, .4) + leaf(64, 60, 40, 14, .35) + leaf(64, 60, 90, 12, .35)
+    # flowers: a daisy, blue blooms, a tulip and a rose in front
+    out += solid(lambda c: [ellipse(*polar(94, 38, 10, -90 + i * 40), 4.5, 9, c, rotate=i * 40) for i in range(9)], '#ffffff', '#cfd6e2')
+    out += [circle(94, 38, 6, '#ffc83a'), circle(93, 37, 3, '#ffe27a')]
+    out += solid(lambda c: [circle(*polar(34, 40, 8, -90 + i * 72), 7, c) for i in range(5)], '#7cc4ff', '#4a94d8')
+    out += [circle(34, 40, 4.5, '#ffffff')]
+    out += sp('M54 24C54 12 58 8 64 4C70 8 74 12 74 24C74 32 70 36 64 36C58 36 54 32 54 24Z', '#ff7eb0', '#e0558c')
+    out += [path('M64 4C60 12 60 24 64 36C68 24 68 12 64 4Z', '#e0558c', .6)]
+    out += rose_bloom(64, 50, .85)
+    # the paper cone with a fold, and the bow
+    out += sp('M22 66L106 66L78 124H50Z', '#c9a8f0', '#9a78d0')
+    out += [path('M22 66L106 66L97 80L64 73L31 80Z', '#dcc4fa'), path('M64 73L97 80L78 124H64Z', '#b592e6', .7)]
+    out += [path('M50 94L64 102L78 94L76 110L64 102L52 110Z', '#ff5a8a'), path('M64 102L58 118L63 116L64 104Z', '#e8407a'),
+            path('M64 102L70 118L65 116Z', '#e8407a'), circle(64, 102, 5, '#e8407a')]
+    out += [gloss(42, 73, 8, 3, -10, .5)]
     return out
 
 
@@ -385,3 +403,24 @@ def plants():
         '1f341': maple(), '1f342': fallen_leaf(), '1f343': fluttering(), '1fab9': nest(False), '1faba': nest(True),
         '1f344': mushroom(), '1fabe': leafless(),
     }
+def rose_bloom(cx, cy, s, R=('#ef3b47', '#b81f2c'), deep='#8f1420'):
+    """A rose from the side: a cup of petals around a closed bud, green sepals under it."""
+    import re
+    def P(d):
+        return re.sub(r'(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)', lambda m: f'{num(cx + float(m.group(1)) * s)} {num(cy + float(m.group(2)) * s)}', d)
+    out = []
+    for a in (-38, 0, 38):
+        tip = polar(cx, cy + 22 * s, 16 * s, 90 + a)
+        out.append(path(rounded_polygon([(cx - 5 * s, cy + 20 * s), tip, (cx + 5 * s, cy + 20 * s)], 2 * s), LEAF[1]))
+    out += [path(P('M-24 -4C-26 -22 -12 -30 0 -26C12 -30 26 -22 24 -4Z'), deep)]                          # back petals
+    out += [path(P('M-12 -12C-12 -24 12 -24 12 -12C8 -6 -8 -6 -12 -12Z'), R[1]),
+            path(P('M-4 -20C2 -24 8 -20 6 -14C2 -18 -2 -18 -4 -20Z'), deep)]                               # the bud in the middle
+    for m in (1, -1):                                                                                     # side petals
+        out += [path(P(f'M{-27 * m} -10C{-32 * m} 8 {-20 * m} 24 {-2 * m} 26C{-12 * m} 14 {-14 * m} 0 {-8 * m} -14C{-16 * m} -18 {-23 * m} -16 {-27 * m} -10Z'), R[1] if m > 0 else R[0])]
+    front = P('M-20 0C-14 -6 -6 -4 0 -8C6 -4 14 -6 20 0C21 14 12 26 0 26C-12 26 -21 14 -20 0Z')
+    out += [path(front, R[1], transform=f'translate({num(2 * s)} {num(2.5 * s)})'), path(front, R[0]),
+            path(P('M-20 0C-14 -6 -6 -4 0 -8C6 -4 14 -6 20 0C14 -2 6 -1 0 -4C-6 -1 -14 -2 -20 0Z'), '#ff7a84'),
+            gloss(cx - 9 * s, cy + 6 * s, 5 * s, 2.6 * s, -30, .45)]
+    return out
+
+

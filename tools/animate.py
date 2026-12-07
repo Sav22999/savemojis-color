@@ -396,7 +396,7 @@ def waving():  # 👋 the hand waves from the wrist, the motion lines blink
 
 def folded_hands():  # 🙏 the hands press together, the rays glow
     d = Drawing('1f64f').check(12)
-    rays = [(8, 17.6, 39.6), (9, 25.7, 23.1), (10, 102.3, 23.1), (11, 110.3, 39.6)]
+    rays = [(8, 17.6, 37.6), (9, 25.7, 21.1), (10, 102.3, 21.1), (11, 110.3, 37.6)]
     body = G('hands', d[0:8])
     css = A('hands', 64, 122, 'press 2s ease-in-out infinite')
     for k, (i, x, y) in enumerate(rays):
@@ -1771,15 +1771,17 @@ def glowing_star():  # 🌟 the star glows, the halo pulses, the sparkles twinkl
     return 1.2, body, css
 
 
-def confetti_ball():  # 🎊 the ball swings, the streamers sway, the confetti flutters
-    d = Drawing('1f38a').check(18)
-    conf = [G(f'c{i}', d[6 + i:7 + i]) for i in range(7)]
-    body = G('streamers', d[0:6]) + [x for c in conf for x in c] + G('ball', d[13:18])
-    centres = [(20, 80), (110, 84), (40, 104), (90, 110), (64, 96), (14, 108), (116, 112)]
-    css = (A('streamers', 64, 63, 'streamers 1.2s ease-in-out infinite') + A('ball', 64, 60, 'swingball 1.2s ease-in-out infinite')
+def confetti_ball():  # 🎊 the ball's two halves open and close, the streamers sway, the confetti flutters
+    d = Drawing('1f38a').check(29)
+    centres = [(14, 84), (114, 86), (34, 100), (96, 102), (64, 92), (10, 112), (118, 110), (48, 76), (82, 74)]
+    conf = [G(f'c{i}', d[6 + i:7 + i]) for i in range(9)]
+    body = G('streamers', d[0:6]) + [x for c in conf for x in c] + G('hr', d[15:20]) + G('hl', d[20:25]) + d[25:29]
+    css = (A('streamers', 64, 40, 'streamers 1.2s ease-in-out infinite') + A('hr', 64, 26, 'openr 1.2s ease-in-out infinite')
+           + A('hl', 64, 26, 'openl 1.2s ease-in-out infinite')
            + ''.join(A(f'c{i}', x, y, f'flutter .6s ease-in-out -{i * .1:.1f}s infinite') for i, (x, y) in enumerate(centres))
            + '@keyframes streamers{0%,100%{transform:skewX(-4deg)}50%{transform:skewX(4deg)}}'
-           + '@keyframes swingball{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}'
+           + '@keyframes openr{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}'
+           + '@keyframes openl{0%,100%{transform:rotate(0)}50%{transform:rotate(7deg)}}'
            + '@keyframes flutter{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(2px) rotate(25deg)}}')
     return 1.2, body, css
 
@@ -2597,23 +2599,24 @@ def penguin():  # 🐧 waddle waddle: the penguin rocks, the flippers flap
 
 
 def unicorn():  # 🦄 the rainbow mane flows, the horn sparkles, a blink
-    d = Drawing('1f984').check(20)
-    star = ('<path class="spark" d="M66 4Q67 9 72 10Q67 11 66 16Q65 11 60 10Q65 9 66 4Z" fill="#ffffff" stroke="#f0b62a" '
+    d = Drawing('1f984').check(34)
+    star = ('<path class="spark" d="M24 6Q25 11 30 12Q25 13 24 18Q23 13 18 12Q23 11 24 6Z" fill="#ffffff" stroke="#f0b62a" '
             'stroke-width="1.2" stroke-linejoin="round"/>')
-    mane = [G(f'm{i}', d[8 + i:9 + i])[0] for i in range(6)]
-    body = d[0:8] + mane + G('eye', d[14:16]) + d[16:20] + [star]
+    mane = [G(f'm{i}', d[13 - 2 * i:15 - 2 * i])[0] for i in range(6)][::-1]     # violet (behind) first, pink last
+    body = d[0:3] + mane + d[15:21] + G('fl', d[21:25]) + G('eye', d[25:29]) + d[29:34] + [star]
     css = (''.join(A(f'm{i}', x, y, f'mane 1.2s ease-in-out -{i * .15:.2f}s infinite')
-                   for i, (x, y) in enumerate(((72, 20), (86, 32), (95, 47), (100, 63), (103, 79), (104, 96))))
-           + A('eye', 50, 50, 'blink 2.4s infinite') + A('spark', 66, 10, 'sparkle 1.2s ease-in-out infinite')
+                   for i, (x, y) in enumerate(((62, 32), (74, 40), (84, 52), (92, 66), (98, 82), (102, 98))))
+           + A('fl', 62, 30, 'mane 1.2s ease-in-out infinite')
+           + A('eye', 50, 52, 'blink 2.4s infinite') + A('spark', 24, 12, 'sparkle 1.2s ease-in-out infinite')
            + '@keyframes mane{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}'
            + '@keyframes sparkle{0%,40%,100%{transform:scale(0) rotate(0);opacity:0}65%{transform:scale(1) rotate(45deg);opacity:1}}')
     return 2.4, body, css
 
 
 def bee():  # 🐝 buzz: the wings beat fast, the bee hovers
-    d = Drawing('1f41d').check(23)
-    body = G('bee', G('wings', d[0:4]), d[4:22], G('wings', d[22:23]))
-    css = (A('bee', 64, 70, 'hover 1.2s ease-in-out infinite') + A('wings', 66, 62, 'buzz .15s ease-in-out infinite alternate')
+    d = Drawing('1f41d').check(34)
+    body = G('bee', d[0:6], G('wings', d[6:12]), d[12:32], G('wings', d[32:33]), d[33:34])
+    css = (A('bee', 64, 70, 'hover 1.2s ease-in-out infinite') + A('wings', 66, 58, 'buzz .15s ease-in-out infinite alternate')
            + '@keyframes hover{0%,100%{transform:translate(0,1px)}50%{transform:translate(-1px,-2px)}}'
            + '@keyframes buzz{from{transform:scale(1,1)}to{transform:scale(1,.55)}}')
     return 1.2, body, css
@@ -2648,10 +2651,13 @@ def pizza():  # 🍕 the slice wiggles, the pepperoni pop one after the other
 
 
 def popcorn():  # 🍿 pop pop: the kernels jump one after the other
-    d = Drawing('1f37f').check(37)
-    body = [G(f'k{i}', d[3 * i:3 * i + 3])[0] for i in range(10)] + G('box', d[30:37])
-    order = (3, 7, 0, 5, 9, 2, 6, 1, 8, 4)
-    css = (''.join(A(f'k{i}', 64, 60, f'kernel 1.5s ease-out -{order[i] * .15:.2f}s infinite') for i in range(10))
+    d = Drawing('1f37f').check(153)
+    body = ([G(f'k{i}', d[12 * i:12 * i + 12])[0] for i in range(9)] + G('box', d[108:116])
+            + [G(f'k{9 + j}', d[116 + 12 * j:128 + 12 * j])[0] for j in range(3)] + G('box', d[152:153]))
+    order = (3, 7, 0, 10, 5, 9, 2, 11, 6, 1, 8, 4)
+    jump = lambda i: 'kernelhi' if i == 6 else 'kernel'          # the top kernel stays inside the grid
+    css = (''.join(A(f'k{i}', 64, 60, f'{jump(i)} 1.5s ease-out -{order[i] * .125:.3f}s infinite') for i in range(12))
+           + '@keyframes kernelhi{0%,30%,100%{transform:translateY(0)}12%{transform:translateY(-1.5px)}24%{transform:translateY(.5px)}}'
            + A('box', 64, 124, 'boxbump 1.5s ease-in-out infinite')
            + '@keyframes kernel{0%,30%,100%{transform:translateY(0)}12%{transform:translateY(-5px)}24%{transform:translateY(.5px)}}'
            + '@keyframes boxbump{0%,100%{transform:scale(1,1)}50%{transform:scale(1.01,.985)}}')
@@ -2738,9 +2744,9 @@ def guitar():  # 🎸 strum: the strings shake, the guitar rocks to the beat
 
 
 def microphone():  # 🎤 singing: the mic sways to the song
-    d = Drawing('1f3a4').check(12)
-    body = G('mic', d[0:12])
-    css = (A('mic', 84, 110, 'sing 1.2s ease-in-out infinite')
+    d = Drawing('1f3a4').check(73)
+    body = G('mic', d[0:73])
+    css = (A('mic', 90, 114, 'sing 1.2s ease-in-out infinite')
            + '@keyframes sing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(4deg) translateY(-1px)}}')
     return 1.2, body, css
 
@@ -2798,10 +2804,10 @@ def ringed_planet():  # 🪐 the planet floats, its ring tilts
 
 
 def rose():  # 🌹 the rose sways on its stem, the leaves flutter
-    d = Drawing('1f339').check(15)
-    body = G('rose', d[0:1], G('ll', d[1:4]), G('lr', d[4:7]), G('bloom', d[7:15]))
-    css = (A('rose', 64, 122, 'swayrose 2.4s ease-in-out infinite') + A('ll', 64, 92, 'leafl 1.2s ease-in-out infinite')
-           + A('lr', 64, 84, 'leafr 1.2s ease-in-out -.3s infinite') + A('bloom', 64, 70, 'bloom 1.2s ease-in-out infinite')
+    d = Drawing('1f339').check(22)
+    body = G('rose', d[0:4], G('ll', d[4:7]), G('lr', d[7:10]), G('bloom', d[10:22]))
+    css = (A('rose', 64, 122, 'swayrose 2.4s ease-in-out infinite') + A('ll', 64, 100, 'leafl 1.2s ease-in-out infinite')
+           + A('lr', 64, 86, 'leafr 1.2s ease-in-out -.3s infinite') + A('bloom', 64, 70, 'bloom 1.2s ease-in-out infinite')
            + '@keyframes swayrose{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}'
            + '@keyframes leafl{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg)}}'
            + '@keyframes leafr{0%,100%{transform:rotate(0)}50%{transform:rotate(8deg)}}'

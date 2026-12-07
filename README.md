@@ -9,7 +9,7 @@ Made for the Emoji add-on and [emojiaddon.com](https://www.emojiaddon.com), with
 animated emojis) · **See them all:** [emojiaddon.com/emojis/savemojis-color](https://www.emojiaddon.com/emojis/savemojis-color/)
 and [the animated ones](https://www.emojiaddon.com/emojis/savemojis-color/animated/)
 
-**Version 1.3.3 — complete: every emoji of Unicode (Emoji) 18.0**, 3,972 drawings: all the fully-qualified emojis of
+**Version 1.3.4 — complete: every emoji of Unicode (Emoji) 18.0**, 3,972 drawings: all the fully-qualified emojis of
 `data/emoji-test.txt` with every skin tone and combination, plus the components (skin tones, hair).
 
 ## Files

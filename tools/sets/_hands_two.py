@@ -48,20 +48,25 @@ def palms_up(t):
 
 
 def folded(t):
-    """🙏 two hands pressed palm to palm, seen from the side: one tall shape with a rounded top, the thumbs in front."""
+    """🙏 two hands pressed palm to palm, seen from the side: the fingertips step down from the middle finger on each
+    side, the finger edges show as lines, the thumbs lie in front and the wrists go down to the bottom."""
     h = Hand()
-    pts = [(-29, 52, .8), (-31.5, 32), (-28, 8), (-22, -16), (-15, -38), (-9, -51), (-3.5, -57), (0, -58, 1.1), (3.5, -57),
-           (9, -51), (15, -38), (22, -16), (28, 8), (31.5, 32), (29, 52, .8), (0, 55)]
+    left = [(-44, 84, .8), (-40, 66), (-34.5, 44), (-31.5, 22), (-30.5, 2), (-28, -12), (-24.5, -22, 0), (-22.8, -29.8), (-18.5, -34, 0),
+            (-16, -42.5), (-10, -48, 0), (-6.8, -55.2), (-2.8, -59), (0, -59.6, 1.1)]
+    right = [(-x, y) + p[2:] for (x, y, *_), p in zip(left, left)][::-1][1:]
+    pts = left + right + [(26, 88, .8), (17, 68), (8, 52), (0, 42, 0), (-8, 52), (-17, 68), (-26, 88, .8)]
     h.body = [smooth(pts)]
-    h.lines([(0, -56), (0, -20), (0, 14)], ends=(.2, .4))
+    h.lines([(0, -57), (0, -10), (0, 36)], ends=(.2, .6))
     for m in (1, -1):
-        h.lines([(-5 * m, -49), (-12 * m, -28), (-17 * m, -6)], ends=(.15, .35))
-        th = finger((-15 * m, 44), (-4 * m, 4), 14.5, 11.5, 1.5 * m, at=(.4, .72))
-        ends = [(-25 * m, 42, .8), (-6 * m, 50, .8)]
+        h.lines([(-24.5 * m, -21), (-21.5 * m, -4), (-20 * m, 10)], ends=(.5, .1))
+        h.lines([(-18.5 * m, -33), (-14.5 * m, -14), (-12.5 * m, 2)], ends=(.5, .1))
+        h.lines([(-10 * m, -47), (-7.5 * m, -28), (-5.5 * m, -10)], ends=(.5, .1))
+        th = finger((-15 * m, 46), (-4 * m, 6), 14.5, 11.5, 1.5 * m, at=(.4, .72))
+        ends = [(-25 * m, 44, .8), (-6 * m, 52, .8)]
         h.piece([ends[0]] + th + [ends[1]] if m == 1 else [ends[1]] + th + [ends[0]], th, ends=(.15, .15))
-    h.shine = (-12, -14, 18)
-    sparks = rays(64, 52, 44, 52, (-165, -143, -37, -15), 5, SPARK)
-    return draw(t, h, box=(32, 12, 96, 124)) + sparks
+    h.shine = (-14, -16, 18)
+    sparks = rays(64, 50, 44, 52, (-165, -143, -37, -15), 5, SPARK)
+    return draw(t, h, box=(22, 6, 106, 124)) + sparks
 
 
 def heart_hands(t):
@@ -145,7 +150,14 @@ def nail_polish(t):
 
 def selfie(t):
     h = C.raised_fist()
-    h.under.append(([smooth([(-28, -88, .5), (24, -88, .5), (24, -14, .5), (-28, -14, .5)])], ('#3b4250', '#262b35'), 1))
-    h.under.append(([ellipse_contour(-16, -76, 5, 5)], ('#1b1e25', None), None))
-    h.under.append(([ellipse_contour(-17.5, -77.5, 1.8, 1.8)], ('#8fa0b8', None), None))
+    h.under.append(([smooth([(-28, -90, .5), (24, -90, .5), (24, -14, .5), (-28, -14, .5)])], ('#4a5368', '#2a303c'), 1))
+    h.under.append(([smooth([(-25, -86, .5), (-7, -86, .5), (-7, -62, .5), (-25, -62, .5)])], ('#262b35', None), None))
+    for y in (-80, -68):
+        h.under.append(([ellipse_contour(-16, y, 4.2, 4.2)], ('#11141a', None), None))
+        h.under.append(([ellipse_contour(-16, y, 2.2, 2.2)], ('#3d5a80', None), None))
+        h.under.append(([ellipse_contour(-17, y - 1, .9, .9)], ('#c9d6ea', None), None))
+    h.under.append(([ellipse_contour(-10.5, -74, 1.6, 1.6)], ('#ffe9a8', None), None))
+    h.under.append(([smooth([(18, -86, .5), (20, -86, .5), (20, -40, .5), (18, -40, .5)])], ('#ffffff', None), None))
     return draw(t, h, R(10))
+
+

@@ -74,11 +74,16 @@ def biceps(tone='', metal=False):
 
 def leg(tone=''):
     c = skin(tone)
-    out = scap(42, 10, 74, 62, 36, c) + scap(74, 62, 54, 102, 30, c)
-    foot = 'M38 92C44 88 58 88 66 94L104 104C116 107 118 120 106 121L44 121C34 121 32 100 38 92Z'
-    out += sp(foot, c)
-    out += [gloss(46, 24, 6, 12, -30, .45), gloss(52, 104, 6, 3, -15, .35)]
-    return out
+    pts = [(28, 12), (62, 4), (78, 24), (92, 46), (95, 60), (88, 76), (78, 92), (74, 100), (92, 102), (108, 104), (118, 110),
+           (115, 120), (72, 121), (52, 120), (45, 113), (50, 100), (53, 88), (51, 76), (57, 62), (52, 46), (38, 28)]
+    d = smooth_d(pts)
+    out = sp(d, c)
+    out += [path('M84 52C90 56 92 64 88 70C86 64 84 58 80 54Z', c[1], .55),              # knee
+            path('M50 104C52 100 56 99 58 102C56 104 52 105 50 104Z', c[1], .6),          # ankle bone
+            ellipse(113, 113, 4, 3, c[2], rotate=-10),                                     # big toenail
+            path('M92 104C96 108 96 114 92 118', 'none')]
+    out += [gloss(44, 22, 6, 12, -35, .45), gloss(66, 72, 3, 9, 20, .35), gloss(76, 108, 6, 2.5, -5, .35)]
+    return [p for p in out if 'fill="none"' not in p]
 
 
 def mech_leg():
@@ -148,13 +153,34 @@ def brain():
 
 
 def anatomical_heart():
-    out = scap(52, 34, 46, 8, 14, VEIN) + scap(74, 34, 80, 12, 16, ORGAN) + scap(80, 12, 102, 14, 14, ORGAN)
-    d = ('M44 30C58 26 72 30 82 34C104 30 118 50 110 72C102 96 80 112 66 122C60 118 48 108 40 94C28 78 24 58 30 44'
-         'C32 36 38 32 44 30Z')
+    def tube(pts, w, c, open_end=True):
+        d = strip_d(bezier_like(pts), w)
+        res = [path(d, c[1], transform=SH), path(d, c[0])]
+        if open_end:
+            (x0, y0), (x1, y1) = pts[-2], pts[-1]
+            ang = math.degrees(math.atan2(y1 - y0, x1 - x0)) + 90
+            res.append(ellipse(x1, y1, w / 2, w / 5, c[1], rotate=ang))
+        return res
+
+    def bezier_like(pts):
+        out, n = [], len(pts)
+        for i in range(n - 1):
+            p0, p1, p2, p3 = pts[max(i - 1, 0)], pts[i], pts[i + 1], pts[min(i + 2, n - 1)]
+            for k in range(8):
+                u = k / 8
+                out.append(tuple(.5 * (2 * p1[j] + (-p0[j] + p2[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u * u
+                                       + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * u ** 3) for j in (0, 1)))
+        return out + [pts[-1]]
+    out = []
+    out += tube([(36, 62), (34, 34), (32, 12)], 14, VEIN)                              # superior vena cava (behind)
+    out += tube([(66, 20), (64, 6)], 8, ORGAN) + tube([(78, 16), (80, 4)], 8, ORGAN) + tube([(90, 18), (96, 7)], 8, ORGAN)
+    out += tube([(62, 56), (60, 34), (68, 18), (84, 14), (98, 22), (104, 40)], 18, ORGAN, False)   # aorta arch
+    d = 'M40 46C26 54 22 74 30 92C38 108 56 118 70 124C86 114 104 98 110 78C116 58 108 42 92 40C80 38 72 42 64 46C56 42 48 42 40 46Z'
     out += sp(d, ORGAN)
-    out += scap(40, 30, 26, 18, 12, VEIN)
-    out += [path(band_d(96, 92, 34, 5, 190, 240), ORGAN[1]), path(band_d(30, 70, 30, 5, -30, 20), ORGAN[1]),
-            gloss(52, 48, 13, 7, -35, .5)]
+    out += tube([(76, 60), (64, 44), (52, 36), (40, 32)], 16, VEIN)                     # pulmonary artery, in front
+    out += [path(band_d(96, 92, 34, 3.4, 196, 232), '#9a1f35'), path(band_d(20, 84, 46, 3.4, -38, 6), '#9a1f35'),
+            path(band_d(110, 54, 46, 3, 150, 176), '#9a1f35'),
+            gloss(48, 70, 10, 6, -35, .45), gloss(74, 20, 6, 3, -20, .5), gloss(56, 38, 5, 2.5, -30, .5)]
     return out
 
 
@@ -175,15 +201,17 @@ def tooth():
 
 
 def bone():
-    out = []
-    for c in (BONE[1], BONE[0]):
-        o = SHADE_OFF if c == BONE[1] else (0, 0)
-        g = lambda x, y: (x + o[0], y + o[1])
-        out.append(rect(*g(30, 52), 68, 24, 12, c, rotate=(-38, 64 + o[0], 64 + o[1])))
-        for x, y in ((26, 90), (40, 104), (88, 24), (102, 38)):
-            out.append(circle(*g(x, y), 15, c))
-    out += [gloss(82, 26, 9, 5, -40, .6), gloss(32, 88, 6, 3.5, -40, .45)]
-    return out
+    import math as m
+    d = ('M-30 -8H30C30 -8 28 -24 40 -24C52 -24 56 -12 50 0C56 12 52 24 40 24C28 24 30 8 30 8H-30'
+         'C-30 8 -28 24 -40 24C-52 24 -56 12 -50 0C-56 -12 -52 -24 -40 -24C-28 -24 -30 -8 -30 -8Z')
+    tr = 'translate(64 64) rotate(-40) scale(1.0 1.25)'
+    a = m.radians(40)
+    sx, sy = SHADE_OFF[0] * m.cos(a) - SHADE_OFF[1] * m.sin(a), SHADE_OFF[0] * m.sin(a) + SHADE_OFF[1] * m.cos(a)
+    out = [path(d, BONE[1], transform=tr + f' translate({num(sx)} {num(sy)})'), path(d, BONE[0], transform=tr)]
+    out += [path('M-28 -4H28', 'none'),
+            f'<g transform="{tr}">' + rect(-26, -5, 52, 3.5, 1.75, WHITE, .55) + ellipse(-42, -15, 6, 3.5, WHITE, .6, -20)
+            + ellipse(38, -15, 5, 3, WHITE, .5, -20) + rect(-26, 4, 52, 3, 1.5, BONE[1], .45) + '</g>']
+    return [p for p in out if 'fill="none"' not in p]
 
 
 def eyeball(cx, cy, look=(5, 0), rx=21, ry=28):
@@ -205,8 +233,19 @@ def eye():
 
 
 def tongue():
-    d = 'M24 22H104C110 22 112 28 110 36C106 70 100 102 74 114C68 117 60 117 54 114C28 102 22 70 18 36C16 28 18 22 24 22Z'
-    return sp(d, TONGUE_C) + [rect(60, 30, 7, 50, 3.5, TONGUE_C[1]), gloss(40, 42, 8, 14, 10, .45), rect(14, 14, 100, 12, 6, '#c03a52')]
+    lip, inside = ('#e2475a', '#b32c42'), '#5a1626'
+    lips = 'M8 30C16 18 34 8 48 8C56 8 60 12 64 14C68 12 72 8 80 8C94 8 112 18 120 30C112 42 90 48 64 48C38 48 16 42 8 30Z'
+    out = [path(lips, lip[1], transform='translate(0 3)'), path(lips, lip[0]),
+           path('M22 30C22 24 42 20 64 20C86 20 106 24 106 30C106 34 86 38 64 38C42 38 22 34 22 30Z', inside),
+           path('M30 18C40 13 52 11 64 11C76 11 88 13 98 18C88 16 76 15 64 15C52 15 40 16 30 18Z', WHITE, .3)]
+    t = 'M30 30C30 24 46 22 64 22C82 22 98 24 98 30C100 52 104 78 98 96C92 112 80 122 64 122C48 122 36 112 30 96C24 78 28 52 30 30Z'
+    out += sp(t, TONGUE_C)
+    out += [path('M30 30C30 24 46 22 64 22C82 22 98 24 98 30C98 36 82 40 64 40C46 40 30 36 30 30Z', '#c83c56'),
+            path('M61 40C61 60 60 80 62 96C63 99 65 99 66 96C68 80 67 60 67 40Z', TONGUE_C[1]),
+            gloss(44, 66, 7, 16, 8, .45), gloss(84, 92, 4, 7, 20, .25)]
+    for x, y in ((46, 52), (54, 84), (80, 56), (76, 78), (44, 98), (86, 104), (72, 108)):
+        out.append(circle(x, y, 1.6, '#ff9aab', .8))
+    return out
 
 
 def mouth():

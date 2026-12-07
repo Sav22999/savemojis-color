@@ -215,14 +215,33 @@ def skateboard():
 
 
 def roller_skate():
-    boot = 'M26 14H62C66 14 68 17 68 21V54L96 60C110 63 118 72 118 84V88H20V22C20 17 22 14 26 14Z'
-    out = sp(boot, ('#ff7eb0', '#e0558c'))
-    out += [rect(20, 84, 100, 10, 5, '#ffffff'), rect(20, 84, 100, 10, 5, '#000000', .08), rect(26, 14, 38, 8, 4, WHITE, .6)]
-    for i in range(4):
-        out.append(rect(56, 28 + i * 8, 14, 3.5, 1.75, WHITE))
-    out += [circle(118, 92, 7, '#c42f38'), gloss(34, 30, 4, 10, 10, .4)]
-    for x in (32, 56, 80, 104):
-        out += wheel(x, 104, 10, ('#9a72ee', '#7350cc'))
+    boot, sole = ('#f2445f', '#c42f43'), ('#ffffff', '#d6dde6')
+    out = []
+    shape = 'M26 12H58C61 12 62 14 62 17L64 48C64 55 70 59 78 61L102 66C114 68 120 76 120 84V90H20C18 76 21 64 22 50L23 16C23 13 24 12 26 12Z'
+    out += sp(shape, boot)
+    out += [path('M63 48C63 54 68 58 76 60L104 66C110 67 114 70 117 74C104 72 86 70 76 68C66 66 60 60 60 50Z', '#ffffff', .25),
+            rect(18, 4, 48, 12, 6, '#e6edf5'), rect(18, 4, 46, 10, 5, WHITE),
+            path('M58 16C64 18 66 22 66 30V48C66 52 70 56 76 58L82 59V64L74 62C66 60 60 54 60 48V22C60 18 59 17 58 16Z', '#f7a6b4')]
+    # laces crossing along the front
+    holes = [(56, 22), (56, 30), (56, 38), (56, 46), (64, 52), (72, 56)]
+    front = [(66, 22), (66, 30), (66, 38), (67, 46), (74, 54), (82, 58)]
+    for (a, b), (c, d) in zip(holes, front[1:]):
+        out.append(bar(a, b, c, d, 2.6, WHITE))
+    for (a, b), (c, d) in zip(front, holes[1:]):
+        out.append(bar(a, b, c, d, 2.6, '#f4f6f9'))
+    out += [circle(x, y, 1.6, '#8c1f30') for x, y in holes]
+    out += [path('M30 12H40V80H30Z', WHITE, .18), gloss(34, 28, 3.5, 10, 0, .4)]
+    # sole, plate and toe stop
+    out += [rect(18, 84, 104, 10, 5, sole[1]), rect(18, 84, 102, 8, 4, sole[0]),
+            rect(26, 94, 84, 6, 3, '#8792a2'), rect(26, 94, 82, 4, 2, '#b8c2cf'),
+            rect(108, 94, 14, 14, 5, '#7a2338'), rect(108, 94, 12, 12, 4, '#a8334f')]
+    # quad wheels: back pair behind, front pair
+    wheel_c = ('#ffd84d', '#e0a51a')
+    for x in (38, 94):
+        out += [circle(x + 8, 108, 12, '#3a4252'), circle(x + 8, 108, 10, wheel_c[1])]
+        out += [circle(x + 1.5, 109.5, 12, '#3a4252'), circle(x, 108, 12, wheel_c[1]), circle(x - 1, 107, 10, wheel_c[0]),
+                circle(x, 108, 4.5, '#8792a2'), circle(x - .5, 107.5, 3, '#d7dee8'), ellipse(x - 5, 102, 3, 1.6, WHITE, .6, -35)]
+        out += [rect(x - 3, 98, 6, 8, 2, '#636d7c')]
     return out
 
 

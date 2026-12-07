@@ -293,13 +293,19 @@ def onion():
     return out
 
 
-def peanut(cx, cy, a):
-    d = 'M0 -40C14 -40 20 -30 18 -18C16 -8 12 -4 14 6C18 20 20 40 0 42C-20 40 -18 20 -14 6C-12 -4 -16 -8 -18 -18C-20 -30 -14 -40 0 -40Z'
-    parts = P(d, ('#e0b070', '#b8844a'), 3)
-    for x, y in ((-6, -28), (6, -20), (-6, -10), (6, 8), (-6, 18), (6, 28), (-4, 34)):
-        parts.append(circle(x, y, 2, '#b8844a', .6))
-    parts.append(ellipse(-8, -26, 3.5, 7, WHITE, .4, 10))
-    return g(parts, f'translate({cx} {cy}) rotate({a})')
+def peanut(cx, cy, a, s=1.0):
+    """A whole peanut in its shell: two round chambers with a waist between them, a net of small dimples, a shine."""
+    outline = [(-31, 0), (-28, -10), (-18, -16), (-7, -13.5), (0, -10.5), (8, -13.5), (19, -15.5), (28, -9.5), (31, 0),
+               (28, 9.5), (19, 15.5), (8, 13.5), (0, 10.5), (-7, 13.5), (-18, 16), (-28, 10)]
+    parts = P(smooth_d(outline), ('#e3b574', '#ac7a3d'), 3)
+    for row, y in enumerate((-8, -2.5, 3, 8.5)):
+        for x in range(-25 + 3 * (row % 2), 27, 6):
+            half = 10.5 + 4.5 * abs(math.cos(math.pi * x / 26)) ** 1.5    # how tall the shell is at this x
+            if abs(y) < half - 3:
+                parts.append(ellipse(x, y, 1.9, 1.3, '#b7843f', .6))
+    parts += [path(strip_d([(-24, -1), (-12, 1), (0, 0), (12, -1), (24, 1)], 1.4), '#c9945a', .5),
+              ellipse(-17, -8, 7, 3, WHITE, .45, -10), ellipse(17, -9, 4, 2, WHITE, .3, -10)]
+    return g(parts, f'translate({num(cx)} {num(cy)}) rotate({num(a)}) scale({num(s)})')
 
 
 def bean(cx, cy, a, s=1):
@@ -319,12 +325,21 @@ def chestnut():
 
 
 def ginger():
-    d = ('M14 74C10 60 22 50 34 54C38 40 52 34 62 42C68 28 86 26 92 40C104 36 118 46 112 62C108 74 96 74 92 82C90 98 76 106 64 100'
-         'C54 112 36 112 32 98C20 98 16 86 14 74Z')
-    out = P(d, ('#e4b46a', '#bf8a40'), 4)
-    for x, y, w in ((36, 72, 12), (60, 60, 14), (82, 54, 10), (52, 90, 12), (78, 80, 10)):
-        out.append(rect(x, y, w, 3, 1.5, '#b07a34', .7, rotate=(-20, x, y)))
-    out.append(shine(30, 62, 6, 3, -30, .5))
+    """🫚 a ginger root: a knobbly rhizome with fingers growing up, its pale tan skin crossed by thin rings, one finger
+    cut, showing the yellow flesh."""
+    skin, shade, ring = '#e2ae67', '#a9743a', '#b8834a'
+    lobes = ((58, 82, 36, 17, -6), (24, 86, 14, 12, 0), (98, 90, 15, 11, -8), (36, 60, 10, 20, -26), (66, 54, 10.5, 19, 12),
+             (94, 64, 10, 17, 38))
+    out = [ellipse(x + 3, y + 3.5, rx, ry, shade, rotate=r) for x, y, rx, ry, r in lobes]
+    out += [ellipse(x, y, rx, ry, skin, rotate=r) for x, y, rx, ry, r in lobes]
+    for x, y, rx, ry, r in lobes:                          # thin rings across each lobe
+        a = math.radians(r)
+        for k in (-.45, .05, .5):
+            px, py = x + math.sin(a) * -ry * k * -1, y + math.cos(a) * ry * k
+            wx, wy = math.cos(a) * rx * .62, math.sin(a) * rx * .62
+            out.append(path(strip_d([(px - wx, py - wy + 1), (px, py - 1.2), (px + wx, py + wy + 1)], 1.6), ring, .7))
+    out += [ellipse(69, 37, 8.5, 5, '#e4bd5f', rotate=12), ellipse(69, 37.6, 7, 3.8, '#f8e08e', rotate=12),
+            shine(26, 80, 5, 2.4, -20, .45), shine(52, 70, 8, 2.6, -8, .4)]
     return out
 
 
@@ -355,6 +370,17 @@ def root_vegetable():
     return out
 
 
+def peanuts():
+    """🥜 a whole peanut in its shell, and two shelled nuts in their red-brown skin in front of it."""
+    out = [peanut(56, 52, -38, 1.45)]
+    for x, y, a in ((80, 100, 22), (106, 84, -28)):
+        nut = (E(0, 0, 13, 9.5, ('#c9683f', '#8c3f22'), 0, 2.2)
+               + [path('M-12 0C-6 -1.5 6 -1.5 12 0', '#000', 0), path(strip_d([(-11, .5), (0, -.5), (11, .5)], 1.4), '#7e3519', .6),
+                  ellipse(10, 0, 3, 3.6, '#f0c89a'), ellipse(-5, -4.5, 5, 2, WHITE, .4, -6)])
+        out.append(g(nut, f'translate({x} {y}) rotate({a})'))
+    return out
+
+
 def drawings():
     out = {
         '1f34e': apple(RED), '1f34f': apple(('#8ccf3a', '#5ea322')),
@@ -367,7 +393,7 @@ def drawings():
         '1f951': avocado(), '1f346': eggplant(), '1f954': potato(), '1f955': carrot(), '1f33d': corn(),
         '1f336': hot_pepper(), '1fad1': bell_pepper(), '1f952': cucumber(), '1fadd': pickle(), '1f96c': leafy_green(),
         '1f966': broccoli(), '1f9c4': garlic(), '1f9c5': onion(),
-        '1f95c': [peanut(44, 64, -25), peanut(84, 66, 20)],
+        '1f95c': peanuts(),
         '1fad8': [bean(40, 44, -20, .9), bean(86, 56, 25, .9), bean(54, 92, 5, 1)],
         '1f330': chestnut(), '1fada': ginger(), '1fadb': pea_pod(), '1f344-200d-1f7eb': mushroom(), '1fadc': root_vegetable(),
     }

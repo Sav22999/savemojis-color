@@ -778,19 +778,26 @@ def vampire(t, gd):
 @reg('1f9dc')
 @role
 def merperson(t, gd):
-    sk = skin_of(t)
-    tail = ('#33b39a', '#22856f')
-    fin = sh(lambda c: [path('M96 132C100 112 104 96 112 84L100 70L124 74L122 92C116 104 112 118 112 132Z', c)], tail)
-    scales = sh(lambda c: [path('M12 132V114Q24 108 36 114Q48 108 60 114Q72 108 84 114Q96 108 108 114Q116 110 116 114V132Z', c)], tail, 2)
-    scales += [band(x, 124, 7, 3, 200, 340, tail[1]) for x in (26, 46, 66, 86, 106)]
+    tail = ('#2fb5a0', '#1f8a78')
+    fin_c = ('#6fd8c6', '#2fb5a0')
     top = []
     if gd == 'w':
         top = sh(lambda c: [ellipse(48, 102, 11, 8, c), ellipse(80, 102, 11, 8, c)], ('#ff9bbd', '#de4f7e'), 1.5)
-    elif gd == 'm':
+    person = fit(bust(t, gd, cloth=skin_of(t), collar='none', over_body=top, color='red' if gd == 'w' else None), .74, -20, -18)
+    body = 'M6 92C26 88 60 88 82 92C84 100 84 104 82 110C90 110 98 104 104 96L114 100C104 118 84 126 58 126C32 126 12 116 6 92Z'
+    fin = 'M108 100C102 86 92 74 82 66C96 64 108 72 113 82C112 66 116 54 126 46C128 66 124 86 116 104Z'
+    out = sh(lambda c: [path(fin, c)], fin_c) + [path('M108 96C106 88 100 80 94 74', 'none')]
+    out += [seg((109, 98), (92, 72), 2, tail[1]), seg((112, 96), (120, 62), 2, tail[1])]
+    out += sh(lambda c: [path(body, c)], tail)
+    for x, y in ((22, 100), (36, 100), (50, 100), (64, 100), (28, 110), (42, 112), (56, 113), (70, 112), (84, 108), (94, 102), (48, 121), (64, 121)):
+        out.append(band(x, y + 2, 6, 2.2, 200, 340, tail[1]))
+    out += [path('M8 92C26 88 60 88 80 92V96C60 92 26 92 8 96Z', '#7be0cd'), gloss(24, 104, 8, 3, -10, .35)]
+    if gd == 'm':
         gold = C('gold')
-        fin = [seg((118, 132), (118, 40), 4, gold[1])] + sh(lambda c: [path('M106 44V30L110 36L114 22L118 34L122 22L126 36L130 30V44Z', c)], gold, 1.5) + fin
-    bubbles = [circle(18, 40, 5, '#bfe4ff', .85), circle(12, 24, 3, '#bfe4ff', .85), circle(22, 12, 2.5, '#bfe4ff', .85)]
-    return bust(t, gd, cloth=sk, collar='none', behind=fin, over_body=scales + top, color='red' if gd == 'w' else None) + bubbles
+        extra = [seg((112, 70), (112, 12), 4, gold[1])] + sh(lambda c: [path('M102 18V6L106 11L109 0L112 9L115 0L118 11L122 6V18Z', c)], gold, 1.5)
+    else:
+        extra = [circle(112, 22, 5, '#bfe4ff', .9), circle(120, 38, 3.5, '#bfe4ff', .9), circle(106, 44, 2.5, '#bfe4ff', .9)]
+    return person + [p for p in out if 'fill="none"' not in p] + extra
 
 
 @reg('1f9dd')

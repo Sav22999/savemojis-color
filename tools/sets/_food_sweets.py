@@ -235,10 +235,19 @@ def hot_beverage():
 
 
 def teapot():
-    out = [path('M98 64C112 52 120 40 124 30C126 38 122 58 108 80Z', '#4fb3a8'), band(18, 76, 18, 9, 90, 270, '#2f8f84')]
-    out += P('M22 70C22 46 40 36 64 36C88 36 106 46 106 70C106 100 90 118 64 118C38 118 22 100 22 70Z', TEAL, 4)
-    out += [rect(30, 40, 68, 10, 5, '#1e9482'), path('M44 40C44 26 52 22 64 22C76 22 84 26 84 40Z', '#2fbfa8'),
-            circle(64, 18, 6, '#1e9482'), rect(26, 78, 76, 10, 5, '#ffffff', .8), shine(40, 62, 8, 14, 30, .45)]
+    """🫖 a round glazed teapot: a fat body with a white band of dots, a domed lid with a knob, a long spout curving up
+    on the right and a round handle on the left."""
+    glaze = ('#33b3a2', '#1d8274')
+    out = [band(24, 76, 17, 8, 80, 280, '#1d8274'), band(22, 74, 17, 8, 80, 280, '#2a9e8f')]
+    spout = 'M92 88C100 84 104 74 108 62C111 52 114 44 120 40C123 38 125 40 124 43C120 50 118 60 116 70C113 86 106 98 94 104Z'
+    out += P(spout, glaze, 3)
+    out += P('M18 80C18 56 38 42 62 42C86 42 106 56 106 80C106 104 88 120 62 120C36 120 18 104 18 80Z', glaze, 4)
+    out += [path('M20 74C28 70 96 70 104 74V84C96 80 28 80 20 84Z', '#ffffff', .9)]
+    for x in range(30, 100, 10):
+        out.append(circle(x, 78, 2.2, '#e8504a'))
+    out += P('M36 46C36 32 48 26 62 26C76 26 88 32 88 46C80 50 44 50 36 46Z', ('#3cc2b0', '#1d8274'), 2.5)
+    out += C(62, 21, 6, ('#ffcf4a', '#d9961c'), 1.5)
+    out += [shine(36, 62, 6, 13, 34, .45), shine(52, 33, 6, 2.5, -16, .45), circle(60, 19, 1.8, WHITE, .7)]
     return out
 
 

@@ -43,20 +43,35 @@ def turtle():
 
 
 def lizard():
-    B, S, L = '#7cc84a', '#58a030', '#c8ec8a'
+    B, S, L, D = '#7cc84a', '#58a030', '#c8ec8a', '#4a8a26'
+    pts = _cr([(30, 22), (44, 40), (58, 56), (66, 72), (74, 88), (88, 100), (104, 102), (114, 92), (110, 80), (100, 80)], 8)
+    W = 26
+    w = _lerp([(0, .75), (.06, .8), (.1, .55), (.2, .9), (.32, 1), (.42, .7), (.6, .35), (.85, .18), (1, .1)])
+    def at(u, side):
+        p, t, n = _frame(pts, u)
+        return p[0] + n[0] * side * W / 2 * w(u), p[1] + n[1] * side * W / 2 * w(u)
     out = []
-    for x0, y0, x1, y1, x2, y2 in ((52, 44, 34, 52, 26, 66), (66, 38, 82, 26, 96, 30), (66, 80, 50, 92, 46, 106), (80, 74, 98, 82, 106, 96)):
-        out += [seg(x0, y0, x1, y1, 7, S), seg(x1, y1, x2, y2, 6, S)]
-        for a in (-40, 0, 40):
-            ang = math.degrees(math.atan2(y2 - y1, x2 - x1)) + a
-            out.append(seg(x2, y2, *polar(x2, y2, 5, ang), 3, S))
-    out += solid(lambda c: [ellipse(36, 26, 13, 17, c, rotate=-45), ellipse(64, 60, 15, 30, c, rotate=-45),
-                            band(100, 92, 20, 9, -150, 80, c)], B, S)
-    out += [ellipse(66, 62, 7, 20, L, rotate=-45)]
-    for x, y in ((56, 48), (70, 62), (82, 74)):
-        out.append(circle(x - 6, y + 2, 2.6, '#4a8a26'))
-    out += eye(28, 26, 3.4, 4.4) + eye(40, 16, 3.4, 4.4)
-    out += [gloss(32, 18, 5, 3, -45, .5)]
+    for u, side, ang in ((.16, 1, -50), (.16, -1, 50), (.4, 1, -30), (.4, -1, 30)):
+        p, t, n = _frame(pts, u)
+        a = at(u, side * .7)
+        k1 = (a[0] + n[0] * side * 14 - t[0] * (6 if u < .3 else -2), a[1] + n[1] * side * 14 - t[1] * (6 if u < .3 else -2))
+        k2 = (k1[0] - t[0] * (10 if u < .3 else -10) + n[0] * side * 4, k1[1] - t[1] * (10 if u < .3 else -10) + n[1] * side * 4)
+        out += [seg(a[0], a[1], k1[0], k1[1], 7, S), seg(k1[0], k1[1], k2[0], k2[1], 6, S)]
+        base = math.degrees(math.atan2(k2[1] - k1[1], k2[0] - k1[0]))
+        for d in (-50, -15, 20, 55):
+            out.append(seg(k2[0], k2[1], *polar(k2[0], k2[1], 6, base + d), 3, S))
+    out += sp(strip_d(pts, W, taper=w), B, S)
+    p0, t0, n0 = _frame(pts, 0)
+    out += sp(f'M{num(p0[0] - t0[0] * 12)} {num(p0[1] - t0[1] * 12)}' + ''.join(f'L{num(x)} {num(y)}' for x, y in (at(0, 1), at(.04, 1), at(.04, -1), at(0, -1))) + 'Z', B, S)
+    out += [circle(p0[0] - t0[0] * 9, p0[1] - t0[1] * 9, 6.5, B)]
+    stripe = [at(i / 30, 0) for i in range(4, 22)]
+    out += [path(strip_d(stripe, 6, taper=_lerp([(0, .3), (.4, 1), (1, .2)])), L)]
+    for u, s in ((.2, .5), (.28, -.5), (.36, .5), (.44, -.4), (.52, .3), (.6, -.2)):
+        out.append(circle(*at(u, s), 2.6, D))
+    for s in (1, -1):
+        e = at(.03, .7 * s)
+        out += eye(e[0], e[1], 3.4, 4.2)
+    out += [gloss(*at(.25, .5), 6, 2.5, 50, .5)]
     return out
 
 
@@ -74,21 +89,51 @@ def snake():
 
 
 def dragon():
-    B, S, L, Y = '#4cb45a', '#2f8a40', '#a6e08a', '#f2c94a'
-    out = [rect(56, 84, 11, 28, 5.5, S), rect(90, 84, 11, 28, 5.5, S)]
-    wing = 'M66 58C64 34 74 14 96 6C94 18 100 22 108 22C100 30 104 38 112 40C100 46 92 54 86 62Z'
-    out += sp(wing, '#7fd08a', '#4fa65e')
-    for i in range(7):
-        x = 46 + i * 10
-        out.append(path(f'M{x - 5} 64L{x} {54 - (3 if i < 3 else 0)}L{x + 5} 64Z', Y))
-    out += solid(lambda c: [ellipse(74, 76, 32, 18, c), path('M48 74C40 60 34 46 30 36L46 30C50 44 56 56 62 64Z', c),
-                            path('M102 78C116 82 122 96 112 108C106 112 98 110 100 104C110 100 110 92 98 90Z', c),
-                            rect(44, 84, 12, 28, 6, c), rect(80, 84, 12, 28, 6, c), ellipse(30, 30, 20, 14, c, rotate=-10)], B, S)
-    out += [path('M100 104L112 106L106 116Z', Y)]
-    out += [ellipse(76, 84, 22, 8, L), ellipse(18, 36, 12, 7, L, rotate=-10)]
-    out += sp('M38 20C40 12 46 6 54 4C50 10 48 16 46 22Z', '#fff0c4', '#e0c47e')
-    out += eye(32, 24, 4, 5.5) + [ellipse(12, 30, 2.4, 2, '#2a5e2a'), band(18, 36, 8, 2.6, 60, 130, '#2a5e2a')]
-    out += [gloss(68, 66, 10, 3.5, -10, .4), gloss(28, 20, 5, 3, -20, .5)]
+    B, S, L, Y, R = '#4cb45a', '#2f8a40', '#f6e27a', '#ff9a3a', '#e0603a'
+    pts = _cr([(92, 34), (74, 42), (54, 36), (34, 44), (26, 62), (38, 78), (62, 78), (86, 84), (98, 100), (88, 116), (64, 118), (44, 112)], 8)
+    W = 18
+    w = _lerp([(0, 1.1), (.1, 1), (.7, .95), (.9, .6), (1, .35)])
+    def at(u, side):
+        p, t, n = _frame(pts, u)
+        return p[0] + n[0] * side * W / 2 * w(u), p[1] + n[1] * side * W / 2 * w(u)
+    out = []
+    for i in range(3, 30):                                                       # the spines along the back
+        u = i / 32
+        a, b = at(u - .012, 1), at(u + .012, 1)
+        p, t, n = _frame(pts, u)
+        tip = (p[0] + n[0] * (W / 2 * w(u) + 7), p[1] + n[1] * (W / 2 * w(u) + 7))
+        out.append(path(f'M{num(a[0])} {num(a[1])}L{num(tip[0])} {num(tip[1])}L{num(b[0])} {num(b[1])}Z', Y))
+    for u in (.22, .62):                                                         # little legs with claws
+        a = at(u, -.6)
+        p, t, n = _frame(pts, u)
+        k = (a[0] - n[0] * 14 + t[0] * 4, a[1] - n[1] * 14 + t[1] * 4)
+        out += [seg(a[0], a[1], k[0], k[1], 6, S)]
+        for d in (-40, 0, 40):
+            out.append(seg(k[0], k[1], *polar(k[0], k[1], 5, math.degrees(math.atan2(-n[1], -n[0])) + d), 2.4, '#fff0c4'))
+    T, t1, n1 = _frame(pts, 1)
+    out += [path(rounded_polygon([at(1, 1), (T[0] + t1[0] * 14 + n1[0] * 8, T[1] + t1[1] * 14 + n1[1] * 8), (T[0] + t1[0] * 10, T[1] + t1[1] * 10),
+                                  (T[0] + t1[0] * 14 - n1[0] * 8, T[1] + t1[1] * 14 - n1[1] * 8), at(1, -1)], 3), R)]
+    out += sp(strip_d(pts, W, taper=w), B, S)
+    belly = [at(i / 60, -.5) for i in range(4, 58)]
+    out += [path(strip_d(belly, 6, taper=_lerp([(0, .5), (.5, 1), (1, .4)])), L)]
+    for i in range(6, 56, 4):
+        a, b = at(i / 60, -.2), at(i / 60, -.95)
+        out.append(seg(a[0], a[1], b[0], b[1], 1.2, '#d8b84a'))
+    # the head, looking right
+    hx, hy = 100, 30
+    out += [path(strip_d(bezier_pts((hx + 2, hy + 6), (hx - 6, hy + 20), (hx - 20, hy + 30), (hx - 30, hy + 44), 20), 3, taper=lambda u: 1 - .7 * u), Y),
+            path(strip_d(bezier_pts((hx + 18, hy + 4), (hx + 26, hy + 18), (hx + 18, hy + 28), (hx + 26, hy + 40), 20), 2.6, taper=lambda u: 1 - .7 * u), Y)]
+    out += sp(f'M{hx - 8} {hy - 6}L{hx - 22} {hy - 26}L{hx - 4} {hy - 12}Z', '#fff0c4', '#e0c47e')
+    out += sp(f'M{hx} {hy - 8}L{hx - 4} {hy - 30}L{hx + 6} {hy - 10}Z', '#fff0c4', '#e0c47e')
+    head = (f'M{hx - 14} {hy}C{hx - 14} {hy - 12} {hx - 4} {hy - 14} {hx + 6} {hy - 12}L{hx + 22} {hy - 6}C{hx + 28} {hy - 4} {hx + 28} {hy + 6} {hx + 22} {hy + 8}'
+            f'L{hx + 8} {hy + 12}C{hx - 4} {hy + 16} {hx - 14} {hy + 12} {hx - 14} {hy}Z')
+    out += sp(head, B, S)
+    out += [path(f'M{hx + 4} {hy + 6}L{hx + 24} {hy + 4}C{hx + 22} {hy + 8} {hx + 14} {hy + 12} {hx + 4} {hy + 10}Z', R),
+            path(f'M{hx + 8} {hy + 6}L{hx + 10} {hy + 9}L{hx + 12} {hy + 6}Z', WHITE), path(f'M{hx + 15} {hy + 5.5}L{hx + 17} {hy + 8}L{hx + 19} {hy + 5}Z', WHITE)]
+    out += [path(f'M{hx - 16} {hy - 2}L{hx - 26} {hy - 8}L{hx - 22} {hy + 2}L{hx - 28} {hy + 8}L{hx - 16} {hy + 8}Z', R)]
+    out += eye(hx + 2, hy - 4, 3, 3.8) + [ellipse(hx + 21, hy - 3, 1.6, 1.2, '#2a5e2a'),
+                                          rect(hx - 4, hy - 11, 12, 3, 1.5, S, rotate=(15, hx + 2, hy - 9))]
+    out += [gloss(*at(.3, .4), 6, 2.4, -20, .45), gloss(hx - 4, hy - 8, 4, 2, -20, .5)]
     return out
 
 
@@ -158,14 +203,41 @@ def whale():
 
 
 def dolphin():
-    B, S, L = '#6aa8d8', '#4a86b8', '#e4f2fb'
-    body = 'M10 70C14 48 40 30 68 32C88 34 104 46 110 64L124 60C122 70 118 76 112 80L122 92C114 94 106 90 102 84C94 92 80 96 66 92C50 88 40 80 26 78C20 78 14 76 10 70Z'
-    out = [path('M64 34L76 12L84 38Z', S)]
+    B, S, L = '#7ab4e0', '#4f8cc0', '#eaf5fc'
+    pts = [(x, y) for x, y in bezier_pts((22, 104), (24, 58), (64, 18), (114, 32), 48)]
+    W = 40
+    w = _lerp([(0, .16), (.22, .5), (.55, 1), (.78, .84), (.87, .5), (.92, .3), (1, .22)])
+    def at(u, side):
+        p, t, n = _frame(pts, u)
+        return p[0] + n[0] * side * W / 2 * w(u), p[1] + n[1] * side * W / 2 * w(u)
+    # dorsal fin on the back (the outer side of the arc) and the flukes at the tail
+    p, t, n = _frame(pts, .5)
+    base0, base1 = at(.44, 1), at(.58, 1)
+    tip = (p[0] + n[0] * 36 - t[0] * 14, p[1] + n[1] * 36 - t[1] * 14)
+    fin = f'M{num(base0[0])} {num(base0[1])}Q{num(tip[0] + t[0] * 8)} {num(tip[1] + t[1] * 8)} {num(tip[0])} {num(tip[1])}Q{num(base1[0] - n[0] * 2)} {num(base1[1] - n[1] * 2)} {num(base1[0])} {num(base1[1])}Z'
+    out = sp(fin, S, '#3a6f9e')
+    T, t0, n0 = _frame(pts, 0)
+    fl = [(T[0] + t0[0] * 6, T[1] + t0[1] * 6), (T[0] + n0[0] * 18 - t0[0] * 10, T[1] + n0[1] * 18 - t0[1] * 10),
+          (T[0] - t0[0] * 3, T[1] - t0[1] * 3), (T[0] - n0[0] * 18 - t0[0] * 10, T[1] - n0[1] * 18 - t0[1] * 10)]
+    out += sp(rounded_polygon(fl, 4), S, '#3a6f9e')
+    body = strip_d(pts, W, taper=w)
     out += sp(body, B, S)
-    out += [path('M12 72C22 74 34 76 48 82C60 88 76 90 90 86C78 80 60 76 44 72C30 70 18 70 12 72Z', L)]
-    out += [path('M56 74C62 78 64 86 60 94C54 88 52 80 56 74Z', S)]
-    out += eye(34, 56, 4, 5.5) + [band(22, 64, 9, 2.6, 30, 110, '#2f5f8a')]
-    out += [gloss(52, 42, 10, 4, -20, .5)]
+    tipc = pts[-1]
+    out += [circle(tipc[0], tipc[1], W * .13, B)]
+    # the pale belly on the inner side
+    belly = [at(u, -.55) for u in [i / 40 for i in range(4, 39)]]
+    out += [path(strip_d(belly, 9, taper=_lerp([(0, .2), (.4, 1), (.9, .7), (1, .3)])), L)]
+    # pectoral fin
+    a, b = at(.6, -.9), at(.66, -.9)
+    pf = (a[0] - 4, a[1] + 16)
+    out += [path(f'M{num(a[0])} {num(a[1])}Q{num(pf[0] - 6)} {num(pf[1] - 4)} {num(pf[0])} {num(pf[1])}Q{num(b[0] + 2)} {num(b[1] + 8)} {num(b[0])} {num(b[1])}Z', S)]
+    # eye, smile, blowhole, shine
+    e = at(.82, .05)
+    m0, m1 = at(.87, -.35), at(.97, -.2)
+    out += eye(e[0], e[1], 3.4, 4.4) + [seg(m0[0], m0[1], m1[0], m1[1], 2.2, '#2f5f8a'), circle(*at(.74, .85), 1.8, '#3a6f9e')]
+    out += [gloss(*at(.62, .55), 10, 3.5, -40, .5)]
+    for x, y, r in ((40, 118, 3), (52, 122, 2.4), (8, 120, 2)):
+        out.append(drop(x, y, r * 2, '#7cc8f2'))
     return out
 
 
@@ -352,14 +424,46 @@ def lobster():
 
 def shrimp():
     O, OS, L = '#ff8a5a', '#e0663a', '#ffc6a8'
-    out = [seg(30, 34, 10, 12, 2.4, OS), seg(34, 30, 24, 6, 2.4, OS)]
-    segs = [(36, 40, 16), (54, 34, 15), (72, 36, 14), (86, 48, 13), (92, 64, 12), (88, 80, 11), (76, 90, 10)]
-    for x, y, r in segs[1:]:
-        out += [seg(x, y + r * .6, x - 6, y + r + 8, 3, OS)]
-    out += solid(lambda c: [circle(x, y, r, c) for x, y, r in segs] + [path('M76 90L58 96L62 106L74 102L76 112L84 100Z', c)], O, OS)
-    for x, y, r in segs[1:]:
-        out.append(band(x, y, r * .7, 2.2, 200, 320, L))
-    out += eye(30, 38, 4, 5.5) + [gloss(48, 26, 8, 4, -20, .5)]
+    cx, cy, R = 66, 62, 34
+    pts = [polar(cx, cy, R, a) for a in range(196, 470, 6)]
+    W = 34
+    w = _lerp([(0, .9), (.22, 1), (.5, .72), (.8, .46), (1, .32)])
+    def at(u, side):
+        p, t, n = _frame(pts, u)
+        return p[0] + n[0] * side * W / 2 * w(u), p[1] + n[1] * side * W / 2 * w(u)
+    out = []
+    # antennae sweeping back over the body, and the legs on the inner side
+    h0 = at(0, 0)
+    for k, (c1, c2, e) in enumerate((((10, 10), (40, -6), (96, 6)), ((14, 18), (50, 2), (110, 22)))):
+        out.append(path(strip_d(bezier_pts(h0, c1, c2, e, 30), 2.4, taper=lambda u: 1 - .6 * u), OS))
+    for u in (.08, .16, .24, .34, .44, .54, .64):
+        a = at(u, -.8)
+        p, t, n = _frame(pts, u)
+        end = (a[0] - n[0] * 12 - t[0] * 4, a[1] - n[1] * 12 - t[1] * 4)
+        out.append(seg(a[0], a[1], end[0], end[1], 3, OS))
+    # the tail fan
+    T, t1, n1 = _frame(pts, 1)
+    for ang in (-34, 0, 34):
+        a = math.radians(ang)
+        dx, dy = t1[0] * math.cos(a) - t1[1] * math.sin(a), t1[0] * math.sin(a) + t1[1] * math.cos(a)
+        out += sp(rounded_polygon([(T[0] - n1[0] * 4, T[1] - n1[1] * 4), (T[0] + dx * 22 - dy * 6, T[1] + dy * 22 + dx * 6),
+                                   (T[0] + dx * 24 + dy * 6, T[1] + dy * 24 - dx * 6), (T[0] + n1[0] * 4, T[1] + n1[1] * 4)], 4), O, OS)
+    out += sp(strip_d(pts, W, taper=w), O, OS)
+    # rostrum spike and the carapace
+    p0, t0, n0 = _frame(pts, 0)
+    out += [path(rounded_polygon([at(0, .6), (p0[0] - t0[0] * 16 + n0[0] * 6, p0[1] - t0[1] * 16 + n0[1] * 6), at(0, -.1)], 1.5), O)]
+    out += [circle(*at(0, 0), W * w(0) / 2, O)]
+    car = [at(u / 20, .95) for u in range(0, 7)] + [at(u / 20, -.95) for u in range(6, -1, -1)]
+    out += [path(smooth_d(car), '#ff9d72')]
+    # the shell bands
+    for u in (.34, .45, .56, .67, .78, .89):
+        a, b = at(u, 1), at(u, -1)
+        out.append(seg(a[0], a[1], b[0], b[1], 2.2, OS))
+        a2, b2 = at(u - .04, .9), at(u - .04, .1)
+        out.append(seg(a2[0], a2[1], b2[0], b2[1], 2.6, L, .8))
+    e = at(.03, .45)
+    out += [circle(e[0] + 1, e[1] + 1, 5.5, OS), circle(e[0], e[1], 5, '#2f2a26'), circle(e[0] + 1.6, e[1] - 1.8, 1.7, WHITE)]
+    out += [gloss(*at(.3, .5), 8, 3, 30, .5)]
     return out
 
 
@@ -398,3 +502,35 @@ def sea():
         '1f41a': spiral_shell(), '1fab8': coral(), '1fabc': jellyfish(), '1f980': crab(), '1f99e': lobster(),
         '1f990': shrimp(), '1f991': squid(), '1f9aa': oyster(),
     }
+def _cr(pts, n=10):
+    """Catmull-Rom points through pts."""
+    out = []
+    for i in range(len(pts) - 1):
+        p0, p1, p2, p3 = pts[max(i - 1, 0)], pts[i], pts[i + 1], pts[min(i + 2, len(pts) - 1)]
+        for k in range(n):
+            u = k / n
+            out.append(tuple(.5 * (2 * p1[j] + (-p0[j] + p2[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u * u
+                                   + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * u ** 3) for j in (0, 1)))
+    return out + [pts[-1]]
+
+
+def _lerp(table):
+    """A function of u (0..1) through the (u, value) pairs."""
+    def f(u):
+        for (u0, v0), (u1, v1) in zip(table, table[1:]):
+            if u <= u1:
+                return v0 + (v1 - v0) * (u - u0) / ((u1 - u0) or 1)
+        return table[-1][1]
+    return f
+
+
+def _frame(pts, u):
+    """Point, unit tangent and unit normal (left of travel) at u along the polyline."""
+    i = min(int(u * (len(pts) - 1)), len(pts) - 2)
+    (x0, y0), (x1, y1) = pts[i], pts[i + 1]
+    k = u * (len(pts) - 1) - i
+    L = math.hypot(x1 - x0, y1 - y0) or 1
+    tx, ty = (x1 - x0) / L, (y1 - y0) / L
+    return (x0 + (x1 - x0) * k, y0 + (y1 - y0) * k), (tx, ty), (ty, -tx)
+
+

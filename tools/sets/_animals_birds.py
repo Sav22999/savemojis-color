@@ -149,17 +149,24 @@ def dove():
 
 
 def eagle():
-    B, BS, W = '#7a4a28', '#5a3218', '#fbfbfb'
-    wing = 'M60 60C48 40 26 24 4 22C10 30 12 36 10 42C16 42 20 46 20 50C26 50 30 54 30 58C38 58 46 62 50 70Z'
+    B, BS, BL, W = '#7a4a28', '#5a3218', '#9a6438', '#fbfbfb'
+    wing = ('M58 66C52 48 38 32 14 20C8 17 2 21 6 26L13 30C6 31 4 37 10 39L17 41C11 44 12 50 18 50L25 50C21 54 24 58 30 57'
+            'L36 57C34 62 38 66 44 64Z')
     out = sp(wing, B, BS) + [g(sp(wing, B, BS), 'matrix(-1 0 0 1 128 0)')]
-    out += [path('M50 100L64 120L78 100Z', W)]
-    out += solid(lambda c: [ellipse(64, 76, 18, 28, c)], B, BS)
+    cover = 'M58 64C52 50 40 36 20 26C30 28 44 36 52 44C56 50 58 56 60 62Z'
+    out += [path(cover, BL), g([path(cover, BL)], 'matrix(-1 0 0 1 128 0)')]
+    out += [path('M50 98L46 120C52 124 58 118 64 124C70 118 76 124 82 120L78 98Z', '#d8dde6', transform='translate(2 2)'),
+            path('M50 98L46 120C52 124 58 118 64 124C70 118 76 124 82 120L78 98Z', W)]
+    out += solid(lambda c: [ellipse(64, 78, 18, 26, c)], B, BS)
+    for x, y in ((58, 72), (70, 72), (64, 82), (58, 92), (70, 92)):
+        out.append(band(x, y, 5, 1.8, 30, 150, BS))
+    for x in (56, 72):
+        out += [seg(x, 98, x, 106, 5, '#ffc83a')] + [seg(x, 106, x + d, 111, 2.6, '#ffc83a') for d in (-4, 0, 4)]
     out += solid(lambda c: [circle(64, 44, 18, c)], W, '#d8dde6')
-    out += eye(56, 42, 3.6, 4.8) + eye(72, 42, 3.6, 4.8)
-    out += [rect(48, 36, 14, 4, 2, '#5a3218', rotate=(15, 55, 38)), rect(66, 36, 14, 4, 2, '#5a3218', rotate=(-15, 73, 38))]
-    out += sp('M56 50C58 46 70 46 72 50C72 58 68 64 62 66C64 60 60 56 56 54Z', '#ffc83a', '#e0962e')
-    out += [ellipse(56, 104, 5, 4, '#ffc83a'), ellipse(72, 104, 5, 4, '#ffc83a')]
-    out += [gloss(56, 34, 6, 3, -30, .45), gloss(22, 28, 8, 3, -20, .3)]
+    out += eye(56, 42, 3.4, 4.4) + eye(72, 42, 3.4, 4.4)
+    out += [rect(48, 35, 14, 4, 2, '#5a3218', rotate=(18, 55, 37)), rect(66, 35, 14, 4, 2, '#5a3218', rotate=(-18, 73, 37))]
+    out += sp('M56 50C58 46 70 46 72 50C73 57 70 62 64 66C64 61 61 57 56 54Z', '#ffc83a', '#e0962e')
+    out += [gloss(56, 34, 6, 3, -30, .45), gloss(24, 28, 8, 3, -25, .3)]
     return out
 
 
@@ -177,13 +184,18 @@ def duck():
 
 
 def swan():
-    W, WS = '#fbfbfb', '#d6dce6'
-    out = solid(lambda c: [path('M30 84C30 70 46 66 62 70C76 72 86 60 92 46C104 50 118 70 116 86C112 104 90 110 66 110C44 110 30 100 30 84Z', c),
-                           path('M40 80C30 60 20 40 30 26C38 14 54 14 58 26C62 38 48 40 46 32C44 26 38 30 40 38C44 50 54 64 56 76Z', c)], W, WS)
-    out += [path('M60 82C76 74 96 76 108 90C92 100 72 98 60 90Z', '#e6ebf2')]
-    out += sp('M30 28C22 30 14 36 12 42C20 42 28 38 34 34Z', '#ff8a2b', '#e06a12') + [ellipse(30, 28, 4.5, 4, '#2f3340')]
-    out += eye(42, 24, 3.2, 4.2)
-    out += [gloss(45, 21, 4, 2.4, -30, .5), gloss(70, 80, 8, 3, -10, .4)]
+    W, WS = '#fbfbfb', '#d3dae6'
+    body = 'M22 86C22 74 34 70 46 72L70 76C86 74 100 64 110 50C116 64 120 80 114 92C106 106 86 112 62 112C40 112 22 102 22 86Z'
+    neck = [(46, 84), (44, 68), (36, 54), (32, 40), (34, 28), (42, 20)]
+    out = solid(lambda c: [path(body, c), path(strip_d(_curve(neck), 13, taper=lambda u: 1 - .3 * u), c), circle(38, 22, 10, c)], W, WS)
+    out += [path('M48 88C62 72 88 66 110 66C104 80 94 90 80 94C68 98 56 96 48 88Z', '#e9eef5')]
+    for k in range(4):
+        x = 66 + k * 11
+        out.append(band(x, 84 - k * 3, 9, 2, 20, 110, WS))
+    out += [ellipse(64, 114, 50, 4, '#9fd6f5', .7)]
+    out += sp('M30 22C24 22 16 26 10 32C18 33 26 30 32 28Z', '#ff8a2b', '#e06a12') + [path('M28 18C32 18 34 22 32 27C30 25 28 23 26 22Z', '#2f3340')]
+    out += eye(39, 20, 2.8, 3.6)
+    out += [gloss(40, 13, 4, 2.2, -20, .55), gloss(38, 50, 2.5, 7, 15, .45), gloss(64, 100, 10, 3, -5, .4)]
     return out
 
 
@@ -237,21 +249,27 @@ def flamingo():
 
 def peacock():
     G, GS, B, BS = '#2f9a6a', '#1f7a50', '#3b6fd6', '#2a50a8'
-    out = solid(lambda c: [path('M64 104C30 104 6 76 8 46C10 22 30 6 64 6C98 6 118 22 120 46C122 76 98 104 64 104Z', c)], G, GS)
-    for r, n, s in ((48, 9, 7), (30, 6, 6)):
+    cx, cy = 64, 92
+    out = solid(lambda c: [path('M64 106C30 106 4 80 6 48C8 22 30 4 64 4C98 4 120 22 122 48C124 80 98 106 64 106Z', c)], G, GS)
+    for i in range(13):                                                             # the feather shafts
+        a = 180 + 8 + i * (164 / 12)
+        x, y = polar(cx, cy, 84, a)
+        out.append(seg(cx, cy, x, y, 1.6, '#5fc48e', .7))
+    for r, n, s in ((74, 11, 7.5), (54, 9, 6.5), (35, 6, 5.5)):
         for i in range(n):
-            a = 180 + (i + .5) * 180 / n - 0
-            x, y = polar(64, 66, r, a + 0)
-            if y > 92:
+            a = 180 + 12 + i * (156 / (n - 1))
+            x, y = polar(cx, cy, r, a)
+            if y > 96 or x < 8 or x > 120:
                 continue
-            out += [ellipse(x, y, s + 2, s + 4, '#ffd23f', rotate=a + 90), ellipse(x, y, s - 1, s + 1, B, rotate=a + 90),
-                    circle(x, y + 1, s * .45, '#1c2f6a')]
-    out += [seg(64, 94, 56, 120, 3.5, LEG), seg(64, 94, 72, 120, 3.5, LEG)]
-    out += solid(lambda c: [ellipse(64, 86, 13, 20, c), circle(64, 58, 11, c)], B, BS)
-    for x in (58, 64, 70):
-        out += [seg(64, 48, x, 38, 2, B), circle(x, 37, 2.8, B)]
-    out += eye(60, 56, 2.8, 3.6) + [path('M64 60L56 62L64 65Z', '#f2c46a'), ellipse(62, 54, 3, 2, WHITE, .7)]
-    out += [gloss(30, 30, 10, 5, -35, .4)]
+            out += [ellipse(x, y, s + 2.5, s + 4, '#ffd23f', rotate=a + 90), ellipse(x, y, s, s + 1.5, '#2fc0a0', rotate=a + 90),
+                    ellipse(x, y + .5, s * .6, s * .8, B, rotate=a + 90), circle(x, y + 1, s * .32, '#1c2f6a')]
+    out += [seg(60, 100, 54, 122, 3.5, LEG), seg(68, 100, 74, 122, 3.5, LEG)]
+    out += solid(lambda c: [ellipse(64, 88, 13, 20, c), path('M58 86C56 72 54 62 58 54L70 54C72 62 72 74 70 86Z', c), circle(64, 50, 10, c)], B, BS)
+    out += [path('M60 84C58 74 58 64 60 58H64C62 66 62 76 64 86Z', '#5f8ff0', .8)]
+    for x in (57, 64, 71):
+        out += [seg(64, 41, x, 30, 1.8, B), circle(x, 29, 2.8, B), circle(x - .6, 28.4, 1, '#9fd0ff')]
+    out += eye(61, 48, 2.6, 3.4) + [path('M56 51L48 54L57 56Z', '#f2c46a'), ellipse(65, 50, 4.5, 1.8, WHITE, .85, -10)]
+    out += [gloss(30, 28, 10, 5, -35, .4)]
     return out
 
 
@@ -320,3 +338,14 @@ def birds():
         '1f99c': parrot(), '1fabd': wing(), '1f426-200d-2b1b': songbird('#36333e', '#1f1d24', '#5a5664', '#24222a'),
         '1fabf': goose(), '1f426-200d-1f525': phoenix(),
     }
+def _curve(pts, n=8):
+    out = []
+    for i in range(len(pts) - 1):
+        p0, p1, p2, p3 = pts[max(i - 1, 0)], pts[i], pts[i + 1], pts[min(i + 2, len(pts) - 1)]
+        for k in range(n):
+            u = k / n
+            out.append(tuple(.5 * (2 * p1[j] + (-p0[j] + p2[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u * u
+                                   + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * u ** 3) for j in (0, 1)))
+    return out + [pts[-1]]
+
+

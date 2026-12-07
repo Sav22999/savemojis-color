@@ -338,41 +338,95 @@ def flat_shoe():
 
 
 def high_heel():
-    body = 'M6 104Q4 90 20 86Q40 82 58 92Q70 98 82 86L102 58Q108 50 114 52Q122 56 120 66L112 100Q110 106 104 106H12Q6 106 6 104Z'
-    out = sp('M98 100L112 100L108 124H102Z', RED) + sp(body, RED)
-    out += [path('M58 92Q70 98 82 86L102 58Q106 54 110 56Q102 80 96 90Q84 104 66 100Q60 98 58 92Z', '#8f1d32'),
-            rect(6, 102, 104, 5, 2.5, '#8f1d32'), shine(22, 92, 8, 3, -15, .55)]
+    c = ('#f2445f', '#c72a43')
+    heel = [(98, 90), (116, 66), (122, 70), (114, 122), (108, 122)]
+    out = spoly(heel, 3, ('#d23450', '#8f1d32'))
+    body = ('M10 112C4 108 6 98 16 94C28 88 42 84 52 84C60 84 66 86 72 82C82 76 92 62 100 50C104 44 112 42 118 46'
+            'C124 50 124 58 120 64L116 70C110 80 104 92 92 104C84 112 72 116 58 116H18C14 116 12 114 10 112Z')
+    out += sp(body, c)
+    # the opening: dark lining and the pale insole near the heel
+    out += [path('M48 88C58 86 68 86 74 82C84 76 92 64 100 52C104 46 112 45 117 49C110 56 104 66 96 78C86 92 72 97 60 95C54 94 49 92 48 88Z', '#8f1d32'),
+            path('M84 88C92 78 100 64 106 56C110 52 114 51 117 52C112 58 106 68 98 80C94 86 90 90 84 92Z', '#ffd1dc')]
+    # sole line and shine
+    out += [path('M10 112C12 114 14 116 18 116H58C72 116 84 112 92 104C86 108 76 111 62 111H20C15 111 12 110 10 108Z', '#8f1d32'),
+            shine(22, 98, 9, 3.5, -18, .55), shine(104, 52, 3, 1.5, -50, .5)]
     return out
 
 
 def sandal():
-    c = ('#e8813a', '#c0602a')
-    out = sp('M98 98L110 96L106 124H100Z', c) + sp('M6 108Q4 100 16 100Q48 100 76 90L102 64Q112 56 118 64Q122 70 118 80L110 100Q100 108 70 110H12Q6 110 6 108Z', c)
-    out += sband(30, 106, 16, 8, 200, 340, ('#ffc83a', '#d98a1c')) + sband(66, 104, 18, 7, 210, 330, ('#ffc83a', '#d98a1c'))
-    out += sband(102, 70, 14, 7, 160, 360, ('#ffc83a', '#d98a1c')) + [circle(30, 88, 5, '#f2445f')]
+    strap, bed, sole = ('#e8813a', '#c0602a'), '#ffe0b0', ('#a8642e', '#7f4519')
+    out = spoly([(96, 84), (112, 72), (114, 76), (108, 122), (101, 122)], 3, sole)
+    top = ('M8 102C8 96 16 94 26 94C44 94 60 90 72 82C84 72 94 60 102 54C108 50 118 52 118 60C118 66 114 70 110 74'
+           'C98 88 82 100 64 104C48 108 30 110 18 110C12 110 8 108 8 102Z')
+    out += [path(top, sole[1], transform='translate(2 6)'), path(top, sole[0], transform='translate(0 4)'), path(top, bed),
+            path('M20 104C36 104 52 100 66 94C80 86 92 74 102 62C106 58 110 58 112 60C104 70 92 84 78 94C64 102 42 106 22 106Z', '#f2c48a', .7)]
+    # toe straps, crossing over the front of the foot
+    out += sband(30, 100, 16, 7, 190, 350, strap) + sband(52, 96, 15, 7, 200, 345, strap)
+    # ankle strap with its buckle, held up by the heel strap
+    out += sline([(110, 60), (108, 36)], 7, strap)
+    def ering(cx, cy, rxo, ryo, rxi, ryi, fill, rotate=0):
+        d = (f'M{num(cx - rxo)} {num(cy)}A{num(rxo)} {num(ryo)} 0 1 1 {num(cx + rxo)} {num(cy)}A{num(rxo)} {num(ryo)} 0 1 1 {num(cx - rxo)} {num(cy)}Z'
+             f'M{num(cx - rxi)} {num(cy)}A{num(rxi)} {num(ryi)} 0 1 0 {num(cx + rxi)} {num(cy)}A{num(rxi)} {num(ryi)} 0 1 0 {num(cx - rxi)} {num(cy)}Z')
+        return path(d, fill, transform=f'rotate({num(rotate)} {num(cx)} {num(cy)})')
+    out += [ering(104, 36, 16, 8, 10, 3.5, strap[1], rotate=-10), ering(102, 34, 16, 8, 10, 3.5, strap[0], rotate=-10),
+            rect(84, 32, 8, 9, 2, '#ffd84d'), rect(86, 34, 4, 5, 1, strap[1]), circle(30, 85, 4, '#ffd84d'), circle(29, 84, 1.5, WHITE, .7)]
     return out
 
 
 def ballet_slipper(c):
-    out = sp('M64 8C84 8 92 30 90 62C88 96 80 120 64 120C48 120 40 96 38 62C36 30 44 8 64 8Z', c)
-    out += [ellipse(64, 76, 16, 30, '#e0608a'), ellipse(64, 70, 13, 24, '#c84a74'), ellipse(52, 26, 4, 8, WHITE, .5, 10)]
+    """A pointe shoe seen from above, toe up."""
+    out = sp('M64 6C75 6 81 15 83 32C87 62 86 92 80 108C75 121 53 121 48 108C42 92 41 62 45 32C47 15 53 6 64 6Z', c)
+    out += [ellipse(64, 11, 9, 5, '#ffd3e1'),                                   # the flat tip of the box
+            ellipse(64, 80, 17, 31, '#ffd3e1'),                                 # satin binding
+            ellipse(64, 81, 14, 28, '#d9668f'),                                 # opening
+            ellipse(64, 90, 11, 18, '#f0a3bd'),                                 # inner sole
+            shine(54, 34, 4, 14, 8, .55)]
     return out
 
 
 def ballet_shoes():
+    from kit import strip_d, bezier_pts
     c = ('#ffb3cb', '#e88aa8')
-    out = [g(ballet_slipper(c), 'translate(84 64) rotate(18) scale(.8) translate(-64 -64)'),
-           g(ballet_slipper(c), 'translate(46 62) rotate(-14) scale(.8) translate(-64 -64)')]
-    out += [path('M60 86C70 100 90 104 100 120L94 122C84 110 68 104 58 92Z', '#ff8fb3'),
-            path('M66 86C56 104 36 110 28 124L22 120C32 106 50 98 60 84Z', '#ff8fb3')]
+    rib, rib_d = '#ff8fb3', '#e0628d'
+    shoes = (((44, 52), -16), ((86, 56), 14))
+
+    def at(shoe, x, y):
+        (cx, cy), a = shoe
+        a = math.radians(a)
+        x, y = (x - 64) * .76, (y - 64) * .76
+        return cx + x * math.cos(a) - y * math.sin(a), cy + x * math.sin(a) + y * math.cos(a)
+    out = []
+    for (cx, cy), a in shoes:
+        out.append(g(ballet_slipper(c), f'translate({cx} {cy}) rotate({a}) scale(.76) translate(-64 -64)'))
+
+    def ribbon(p0, c1, c2, p1):
+        pts = bezier_pts(p0, c1, c2, p1, 30)
+        d = strip_d(pts, 5, 2.5, -2.5, taper=lambda u: 1 - .2 * u)
+        return [path(d, rib_d, transform='translate(1.5 2)'), path(d, rib)]
+    L, R = shoes
+    out += ribbon(at(L, 80, 78), (70, 100), (100, 98), (102, 122))
+    out += ribbon(at(R, 48, 78), (62, 102), (30, 98), (28, 122))
+    out += ribbon(at(L, 48, 76), (4, 62), (34, 100), (6, 116))
+    out += ribbon(at(R, 80, 76), (126, 66), (96, 102), (122, 116))
     return out
 
 
 def womans_boot():
-    d = 'M66 6H106V100L104 122H94L92 106H20Q8 106 8 96Q8 86 24 82L58 74Q66 72 66 62Z'
-    c = ('#8a4fd0', '#6436a8')
-    out = sp(d, c) + [rect(64, 4, 44, 12, 6, '#b48ef0'), rect(6, 100, 90, 7, 3.5, '#4a2a80'),
-                      seg(86, 20, 86, 96, 3, '#ffd84d'), shine(76, 40, 4, 16, 0, .4)]
+    """A tall heeled leather boot, side view, toe to the left."""
+    leather = ('#b5682f', '#7e4220')
+    dark = ('#5a2e14', '#3a1c0c')
+    upper = ('M60 12L100 12C103 44 99 74 102 102L86 102Q74 96 66 104L18 104C6 104 6 90 18 86'
+             'C34 80 52 76 57 66C60 50 57 30 60 12Z')
+    out = [path('M84 100L104 100L101 122L91 122Z', dark[1], transform='translate(3 3)'),
+           path('M84 100L104 100L101 122L91 122Z', dark[0]),                      # heel
+           path('M10 96Q8 110 20 110L66 110Q74 104 70 100L14 100Z', dark[1], transform='translate(3 3)'),
+           path('M10 96Q8 110 20 110L66 110Q74 104 70 100L14 100Z', dark[0])]     # sole
+    out += sp(upper, leather)
+    out += [path('M18 88C30 84 44 81 52 76C50 84 40 92 18 96C12 96 12 90 18 88Z', '#c97a3e'),   # toe cap
+            path('M57 66C60 50 57 30 60 12L68 12C66 32 68 52 64 70Z', '#c97a3e')]              # front of the shaft
+    out += sr(56, 6, 50, 14, 7, ('#d6914e', '#9c5626'))                                        # folded cuff
+    out += [seg(94, 24, 96, 92, 3, '#7e4220'), rect(91, 26, 8, 12, 3, '#e8c060'),             # zip
+            shine(78, 46, 5, 18, 0, .35), shine(30, 90, 8, 3, -14, .45), shine(72, 11, 10, 2.5, 0, .45)]
     return out
 
 

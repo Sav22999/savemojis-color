@@ -299,14 +299,29 @@ def lantern():
 
 
 def diya():
-    out = flame(76, 30, 22)
-    out += sp('M8 70Q30 66 56 70Q80 74 104 64Q120 58 122 68Q122 84 108 98Q92 114 64 114Q30 114 16 94Q6 80 8 70Z', ('#d9783a', '#a85424'))
-    out += [path('M14 74Q40 72 64 76Q88 78 112 68Q104 80 64 84Q30 84 14 74Z', '#8a3e18'),
-            ellipse(76, 62, 3, 8, '#45290c', rotate=20)]
-    for x in (30, 52, 74, 94):
-        out += [circle(x, 98, 3.5, '#ffd84d')]
-    out += [shine(30, 90, 8, 3, -10, .35)]
-    return out
+    clay, oil = ('#d9673a', '#a8452a'), ('#ffc94a', '#e6a21e')
+    rim = ('M10 70C10 58 34 52 60 52C80 52 96 56 108 60L122 60C119 66 113 72 104 76C90 84 74 86 58 86C32 86 10 82 10 70Z')
+    body = 'M10 70C10 94 34 114 62 114C86 114 102 100 110 82L104 76C90 84 74 86 58 86C32 86 10 82 10 70Z'
+    out = sp(body, ('#c4522e', '#8f3520'))
+    out += [path(rim, '#a8452a', transform='translate(2 2)'), path(rim, clay[0]),
+            path('M18 70C18 62 38 58 60 58C80 58 94 62 106 66C96 74 78 80 58 80C36 80 18 76 18 70Z', oil[1]),
+            path('M20 70C20 64 38 61 60 61C78 61 90 63 100 66C92 72 76 76 58 76C38 76 20 74 20 70Z', oil[0]),
+            ellipse(46, 66, 14, 2.4, WHITE, .5)]
+    # painted band on the side
+    out += [path('M16 88C30 98 46 102 62 102C80 102 94 96 104 88', 'none')]
+    for i in range(9):
+        u = i / 8
+        x = 18 + u * 84
+        y = 90 + 10 * math.sin(math.pi * u) - 2
+        out += [circle(x, y, 2.6, '#ffd84d')]
+        if i < 8:
+            out.append(circle(x + 5.2, y + 4.5, 1.5, '#fff1cc'))
+    out += [shine(26, 96, 6, 2.5, 20, .3)]
+    # wick and flame at the spout
+    out += [seg(98, 68, 114, 60, 3.5, '#5a3a20'), seg(112, 61, 116, 58, 3, '#2b1a0c')]
+    out += [circle(114, 40, 18, '#ffd84d', .18), circle(114, 42, 11, '#ffd84d', .25)]
+    out += flame(114, 38, 19)
+    return [p for p in out if 'fill="none"' not in p]
 
 
 DRAW = {

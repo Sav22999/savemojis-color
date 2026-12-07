@@ -77,18 +77,26 @@ def ant():
 
 def honeybee():
     Y, YS, K = '#ffd23f', '#f0a81c', '#2f2a26'
-    out = solid(lambda c: [ellipse(52, 34, 18, 24, c, rotate=-30), ellipse(82, 36, 16, 22, c, rotate=25)], '#e8f6ff', '#a9d4f0')
-    out += [path('M110 74L122 76L110 82Z', K)]
-    out += solid(lambda c: [ellipse(70, 74, 40, 28, c)], Y, YS)
-    for x in (60, 78, 96):
-        k = 1 - ((x - 70) / 40) ** 2
-        h = 28 * math.sqrt(k) * .94
-        out.append(ellipse(x, 74, 5.5, h, K))
-    out += solid(lambda c: [circle(30, 70, 18, c)], Y, YS)
-    out += [seg(24, 54, 16, 36, 3, K), seg(34, 54, 38, 36, 3, K), circle(16, 36, 3.6, K), circle(38, 36, 3.6, K)]
-    out += eye(24, 68, 3.6, 4.8) + eye(37, 68, 3.6, 4.8) + smile(30, 74, 6, 2.6)
-    out += [gloss(62, 56, 10, 4, -15, .5), gloss(46, 24, 5, 9, -30, .5)]
-    return out
+    out = []
+    for x0, x1 in ((54, 50), (66, 70), (84, 92)):                                   # legs
+        out += [seg(x0, 92, x1, 106, 3.4, K), seg(x1, 106, x1 + 4, 110, 3, K)]
+    out += solid(lambda c: [ellipse(52, 32, 18, 26, c, rotate=-28), ellipse(82, 34, 15, 22, c, rotate=22)], '#eaf7ff', '#a9d4f0')
+    out += [path('M56 52C52 40 48 26 42 14', 'none')]
+    for (cx, cy, rot, ln) in ((52, 32, -28, 20), (82, 34, 22, 16)):
+        out.append(path(f'M{cx} {cy + 18}L{cx} {cy - ln + 18}', 'none'))
+        out.append(rect(cx - 1, cy - ln + 22, 2, ln, 1, '#a9d4f0', rotate=(rot, cx, cy)))
+    out += [path('M106 70L126 76L106 84Z', K)]
+    out += solid(lambda c: [ellipse(72, 76, 38, 26, c)], Y, YS)
+    for x in (60, 76, 92):
+        k = 1 - ((x - 72) / 38) ** 2
+        h = 26 * math.sqrt(k) * .95
+        out.append(path(f'M{x - 4} {num(76 - h)}C{x + 2} {num(76 - h * .5)} {x + 2} {num(76 + h * .5)} {x - 4} {num(76 + h)}H{x + 4}'
+                        f'C{x + 10} {num(76 + h * .5)} {x + 10} {num(76 - h * .5)} {x + 4} {num(76 - h)}Z', K))
+    out += solid(lambda c: [circle(32, 70, 19, c)], Y, YS)
+    out += [path('M26 54C22 44 18 38 12 34', 'none'), seg(26, 53, 16, 34, 3, K), seg(36, 52, 40, 32, 3, K), circle(16, 34, 3.8, K), circle(40, 32, 3.8, K)]
+    out += eye(25, 68, 3.8, 5) + eye(39, 68, 3.8, 5) + smile(32, 74, 6, 2.6) + [ellipse(20, 77, 3.5, 2.2, '#ff8a7a', .55), ellipse(44, 77, 3.5, 2.2, '#ff8a7a', .55)]
+    out += [gloss(64, 58, 10, 4, -15, .5), gloss(46, 20, 5, 9, -30, .6), gloss(24, 58, 5, 2.5, -30, .5)]
+    return [p for p in out if 'fill="none"' not in p]
 
 
 def beetle_shape(B, S, head, spots=(), line='#000', legs='#2f2a26'):
@@ -166,22 +174,29 @@ def spider_web():
 
 
 def scorpion():
-    B, S = '#d2803a', '#a85e1e'
+    B, S, D = '#d8853c', '#a85e1e', '#5a3418'
     out = []
-    for s in (1, -1):
-        for y in (70, 80, 90):
-            X = lambda v: 64 - (64 - v) * s
-            out += [seg(X(56), y, X(40), y + 4, 4, S), seg(X(40), y + 4, X(34), y + 14, 3.6, S)]
-    tail = [(64, 100), (64, 110), (72, 118), (86, 116), (94, 104), (92, 92)]
-    out += solid(lambda c: [ellipse(64, 80, 14, 22, c), circle(64, 56, 10, c)] + [circle(x, y, 7 - i * .5, c) for i, (x, y) in enumerate(tail)] +
-                 [seg(56, 54, 36, 40, 6, c), seg(72, 54, 92, 40, 6, c)], B, S)
-    claw = 'M36 40C22 42 14 32 16 20C18 12 26 10 30 16C28 20 26 24 30 28C34 26 36 20 40 22C44 28 42 36 36 40Z'
+    for s in (1, -1):                                                               # four legs a side
+        X = lambda v: 64 - (64 - v) * s
+        for y, dy in ((60, -6), (68, 0), (76, 6), (84, 12)):
+            out += [seg(X(56), y, X(38), y + dy - 4, 4, S), seg(X(38), y + dy - 4, X(28), y + dy + 8, 3.4, S)]
+    for s in (1, -1):                                                               # the arms and the open claws
+        X = lambda v: 64 - (64 - v) * s
+        out += [seg(X(56), 50, X(40), 40, 7, S), seg(X(40), 40, X(32), 28, 6, S)]
+    claw = 'M34 30C22 32 12 24 12 14C12 6 18 2 24 4C22 8 22 12 26 16C28 10 32 6 38 8C40 16 40 24 34 30Z'
     out += sp(claw, B, S) + [g(sp(claw, B, S), 'matrix(-1 0 0 1 128 0)')]
-    out += [path('M90 92C88 82 94 74 102 74C98 80 96 86 94 94Z', '#5a3418')]
-    out += eye(60, 54, 2.6, 3.4) + eye(68, 54, 2.6, 3.4)
-    for y in (72, 82, 92):
-        out.append(rect(54, y, 20, 2.4, 1.2, S))
-    out += [gloss(58, 70, 4, 7, 10, .45)]
+    for s in (1, -1):
+        X = lambda v: 64 - (64 - v) * s
+        out += [seg(X(54), 49, X(40), 39, 5, B), seg(X(40), 39, X(33), 28, 4.5, B)]
+    tail = [(64, 98), (66, 108), (74, 116), (86, 118), (98, 112), (106, 100), (108, 86), (104, 73)]
+    out += solid(lambda c: [ellipse(64, 76, 15, 24, c), ellipse(64, 50, 12, 10, c)] + [circle(x, y, 7.2 - i * .45, c) for i, (x, y) in enumerate(tail)], B, S)
+    out += [circle(98, 63, 7.5, S), circle(97, 62, 7, B), path('M92 58C86 52 78 52 72 56C78 57 84 60 88 66Z', '#3a2010'),
+            circle(95, 59, 2.2, WHITE, .45)]
+    for y in (64, 72, 80, 88):
+        out.append(band(64, y - 10, 14, 2.2, 55, 125, S))
+    for i, (x, y) in enumerate(tail[:-1]):
+        out.append(circle(x - 2, y - 2, 2, WHITE, .35))
+    out += eye(60, 46, 2.4, 3) + eye(68, 46, 2.4, 3) + [gloss(58, 70, 4, 8, 10, .45)]
     return out
 
 

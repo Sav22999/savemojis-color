@@ -350,13 +350,64 @@ def rope(p0, p1, bend, c=('#d8a860', '#a8783a'), t=14):
 
 
 def knot():
-    c = ('#d8a860', '#a8783a')
-    out = rope((8, 92), (52, 70), 8) + rope((76, 70), (120, 92), 8)
-    out += [band(66.5, 56.5, 22, 14, 0, 359.5, c[1]), band(64, 54, 22, 14, 0, 359.5, c[0])]
-    out += rope((42, 78), (86, 34), -4)
-    for x, y, a in ((20, 86, -30), (36, 76, -30), (92, 76, 30), (108, 86, 30), (54, 66, -45), (70, 50, -45), (44, 40, 60), (86, 66, 60)):
-        out.append(rect(x - 1.5, y - 6, 3, 12, 1.5, c[1], .55, rotate=(a, x, y)))
-    out += [circle(8, 92, 8, '#e8c080'), circle(120, 92, 8, '#e8c080'), shine(46, 36, 6, 3, -35, .5)]
+    """🪢 a knot in a twisted rope: an overhand knot (three crossings, over and under in turn) in the middle, the two
+    ends of the rope hanging out to the left and to the right; the strands of the rope twist along it."""
+    import math as m
+    # the knot: an opened trefoil, its ends led out to the sides
+    core = []
+    for i in range(121):
+        t = m.pi + .55 + (2 * m.pi - 1.1) * i / 120
+        x, y = m.sin(t) + 2 * m.sin(2 * t), -(m.cos(t) - 2 * m.cos(2 * t))
+        core.append((64 + 15 * x, 58 + 15 * y))
+    a, b = core[0], core[-1]
+    lead_in = [(6, 112), (20, 110), (34, 106)]
+    lead_out = [(94, 106), (108, 110), (122, 112)]
+    pts = lead_in + [((lead_in[-1][0] + a[0]) / 2, (lead_in[-1][1] + a[1]) / 2 + 2)] + core
+    pts += [((b[0] + lead_out[0][0]) / 2, (b[1] + lead_out[0][1]) / 2 + 2)] + lead_out
+    # smooth the joins
+    for _ in range(3):
+        pts = [pts[0]] + [((p[0] * 2 + q[0] + r[0]) / 4, (p[1] * 2 + q[1] + r[1]) / 4)
+                          for q, p, r in zip(pts, pts[1:], pts[2:])] + [pts[-1]]
+    T = 11
+    rope, dark, strand = ('#dcab62', '#a8742e'), '#b78340', '#efc887'
+
+    def piece(i0, i1, shadow=True):
+        seg = pts[max(0, i0):min(len(pts), i1)]
+        out = [path(strip_d(seg, T + 3), rope[1], .55, 'translate(2.4 3)')] if shadow else []
+        out += [path(strip_d(seg, T), rope[0])]
+        for k in range(1, len(seg) - 1, 2):                 # the twist: slanted darker strands with a light edge
+            (x0, y0), (x1, y1) = seg[k - 1], seg[k + 1]
+            L = m.hypot(x1 - x0, y1 - y0) or 1
+            ux, uy = (x1 - x0) / L, (y1 - y0) / L
+            nx, ny = -uy, ux
+            x, y = seg[k]
+            h = T / 2 - 1
+            out.append(path(strip_d([(x - nx * h - ux * 2.6, y - ny * h - uy * 2.6), (x + nx * h + ux * 2.6, y + ny * h + uy * 2.6)], 1.8), dark, .8))
+        return out
+
+    # where the rope crosses itself, and which pass lies on top (over and under in turn along the rope)
+    def cross(p, q, r, s):
+        d = (q[0] - p[0]) * (s[1] - r[1]) - (q[1] - p[1]) * (s[0] - r[0])
+        if abs(d) < 1e-9:
+            return False
+        u = ((r[0] - p[0]) * (s[1] - r[1]) - (r[1] - p[1]) * (s[0] - r[0])) / d
+        v = ((r[0] - p[0]) * (q[1] - p[1]) - (r[1] - p[1]) * (q[0] - p[0])) / d
+        return 0 <= u <= 1 and 0 <= v <= 1
+    hits = []
+    for i in range(len(pts) - 1):
+        for j in range(i + 6, len(pts) - 1):
+            if cross(pts[i], pts[i + 1], pts[j], pts[j + 1]):
+                hits.append((i, j))
+    events = sorted([(i, k) for k, (i, j) in enumerate(hits)] + [(j, k) for k, (i, j) in enumerate(hits)])
+    over = {}
+    for n, (idx, k) in enumerate(events):
+        if n % 2 == 0:
+            over.setdefault(k, idx)
+    out = piece(0, len(pts))
+    for k, idx in over.items():
+        out += piece(idx - 7, idx + 8)
+    for (x, y) in (pts[0], pts[-1]):                        # the cut ends: the light section of the rope
+        out += [circle(x, y, T / 2, strand), circle(x, y, T / 2 - 2.4, '#d39f55')]
     return out
 
 

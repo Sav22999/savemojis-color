@@ -37,13 +37,25 @@ def megaphone():
 
 
 def postal_horn():
-    out = [band(68, 66, 34, 10, 0, 359.9, BRASS[1]), band(64, 62, 34, 10, 0, 359.9, BRASS[0]),
-           band(64, 62, 20, 6, 0, 359.9, BRASS[1])]
-    out += sp('M88 40L112 18Q120 12 122 22L120 56Q118 64 110 58L92 48Z', BRASS) + [ellipse(117, 38, 4, 18, '#c97d10', rotate=12)]
-    out += sline([(36, 82), (14, 100)], 7, BRASS) + [rect(4, 96, 14, 10, 4, '#c97d10'),
-                                                     band(64, 62, 34, 4, 200, 250, WHITE, .5)]
-    out += [rect(40, 92, 10, 14, 3, '#f2445f'), path('M36 106H54L60 124H30Z', '#f2445f')]
-    return out
+    br, dark = BRASS, '#c97d10'
+    out = []
+    # red cord with a tassel hanging from the coil
+    out += [path('M34 76C26 92 28 108 40 112C50 114 58 106 62 92', 'none')]
+    out += line([(34, 82), (28, 98), (38, 110), (52, 110), (60, 94)], 4.5, '#e0304e')
+    out += [path('M34 104L28 124H40Z', '#f2445f'), circle(34, 104, 4, '#c72a43')]
+    # the coil
+    out += [band(56, 58, 32, 10, 0, 359.9, br[1]), band(53, 55, 32, 10, 0, 359.9, br[0]),
+            band(53, 55, 19, 5, 0, 359.9, br[1]), band(52, 54, 19, 5, 0, 359.9, br[0]),
+            band(53, 55, 32, 3, 200, 260, WHITE, .55)]
+    # the mouthpiece on the left
+    out += sline([(26, 68), (10, 74)], 5, br) + [rect(2, 68, 8, 12, 3, dark), rect(3, 69, 6, 10, 2.5, br[0])]
+    # the bell flaring to the right
+    bell = 'M80 48C92 48 100 42 106 32C110 26 122 26 122 36V88C122 98 110 98 106 92C100 82 92 76 80 76Z'
+    out += sp(bell, br)
+    out += [ellipse(116, 62, 7, 30, br[1]), ellipse(116, 62, 5, 27, dark), ellipse(114.5, 62, 2.5, 20, '#8a5208', .6),
+            path('M84 52C94 50 102 44 106 36C104 46 96 54 86 57Z', WHITE, .45)]
+    out += [rect(76, 46, 8, 34, 3, br[1]), rect(76, 46, 6, 32, 3, '#ffe07a')]
+    return [p for p in out if 'fill="none"' not in p]
 
 
 def bell(slashed=False):
@@ -110,13 +122,19 @@ def control_knobs():
 
 def microphone():
     def b():
-        out = sr(56, 54, 16, 64, 7, BLACK) + [rect(54, 52, 20, 10, 4, STEEL[1])]
-        out += sc(64, 32, 26, METAL)
-        for i in range(-2, 3):
-            out.append(rect(40 + 4 - abs(i) * 2, 31 + i * 9, 48 - 8 + abs(i) * 4, 2.5, 1.2, '#9aa5b4'))
-        out += [rect(60, 74, 8, 12, 3, '#f2445f'), shine(54, 20, 8, 5, -30, .6)]
+        out = sp('M52 60H76L72 116C72 122 68 124 64 124C60 124 56 122 56 116Z', BLACK)
+        out += [path('M58 64H62L61 116C61 118 60 119 59 118Z', WHITE, .18), rect(59, 80, 10, 14, 4, '#f2445f'),
+                rect(60, 82, 4, 5, 2, WHITE, .5)]
+        out += sr(48, 52, 32, 12, 5, METAL) + [rect(48, 56, 29, 3, 1.5, STEEL[1])]
+        out += sc(64, 30, 26, ('#c9d2de', '#8792a2'))
+        for i in range(-5, 6):
+            for j in range(-5, 6):
+                x, y = 61.5 + i * 4.6, 27 + j * 4.6
+                if (x - 61.5) ** 2 + (y - 27) ** 2 < 20.5 ** 2:
+                    out.append(circle(x, y, 1.35, '#6f7a8a'))
+        out += [rect(38, 40, 47, 4, 2, '#8792a2', .8), shine(50, 16, 9, 5, -30, .6)]
         return out
-    return tilted(-35, b, 64, 64)
+    return tilted(-30, b, 64, 66)
 
 
 def headphone():

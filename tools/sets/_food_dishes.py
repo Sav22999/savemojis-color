@@ -37,12 +37,39 @@ def bread():
 
 
 def croissant():
+    """🥐 a croissant lying down, seen a little from above: seven rolls of dough along a low crescent, each one puffed
+    up and with its own shade, so they read as separate rolls; the middle one is the biggest and lies over the others,
+    which get smaller towards the two thin horns that bend down. Golden on top, shiny."""
+    import math as m
+    cx, cy = 64, 98
+    bounds = (0, .1, .22, .37, .63, .78, .9, 1)              # the rolls along the crescent (0 = left tip)
+
+    def w(u):                                               # thickness profile: thick in the middle, pointed at the tips
+        return m.sin(m.pi * u) ** .65
+
+    def edge(u, k, bump=0.0):                               # k = 0 outer edge, 1 inner edge
+        a = m.radians(175 + 190 * u)
+        rx = 56 + bump - (30 * w(u)) * k
+        ry = 58 + bump - (40 * w(u)) * k
+        return cx + rx * m.cos(a), cy + ry * m.sin(a)
+
+    def roll(u0, u1):
+        lift = 1 + 10 * w((u0 + u1) / 2)                     # how much the roll puffs out at its top
+        n = 14
+        top = [edge(u0 + (u1 - u0) * i / n, 0, lift * m.sin(m.pi * i / n)) for i in range(n + 1)]
+        side1 = [edge(u1 - .006 * m.sin(m.pi * i / 6), i / 6) for i in range(1, 6)]
+        bottom = [edge(u1 - (u1 - u0) * i / n, 1, -2.5 * m.sin(m.pi * i / n)) for i in range(n + 1)]
+        side0 = [edge(u0 + .006 * m.sin(m.pi * i / 6), 1 - i / 6) for i in range(1, 6)]
+        pts = top + side1 + bottom + side0
+        d = 'M' + 'L'.join(f'{num(x)} {num(y)}' for x, y in pts) + 'Z'
+        hi = [edge(u0 + (u1 - u0) * (.15 + .7 * i / 10), .16, lift * .7 * m.sin(m.pi * (.15 + .7 * i / 10))) for i in range(11)]
+        return P(d, ('#e7a03f', '#a5601a'), 3) + [path(strip_d(hi, 3 + 7 * w((u0 + u1) / 2), taper=lambda t: .3 + .7 * m.sin(m.pi * t)), '#f8c870', .95)]
+
     out = []
-    segs = ((22, 84, 12, 18, 60), (38, 64, 16, 24, 40), (64, 54, 20, 30, 0), (90, 64, 16, 24, -40), (106, 84, 12, 18, -60))
-    for i in (0, 4, 1, 3, 2):
-        x, y, rx, ry, a = segs[i]
-        out += E(x, y, ry, rx, CRUST, a + 90, 3)
-        out.append(ellipse(x - 2, y - rx * .45, ry * .55, rx * .25, WHITE, .35, a + 90 - 10))
+    for i in (0, 6, 1, 5, 2, 4, 3):                         # from the tips to the middle: the middle roll lies on top
+        u0, u1 = bounds[i], bounds[i + 1]
+        out += roll(max(0.0, u0 - .015), min(1.0, u1 + .015))
+    out += [shine(54, 40, 9, 3.6, -12, .55), shine(26, 62, 4, 2, -50, .4)]
     return out
 
 
@@ -55,10 +82,44 @@ def baguette():
 
 
 def flatbread():
-    out = E(64, 70, 56, 40, ('#f2d08a', '#cfa35a'), -10, 4)
-    for x, y, r in ((40, 56, 6), (74, 48, 5), (88, 76, 7), (54, 86, 5), (66, 66, 4), (30, 78, 4)):
-        out.append(ellipse(x, y, r, r * .7, '#b8742e', .75))
-    out.append(shine(36, 46, 12, 5, -25, .4))
+    """A round, puffy pita/naan seen from slightly above, with diagonal grill marks."""
+    import random
+    rnd = random.Random(7)
+    cx, cy, rx, ry = 64, 64, 55, 42
+
+    def outline(dx=0.0, dy=0.0, k=1.0):
+        pts = []
+        for i in range(36):
+            t = 2 * math.pi * i / 36
+            wob = 1 + .025 * math.sin(3 * t + .6) + .012 * math.sin(5 * t + 1)
+            pts.append((cx + dx + rx * k * wob * math.cos(t), cy + dy + ry * k * wob * math.sin(t)))
+        return pts
+    out = [path(smooth_d(outline(3, 7)), '#a86a2c'),               # shade
+           path(smooth_d(outline(0, 5)), '#d4924a'),               # the side of the bread
+           path(smooth_d(outline()), '#ecb466'),                   # toasted rim
+           path(smooth_d(outline(-2, -2, .86)), '#f6d48e'),        # soft, puffed top
+           path(smooth_d(outline(-6, -6, .55)), '#fbe4b0')]
+    # golden blisters
+    for x, y, r in ((-30, -14, 7), (20, 18, 8), (30, -20, 5), (-14, 22, 5), (4, -26, 4)):
+        out.append(ellipse(cx + x, cy + y, r * 1.3, r, '#e9a95a', .7, rnd.uniform(-20, 20)))
+    out.append(shine(cx - 26, cy - 22, 13, 5, -28, .55))
+    # grill marks: parallel diagonal bars, cut to fit the top
+    ang = math.radians(-38)
+    ux, uy = math.cos(ang), math.sin(ang)
+    nx, ny = -uy, ux
+    for s in (-27, -9, 9, 27):
+        px, py = cx - 2 + nx * s, cy - 2 + ny * s
+        a = (ux / (rx * .8)) ** 2 + (uy / (ry * .8)) ** 2
+        b = 2 * ((px - cx) * ux / (rx * .8) ** 2 + (py - cy) * uy / (ry * .8) ** 2)
+        c = ((px - cx) / (rx * .8)) ** 2 + ((py - cy) / (ry * .8)) ** 2 - 1
+        half = (-b + math.sqrt(b * b - 4 * a * c)) / (2 * a)
+        mid = -b / (2 * a)
+        L = 2 * (half - mid) * .86
+        mx, my = px + ux * mid, py + uy * mid
+        out += [rect(mx - L / 2 + 1, my - 2.2 + 1.2, L, 4.4, 2.2, '#e3a85e', .8, (math.degrees(ang), mx + 1, my + 1.5)),
+                rect(mx - L / 2, my - 2.2, L, 4.4, 2.2, '#bd7a3a', None, (math.degrees(ang), mx, my))]
+    for x, y in ((-36, 6), (-22, -28), (14, -2), (38, 4), (-4, 30), (26, 30), (-44, -10), (40, -24)):
+        out.append(circle(cx + x, cy + y, 1.6, '#9a5620', .8))
     return out
 
 
@@ -127,9 +188,18 @@ def meat_on_bone():
 
 
 def poultry_leg():
-    out = C(28, 104, 10, SNOW, 2.5) + C(16, 94, 10, SNOW, 2.5) + [line(24, 100, 50, 76, 12, '#f4f6fa')]
-    out += P('M44 64C40 40 58 18 84 18C106 18 118 38 112 60C106 82 84 90 66 86C56 84 48 76 44 64Z', ('#d8862e', '#a85a18'), 4)
-    out += [curve((64, 34), (98, 30), 8, 5, '#f6b45a', .8), shine(68, 32, 10, 5, -30, .4)]
+    """🍗 a roast drumstick: the round, crispy meat at the top right, tapering to the bone at the bottom left, which ends
+    in two white knobs; a light band of cartilage where the bone comes out."""
+    meat = smooth_d([(44, 72), (46, 46), (62, 24), (88, 14), (112, 24), (120, 48), (110, 72), (86, 86), (62, 90), (50, 86)])
+    out = [line(52, 80, 26, 106, 13, '#d7dce6'), line(50, 78, 24, 104, 11, '#f7f8fb')]
+    out += C(16, 101, 9, ('#f7f8fb', '#d7dce6'), 2.5) + C(27, 113, 9, ('#f7f8fb', '#d7dce6'), 2.5)
+    out += [ellipse(14, 98, 3, 2, WHITE, .9, -40)]
+    out += P(meat, ('#d9822b', '#9e4f15'), 4)
+    # crispy skin: darker roasted patches and a golden top
+    for x, y, rx, ry, a in ((96, 30, 9, 5, 20), (72, 60, 10, 6, -30), (104, 60, 7, 4, -50), (60, 36, 6, 4, -40), (84, 76, 8, 4, -20)):
+        out.append(ellipse(x, y, rx, ry, '#ab5a17', .55, a))
+    out += [path(smooth_d([(58, 40), (70, 26), (90, 20), (106, 26), (92, 26), (74, 32)]), '#f2ae54', .9),
+            ellipse(50, 80, 7, 5, '#f3e3c8', 1, -45), shine(78, 24, 9, 4, -25, .45)]
     return out
 
 
@@ -325,13 +395,23 @@ def green_salad():
 
 
 def popcorn():
+    """🍿 a striped paper box, wider at the top, heaped with popcorn: each piece a puffy cluster of white blobs with a
+    yellow, buttery hollow; some pieces sit in front of the rim."""
+    def piece(x, y, s=1.0):
+        blobs = ((0, 0, 8.5), (-7, 3, 6.5), (7, 3, 6.5), (-3, -6, 6), (5, -5, 5.5))
+        out = [circle(x + dx * s + 1.6, y + dy * s + 2, r * s, '#e3c48a') for dx, dy, r in blobs]
+        out += [circle(x + dx * s, y + dy * s, r * s, '#fffaf0') for dx, dy, r in blobs]
+        return out + [circle(x + 1.5 * s, y + 2.5 * s, 3.2 * s, '#ffd45e', .9), circle(x - 3 * s, y - 5 * s, 2 * s, WHITE)]
     out = []
-    for x, y in ((34, 40), (54, 30), (76, 32), (96, 42), (44, 22), (66, 18), (86, 24), (30, 52), (100, 54), (64, 40)):
-        out += [circle(x + 1.5, y + 1.5, 10, '#e8c890'), circle(x, y, 10, '#fff8e4'), circle(x + 3, y - 2, 4, '#ffe08a', .8)]
-    out += P('M18 48H110L100 118C99 122 96 124 92 124H36C32 124 29 122 28 118Z', ('#f2f4f8', '#c8d0dc'), 3.5)
-    for x0, x1 in ((22, 33), (48, 56), (72, 80), (96, 106)):
-        out.append(path(f'M{x0} 48H{x1}L{x1 - 3 + (x1 - 64) * .1} 124H{x0 + 3 + (x0 - 64) * .1}Z', '#e8403c'))
-    out.append(shine(30, 70, 4, 14, 10, .4))
+    for x, y in ((30, 44), (50, 32), (72, 28), (94, 36), (108, 50), (40, 20), (62, 14), (84, 18), (20, 54)):
+        out += piece(x, y)
+    out += P('M16 54H112L101 118C100.4 121.5 98 124 94 124H34C30 124 27.6 121.5 27 118Z', ('#ffffff', '#cfd6e0'), 3.5, RIM)
+    for x0, x1 in ((24, 34), (47, 56), (72, 81), (95, 104)):
+        out.append(path(f'M{x0} 54H{x1}L{num(x1 - 4 + (x1 - 64) * .06)} 124H{num(x0 - 2 + (x0 - 64) * .1)}Z', '#e8403c'))
+    out += [path('M16 54H112L111 62H17Z', '#b8232b', .25)]
+    for x, y, s in ((36, 54, .9), (64, 50, 1), (92, 54, .9)):
+        out += piece(x, y, s)
+    out.append(shine(26, 86, 3.5, 14, 6, .4))
     return out
 
 

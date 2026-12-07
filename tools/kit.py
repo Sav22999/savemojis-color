@@ -287,3 +287,43 @@ def qcurve(p0, p1, bend, t, fill):
 def shaded_path(d, colors, off=3):
     """A path with its darker copy moved down-right: colors = (base, shade)."""
     return [path(d, colors[1], transform=f'translate({num(off)} {num(off)})'), path(d, colors[0])]
+
+
+def smooth_d(pts, closed=True):
+    """A smooth path through the points (Catmull-Rom turned into cubic curves); closed or open."""
+    n = len(pts)
+    at = (lambda i: pts[i % n]) if closed else (lambda i: pts[max(0, min(n - 1, i))])
+    d = f'M{num(pts[0][0])} {num(pts[0][1])}'
+    for i in range(n if closed else n - 1):
+        p0, p1, p2, p3 = at(i - 1), at(i), at(i + 1), at(i + 2)
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        d += f'C{num(c1[0])} {num(c1[1])} {num(c2[0])} {num(c2[1])} {num(p2[0])} {num(p2[1])}'
+    return d + ('Z' if closed else '')
+
+
+def strip_d(pts, t, cut0=0.0, cut1=0.0, taper=None):
+    """A strip of width t along the polyline pts, with flat ends (for ribbons, ropes, tails). cut0/cut1 slant the ends:
+    the left corner moves forward by cut, the right one back. taper(u) (u from 0 to 1) can scale the width."""
+    left, right = [], []
+    n = len(pts)
+    for i, (x, y) in enumerate(pts):
+        a, b = pts[max(i - 1, 0)], pts[min(i + 1, n - 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        length = math.hypot(dx, dy) or 1
+        ux, uy = dx / length, dy / length
+        w = t / 2 * (taper(i / (n - 1)) if taper else 1)
+        s = cut0 if i == 0 else cut1 if i == n - 1 else 0
+        left.append((x - uy * w + ux * s, y + ux * w + uy * s))
+        right.append((x + uy * w - ux * s, y - ux * w - uy * s))
+    return 'M' + 'L'.join(f'{num(x)} {num(y)}' for x, y in left + right[::-1]) + 'Z'
+
+
+def bezier_pts(p0, c1, c2, p1, n=24):
+    """n + 1 points along a cubic curve."""
+    out = []
+    for i in range(n + 1):
+        u = i / n
+        a, b, c, d = (1 - u) ** 3, 3 * (1 - u) ** 2 * u, 3 * (1 - u) * u * u, u ** 3
+        out.append((a * p0[0] + b * c1[0] + c * c2[0] + d * p1[0], a * p0[1] + b * c1[1] + c * c2[1] + d * p1[1]))
+    return out

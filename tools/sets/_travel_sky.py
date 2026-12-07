@@ -126,10 +126,26 @@ def ringed_planet():
 
 
 def comet():
-    out = [path('M14 96L104 6Q122 6 122 24L32 114Z', '#7fd8ff', .35),
-           path('M22 98L100 14Q112 14 112 26L30 106Z', '#b4ecff', .6),
-           path('M30 98L96 26L102 32L30 100Z', '#ffffff', .8)]
-    out += [circle(36, 96, 20, '#59b8ea'), circle(33.5, 92.5, 17.5, '#dff6ff'), circle(28, 87, 5, WHITE, .9)]
+    hx, hy = 34, 94
+    dx, dy = math.cos(math.radians(-45)), math.sin(math.radians(-45))
+    nx, ny = -dy, dx
+    def tail(L, w, bend, c, op):
+        a = (hx + nx * w, hy + ny * w)
+        b = (hx - nx * w, hy - ny * w)
+        tip = (hx + dx * L, hy + dy * L)
+        c1 = (hx + dx * L * .5 + nx * (w * .8 + bend), hy + dy * L * .5 + ny * (w * .8 + bend))
+        c2 = (hx + dx * L * .5 - nx * (w * .8 - bend), hy + dy * L * .5 - ny * (w * .8 - bend))
+        return path(f'M{num(a[0])} {num(a[1])}Q{num(c1[0])} {num(c1[1])} {num(tip[0])} {num(tip[1])}'
+                    f'Q{num(c2[0])} {num(c2[1])} {num(b[0])} {num(b[1])}A{num(w)} {num(w)} 0 0 1 {num(a[0])} {num(a[1])}Z', c, op)
+    out = [tail(124, 26, 4, '#ff9a3a', .35), tail(116, 21, 2, '#ffb547', .6), tail(104, 15, 0, '#ffd84d', .85),
+           tail(86, 9, -1, '#fff6c0', .95)]
+    for k, (L, off) in enumerate(((70, 18), (60, -18), (52, 26))):
+        x0, y0 = hx + nx * off + dx * 30, hy + ny * off + dy * 30
+        out.append(path(strip_d([(x0, y0), (x0 + dx * L * .5, y0 + dy * L * .5)], 3, taper=lambda u: 1 - .8 * u), '#ffe9a8', .8))
+    out += [circle(hx, hy, 24, '#ffd84d', .3), circle(hx + 2, hy + 2.5, 17, '#d9541e'), circle(hx, hy, 17, '#ff8a2e'),
+            circle(hx - 2, hy - 2, 12, '#ffc83a'), circle(hx - 3.5, hy - 3.5, 7, '#fff3c0'), circle(hx - 7, hy - 8, 3, WHITE, .9)]
+    for x, y, r in ((14, 60, 4), (100, 100, 3.5), (70, 112, 2.5)):
+        out.append(path(f'M{x} {y - r * 2}Q{x} {y} {x + r * 2} {y}Q{x} {y} {x} {y + r * 2}Q{x} {y} {x - r * 2} {y}Q{x} {y} {x} {y - r * 2}Z', '#ffd84d'))
     return out
 
 

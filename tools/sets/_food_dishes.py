@@ -74,11 +74,19 @@ def croissant():
 
 
 def baguette():
-    parts = R(50, 4, 28, 120, 14, CRUST, 4)
-    for y in (22, 46, 70, 94):
-        parts.append(rect(56, y, 16, 6, 3, '#ffd690', rotate=(-30, 64, y + 3)))
-    parts.append(shine(56, 30, 3, 12, 0, .4))
-    return [rot(parts, 45)]
+    """🥖 a baguette: long and slim, the ends pointed, a golden crust with the diagonal scores opening into lighter
+    crumb with a raised edge, a little flour."""
+    crust, shade, top = '#d98f3e', '#a8622a', '#e7a95a'
+    body = smooth_d([(3, 66), (14, 56), (40, 50), (88, 50), (114, 56), (125, 64), (114, 74), (88, 79), (40, 79), (14, 74)])
+    parts = [path(body, shade, transform='translate(.4 4.2)'), path(body, crust),
+             path(smooth_d([(12, 60), (40, 53), (88, 53), (116, 59), (100, 64), (64, 63), (28, 65)]), top)]
+    for x in (26, 45, 64, 83, 102):
+        parts += [ellipse(x + 1, 63.5, 10, 3.2, '#b8702c', rotate=-22),         # the raised edge of the cut
+                  ellipse(x, 62, 9, 2.6, '#f6d79a', rotate=-22)]                 # crumb opening in the cut
+    for x, y in ((34, 70), (56, 72), (74, 70), (96, 69), (20, 66)):
+        parts.append(circle(x, y, 1.2, WHITE, .45))
+    parts.append(shine(40, 55, 14, 2.2, -4, .45))
+    return [rot(parts, -40)]
 
 
 def flatbread():
@@ -176,14 +184,18 @@ def cheese():
 
 
 def meat_on_bone():
-    out = []
-    for x, y in ((20, 34), (36, 22), (92, 106), (108, 94)):
-        out += C(x, y, 11, SNOW, 2.5)
-    out += [line(28, 28, 100, 100, 14, '#f4f6fa')]
-    out += P('M30 60C26 40 44 26 64 28C88 30 104 48 100 72C98 92 82 104 62 100C40 96 34 80 30 60Z', ('#b85a2a', '#86361a'), 4)
-    out += [path('M44 52C50 40 70 38 80 46', '#e88a4a', .0)]
-    out[-1] = curve((42, 54), (82, 44), 10, 5, '#e8884a', .8)
-    out.append(shine(46, 50, 8, 5, -35, .45))
+    """🍖 a roast on the bone: a big rounded joint with a browned crust; at its narrow end the cut shows the pink meat
+    with its ring of fat, and the bone comes out of it, ending in a double knob."""
+    meat = smooth_d([(38, 46), (54, 38), (80, 40), (104, 52), (116, 76), (110, 100), (90, 114), (64, 112), (48, 98), (38, 74), (34, 56)])
+    bone = ('#f6f2e8', '#d3cabb')
+    out = [path(meat, '#7e3317', transform='translate(3.5 3.5)'), path(meat, '#b5532a'),
+           path(smooth_d([(48, 46), (66, 42), (90, 48), (108, 64), (96, 62), (74, 54), (56, 54)]), '#cf7038'),
+           curve((70, 96), (104, 70), 8, 3.5, '#93401f', .6), curve((60, 80), (90, 60), 6, 3, '#93401f', .5)]
+    out += [ellipse(41, 50, 15, 9, '#f3d9b5', rotate=-45), ellipse(41.5, 50.5, 11, 6, '#e0756a', rotate=-45),
+            ellipse(39, 49, 5, 2.4, '#ef9a8c', rotate=-45)]
+    out += [line(38, 47, 18, 27, 11, bone[1]), line(36, 45, 16, 25, 11, bone[0])]
+    out += C(10, 26, 8, bone, 2.5) + C(20, 14, 8, bone, 2.5) + [circle(17, 22, 6.5, bone[0])]
+    out += [shine(64, 48, 9, 3.5, -20, .45), shine(8, 22, 2.5, 1.5, -30, .6)]
     return out
 
 
@@ -204,12 +216,19 @@ def poultry_leg():
 
 
 def cut_of_meat():
-    d = 'M20 54C18 30 44 16 70 22C98 28 116 44 112 70C108 96 84 112 56 108C32 104 22 80 20 54Z'
-    out = P(d, ('#fff0e0', '#e0c4a8'), 4)
-    out += [path('M28 56C28 36 48 26 70 30C92 34 106 48 102 68C98 88 80 100 58 98C38 96 28 78 28 56Z', '#e0485a')]
-    out += [curve((40, 52), (72, 40), 6, 3, '#ff9aa6', .8), curve((50, 78), (90, 66), -6, 3, '#ff9aa6', .8),
-            curve((70, 56), (86, 82), 4, 2.5, '#ff9aa6', .7)]
-    out += C(82, 52, 8, ('#fff0e0', '#e0c4a8'), 1.5) + [shine(42, 40, 9, 4, -30, .45)]
+    """🥩 a thick T-bone steak lying flat: the red meat marbled with fat, the white fat rim, the T of the bone, and the
+    cut side of the slab showing its thickness at the bottom."""
+    outer = smooth_d([(14, 56), (24, 34), (50, 22), (82, 24), (106, 38), (114, 62), (104, 86), (78, 100), (48, 100), (24, 86)])
+    inner = smooth_d([(24, 58), (32, 38), (54, 30), (80, 32), (98, 44), (104, 62), (96, 82), (76, 92), (50, 92), (30, 82)])
+    out = [path(outer, '#7e1f26', transform=tr(3, 11)), path(outer, '#b8363e', transform=tr(0, 8)), path(outer, '#e9c9a4', transform=tr(0, 3)),
+           path(outer, '#fbe8d0'), path(inner, '#d83c48')]
+    for p0, p1, b, t in (((34, 52), (54, 40), 4, 2.2), ((70, 46), (96, 56), -4, 2.4), ((40, 74), (60, 86), 3, 2),
+                         ((74, 74), (92, 70), 3, 1.8), ((30, 64), (44, 66), -2, 1.6), ((82, 84), (94, 78), 2, 1.6)):
+        out.append(curve(p0, p1, b, t, '#f6b8bc', .75))
+    bone = '#f4ead8'
+    out += [line(64, 36, 58, 90, 7, '#d6c6ac'), line(62, 34, 56, 88, 7, bone),
+            curve((42, 40), (84, 36), 4, 6.5, '#d6c6ac'), curve((40, 38), (82, 34), 4, 6.5, bone)]
+    out += [shine(36, 44, 9, 3.5, -30, .5), shine(90, 30, 6, 2, 20, .55)]
     return out
 
 
@@ -222,12 +241,16 @@ def strip(y, amp, t, colors, x0=6, x1=122, n=3):
 
 
 def bacon():
+    """🥓 two rashers of bacon, wavy from the frying: red meat with long stripes of fat, the edges darker and crisp."""
     out = []
-    for y in (26, 66):
-        out += strip(y, 12, 34, ('#c8402e', '#8a2418'))
-        out += strip(y + 9, 12, 7, ('#ffd8c0', '#ffd8c0'))[1:]
-        out += strip(y + 22, 12, 5, ('#ff8a70', '#ff8a70'))[1:]
-    out.append(shine(26, 36, 8, 3, -30, .4))
+    for y0, sh in ((56, False), (100, True)):
+        pts = [(10 + 108 * t, y0 - 32 * t + 6 * math.sin(2 * math.pi * 2 * t)) for t in [i / 40 for i in range(41)]]
+        out += [path(strip_d(pts, 24), '#7e2618', transform=tr(2.5, 3)), path(strip_d(pts, 24), '#a8361f'),
+                path(strip_d(pts, 20), '#c94a31'),
+                path(strip_d(_offset(pts, 5), 5), '#f7d7b6'), path(strip_d(_offset(pts, -4), 3.2), '#f2c39c'),
+                path(strip_d(_offset(pts, -8.5), 2), '#e08a6a', .8)]
+        if not sh:
+            out.append(shine(28, 50, 9, 2.2, -16, .45))
     return out
 
 
@@ -244,66 +267,121 @@ def hamburger():
 
 
 def fries():
-    out = []
-    for x, a in ((40, -14), (52, -6), (64, 0), (76, 6), (88, 14), (46, -10), (70, 4), (82, 10), (58, -3)):
-        out += R(x - 5, 14 + abs(a), 10, 70, 3, ('#ffd24d', '#e8a81c'), 2, rotate=(a, x, 80))
-    out += P('M18 56H110L98 116C97 120 94 122 90 122H38C34 122 31 120 30 116Z', ('#e8403c', '#b8232b'), 3.5)
-    out += [path('M18 56H110L108 66C90 76 38 76 20 66Z', '#ff6a5a'), path('M46 84C52 96 76 96 82 84C80 106 48 106 46 84Z', '#ffd24d'),
-            shine(30, 76, 4, 14, 15, .45)]
+    """🍟 french fries in their red box: golden sticks of different heights, leaning a little, lighter on the lit
+    side and browned at the tips; the box scooped lower in the middle of its front."""
+    out = [path('M22 50C40 42 88 42 106 50L104 60H24Z', '#9e1c22')]                      # the inside back of the box
+    for x, a, top in ((34, -16, 20), (46, -9, 12), (58, -3, 18), (70, 3, 8), (82, 9, 16), (94, 15, 22),
+                      (40, -12, 30), (64, 0, 28), (88, 12, 32), (52, -6, 34), (76, 6, 30)):
+        rr = (a, x, 96)
+        out += [rect(x - 4.5 + 1.5, top + 1.5, 9, 86 - top, 2.5, '#d9961c', rotate=rr), rect(x - 4.5, top, 9, 86 - top, 2.5, '#ffcf3f', rotate=rr),
+                rect(x - 4.5, top, 3.2, 86 - top, 1.6, '#ffe48a', rotate=rr), rect(x - 4.5, top, 9, 3.4, 1.7, '#e8a42a', rotate=rr)]
+    box = 'M18 52C34 60 50 64 64 64C78 64 94 60 110 52L98 116C97 120 94 122 90 122H38C34 122 31 120 30 116Z'
+    out += P(box, ('#e8403c', '#b8232b'), 3.5)
+    out += [path('M18 52C34 60 50 64 64 64C78 64 94 60 110 52L109 58C94 66 78 70 64 70C50 70 34 66 19 58Z', '#ff7262'),
+            path('M26 90H102L100 98H28Z', '#ffd24d'), path('M27 102H101L100 106H28Z', '#ffd24d'),
+            shine(30, 76, 3.5, 12, 12, .45)]
     return out
 
 
 def hot_dog():
-    parts = R(8, 50, 112, 44, 22, BREAD, 3)
-    parts += R(4, 52, 120, 22, 11, ('#c8502e', '#8a2a18'), 2.5)
-    for i in range(6):
-        x = 18 + i * 17
-        parts.append(line(x, 58, x + 8, 66, 4.5, '#ffd31a'))
-        if i < 5:
-            parts.append(line(x + 8, 66, x + 17, 58, 4.5, '#ffd31a'))
-    parts += [path('M10 76C10 92 30 98 64 98C98 98 118 92 118 76C118 84 100 88 64 88C28 88 10 84 10 76Z', '#f6d080'),
-              shine(24, 56, 7, 3, -10, .4)]
-    return [rot(parts, -30)]
+    """🌭 a hot dog: the sausage lying in the split bun, the back half of the bun behind it and the front half in
+    front, a zigzag of mustard on top, the ends of the sausage sticking out."""
+    D = tr(1.24, 4.06)
+    bun_b = 'M14 62C14 46 34 40 64 40C94 40 114 46 114 62Z'
+    sausage = 'M14 56H114A10 10 0 0 1 114 76H14A10 10 0 0 1 14 56Z'
+    bun_f = 'M10 66C10 92 34 96 64 96C94 96 118 92 118 66C100 74 84 76 64 76C44 76 28 74 10 66Z'
+    zig = [(20 + 6 * i, 60 + (3 if i % 2 else -2)) for i in range(16)]
+    parts = [path(bun_b, '#c98a34', transform=D), path(bun_b, '#f0b45a'), path('M22 52C40 46 88 46 106 52C88 50 40 50 22 52Z', '#ffd28a'),
+             path(sausage, '#8e2e1e', transform=D), path(sausage, '#c8503a'), rect(14, 58, 100, 4, 2, '#e07a5a'),
+             path(strip_d(zig, 3.4), '#ffd21f'),
+             path(bun_f, '#c98a34', transform=D), path(bun_f, '#f6c36a'), path('M10 66C28 74 44 76 64 76C84 76 100 74 118 66L117 70C100 78 84 80 64 80C44 80 28 78 11 70Z', '#ffe3a8'),
+             shine(30, 84, 10, 2.4, 8, .45), shine(30, 47, 8, 2, -6, .45)]
+    return [rot(parts, -28)]
 
 
 def sandwich():
-    out = P('M14 106L64 24L114 106Z', ('#f0c070', '#c88a3a'), 3.5)
-    out += [path(rounded_polygon([(26, 100), (64, 38), (102, 100)], 6), '#fff4dc')]
-    out += P('M10 106H118L114 116H14Z', ('#5cc24a', '#3a9430'), 0)[1:]
-    out += [path('M8 100Q20 94 30 102Q42 94 54 102Q66 94 78 102Q90 94 102 102Q112 94 120 100L118 110H10Z', '#5cc24a'),
-            rect(12, 106, 104, 8, 3, '#e8403c'), rect(14, 112, 100, 8, 3, '#ffcf3a'),
-            path('M12 118H116L114 124H14Z', '#f0c070'), shine(44, 58, 4, 16, 30, .45)]
+    """🥪 a sandwich seen from the front and a little from above and the right, a thick square block: the top slice of
+    bread (soft crumb on top, golden crust round its domed edge), then the filling sticking out on the front and on
+    the side (frilly lettuce, slices of tomato, cheese with a corner hanging down, ham), and the bottom slice."""
+    out = [path('M10 56L34 36H118V72L96 92H10Z', '#b98450', transform=tr(3, 3.5))]
+    # bottom slice
+    out += [rect(10, 80, 86, 12, 2, '#e8b468'), path('M96 80L118 60V72L96 92Z', '#c98a34')]
+    # ham, cheese, tomato, lettuce
+    out += [rect(8, 74, 90, 6, 3, '#f29aa6'), path('M96 74L118 54V60L96 80Z', '#e07f8e'),
+            rect(8, 70, 90, 5, 2, '#ffd24d'), path('M96 70L118 50V55L96 75Z', '#f0b82a'),
+            path('M9 70L3 84L17 74Z', '#ffd24d'), path('M118 50L125 60L118 56Z', '#ffd24d')]
+    for x in (24, 50, 76):
+        out += [ellipse(x, 68, 10, 4.5, '#e8403c'), ellipse(x - 3, 67, 1.6, 1, '#ff9a8a'), ellipse(x + 3, 68, 1.6, 1, '#ff9a8a')]
+    out += [path('M106 61L118 50V54L108 64Z', '#e8403c')]
+    lettuce = [(6, 66)] + [(10 + 7 * i, 69 if i % 2 else 61) for i in range(14)] + [(102, 64), (98, 68), (6, 69)]
+    out += [path(smooth_d(lettuce), '#6cc24a'),
+            path(smooth_d([(96, 62), (101, 55), (106, 54), (110, 49), (114, 48), (120, 42), (120, 48), (110, 57), (98, 66)]), '#5aae3c')]
+    # top slice
+    out += [rect(10, 56, 86, 8, 2, '#e8b468'), path('M96 56L118 36V44L96 64Z', '#c98a34'),
+            path('M10 56L34 36C36 26 46 20 56 22C64 14 84 14 92 22C104 20 114 26 118 36L96 56Z', '#e3aa5c'),
+            path('M17 53L37 38C39 30 48 25 57 27C65 20 83 20 90 27C101 25 110 30 113 38L94 53Z', '#fbecc8'),
+            shine(42, 42, 9, 3, -30, .55)]
     return out
 
 
 def taco():
-    out = []
-    for x, y, c in ((22, 46, '#5cc24a'), (40, 40, '#e8403c'), (58, 36, '#5cc24a'), (76, 36, '#ffcf3a'), (94, 40, '#e8403c'),
-                    (108, 48, '#5cc24a'), (32, 50, '#b85a2a'), (50, 46, '#ffcf3a'), (68, 44, '#b85a2a'), (86, 46, '#5cc24a'),
-                    (102, 52, '#b85a2a')):
-        out.append(circle(x, y, 11, c))
-    out += P('M8 50C14 58 26 60 34 56C42 62 54 62 64 58C74 62 86 62 94 56C102 60 114 58 120 50C120 88 96 116 64 116C32 116 8 88 8 50Z',
-             ('#f2c45a', '#c88e2a'), 4)
-    for x, y in ((30, 78), (52, 90), (76, 92), (98, 80), (64, 72), (42, 102), (86, 104)):
-        out.append(circle(x, y, 2.5, '#d8a03a'))
-    out.append(shine(24, 76, 4, 13, 20, .45))
+    """🌮 a taco seen from the side: the folded hard shell (the back half rising behind), full of minced meat,
+    shredded lettuce, diced tomato and grated cheese poking out of the top."""
+    shell = 'M8 70A56 56 0 0 0 120 70Z'
+    out = [path(shell, '#d9a040', transform=tr(6, -6)), path(shell, '#c48a30', transform=tr(9, -3))]
+    for x in range(18, 112, 12):                                                    # minced meat
+        out.append(circle(x, 64 - (x % 3) * 2, 7, '#8a4a24'))
+    for i, x in enumerate(range(12, 118, 8)):                                       # lettuce frills
+        out.append(circle(x, 58 + (4 if i % 2 else 0), 6, '#6cc24a' if i % 3 else '#8fd65a'))
+    for x, y in ((26, 54), (48, 50), (70, 54), (92, 50), (38, 58), (82, 58)):         # tomato
+        out.append(rect(x - 4, y - 4, 8, 8, 2, '#e8403c'))
+    for x, y, a in ((32, 52, 30), (58, 48, -20), (76, 50, 40), (100, 56, -30), (18, 60, 20)):   # cheese
+        out.append(rect(x - 5, y - 1.5, 10, 3, 1.5, '#ffd24d', rotate=(a, x, y)))
+    out += P(shell, ('#f2bd55', '#c98a34'), 3)
+    for x, y in ((32, 90), (52, 104), (76, 98), (96, 86), (64, 114), (44, 80), (86, 110)):
+        out.append(circle(x, y, 2, '#d9963c'))
+    out += [path('M10 70H118L117 75H11Z', '#ffd98a'), shine(30, 86, 4, 10, 40, .45)]
     return out
 
 
 def burrito():
-    parts = R(30, 8, 68, 112, 30, ('#f6dca0', '#d4b070'), 4)
-    parts += [ellipse(64, 30, 26, 16, '#ffeec4'), circle(56, 28, 6, '#b85a2a'), circle(70, 26, 5, '#5cc24a'), circle(64, 34, 4, '#e8403c'),
-              path('M30 70H98V96C98 112 84 120 64 120C44 120 30 112 30 96Z', '#c8d0dc'),
-              path('M30 70H98L94 78L84 72L74 80L64 72L54 80L44 72L34 80Z', '#e8edf3'), shine(40, 56, 4, 12, 0, .4)]
-    return [rot(parts, 40)]
+    """🌯 a burrito half wrapped in foil: the rolled tortilla with its folds; at the open end the filling of rice,
+    beans, meat, lettuce and tomato; the crinkled foil round the other half."""
+    D = tr(-.18, 4.24)
+    parts = [path('M10 64A24 24 0 0 1 34 40H104A24 24 0 0 1 104 88H34A24 24 0 0 1 10 64Z', '#cfae6a', transform=D),
+             path('M10 64A24 24 0 0 1 34 40H104A24 24 0 0 1 104 88H34A24 24 0 0 1 10 64Z', '#f3d9a0'),
+             curve((66, 41), (80, 87), 8, 2.4, '#dcbf80'), curve((88, 41), (96, 87), 6, 2.4, '#dcbf80'),
+             rect(56, 46, 46, 5, 2.5, '#fbe9c2'),
+             ellipse(106, 64, 14, 24, '#e8c98a'), ellipse(107, 64, 10.5, 19.5, '#f6f0e2')]
+    for x, y, c, r in ((104, 54, '#8a4a24', 3.4), (110, 60, '#5a2e1e', 2.2), (103, 66, '#6cc24a', 3), (109, 72, '#e8403c', 2.6),
+                       (105, 76, '#8a4a24', 3), (110, 50, '#6cc24a', 2.2), (101, 60, '#5a2e1e', 2), (108, 66, '#ffd24d', 2)):
+        parts.append(circle(x, y, r, c))
+    foil = 'M6 64A26 26 0 0 1 32 37H56L60 44L55 52L61 60L55 68L61 76L55 84L58 91H32A26 26 0 0 1 6 64Z'
+    parts += [path(foil, '#97a3b3', transform=D), path(foil, '#cdd5df'), path('M14 50L24 46L20 56L32 52L26 64Z', '#e8edf3'),
+              path('M18 74L30 70L26 82L38 78Z', '#b4bfcc'), path('M38 44L48 42L44 52Z', '#b4bfcc'),
+              shine(24, 47, 6, 2.2, -30, .6), shine(70, 46, 12, 2.4, -2, .45)]
+    return [rot(parts, -35)]
 
 
 def tamale():
-    out = P('M64 6C82 22 102 50 104 82C106 104 88 120 64 120C40 120 22 104 24 82C26 50 46 22 64 6Z', ('#d8c070', '#a89040'), 4)
-    out += [path('M64 30C78 44 88 62 88 82C88 98 78 106 64 106C50 106 40 98 40 82C40 62 50 44 64 30Z', '#ffd86a'),
-            curve((64, 10), (40, 110), 18, 3, '#a89040', .7), curve((64, 10), (88, 110), -18, 3, '#a89040', .7),
-            path('M52 60C58 52 70 52 76 60', '#ffd86a'), shine(50, 70, 4, 14, 15, .5)]
-    return out
+    """🫔 a tamale in its corn husk: the husk opened like a boat, tied at one end, the log of yellow masa lying in it
+    and, at its cut end, the red filling."""
+    husk, hs, fib = '#e3cf8a', '#ab934e', '#c9b06a'
+    back = smooth_d([(2, 64), (16, 54), (46, 44), (92, 42), (118, 48), (126, 60), (118, 72), (92, 84), (46, 86), (16, 76)])
+    parts = [path(back, hs, transform='translate(1.5 4)'), path(back, husk)]
+    for y0, y1 in ((52, 50), (60, 58)):
+        parts.append(curve((22, y0 + 6), (116, y1), 3, 1.4, fib, .7))
+    masa = 'M36 52H98A14 14 0 0 1 98 80H36A14 14 0 0 1 36 52Z'
+    parts += [path(masa, '#e2ac40', transform='translate(1.5 4)'), path(masa, '#ffd36a'),
+              ellipse(101, 66, 10, 14, '#f3bf50'), ellipse(102, 67, 5.5, 8.5, '#c4452c'),
+              circle(100, 64, 1.4, '#7a2416'), circle(104, 70, 1.4, '#7a2416'), circle(101, 71, 1.1, '#e8743c')]
+    front = smooth_d([(14, 72), (40, 74), (70, 76), (98, 74), (118, 72), (106, 84), (70, 92), (36, 90), (14, 80)])
+    parts += [path(front, hs, transform='translate(1.5 4)'), path(front, '#ead79a')]
+    for y in (80, 85):
+        parts.append(curve((24, y), (104, y - 3), 2, 1.4, fib, .75))
+    parts += [rect(14, 55, 7, 26, 3.5, '#b89a52', rotate=(-8, 17, 68)), rect(15, 55, 3, 26, 1.5, '#d9c27c', rotate=(-8, 17, 68)),
+              shine(54, 57, 14, 2.6, -2, .5)]
+    return [rot(parts, -25)]
 
 
 def stuffed_flatbread():
@@ -319,12 +397,25 @@ def stuffed_flatbread():
 
 
 def falafel():
-    out = plate(64, 98, 58, 18)
-    for x, y in ((38, 74), (90, 74), (64, 80), (52, 50), (78, 50)):
-        out += C(x, y, 20, ('#9a5a24', '#6a3a14'), 3)
-        for dx, dy in ((-6, -4), (5, 3), (-2, 8), (8, -6)):
-            out.append(circle(x + dx, y + dy, 1.8, '#7aa040', .9))
-        out.append(ellipse(x - 7, y - 8, 5, 3, WHITE, .35, -35))
+    """🧆 falafel on a plate: craggy deep-fried balls, golden brown with darker crunchy bits and sesame seeds; one cut
+    in half shows the green inside of chickpeas and herbs."""
+    out = plate(64, 100, 58, 18)
+    for x, y, r in ((38, 68, 19), (78, 64, 19), (56, 88, 20)):
+        d = _bumpy(x, y, r)
+        out += [path(d, '#6e3a16', transform='translate(3 3)'), path(d, '#a8622a'),
+                ellipse(x - 4, y - 5, r * .62, r * .5, '#c47a36', .8, -30)]
+        for dx, dy in ((-7, 5), (6, 7), (8, -4), (-2, 11), (2, -1)):
+            out.append(circle(x + dx, y + dy, 1.6, '#7a3f17', .8))
+        for dx, dy, a in ((-5, -9, 30), (5, -11, -20), (10, 2, 60)):
+            out.append(ellipse(x + dx, y + dy, 1.8, 1, '#fff1d0', rotate=a))
+        out.append(shine(x - 7, y - 9, 4.5, 2.4, -35, .4))
+    # the half, its cut face towards us
+    out += [path(_bumpy(94, 90, 18), '#6e3a16', transform='translate(3 3)'), path(_bumpy(94, 90, 18), '#8a4c1e'),
+            circle(94, 90, 14.5, '#93c45a'), circle(92, 88, 10, '#a6d26c', .8)]
+    for dx, dy, c in ((-6, -4, '#5f8f33'), (5, 6, '#5f8f33'), (-2, 8, '#5f8f33'), (7, -6, '#5f8f33'), (0, 0, '#e3eeb0'),
+                      (-8, 5, '#e3eeb0'), (6, -1, '#e3eeb0'), (2, -9, '#e3eeb0')):
+        out.append(circle(94 + dx, 90 + dy, 1.5, c, .9))
+    out += leaf(14, 98, 18, 9, -150) + leaf(16, 96, 16, 8, -110)
     return out
 
 
@@ -499,23 +590,39 @@ def steaming_bowl():
 
 
 def spaghetti():
-    out = plate(64, 88, 60, 26)
-    for i, (x, y) in enumerate(((40, 78), (54, 70), (70, 70), (86, 78), (48, 90), (64, 92), (80, 90), (64, 80))):
-        out.append(band(x, y, 9, 4, 0, 359, '#ffd86a'))
-    out += [path('M38 66C44 56 84 56 90 66C88 76 40 76 38 66Z', '#d8452e'), circle(52, 62, 6, '#a82a1a'), circle(74, 64, 6, '#a82a1a'),
-            line(96, 70, 112, 14, 5, '#a3aebd')]
-    for dx in (-5, 0, 5):
-        out.append(line(110 + dx, 6, 112 + dx * .4, 18, 2.5, '#a3aebd'))
-    out.append(shine(26, 80, 6, 3, -20, .5))
+    """🍝 spaghetti on a plate: a nest of long strands, tomato sauce on top with meatballs and a basil leaf, grated
+    cheese, and the fork stuck in, a few strands wound round it."""
+    out = plate(64, 92, 60, 24)
+    out += [ellipse(66, 82, 42, 16, '#e0b040'), ellipse(64, 80, 40, 15, '#f2c450')]
+    for x, y, r, a0, a1 in ((40, 80, 12, 200, 340), (58, 74, 14, 190, 350), (80, 78, 13, 200, 330), (50, 88, 11, 20, 160),
+                            (74, 90, 12, 10, 170), (92, 84, 9, 200, 340), (34, 86, 8, 30, 150), (64, 84, 16, 200, 330),
+                            (88, 72, 10, 190, 320), (46, 72, 9, 180, 330)):
+        out.append(band(x, y, r, 2.4, a0, a1, '#ffe08a'))
+    out += [line(84, 68, 110, 14, 5, '#7f8a9a'), line(82, 66, 108, 12, 5, '#c3ccd8')]
+    for y in (64, 70, 76):
+        out.append(ellipse(84, y, 9, 3, '#ffe08a'))
+    out += [path('M38 70C40 58 56 56 64 60C74 54 90 58 90 68C86 76 76 74 70 76C60 80 48 78 40 76Z', '#d8452e'),
+            path('M50 76C50 82 54 84 54 78Z', '#d8452e')]
+    out += C(52, 66, 7.5, ('#8e3a22', '#5e2412'), 1.5) + C(74, 64, 7.5, ('#8e3a22', '#5e2412'), 1.5)
+    out += [circle(50, 63, 2.2, WHITE, .3), circle(72, 61, 2.2, WHITE, .3)]
+    out += leaf(62, 58, 13, 6, -60, ('#4f9e3a', '#2f7a24'), False)
+    for x, y in ((44, 70), (60, 72), (82, 70), (66, 66)):
+        out.append(rect(x, y, 3, 2, .6, '#fffaf0'))
+    out.append(shine(26, 84, 6, 3, -20, .5))
     return out
 
 
 def sweet_potato():
-    d = 'M14 76C10 52 34 30 64 28C94 26 120 42 116 66C112 92 86 108 56 108C30 108 16 94 14 76Z'
-    out = P(d, ('#8a3a6a', '#5f2248'), 4)
-    out += [path('M28 66C40 50 80 40 104 52C98 72 76 84 52 84C38 84 30 78 28 66Z', '#ffc24a'),
-            path('M40 66C52 56 78 52 92 58C86 70 70 74 56 74C48 74 42 72 40 66Z', '#ffd86a'), shine(30, 82, 6, 3, -20, .4)]
-    out += steam((56, 72), 2, 20)
+    """🍠 a roasted sweet potato: a long tuber tapering at both ends, its purple-red skin with dark roasted spots,
+    split open along the top on the soft golden flesh, steaming."""
+    skin = smooth_d([(6, 92), (24, 74), (52, 62), (84, 58), (110, 62), (124, 72), (112, 88), (84, 98), (50, 102), (22, 100)])
+    out = P(skin, ('#9a3a68', '#6a2248'), 3.5)
+    out += [path(smooth_d([(26, 82), (52, 68), (86, 64), (108, 70), (90, 82), (56, 88)]), '#6a2248'),
+            path(smooth_d([(28, 80), (54, 70), (86, 66), (104, 70), (88, 78), (56, 84)]), '#ffb43a'),
+            path(smooth_d([(44, 77), (62, 71), (86, 70), (76, 76), (58, 79)]), '#ffd86a')]
+    for x, y, r in ((20, 94, 2.4), (40, 96, 2), (70, 94, 2.6), (98, 88, 2), (114, 76, 1.6)):
+        out.append(circle(x, y, r, '#4a1630', .7))
+    out += [shine(30, 76, 6, 2, -24, .4)] + steam((64, 52), 2, 22)
     return out
 
 
@@ -538,13 +645,25 @@ def sushi():
 
 
 def fried_shrimp():
-    parts = [path('M16 22L36 10L40 40Z', '#e8403c'), path('M12 44L40 40L24 20Z', '#ff6a4a')]
-    parts += P('M36 34C52 22 72 26 88 42C104 58 116 80 112 104C110 116 98 118 92 108C88 84 74 64 56 56C46 52 34 48 36 34Z',
-               ('#f2b03a', '#c87a18'), 4)
-    for x, y in ((52, 38), (70, 46), (84, 62), (96, 80), (100, 98), (62, 54), (88, 92)):
-        parts.append(circle(x, y, 3, '#ffe08a', .9))
-    parts.append(shine(54, 36, 8, 3, 20, .45))
-    return parts
+    """🍤 a fried shrimp (tempura): the body curved a little and coated in crunchy golden batter, its bumpy edge and
+    crumbs, the red tail fan sticking out of the batter at the top."""
+    tail = [path('M40 36L20 8L36 12L42 6L48 30Z', '#b8232b', transform=tr(2, 2)), path('M40 36L20 8L36 12L42 6L48 30Z', '#f04a3a'),
+            path('M38 30L26 12L36 15Z', '#ff8a6a'), path('M44 28L42 12L46 10Z', '#ff8a6a')]
+    pts = [(38 + 66 * t + 12 * math.sin(math.pi * t), 30 + 84 * t - 8 * math.sin(math.pi * t)) for t in [i / 14 for i in range(15)]]
+    w = lambda i: 17 - 3 * (1 - i / 14)
+    left = [(x, y) for (x, y), i in zip(_offset(pts, 1), range(15))]
+    L = [_offset(pts, w(i))[i] for i in range(15)]
+    R = [_offset(pts, -w(i))[i] for i in range(15)]
+    end = (pts[-1][0] + 8, pts[-1][1] + 8)
+    outline = _rough(L + [end] + R[::-1], 1.6)
+    d = smooth_d(outline)
+    inner = smooth_d(_rough([_offset(pts, 6)[i] for i in range(2, 13)] + [_offset(pts, -6)[i] for i in range(12, 1, -1)], 1.2, 2))
+    out = tail + [path(d, '#b8701c', transform=tr(3, 3.5)), path(d, '#efa23a'), path(inner, '#ffc95a')]
+    for i in range(1, 14, 2):
+        x, y = pts[i]
+        out += [circle(x + (5 if i % 4 == 1 else -6), y, 2.2, '#ffe08a'), circle(x + (-3 if i % 4 == 1 else 4), y + 5, 1.6, '#d9862a')]
+    out.append(shine(46, 46, 7, 2.6, 50, .5))
+    return out
 
 
 def fish_cake():
@@ -587,11 +706,19 @@ def dumpling():
 
 
 def fortune_cookie():
-    out = P('M8 74C10 44 36 30 60 40C66 44 70 52 70 62C78 46 100 40 114 56C124 70 114 96 90 104C68 112 44 104 28 96C16 90 8 84 8 74Z',
-            ('#f2b84a', '#c8862a'), 4)
-    out += [path('M60 40C66 44 70 52 70 62C74 78 72 94 64 104C56 92 58 72 60 40Z', '#d89a3a'),
-            rect(52, 44, 44, 12, 1.5, WHITE, rotate=(-28, 74, 50)), rect(62, 46, 22, 3, 1.5, '#e8403c', .7, rotate=(-28, 74, 50)),
-            shine(28, 62, 10, 4, -30, .45)]
+    """🥠 a fortune cookie: a thin round wafer folded in half and then bent in the middle, so it stands as an arch with
+    two pointed corners at the bottom and the crease rising between them; the slip of paper with the fortune comes out
+    of the fold at the bottom."""
+    body = smooth_d([(10, 88), (16, 54), (40, 30), (64, 24), (88, 30), (112, 54), (118, 88), (110, 100), (88, 90), (64, 74),
+                     (40, 90), (18, 100)])
+    out = P(body, ('#efb455', '#c4842e'), 3.5)
+    out += [path(smooth_d([(22, 80), (30, 52), (50, 36), (64, 34), (58, 48), (48, 70), (34, 88)]), '#f8cd7c'),
+            path(smooth_d([(106, 80), (98, 52), (78, 36), (64, 34), (70, 48), (80, 70), (94, 88)]), '#f4c46e'),
+            path('M62 40C60 52 60 64 64 76C68 64 68 52 66 40Z', '#c4842e'),
+            path(smooth_d([(40, 90), (64, 76), (88, 90), (64, 84)]), '#a86c22')]
+    out += [rect(60, 78, 12, 26, 2, '#d8dee8', rotate=(18, 66, 80)), rect(58, 76, 12, 26, 2, WHITE, rotate=(18, 64, 78)),
+            rect(61, 86, 6, 2, 1, '#e8403c', rotate=(18, 64, 87)), rect(59, 92, 7, 2, 1, '#e8403c', rotate=(18, 62, 93))]
+    out += [shine(34, 50, 8, 3, -45, .5)]
     return out
 
 
@@ -600,6 +727,31 @@ def takeout_box():
     out += P('M22 42H106L96 120H32Z', ('#f6f8fb', '#c8d0dc'), 4, RIM)
     out += [path('M22 42L40 28H88L106 42Z', '#e6ebf1'), path('M40 28L64 42L88 28Z', '#d4dbe5'),
             path(rounded_polygon(star_points(64, 80, 16, 7), 2), '#e8403c'), shine(34, 66, 3.5, 14, 8, .5)]
+    return out
+
+
+def _bumpy(cx, cy, r, n=22, a=.9):
+    """The craggy outline of a fried ball."""
+    return smooth_d([(cx + (r + (a if i % 2 else -a * .4)) * math.cos(2 * math.pi * i / n),
+                      cy + (r + (a if i % 2 else -a * .4)) * math.sin(2 * math.pi * i / n)) for i in range(n)])
+
+
+def _rough(pts, a=1.2, seed=0):
+    """A polygon with every point nudged in and out a little (crunchy, rough or bitten edges)."""
+    out = []
+    for i, (x, y) in enumerate(pts):
+        k = (((i * 7 + seed) % 5) - 2) / 2
+        out.append((x + k * a, y - k * a * .6))
+    return out
+
+
+def _offset(pts, d):
+    """The polyline moved sideways by d (to the left of its direction)."""
+    out = []
+    for i, (x, y) in enumerate(pts):
+        a, b = pts[max(i - 1, 0)], pts[min(i + 1, len(pts) - 1)]
+        L = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+        out.append((x + (b[1] - a[1]) / L * d, y - (b[0] - a[0]) / L * d))
     return out
 
 

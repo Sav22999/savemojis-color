@@ -138,16 +138,22 @@ def dragon():
 
 
 def sauropod():
+    """🦕 a long-necked dinosaur walking to the left: the long neck rising to the small head, the heavy body, the long
+    tail tapering behind, and thick column legs on round feet with blunt toes."""
+    from sets._animals_mammals import fleg, hleg, toenails
     B, S, L = '#4f9fb0', '#357a8c', '#a8dce4'
-    out = [rect(54, 76, 12, 36, 6, S), rect(92, 76, 12, 36, 6, S)]
-    out += solid(lambda c: [ellipse(76, 70, 34, 22, c), path('M50 66C40 48 30 30 26 18L40 12C44 26 54 44 64 58Z', c),
-                            ellipse(28, 16, 14, 9, c, rotate=-15), path('M104 64C116 72 124 88 122 108C118 96 110 86 98 80Z', c),
-                            rect(44, 76, 13, 36, 6.5, c), rect(82, 76, 13, 36, 6.5, c)], B, S)
-    out += [ellipse(78, 82, 24, 7, L)]
-    for x, y in ((64, 58), (78, 54), (92, 58)):
-        out.append(circle(x, y, 3.6, '#357a8c'))
-    out += eye(26, 13, 3.2, 4.2) + [band(20, 18, 6, 2.2, 60, 130, '#24606e')]
-    out += [gloss(64, 56, 10, 4, -10, .4), gloss(26, 8, 5, 2.5, -15, .5)]
+    tail = strip_d(bezier_pts((102, 62), (120, 70), (124, 92), (127, 108), 20), 16, taper=lambda u: 1 - .88 * u)
+    out = [g(fleg(62, 80, 112, 12, S, 'pad') + hleg(92, 78, 112, 12, S, 'pad'), 'translate(0 0)')]
+    out += solid(lambda c: [path(smooth_d([(44, 70), (56, 56), (80, 50), (100, 54), (112, 66), (110, 80), (94, 88), (70, 90),
+                                           (52, 86)]), c), path(tail, c),
+                            path('M44 70C36 52 28 34 22 20L36 13C42 28 52 46 62 58Z', c), ellipse(27, 15, 13, 8, c, rotate=-15),
+                            *fleg(50, 80, 113, 13, c, 'pad'), *hleg(100, 78, 113, 13, c, 'pad')], B, S)
+    out += toenails(50, 113, 13, '#cdeef2') + toenails(100, 113, 13, '#cdeef2')
+    out += [ellipse(78, 84, 22, 4.5, L)]
+    for x, y in ((66, 58), (80, 55), (94, 58)):
+        out.append(circle(x, y, 3.4, S))
+    out += eye(26, 12, 3, 4) + [band(19, 17, 6, 2, 60, 130, '#24606e')]
+    out += [gloss(70, 55, 10, 2.6, -6, .4), gloss(24, 9, 4.5, 2, -15, .5)]
     return out
 
 

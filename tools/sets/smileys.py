@@ -51,7 +51,9 @@ def party_confetti():
 # ---------------------------------------------------------------- props
 
 def halo():
-    return [ring(65.5, 13.5, 40, 10, 6.5, '#3f9ad8'), ring(64, 12, 40, 10, 6.5, '#8fdcff'), ellipse(40, 8, 7, 2, WHITE, .7, -8)]
+    """The light blue halo resting on the top of the head: wide and thick, its darker copy down/right, a shine on its
+    top left."""
+    return [ring(65.8, 16.8, 48, 14, 9, '#3f9ad8'), ring(64, 15, 48, 14, 9, '#8fdcff'), ellipse(34, 8.6, 9, 2.4, WHITE, .75, -8)]
 
 
 def hearts_around():

@@ -2641,11 +2641,11 @@ def hot_coffee():  # ☕ the steam rises in wisps
 
 
 def pizza():  # 🍕 the slice wiggles, the pepperoni pop one after the other
-    d = Drawing('1f355').check(16)
-    body = G('slice', d[0:4], G('p1', d[4:7]), G('p2', d[7:10]), G('p3', d[10:13]), G('p4', d[13:16]))
+    d = Drawing('1f355').check(36)
+    body = G('slice', d[0:5], G('p1', d[5:10]), G('p2', d[10:15]), G('p3', d[15:20]), G('p4', d[20:25]), d[25:36])
     css = (A('slice', 64, 112, 'tilt 1.6s ease-in-out infinite')
            + ''.join(A(f'p{i + 1}', x, y, f'pepp 1.6s ease-in-out -{i * .4:.1f}s infinite')
-                     for i, (x, y) in enumerate(((49, 51), (79, 54), (63, 79), (67, 104))))
+                     for i, (x, y) in enumerate(((44, 46), (78, 50), (60, 76), (64, 102))))
            + '@keyframes pepp{0%,40%,100%{transform:scale(1)}20%{transform:scale(1.18)}}')
     return 1.6, body, css
 
@@ -2674,8 +2674,8 @@ def doughnut():  # 🍩 boing: the doughnut bounces and squashes
 
 
 def clinking():  # 🥂 cheers! the glasses swing in and clink, sparkles fly
-    d = Drawing('1f942').check(25)
-    body = G('gl', d[0:11]) + G('gr', d[11:22]) + G('k1', d[22:23]) + G('k2', d[23:24]) + G('k3', d[24:25])
+    d = Drawing('1f942').check(27)
+    body = G('gl', d[0:12]) + G('gr', d[12:24]) + G('k1', d[24:25]) + G('k2', d[25:26]) + G('k3', d[26:27])
     # the first frame is the clink, as drawn
     css = (A('gl', 52, 118, 'clinkl 1.6s ease-in-out -.64s infinite') + A('gr', 76, 118, 'clinkr 1.6s ease-in-out -.64s infinite')
            + A('k1', 64, 12, 'spark 1.6s ease-out -.64s infinite') + A('k2', 42, 14, 'spark 1.6s ease-out -.58s infinite')
@@ -2687,14 +2687,14 @@ def clinking():  # 🥂 cheers! the glasses swing in and clink, sparkles fly
 
 
 def champagne():  # 🍾 pop! the bottle shakes, the cork flies off, the foam bursts out
-    d = Drawing('1f37e').check(17)
-    body = (G('bottle', G('foam', d[0:3]), G('cork', d[3:5]), d[5:11], G('splash', d[11:15]))
-            + G('t1', d[15:16]) + G('t2', d[16:17]))
-    css = (A('bottle', 64, 120, 'shakebottle 1.6s ease-in-out -1.2s infinite') + A('cork', 102, 16, 'cork 1.6s ease-out -1.2s infinite')
-           + A('foam', 100, 22, 'foam 1.6s ease-out -1.2s infinite') + A('splash', 104, 18, 'splash 1.6s ease-out -1.2s infinite')
-           + A('t1', 30, 16, 'twinkle 1.6s ease-in-out -1.2s infinite') + A('t2', 112, 52, 'twinkle 1.6s ease-in-out -2s infinite')
+    d = Drawing('1f37e').check(35)
+    body = (G('bottle', d[0:10], G('foam', d[10:26]), G('splash', d[26:30]), G('cork', d[30:33]))
+            + G('t1', d[33:34]) + G('t2', d[34:35]))
+    css = (A('bottle', 64, 120, 'shakebottle 1.6s ease-in-out -1.2s infinite') + A('cork', 113, 6, 'cork 1.6s ease-out -1.2s infinite')
+           + A('foam', 94, 28, 'foam 1.6s ease-out -1.2s infinite') + A('splash', 100, 14, 'splash 1.6s ease-out -1.2s infinite')
+           + A('t1', 28, 18, 'twinkle 1.6s ease-in-out -1.2s infinite') + A('t2', 20, 44, 'twinkle 1.6s ease-in-out -2s infinite')
            + '@keyframes shakebottle{0%,30%,100%{transform:rotate(0)}5%,15%,25%{transform:rotate(-2deg)}10%,20%{transform:rotate(2deg)}}'
-           + '@keyframes cork{0%,30%{transform:translate(-3px,3px)}45%{transform:translate(3px,-3px)}60%,100%{transform:translate(0,0)}}'
+           + '@keyframes cork{0%,30%{transform:translate(-20px,24px)}48%{transform:translate(2px,-2px)}60%,100%{transform:translate(0,0)}}'
            + '@keyframes foam{0%,30%{transform:scale(.2);opacity:0}45%{transform:scale(1.05);opacity:1}85%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}'
            + '@keyframes splash{0%,35%{transform:scale(.3);opacity:0}55%{transform:scale(1);opacity:1}90%,100%{transform:scale(1.05);opacity:0}}'
            + '@keyframes twinkle{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.4);opacity:.4}}')

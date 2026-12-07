@@ -167,15 +167,19 @@ def boomerang():
 
 
 def bow_arrow():
+    """🏹 a drawn bow, pointing up-right: the string pulled back into a V to the nock of the arrow, the arrow resting on
+    the grip, its head past the bow and its feathers just behind the string."""
     def b():
-        out = [rect(63, 10, 2, 108, 1, '#f4ead8')]
-        out += sband(-20, 64, 98, 9, -38, 38, WOOD) + [rect(68, 58, 8, 14, 3, '#7a3a1a')]
+        tips = ((57, 6), (57, 122))
+        nock = (30, 64)
+        out = line([tips[0], nock, tips[1]], 2, '#f4ead8')
+        out += sband(-20, 64, 98, 9, -38, 38, WOOD) + [rect(72, 56, 9, 16, 3, '#7a3a1a')]
+        out += sline([(30, 64), (110, 64)], 5, STEEL)
+        out += [poly([(124, 64), (106, 55), (106, 73)], 2, '#6f7a8a'),
+                poly([(44, 64), (30, 64), (22, 54), (34, 54)], 1, '#f2445f'),
+                poly([(44, 64), (30, 64), (22, 74), (34, 74)], 1, '#f2445f')]
         return out
-    out = tilted(-45, b)
-    out += sline([(16, 112), (104, 24)], 5, STEEL) + [poly([(116, 12), (94, 22), (106, 34)], 2, '#6f7a8a'),
-                                                      poly([(24, 104), (8, 104), (14, 98), (24, 88), (24, 96)], 1, '#f2445f'),
-                                                      poly([(24, 104), (24, 120), (30, 114), (40, 104), (32, 104)], 1, '#f2445f')]
-    return out
+    return tilted(-45, b)
 
 
 def shield():

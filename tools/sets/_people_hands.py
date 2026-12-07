@@ -11,10 +11,11 @@ from sets._smileys_hands import palm_hand, covering, hand_skin, wrist_at, put, H
 
 
 def sleeve(points, cl, t=14):
-    """An arm in its sleeve along points (shoulder ... wrist), with its shade copy."""
-    def f(col):
-        return [seg(points[i], points[i + 1], t, col) for i in range(len(points) - 1)]
-    return [g(f'translate({D} {D})', f(cl[1]))] + f(cl[0])
+    """An arm in its sleeve along points (shoulder ... wrist), with its shade copy and a thin darker edge all round:
+    the sleeve has the colour of the shirt, and without the edge an arm lying over the body would vanish into it."""
+    def f(col, w=t):
+        return [seg(points[i], points[i + 1], w, col) for i in range(len(points) - 1)]
+    return f(cl[1], t + 3) + [g(f'translate({D} {D})', f(cl[1]))] + f(cl[0])
 
 
 def arm_hand(points, cl, tone, h, k, rot=0, mirror=False, t=14, sy=1):

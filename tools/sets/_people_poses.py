@@ -341,12 +341,16 @@ def surfing(t, gd):
 @reg('1f6a3')
 @role
 def rowing(t, gd):
+    """🚣 a person rowing a boat, seen from the side: both hands on the oar, which goes over the side of the boat and
+    dips its blade into the water (the lower half of the blade is seen through the water)."""
     hull = ('#e2483d', '#b8303f')
-    oar = [seg((44, 74), (10, 116), 4, '#a46e3e'), ellipse(10, 116, 5, 10, '#a46e3e', rotate=35)]
     P = dict(head=(62, 38), s=(64, 60), h=(68, 86), e1=(54, 76), h1=(44, 74), e2=(60, 76), h2=(48, 72),
              k1=(52, 90), f1=(44, 96), k2=(52, 90), f2=(44, 96))
     boat = sh(lambda c: [path('M4 88H124Q120 112 98 112H30Q8 112 4 88Z', c)], hull) + [rect(4, 86, 120, 6, 3, '#ffd23f')]
-    return figure(t, gd, P, cloth='orange', legs=False) + oar + boat + water(108, amp=3)
+    shaft = [seg((48, 73), (19, 111), 4.5, '#8a5a2e'), seg((46, 71), (19, 109), 3.5, '#a46e3e')]
+    blade = [ellipse(15, 117, 5.5, 10, '#8a5a2e', rotate=37), ellipse(14, 116, 4.5, 9, '#a46e3e', rotate=37)]
+    under = [rect(0, 114, 32, 14, 0, '#4fb3f0', .7), ellipse(17, 113, 10, 2.2, '#ffffff', .75)]
+    return figure(t, gd, P, cloth='orange', legs=False) + boat + water(108, amp=3) + blade + under + shaft
 
 
 @reg('1f3ca')
@@ -410,9 +414,17 @@ def mountain_biking(t, gd):
 @reg('1f938')
 @role
 def cartwheel(t, gd):
+    """🤸 a person doing a cartwheel: the figure is turned upside down, but the light is not: the shade copies are
+    turned back to the bottom right and the shine of the head goes on its top left in page coordinates."""
     P = dict(head=(64, 24), s=(64, 46), h=(64, 70), sh1=(52, 46), e1=(40, 32), h1=(30, 18), sh2=(76, 46), e2=(88, 32), h2=(98, 18),
              hp1=(58, 72), k1=(46, 92), f1=(36, 110), hp2=(70, 72), k2=(82, 92), f2=(92, 110))
-    return [g('rotate(160 64 62)', figure(t, gd, P, foot_dir=0))] + scene_shadow(64, 120, 24)
+    a = 160
+    body = ''.join(figure(t, gd, P, foot_dir=0, head_kw={'gloss_on': False}))
+    # a shade moved down/right inside a group turned by ~180 degrees would end up up/left: move it up/left instead
+    body = body.replace('translate(2.5 2.5)', 'translate(-2.5 -2.5)').replace('translate(3.5 3.5)', 'translate(-3.5 -3.5)')
+    r = math.radians(a)
+    hx, hy = 64 - (24 - 62) * math.sin(r), 62 + (24 - 62) * math.cos(r)
+    return [g(f'rotate({a} 64 62)', [body]), gloss(hx - 7, hy - 8, 6, 3, -35, .45)] + scene_shadow(64, 120, 24)
 
 
 def wrestler(t, gd, col):
@@ -464,13 +476,18 @@ def lotus(t, gd):
 
 @reg('1f6c0')
 def bath(t, gender):
+    """🛀 a person in a bubble bath; the shower pipe rises from the mixer on the rim of the tub, bends over and ends
+    in the shower head, so nothing hangs in the air."""
     tub = CLOTH['white']
+    steel = ('#9aa3b0', '#77808d')
     hp = head(t, 'n', face='serene')
     bubbles = [circle(x, y, r, WHITE, .95) for x, y, r in ((60, 72, 9), (74, 68, 11), (90, 72, 9), (104, 70, 8), (48, 76, 7))]
     tub_ = (sh(lambda c: [path('M6 72H122V84Q122 110 98 110H30Q6 110 6 84Z', c)], tub) + [rect(2, 68, 124, 9, 4.5, '#dfe4ea')]
             + [seg((26, 108), (20, 120), 6, '#ffc83a'), seg((102, 108), (108, 120), 6, '#ffc83a')])
-    shower = [seg((112, 6), (112, 30), 4, '#9aa3b0'), seg((112, 6), (92, 6), 4, '#9aa3b0'), path('M80 14H102Q102 6 91 6Q80 6 80 14Z', '#9aa3b0')]
-    return shower + at_head(hp, 40, 52, 22) + [path('M8 70H120V74H8Z', '#7cc6f2')] + bubbles + tub_
+    pipe = sh(lambda c: [seg((116, 66), (116, 10), 4.5, c), seg((116, 10), (96, 10), 4.5, c)], steel, 1.5)
+    head_ = sh(lambda c: [path('M82 19H106Q106 10 94 10Q82 10 82 19Z', c)], steel, 1.5)
+    mixer = sh(lambda c: [rect(108, 60, 16, 10, 4, c), rect(103, 61, 7, 4, 2, c)], steel, 1.5)
+    return pipe + head_ + at_head(hp, 40, 52, 22) + [path('M8 70H120V74H8Z', '#7cc6f2')] + bubbles + tub_ + mixer
 
 
 @reg('1f6cc')

@@ -215,7 +215,8 @@ def weary_paws():
 
 
 def cat_tears():
-    return tear(14, 82, 10, -30) + tear(114, 82, 10, 30)
+    """😹 the tears thrown off the eyes like in 😂: the round part out, the point back toward the eye."""
+    return tear_flying(14, 82, 10, 59) + tear_flying(114, 82, 10, -59)
 
 
 CATS = {

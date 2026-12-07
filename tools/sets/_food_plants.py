@@ -272,13 +272,26 @@ def broccoli():
 
 
 def garlic():
-    d = 'M64 10C70 22 78 30 92 40C110 52 116 72 108 92C100 110 84 116 64 116C44 116 28 110 20 92C12 72 18 52 36 40C50 30 58 22 64 10Z'
-    out = P(d, ('#f6f0e6', '#d8ccb8'), 4, '#e2d8c6')
-    out += [curve((64, 20), (52, 114), 18, 3.5, '#d8ccb8', .8), curve((64, 20), (76, 114), -18, 3.5, '#d8ccb8', .8),
-            path('M64 10C67 16 70 20 72 24C68 26 60 26 56 24C58 20 61 16 64 10Z', '#c8b8a0')]
-    for x in (52, 60, 68, 76):
-        out.append(line(x, 116, x + (x - 64) * .3, 124, 3, '#c8b090'))
-    out.append(shine(36, 64, 7, 18, 20, .6))
+    """🧄 a head of garlic: plump cloves pressed together, each with its own bulge, under a papery skin with faint purple
+    streaks; the dry neck at the top, the flat root plate with its little roots underneath; one loose clove beside it."""
+    W, Sd, Seam = '#f8f4ec', '#d9ccb6', '#e6dccb'
+    out = [path('M44 48C48 36 49 22 50 8L57 8C58 22 59 36 64 48Z', '#d9c9a6', transform='translate(2 2)'),
+           path('M44 48C48 36 49 22 50 8L57 8C58 22 59 36 64 48Z', '#ece0c6'), line(52, 12, 52, 40, 1.6, '#d9c9a6')]
+    cloves = [(28, 78, 16, 29, 10, Seam), (78, 78, 16, 29, -10, Seam), (38, 80, 18, 32, 6, W), (68, 80, 18, 32, -6, W),
+              (53, 82, 19, 33, 0, W)]
+    for cx, cy, w, h, lean, c in cloves:
+        d = _clove_d(cx, cy, w, h, lean)
+        out += [path(d, Sd, transform='translate(2.5 3)'), path(d, c)]
+        for k in (-.35, .3):                                   # faint purple streaks at the bottom of each clove
+            out.append(curve((cx + w * k, cy + h * .9), (cx + w * k * .7 + lean * .3, cy + h * .15), 2 * (1 if k > 0 else -1), 1.8, '#b98bc0', .4))
+    out += [ellipse(53, 113.5, 12, 3, '#d4c19c')]
+    for x in (45, 50, 55, 60):
+        out.append(line(x, 115, x + (x - 53) * .35, 121, 2.2, '#c8b090'))
+    # a loose clove lying on its side
+    d = _clove_d(0, 0, 9, 15, 3)
+    out += [g([path(d, Sd, transform='translate(2.5 2)'), path(d, W),
+               curve((-3, 13), (-2, 2), -1.5, 1.6, '#b98bc0', .45)], 'translate(108 104) rotate(58)')]
+    out += [shine(30, 70, 4, 12, 18, .6), shine(52, 64, 3, 9, 0, .45)]
     return out
 
 
@@ -379,6 +392,12 @@ def peanuts():
                   ellipse(10, 0, 3, 3.6, '#f0c89a'), ellipse(-5, -4.5, 5, 2, WHITE, .4, -6)])
         out.append(g(nut, f'translate({x} {y}) rotate({a})'))
     return out
+
+
+def _clove_d(cx, cy, w, h, lean=0.0):
+    """A garlic clove: a soft point at the top (leaning by `lean`), round and full at the bottom."""
+    return smooth_d([(cx + lean, cy - h), (cx + w * .55 + lean * .4, cy - h * .45), (cx + w, cy + h * .3), (cx + w * .62, cy + h * .85),
+                     (cx, cy + h), (cx - w * .62, cy + h * .85), (cx - w, cy + h * .3), (cx - w * .55 + lean * .4, cy - h * .45)])
 
 
 def drawings():

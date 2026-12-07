@@ -226,13 +226,54 @@ def dodo():
 
 
 def feather():
-    A, B, C = '#4fb3f0', '#2c8fd6', '#ffd23f'
-    vane = 'M104 14C120 30 108 62 84 84C70 96 52 104 40 100C40 84 50 64 66 46C80 30 94 18 104 14Z'
-    out = sp(vane, A, B)
-    out += [path('M104 14C110 34 98 64 76 86C66 94 52 102 40 100C54 92 68 80 78 64C90 46 100 28 104 14Z', '#3aa2e4')]
-    out += [path('M58 82L48 92L52 80Z', '#fff8ec'), path('M88 42L80 50L82 38Z', '#fff8ec')]
-    out += [path('M106 12C96 40 70 76 20 118L14 116C62 74 92 40 106 12Z', '#e8f2fa')]
-    out += [circle(76, 50, 6, C), gloss(80, 30, 5, 10, 40, .45)]
+    """🪶 a feather lying diagonally: the bare quill at the bottom with a little down, the shaft curving up to the
+    tip; the vanes on its two sides (the leading one narrower), made of fine barbs that slant towards the tip, with
+    a couple of splits where the barbs have come apart."""
+    A, B, D = '#4fb3f0', '#2c8fd6', '#2a74c0'
+    shaft = bezier_pts((14, 118), (46, 90), (82, 56), (110, 8), 60)
+    n = len(shaft) - 1
+
+    def normal(i):
+        a, b = shaft[max(i - 1, 0)], shaft[min(i + 1, n)]
+        L = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+        return (b[1] - a[1]) / L, -(b[0] - a[0]) / L
+
+    def width(u, side):
+        if u < .2:
+            return 0
+        v = (u - .2) / .8
+        w = (24 if side > 0 else 15) * math.sin(math.pi * min(v * 1.05, 1)) ** .55
+        for c in ((.42, .64) if side > 0 else (.5,)):                              # the splits
+            if abs(u - c) < .025:
+                w *= .3 + abs(u - c) / .025 * .7
+        return w
+
+    def edge(side):
+        pts = []
+        for i in range(12, n + 1):
+            u = i / n
+            nx, ny = normal(i)
+            w = width(u, side)
+            x, y = shaft[i]
+            pts.append((x + nx * w * side - (ny * -side) * 0, y + ny * w * side + w * .25))   # barbs slant to the tip
+        return pts
+    left, right = edge(1), edge(-1)
+    vane = smooth_d(left + right[::-1])
+    out = [path(vane, B, transform='translate(2.5 3)'), path(vane, A)]
+    out += [path(smooth_d(edge(-1)[::-1] + [shaft[i] for i in range(12, n + 1)]), '#3aa2e4')]  # the far vane a shade darker
+    for i in range(16, n - 2, 3):                                                   # barbs
+        u = i / n
+        x, y = shaft[i]
+        nx, ny = normal(i)
+        for side in (1, -1):
+            w = width(u, side) * .9
+            if w > 2:
+                out.append(seg(x, y, x + nx * w * side, y + ny * w * side + w * .25, 1.1, D, .35))
+    out += [path(strip_d(shaft[:13], 4.4), '#c9d6e2'), path(strip_d(shaft, 3, taper=lambda u: 1 - .7 * u), '#eef5fb')]
+    for k, (dx, dy) in enumerate(((-7, -4), (6, 5), (-5, 2), (7, -2))):             # a little down near the quill
+        x, y = shaft[10 + k]
+        out.append(seg(x, y, x + dx, y + dy, 1.4, '#bfe0f6', .9))
+    out += [gloss(56, 64, 3, 12, 40, .45)]
     return out
 
 

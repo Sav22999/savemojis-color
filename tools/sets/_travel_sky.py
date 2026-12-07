@@ -68,8 +68,8 @@ def quarter_moon_face(side):
 
 def crescent_moon():
     d = crescent_path(64, 64, 54, -26, -20, 46)
-    return [path(d, MOON[1], transform='translate(4 4)'), path(d, MOON[0]), gloss(70, 104, 10, 5, 30, .45),
-            circle(36, 108, 3, WHITE, .3)]
+    return [path(d, MOON[1], transform='translate(4 4)'), path(d, MOON[0]), gloss(97, 44, 4, 11, -28, .45),
+            circle(104, 62, 2.4, WHITE, .35)]           # the light from the top left falls on the upper part of the body
 
 
 # ---------------------------------------------------------------- sun, stars, planets

@@ -312,12 +312,12 @@ def head(tone='', gender='n', hair=None, color=None, age='adult', face=None, bea
         out += sh(lambda c: [path(MOUSTACHE, c)], col, 2)
     out += list(mid)
     out += hf
+    if gloss_on:        # on the hair or the bald head: a hat or a helmet drawn after it covers it (it has its own)
+        out.append(gloss(47, 30, 9, 4.5, -35, .45))
     out += list(hat)
     if specs:
         out += glasses()
     out += list(front)
-    if gloss_on:
-        out.append(gloss(47, 30, 9, 4.5, -35, .45))
     return out
 
 
@@ -417,8 +417,32 @@ def figure(tone='', gender='n', pose='stand', cloth=None, pants=None, sleeves=No
     pt = C(pants or ('denim' if gender != 'w' else 'navy'))
     sl = C(sleeves) if sleeves else cl
 
-    def shoe(f, k):
-        return seg(f, (f[0] + 6 * foot_dir, f[1] + .5), leg_t * .7, shoes[k])
+    def shin(kp, f):
+        L = math.hypot(f[0] - kp[0], f[1] - kp[1]) or 1
+        return (f[0] - kp[0]) / L, (f[1] - kp[1]) / L
+
+    def ankle(kp, f):
+        # the trouser leg stops at the ankle, so its round end stays inside the shoe
+        ux, uy = shin(kp, f)
+        return f[0] - ux * leg_t * .3, f[1] - uy * leg_t * .3
+
+    def shoe(kp, f, k):
+        """A shoe from the heel (at the ankle) to the toe: square to the shin, toes towards the way the figure faces;
+        lying flat in line with the shin when the shin is almost level (kneeling, a leg kicked back)."""
+        ux, uy = shin(kp, f)
+        if not foot_dir:                                    # seen from the front: the toe comes towards us
+            return seg((f[0] - 2.5, f[1] + 1), (f[0] + 2.5, f[1] + 1), leg_t * .8, shoes[k])
+        if abs(uy) < .45:
+            fx, fy = ux, uy
+        else:
+            fx, fy = foot_dir * uy * (1 if uy > 0 else -1), -foot_dir * ux * (1 if uy > 0 else -1)
+            if uy < 0:                                      # a shin going up: the foot hangs from it, toes down
+                fx, fy = foot_dir * abs(uy) * .3 + ux * .2, abs(ux) * .4 + .6
+            n = math.hypot(fx, fy) or 1
+            fx, fy = fx / n, fy / n
+        a = (f[0] + ux * 1.2, f[1] + uy * 1.2)
+        return seg((a[0] - fx * leg_t * .15, a[1] - fy * leg_t * .15), (a[0] + fx * leg_t * .75, a[1] + fy * leg_t * .75),
+                   leg_t * .8, shoes[k])
 
     def parts(k):
         out = [e(k) for e in extra_far]
@@ -426,12 +450,12 @@ def figure(tone='', gender='n', pose='stand', cloth=None, pants=None, sleeves=No
         if hands:
             out.append(circle(*P['h2'], arm_t * .6, sk[1]))
         if legs:
-            out += [seg(P['hp2'], P['k2'], leg_t, pt[1]), seg(P['k2'], P['f2'], leg_t, pt[1])]
+            out += [seg(P['hp2'], P['k2'], leg_t, pt[1]), seg(P['k2'], ankle(P['k2'], P['f2']) if feet else P['f2'], leg_t, pt[1])]
             if feet:
-                out.append(shoe(P['f2'], 1))
-            out += [seg(P['hp1'], P['k1'], leg_t, pt[k]), seg(P['k1'], P['f1'], leg_t, pt[k])]
+                out.append(shoe(P['k2'], P['f2'], 1))
+            out += [seg(P['hp1'], P['k1'], leg_t, pt[k]), seg(P['k1'], ankle(P['k1'], P['f1']) if feet else P['f1'], leg_t, pt[k])]
             if feet:
-                out.append(shoe(P['f1'], k))
+                out.append(shoe(P['k1'], P['f1'], k))
         out.append(seg(P['s'], P['h'], torso_t, cl[k]))
         if dress:
             out.append(dress(k))

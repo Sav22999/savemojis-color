@@ -9,7 +9,7 @@ places anchors along a gently curved spine that tapers to a rounded tip; everyth
 On top of the silhouette come only a few thin curved lines (narrow tapered shapes in a darker shade colour) where
 fingers touch or fold, "front" parts (a thumb across a fist) with a soft dark edge, nails on back views and one
 glass shine. The shade copy of the whole silhouette is moved down/right in PAGE coordinates and the shine is put at
-the top left of the page shape, so mirrored or rotated hands keep the same light.
+the top left of the broad part of the page shape (shine_spot), so mirrored or rotated hands keep the same light.
 """
 
 import math
@@ -374,11 +374,12 @@ def render(h, M, colors, shade=True, rim=None):
         group.append(c)
     flush()
     if h.shine:
-        px, py, pr = h.shine
-        k = mscale(M)
-        cx, cy = apply(M, px, py)
-        r = pr * k
-        out.append(ellipse(cx - r * .28, cy - r * .3, r * .34, r * .16, WHITE, .45, -35))
+        # the light comes from the top left of the PAGE: the shine goes at the top left of the broadest part of the
+        # silhouette as it is drawn (turned or mirrored), never where the hand's own coordinates would put it
+        pr = h.shine[2] * mscale(M)
+        cx, cy, room = shine_spot(body, h.holes)
+        rx = min(pr * .34, room * .8)
+        out.append(ellipse(cx, cy, rx, rx * .47, WHITE, .45, -35))
     for cs, cols, sk in h.over:
         out += prop_elements(cs, cols, M, sk)
     return out
@@ -412,3 +413,46 @@ def rays(cx, cy, r0, r1, angles, t=6, color=MOTION[0]):
         p, q = polar(cx, cy, r0, a), polar(cx, cy, r1, a)
         out.append(dash(p[0], p[1], q[0], q[1], t, color))
     return out
+def shine_spot(body, holes=(), step=1.0, core=.62):
+    """Where the shine of a silhouette goes (page coordinates): the top-left-most point of its broad part (the points
+    at least `core` times as far from the edge as the farthest one), and how far that point is from the edge."""
+    polys = [sample(c, 6) for c in body]
+    x0, y0, x1, y1 = bbox(body)
+    W, H = int((x1 - x0) / step) + 3, int((y1 - y0) / step) + 3
+    inside = []
+    for j in range(H):
+        y = y0 + (j - 1) * step + .01
+        row, holed = [False] * W, [False] * W
+        for n, pts in enumerate(polys):
+            xs = sorted(ax + (y - ay) * (bx - ax) / (by - ay)
+                        for (ax, ay), (bx, by) in zip(pts, pts[1:] + pts[:1]) if (ay <= y < by) or (by <= y < ay))
+            target = holed if n in holes else row
+            for a, b in zip(xs[::2], xs[1::2]):
+                for i in range(max(0, int((a - x0) / step) + 2), min(W, int((b - x0) / step) + 1)):
+                    target[i] = True
+        inside.append([r and not o for r, o in zip(row, holed)])
+    # chamfer distance to the outside (weights 3 and 4, two passes)
+    d = [[10 ** 6 if inside[j][i] else 0 for i in range(W)] for j in range(H)]
+    for j in range(H):
+        for i in range(W):
+            if d[j][i]:
+                v = d[j][i]
+                if i:
+                    v = min(v, d[j][i - 1] + 3)
+                if j:
+                    v = min(v, d[j - 1][i] + 3, d[j - 1][i - 1] + 4 if i else v, d[j - 1][i + 1] + 4 if i < W - 1 else v)
+                d[j][i] = v
+    for j in range(H - 1, -1, -1):
+        for i in range(W - 1, -1, -1):
+            if d[j][i]:
+                v = d[j][i]
+                if i < W - 1:
+                    v = min(v, d[j][i + 1] + 3)
+                if j < H - 1:
+                    v = min(v, d[j + 1][i] + 3, d[j + 1][i + 1] + 4 if i < W - 1 else v, d[j + 1][i - 1] + 4 if i else v)
+                d[j][i] = v
+    top = max(max(r) for r in d)
+    _, i, j = min((i + j, i, j) for j in range(H) for i in range(W) if d[j][i] >= top * core)
+    return x0 + (i - 1) * step, y0 + (j - 1) * step, d[j][i] / 3 * step
+
+

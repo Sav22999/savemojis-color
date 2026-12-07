@@ -29,12 +29,21 @@ def soft_ice_cream():
 
 
 def shaved_ice():
-    out = [path('M30 42C30 14 46 6 64 6C82 6 98 14 98 42Z', '#ffffff')]
-    out += P('M24 50C22 22 42 10 64 10C86 10 106 22 104 50Z', ('#ffffff', '#c8d8e8'), 3, RIM)
-    out += [path('M40 22C52 14 72 12 88 20C94 30 92 40 84 46C70 38 52 36 40 46C34 38 34 28 40 22Z', '#ff6a8a', .9),
-            line(80, 34, 116, 6, 5, '#a3aebd')]
-    out += P('M12 50H116C116 60 108 64 96 66L86 104H42L32 66C20 64 12 60 12 50Z', BLUE, 3.5)
-    out += [rect(38, 100, 52, 10, 4, '#2c8fd6'), rect(30, 112, 68, 10, 5, '#4fb3f0'), shine(28, 56, 8, 3, -10, .5)]
+    """🍧 shaved ice in a glass dessert cup on a foot: a heaped mound of snowy ice, strawberry syrup poured over the top
+    and running down, a touch of blue syrup, and a spoon stuck in."""
+    out = [ellipse(66, 119, 26, 5, '#9fcbea'), ellipse(64, 117, 26, 5, '#cfeaff'), rect(60, 94, 8, 24, 3, '#b8dcf4'),
+           rect(61, 94, 3, 22, 1.5, WHITE, .6)]
+    mound = smooth_d([(14, 68), (16, 50), (28, 34), (40, 24), (54, 16), (64, 14), (76, 16), (90, 24), (102, 34), (112, 50), (114, 68)])
+    out += [path(mound, '#c8d8e8', transform=tr(3, 3)), path(mound, WHITE)]
+    for x, y in ((30, 48), (44, 36), (58, 28), (76, 30), (92, 42), (100, 56), (40, 58), (72, 52), (58, 62), (86, 60)):
+        out.append(path(f'M{x} {y}l3 -2l1 3z', '#cfe2f2'))
+    out += [path('M28 38C40 22 60 14 78 18C92 22 98 30 98 38C92 44 90 54 86 50C82 46 80 40 74 44C70 48 70 58 64 56C58 54 60 44 52 44C46 44 44 52 38 50C34 48 34 42 28 38Z', '#ff5c7a'),
+            path('M36 32C48 22 62 20 72 22C60 24 48 28 40 36Z', '#ff9ab0'),
+            path('M96 44C104 48 110 56 112 66C106 62 100 56 94 52Z', '#4fb3f0', .9)]
+    out += [line(82, 34, 112, 4, 5, '#7f8a9a'), line(80, 32, 110, 2, 5, '#c3ccd8')]
+    bowl = 'M10 66H118C116 86 98 100 64 100C30 100 12 86 10 66Z'
+    out += [path(bowl, '#9fcbea', .85, tr(2.5, 3)), path(bowl, '#cfeaff', .85),
+            path('M10 66H118L117 71H11Z', WHITE, .7), shine(26, 78, 3, 9, 30, .6)]
     return out
 
 
@@ -268,15 +277,20 @@ def sake():
 
 
 def bottle_cork():
-    parts = [circle(64, 4, 8, '#ffffff', .8), circle(52, 0, 6, '#ffffff', .8), circle(76, 0, 6, '#ffffff', .8)]
-    parts += P('M54 0H74V8H54Z', ('#d8a060', '#a8703a'), 2)
-    parts += P('M54 22H74V40C90 50 92 62 92 72V118C92 122 88 124 84 124H44C40 124 36 122 36 118V72C36 62 38 50 54 40Z', ('#3a8a3a', '#226a24'), 3.5)
-    parts += [rect(52, 18, 24, 18, 4, '#ffcf3a'), rect(36, 80, 56, 26, 0, '#fff4d6'), rect(46, 88, 36, 8, 4, '#e8403c'),
-              shine(44, 64, 3.5, 14, 0, .45)]
+    """🍾 a bottle of sparkling wine just opened: the bottle tilted, gold foil round the neck, the label; the cork has
+    flown off up along the neck and the foam bursts out of the mouth after it."""
+    parts = P('M54 22H74V40C90 50 92 62 92 72V118C92 122 88 124 84 124H44C40 124 36 122 36 118V72C36 62 38 50 54 40Z', ('#3a8a3a', '#226a24'), 3.5)
+    parts += [path('M54 18H74V44C70 47 58 47 54 44Z', '#e8b830'), rect(54, 18, 20, 5, 2.5, '#ffd84d'), rect(54, 38, 20, 3, 1.5, '#c89420'),
+              rect(36, 80, 56, 26, 0, '#fff4d6'), rect(46, 88, 36, 8, 4, '#e8403c'), rect(36, 80, 56, 2, 0, '#e8b830'),
+              rect(36, 104, 56, 2, 0, '#e8b830'), shine(44, 64, 3.5, 14, 0, .45)]
     out = [rot(parts, 30, 64, 80)]
-    for x, y, r in ((96, 10, 7), (110, 26, 5), (88, 26, 4), (118, 8, 3)):
-        out.append(circle(x, y, r, '#ffffff'))
-    out += [sparkle(30, 16, 9, '#ffcf3a'), sparkle(112, 52, 6, '#ffcf3a')]
+    foam = ((95, 25, 6), (99, 18, 6.5), (92, 17, 4), (105, 23, 4.5), (102, 12, 4), (88, 23, 3.5), (108, 30, 2.8), (98, 30, 3.2))
+    out += [circle(x + 1, y + 1.5, r, '#d8e4ee') for x, y, r in foam] + [circle(x, y, r, WHITE) for x, y, r in foam]
+    for x, y in ((84, 10), (116, 22), (90, 4), (120, 6)):
+        out.append(circle(x, y, 1.6, '#cfe8f6'))
+    cork = rect(-6, -5, 12, 10, 3, '#d8a060')
+    out += [g([rect(-4.5, -3.5, 12, 10, 3, '#a8703a'), cork, rect(-6, -5, 12, 3, 1.5, '#f0c890')], 'translate(113 6) rotate(30)')]
+    out += [sparkle(28, 18, 9, '#ffcf3a'), sparkle(20, 44, 5, '#ffcf3a')]
     return out
 
 
@@ -307,32 +321,55 @@ def tropical():
 
 
 def beer_mug(rotate=0, cx=64, cy=64, s=1):
-    parts = [band(96, 74, 18, 11, 270, 450, '#cfeaff')]
+    """A glass mug of beer: amber beer with bubbles rising, the thick glass, the handle, and the foam head spilling
+    over the rim and running down the side."""
+    parts = [band(96, 74, 18, 11, 270, 450, '#cfeaff'), band(96, 74, 18, 4, 280, 440, WHITE, .5)]
     parts += glass_body('M20 30H96V108C96 116 90 122 82 122H34C26 122 20 116 20 108Z',
                         'M24 46H92V107C92 113 88 118 82 118H34C28 118 24 113 24 107Z', ('#ffbe2a', '#e08a12'))
     for x in (40, 58, 76):
         parts.append(rect(x - 3, 54, 6, 58, 3, '#ffe08a', .55))
-    parts += [path('M16 38C10 26 22 14 34 20C40 8 62 8 66 18C74 8 96 12 96 26C104 30 102 46 92 46C88 52 78 50 76 46C70 54 58 54 54 46C46 52 34 52 30 46C22 50 14 46 16 38Z',
-                   '#ffffff'), circle(28, 54, 4, '#ffffff'), shine(30, 76, 3.5, 18, 0, .5)]
+    for x, y, r in ((34, 100, 2), (48, 86, 1.6), (66, 104, 2.2), (82, 92, 1.8), (54, 70, 1.4), (72, 62, 1.6), (40, 66, 1.4)):
+        parts.append(circle(x, y, r, '#fff4c8', .8))
+    foam = 'M16 38C10 26 22 14 34 20C40 8 62 8 66 18C74 8 96 12 96 26C104 30 102 46 92 46C88 52 78 50 76 46C70 54 58 54 54 46C46 52 34 52 30 46C22 50 14 46 16 38Z'
+    parts += [path(foam, '#c9d6e2', transform='translate(2 2.5)'), path(foam, '#e3eaf1', transform='translate(-1 -1)'), path(foam, '#ffffff'),
+              path('M24 44C24 54 22 62 26 64C30 62 30 54 30 46Z', WHITE), path('M80 46C80 52 79 58 82 59C85 58 85 52 85 46Z', WHITE),
+              path('M30 22C40 14 56 14 62 22C52 20 40 20 30 26Z', '#eef3f8'), shine(30, 80, 3.5, 16, 0, .5)]
     return g(parts, f'translate({cx} {cy}) rotate({rotate}) scale({s}) translate(-64 -64)')
 
 
 def clinking_beers():
-    return [beer_mug(-18, 42, 70, .72), g([beer_mug(18, 0, 0, 1)], 'translate(86 70) scale(-.72 .72)'),
-            sparkle(64, 12, 9, '#ffcf3a'), sparkle(44, 18, 5, '#ffcf3a'), sparkle(84, 18, 5, '#ffcf3a')]
+    """🍻 two mugs of beer clinking together, tilted towards each other, the foam splashing up where they meet."""
+    out = [beer_mug(-18, 42, 72, .72), g([beer_mug(18, 0, 0, 1)], 'translate(86 72) scale(-.72 .72)')]
+    for x, y, r in ((64, 18, 6), (56, 12, 4.5), (72, 11, 4.5), (64, 6, 3.5), (50, 20, 3), (78, 20, 3), (60, 2, 2.2), (70, 1, 2)):
+        out += [circle(x + 1, y + 1.5, r, '#d8e4ee'), circle(x, y, r, WHITE)]
+    out += [sparkle(22, 14, 6, '#ffcf3a'), sparkle(108, 16, 6, '#ffcf3a')]
+    return out
 
 
 def flute(cx, cy, a):
+    """A champagne flute tilted by a degrees: the glass turns, the champagne inside stays level."""
     parts = [rect(-3, 20, 6, 30, 3, '#b8dcf4'), ellipse(0, 52, 16, 5, '#9fcbea')]
-    parts += glass_body('M-16 -50H16C18 -10 12 20 0 22C-12 20 -18 -10 -16 -50Z', 'M-15 -34H15C16 -6 10 18 0 20C-10 18 -16 -6 -15 -34Z', ('#ffd86a', '#e8b02a'))
-    for x, y in ((-4, 8), (5, -6), (-6, -18), (3, -26)):
-        parts.append(circle(x, y, 2, '#ffffff', .8))
-    parts.append(shine(-8, -20, 2.5, 12, 0, .7))
-    return g(parts, f'translate({cx} {cy}) rotate({a})')
+    parts += glass_body('M-16 -50H16C18 -10 12 20 0 22C-12 20 -18 -10 -16 -50Z')
+    glass = g(parts, f'translate({cx} {cy}) rotate({a})')
+    right = bezier_pts((14.5, -48), (16.5, -8), (10.5, 17), (0, 19.5), 10)
+    left = [(-x, y) for x, y in right[::-1]]
+    cavity = [(cx + x, cy + y) for x, y in right + left[1:]]
+    level = cy - 30 * math.cos(math.radians(a))
+    champagne = liquid_in(cavity, a, cx, cy, level)
+    out = [glass] + P(poly_d(champagne), ('#ffd86a', '#e8b02a'), 1.5)
+    xs = [p[0] for p in champagne]
+    mid = (min(xs) + max(xs)) / 2
+    out.append(ellipse(mid, level, (max(xs) - min(xs)) / 2 - 1, 1.6, '#fff1b8', .9))       # the level surface, flat
+    r = math.radians(a)
+    for x, y in ((-4, 8), (5, -6), (-6, -18), (3, -24)):
+        out.append(circle(cx + x * math.cos(r) - y * math.sin(r), cy + x * math.sin(r) + y * math.cos(r), 2, '#ffffff', .8))
+    out.append(g([shine(-8, -20, 2.5, 12, 0, .7)], f'translate({cx} {cy}) rotate({a})'))
+    return out
 
 
 def clinking_glasses():
-    return [flute(40, 70, -20), flute(88, 70, 20), sparkle(64, 12, 10, '#ffcf3a'), sparkle(42, 14, 5, '#ffcf3a'), sparkle(86, 14, 5, '#ffcf3a')]
+    return (flute(40, 70, -20) + flute(88, 70, 20)
+            + [sparkle(64, 12, 10, '#ffcf3a'), sparkle(42, 14, 5, '#ffcf3a'), sparkle(86, 14, 5, '#ffcf3a')])
 
 
 def tumbler():
@@ -345,12 +382,19 @@ def tumbler():
 
 
 def pouring_liquid():
-    out = [path('M94 46C88 60 86 80 88 120H78C78 82 80 60 88 44Z', '#4fb3f0')]
-    parts = glass_body('M24 24H92L86 104C85 110 80 114 74 114H42C36 114 31 110 30 104Z',
-                       'M26 50H90L85 103C84 108 80 111 74 111H42C36 111 32 108 31 103Z', ('#4fb3f0', '#2c8fd6'))
-    parts.append(shine(38, 64, 3.5, 16, 4, .6))
-    out = [rot(parts, 50, 60, 64)] + out
-    out += P('M60 120C60 112 80 108 96 110C112 112 118 118 112 122C100 126 66 126 60 120Z', BLUE, 2)
+    """🫗 a glass tipped over to the right: the water inside stays level up to the lip, pours over the lowest point of
+    the rim in a stream that leaves it sideways and falls into a puddle."""
+    a, cx, cy = 50, 60, 64
+    glass = rot(glass_body('M24 24H92L86 104C85 110 80 114 74 114H42C36 114 31 110 30 104Z'), a, cx, cy)
+    cavity = [(26, 26), (90, 26), (85, 103), (82, 109), (74, 111), (42, 111), (35, 109), (31, 103)]
+    lip = 61
+    water_ = liquid_in(cavity, a, cx, cy, lip)
+    out = P('M66 120C66 112 84 108 100 110C116 112 124 118 118 122C106 126 72 126 66 120Z', BLUE, 2)
+    out += [glass] + P(poly_d(water_), ('#4fb3f0', '#2c8fd6'), 2)
+    xs = [x for x, y in water_ if abs(y - lip) < .01]
+    out.append(ellipse((min(xs) + max(xs)) / 2, lip, (max(xs) - min(xs)) / 2, 2, '#9fd6f7'))
+    out.append(path('M106 59C116 60 119 72 116 90C114 102 112 110 110 116H101C103 108 106 98 107 88C109 74 108 66 102 63Z', '#4fb3f0'))
+    out.append(shine(38, 44, 3.5, 16, 45, .55))
     return out
 
 
@@ -474,6 +518,27 @@ def amphora():
         out.append(path(f'M{x} 70L{x + 8} 70L{x + 4} 78Z', '#3a2418'))
     out.append(shine(36, 48, 5, 12, 25, .4))
     return out
+
+
+def liquid_in(cavity, a, cx, cy, level):
+    """The liquid in a tilted vessel: its cavity (local points) turned by a degrees around (cx, cy), cut by the level
+    surface y = level of the PAGE (a liquid stays level whatever the vessel does). Returns page points."""
+    r = math.radians(a)
+    pts = [(cx + (x - cx) * math.cos(r) - (y - cy) * math.sin(r), cy + (x - cx) * math.sin(r) + (y - cy) * math.cos(r))
+           for x, y in cavity]
+    out = []
+    for i, p in enumerate(pts):
+        q = pts[(i + 1) % len(pts)]
+        if p[1] >= level:
+            out.append(p)
+        if (p[1] >= level) != (q[1] >= level):
+            t = (level - p[1]) / (q[1] - p[1])
+            out.append((p[0] + (q[0] - p[0]) * t, level))
+    return out
+
+
+def poly_d(pts):
+    return 'M' + 'L'.join(f'{num(x)} {num(y)}' for x, y in pts) + 'Z'
 
 
 def drawings():

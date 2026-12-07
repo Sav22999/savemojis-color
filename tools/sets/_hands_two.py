@@ -149,15 +149,27 @@ def nail_polish(t):
 
 
 def selfie(t):
-    h = C.raised_fist()
-    h.under.append(([smooth([(-28, -90, .5), (24, -90, .5), (24, -14, .5), (-28, -14, .5)])], ('#4a5368', '#2a303c'), 1))
-    h.under.append(([smooth([(-25, -86, .5), (-7, -86, .5), (-7, -62, .5), (-25, -62, .5)])], ('#262b35', None), None))
-    for y in (-80, -68):
-        h.under.append(([ellipse_contour(-16, y, 4.2, 4.2)], ('#11141a', None), None))
-        h.under.append(([ellipse_contour(-16, y, 2.2, 2.2)], ('#3d5a80', None), None))
-        h.under.append(([ellipse_contour(-17, y - 1, .9, .9)], ('#c9d6ea', None), None))
-    h.under.append(([ellipse_contour(-10.5, -74, 1.6, 1.6)], ('#ffe9a8', None), None))
-    h.under.append(([smooth([(18, -86, .5), (20, -86, .5), (20, -40, .5), (18, -40, .5)])], ('#ffffff', None), None))
-    return draw(t, h, R(10))
+    """🤳 a hand holding up a phone, seen from the back of the phone (the cameras), the screen towards the person: the
+    heel of the hand and the palm wrap the left edge, the four fingers lie across the back of the phone, one under the
+    other, their tips (with the nails) reaching the right edge; the thumb is on the screen side, hidden."""
+    base, shade, nail, _ = skin(t)
+    D = 'translate(2.5 2.5)'
+    phone = lambda c: rect(36, 6, 56, 108, 12, c)
+    out = [phone('#2a303c').replace('/>', f' transform="{D}"/>'), phone('#4a5368'),
+           rect(42, 12, 22, 31, 8, '#262b35')]
+    for y in (21, 34):
+        out += [circle(53, y, 5, '#11141a'), circle(53, y, 2.7, '#3d5a80'), circle(51.8, y - 1.2, 1, '#c9d6ea')]
+    out += [circle(59.5, 27.5, 1.8, '#ffe9a8'), rect(39, 50, 3, 26, 1.5, WHITE, .22)]
+    # forearm and heel of the hand round the left edge
+    arm = smooth_d([(26, 124), (20, 104), (24, 80), (34, 60), (46, 58), (50, 80), (46, 104), (42, 124)])
+    out += [path(arm, shade, transform=D), path(arm, base)]
+    # the fingers across the back of the phone, little finger first so each one lies over the next
+    for y, tip in ((99, 80), (88, 87), (77, 90), (66, 88)):
+        f = f'M38 {y - 5.4}H{tip - 5.4}A5.4 5.4 0 0 1 {tip - 5.4} {y + 5.4}H38Z'
+        out += [path(f, shade, transform=D), path(f, base), rect(tip - 10.5, y - 3.6, 7, 7.2, 3.6, nail),
+                rect(tip - 24, y - 3.4, 1.8, 6.8, .9, shade, .7)]                       # the joint before the tip
+    out += [gloss(52, 63, 7, 2.2, -6, .45)]
+    return [f'<g transform="rotate(8 64 64)">' + ''.join(out) + '</g>']
+
 
 

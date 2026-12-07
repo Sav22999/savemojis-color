@@ -190,7 +190,7 @@ def bowing(tone, gd):
 def tipping_hand(tone, gd):
     """💁 a hand held palm up beside the shoulder, as if carrying a tray."""
     cl = _cl(gd)
-    tray = arm_hand([(102, 104), (112, 118), (104, 94)], cl, tone, open_hand(False, 'wide'), .27, 56, True, 13, sy=.66)
+    tray = arm_hand([(100, 102), (118, 120), (108, 90)], cl, tone, open_hand(False, 'wide'), .27, 56, True, 13, sy=.66)
     return bust(tone, gd, face='smile', front=tray)
 
 
@@ -778,26 +778,50 @@ def vampire(t, gd):
 @reg('1f9dc')
 @role
 def merperson(t, gd):
+    """🧜 a merperson: a human body to the waist, where a fringe of fins joins it to the fish tail; the tail curves
+    down and round and rises to the forked fin. The merman holds a trident upright in his hand, the other hand on his
+    hip; the mermaid wears a shell top, bubbles rise beside her."""
+    sk = skin_of(t)
     tail = ('#2fb5a0', '#1f8a78')
     fin_c = ('#6fd8c6', '#2fb5a0')
-    top = []
-    if gd == 'w':
-        top = sh(lambda c: [ellipse(48, 102, 11, 8, c), ellipse(80, 102, 11, 8, c)], ('#ff9bbd', '#de4f7e'), 1.5)
-    person = fit(bust(t, gd, cloth=skin_of(t), collar='none', over_body=top, color='red' if gd == 'w' else None), .74, -20, -18)
-    body = 'M6 92C26 88 60 88 82 92C84 100 84 104 82 110C90 110 98 104 104 96L114 100C104 118 84 126 58 126C32 126 12 116 6 92Z'
-    fin = 'M108 100C102 86 92 74 82 66C96 64 108 72 113 82C112 66 116 54 126 46C128 66 124 86 116 104Z'
-    out = sh(lambda c: [path(fin, c)], fin_c) + [path('M108 96C106 88 100 80 94 74', 'none')]
-    out += [seg((109, 98), (92, 72), 2, tail[1]), seg((112, 96), (120, 62), 2, tail[1])]
-    out += sh(lambda c: [path(body, c)], tail)
-    for x, y in ((22, 100), (36, 100), (50, 100), (64, 100), (28, 110), (42, 112), (56, 113), (70, 112), (84, 108), (94, 102), (48, 121), (64, 121)):
-        out.append(band(x, y + 2, 6, 2.2, 200, 340, tail[1]))
-    out += [path('M8 92C26 88 60 88 80 92V96C60 92 26 92 8 96Z', '#7be0cd'), gloss(24, 104, 8, 3, -10, .35)]
+    gold = C('gold')
+    curve_pts = bezier_pts((50, 84), (40, 122), (100, 130), (108, 78), 30)
+    tail_d = strip_d(curve_pts, 28, taper=lambda u: 1 - .74 * u)
+    fin = 'M108 84C100 72 94 60 92 46C102 50 108 58 111 68C113 56 118 46 126 40C127 58 121 74 113 86Z'
+    out = []
     if gd == 'm':
-        gold = C('gold')
-        extra = [seg((112, 70), (112, 12), 4, gold[1])] + sh(lambda c: [path('M102 18V6L106 11L109 0L112 9L115 0L118 11L122 6V18Z', c)], gold, 1.5)
+        out += [seg((16, 14), (16, 116), 4.5, gold[1]), seg((15, 14), (15, 116), 2, gold[0])]
+    out += sh(lambda c: [path(fin, c)], fin_c, 2.5)
+    out += [seg((110, 82), (96, 52), 1.8, tail[1]), seg((111, 82), (122, 48), 1.8, tail[1])]
+    out += sh(lambda c: [path(tail_d, c)], tail)
+    for i in (4, 8, 12, 16, 20, 24):
+        x, y = curve_pts[i]
+        w = 9 * (1 - .74 * i / 30)
+        out += [band(x - w * .45, y - 2, w * .55, 2, 200, 340, tail[1]), band(x + w * .45, y + 1, w * .55, 2, 200, 340, tail[1])]
+    out += [gloss(40, 98, 3, 8, 15, .35)]
+    torso = 'M30 54C40 46 60 46 70 54C72 66 66 78 63 90H37C34 78 28 66 30 54Z'
+    out += sh(lambda c: [rect(44, 40, 12, 14, 5, c), path(torso, c)], sk)
+    if gd == 'w':
+        out += sh(lambda c: [ellipse(42, 62, 8, 6.5, c), ellipse(58, 62, 8, 6.5, c)], ('#ff9bbd', '#de4f7e'), 1.5)
+        out += [band(42, 66, 6, 1.4, 200, 340, '#de4f7e'), band(58, 66, 6, 1.4, 200, 340, '#de4f7e')]
     else:
-        extra = [circle(112, 22, 5, '#bfe4ff', .9), circle(120, 38, 3.5, '#bfe4ff', .9), circle(106, 44, 2.5, '#bfe4ff', .9)]
-    return person + [p for p in out if 'fill="none"' not in p] + extra
+        out += [band(42, 58, 8, 1.6, 30, 150, sk[1]), band(58, 58, 8, 1.6, 30, 150, sk[1]), circle(50, 78, 1.4, sk[1])]
+    for x in (36, 43, 50, 57, 64):                                                  # the fringe of fins at the waist
+        out += [circle(x + 1, 90, 5, fin_c[1]), circle(x, 88.5, 5, fin_c[0])]
+    if gd == 'm':                                                                   # arm up to the trident, hand on the hip
+        arms = lambda c: [seg((32, 56), (20, 72), 9, c), seg((20, 72), (16, 56), 8, c), circle(16, 54, 5.5, c),
+                          seg((68, 56), (80, 70), 9, c), seg((80, 70), (66, 84), 8, c), circle(64, 84, 5, c)]
+    else:                                                                           # one hand on the tail, one waving
+        arms = lambda c: [seg((32, 56), (24, 74), 9, c), seg((24, 74), (32, 90), 8, c), circle(33, 92, 5, c),
+                          seg((68, 56), (80, 44), 9, c), seg((80, 44), (84, 28), 8, c), circle(84, 25, 5.5, c)]
+    out += sh(arms, sk, 2.5)
+    out += [gloss(38, 56, 5, 2, -30, .35)]
+    out += at_head(head(t, gd, color='red' if gd == 'w' else None), 50, 28, 18)
+    if gd == 'm':
+        out += sh(lambda c: [path('M6 20V8L10 13L13 2L16 11L19 2L22 13L26 8V20Z', c)], gold, 1.5)
+    else:
+        out += [circle(108, 24, 5, '#bfe4ff', .9), circle(116, 12, 3.5, '#bfe4ff', .9), circle(102, 10, 2.5, '#bfe4ff', .9)]
+    return out
 
 
 @reg('1f9dd')
@@ -843,20 +867,39 @@ def troll(t, gender):
 
 @reg('1fac8')
 def hairy_creature(t, gender):
-    fur = ('#9a6a3e', '#73492a')
-    face_ = ('#d9b48a', '#b98f63')
+    """🫈 a big shaggy creature of the woods (a bigfoot) walking to the left, seen three-quarters: brown fur all over
+    with tufted edges, long arms swinging, big bare feet, a bare tan face with a heavy brow under a pointed crown."""
+    fur = ('#8e5c33', '#663f1f')
+    far = ('#744a28', '#553419')
+    face_ = ('#d6ae84', '#b48a62')
+    sole = '#4a2e1a'
 
-    def shag(c):
-        pts = []
-        for i in range(25):
-            a = 180 + i * 7.5
-            r = 50 if i % 2 == 0 else 43
-            pts.append(polar(64, 70, r, a))
-        pts += [(116, 132), (12, 132)]
-        return [path(rounded_polygon(pts, 3), c)]
-    hp = sh(lambda c: [ellipse(64, 60, 22, 24, c)], face_) + eyes('open', 56) + [ellipse(64, 66, 5, 3.5, INK)] + mouth('small') + [
-        gloss(50, 40, 8, 4, -35, .35)]
-    return sh(shag, fur) + hp + [gloss(32, 46, 10, 5, -40, .3)]
+    def shag(pts, c, a=3.2):
+        return path(rounded_polygon(_fuzz(pts, a), 1.2), c)
+
+    def back_limbs(c):
+        return [shag(_limb([(84, 50), (96, 72), (104, 94)], 15), c),          # far arm, swinging forward
+                shag(_limb([(72, 86), (82, 104), (90, 118)], 17), c)]         # far leg
+
+    def body(c):
+        return [shag(_blob(64, 64, 27, 31), c),
+                shag(_blob(57, 27, 17, 19, 24), c, 2.6),
+                path('M44 22Q52 2 64 8Q72 12 70 22Z', c),                     # pointed crown
+                shag(_limb([(56, 86), (50, 104), (42, 118)], 18), c)]         # near leg
+
+    def near_arm(c):
+        return [shag(_limb([(46, 46), (34, 70), (30, 94)], 15), c)]
+
+    out = sh(back_limbs, far) + [ellipse(104, 98, 6, 4, sole, rotate=60), ellipse(94, 122, 9, 4, sole)]
+    out += sh(body, fur) + [ellipse(38, 122, 10, 4.5, sole)]
+    # the bare face and its heavy brow
+    out += sh(lambda c: [ellipse(52, 32, 11, 12, c)], face_, 1.5)
+    out += [path('M40 26Q52 18 63 25Q60 28 52 26Q46 27 41 30Z', fur[1]),
+            circle(47, 30, 2.4, INK), circle(57, 30, 2.4, INK), circle(46.4, 29.2, .8, WHITE, .9), circle(56.4, 29.2, .8, WHITE, .9),
+            ellipse(51, 36, 4.5, 2.8, '#8a6446'), rect(46, 41, 10, 2, 1, '#7a5238')]
+    out += sh(near_arm, fur) + [ellipse(30, 98, 6, 5, sole)]
+    out += [gloss(48, 52, 9, 4, -35, .25), gloss(50, 14, 5, 2.5, -35, .3)]
+    return out
 
 
 # ---------------------------------------------------------------- activities on the bust
@@ -884,3 +927,40 @@ def steamy(t, gd):
     steam = [path('M18 70C10 60 26 52 18 42C14 36 18 30 22 28C18 36 30 42 24 52C20 60 28 64 22 72Z', '#a9bdd8', .8),
              path('M108 74C100 64 116 56 108 46C104 40 108 34 112 32C108 40 120 46 114 56C110 64 118 68 112 76Z', '#a9bdd8', .8)]
     return bust(t, gd, cloth='white', collar='v', hair='none', face='serene', front=towel_head() + steam)
+def _fuzz(pts, amp, every=2):
+    """A shaggy outline: every other point of a closed polygon pushed outwards by amp (tufts of fur)."""
+    n = len(pts)
+    area = sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n))
+    s = 1 if area > 0 else -1
+    out = []
+    for i, (x, y) in enumerate(pts):
+        if i % every:
+            out.append((x, y))
+            continue
+        (ax, ay), (bx, by) = pts[i - 1], pts[(i + 1) % n]
+        tx, ty = bx - ax, by - ay
+        L = math.hypot(tx, ty) or 1
+        out.append((x + s * ty / L * amp, y - s * tx / L * amp))
+    return out
+
+
+def _blob(cx, cy, rx, ry, n=28):
+    return [(cx + rx * math.cos(2 * math.pi * i / n), cy + ry * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+
+def _limb(pts, w, n=6):
+    """The outline of a thick bent limb through pts (round ends)."""
+    left, right = [], []
+    for i, (x, y) in enumerate(pts):
+        a, b = pts[max(i - 1, 0)], pts[min(i + 1, len(pts) - 1)]
+        tx, ty = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(tx, ty) or 1
+        nx, ny = -ty / L * w / 2, tx / L * w / 2
+        left.append((x + nx, y + ny))
+        right.append((x - nx, y - ny))
+
+    def cap(p, q):
+        a = math.atan2(p[1] - q[1], p[0] - q[0])
+        return [(p[0] + w / 2 * math.cos(a + math.pi / 2 - math.pi * k / n),
+                 p[1] + w / 2 * math.sin(a + math.pi / 2 - math.pi * k / n)) for k in range(1, n)]
+    return left + cap(pts[-1], pts[-2]) + right[::-1] + cap(pts[0], pts[1])

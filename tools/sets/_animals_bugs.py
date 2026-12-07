@@ -125,12 +125,23 @@ def lady_beetle():
 
 
 def cricket():
+    """🦗 a cricket from the side, facing left: the long body under folded wings, the long antennae, the front and
+    middle legs bent under it, and the big jumping hind leg: a thick femur rising to the knee, the thin spiny tibia
+    folded back down to the foot."""
     G, GS, L = '#7cc84a', '#58a030', '#c8ec8a'
+    femur = strip_d(bezier_pts((78, 74), (90, 62), (100, 50), (110, 40), 18), 11, taper=lambda u: 1 - .62 * u)
     out = [seg(30, 60, 4, 30, 2.4, GS), seg(34, 58, 30, 18, 2.4, GS)]
-    out += [seg(80, 72, 110, 42, 7, GS), seg(110, 42, 116, 96, 5, GS), seg(46, 80, 40, 100, 3.6, GS), seg(60, 82, 60, 102, 3.6, GS)]
+    out += [seg(48, 76, 42, 90, 3.2, GS), seg(42, 90, 46, 102, 2.8, GS), seg(62, 78, 60, 92, 3.2, GS), seg(60, 92, 66, 102, 2.8, GS)]
     out += solid(lambda c: [ellipse(72, 70, 40, 15, c, rotate=-6), circle(34, 66, 14, c)], G, GS)
     out += [path('M48 60C68 52 96 54 116 64C96 68 70 70 50 68Z', '#5aa838')]
-    out += [seg(84, 72, 108, 44, 7, G), seg(108, 44, 114, 94, 5, G)]
+    out += solid(lambda c: [seg(44, 76, 36, 90, 3.6, c), seg(36, 90, 40, 104, 3.2, c), ellipse(38, 105, 4, 2, c),
+                            seg(58, 80, 54, 94, 3.6, c), seg(54, 94, 60, 104, 3.2, c), ellipse(58, 105, 4, 2, c)], G, GS, 1.5, 1.5)
+    out += solid(lambda c: [path(femur, c), seg(110, 40, 104, 96, 3.6, c), seg(104, 96, 96, 104, 3, c), ellipse(94, 105, 4.5, 2, c)],
+                 G, GS, 2, 2.5)
+    out += [path(strip_d(bezier_pts((82, 70), (92, 60), (100, 50), (108, 42), 12), 3, taper=lambda u: 1 - .5 * u), L, .7)]
+    for y in (54, 64, 74, 84):                                                      # the spines of the tibia
+        x = 110 - (y - 40) * 6 / 56
+        out.append(seg(x, y, x + 4, y + 3, 1.6, GS))
     out += eye(30, 62, 3.6, 4.8) + [gloss(66, 60, 10, 3, -8, .45)]
     return out
 
@@ -174,29 +185,32 @@ def spider_web():
 
 
 def scorpion():
+    """🦂 a scorpion from the side, walking to the left: the flat segmented body, four legs a side, the big pincers
+    held forwards, and the tail arching up and over the back, segment after segment, the sting at its tip pointing
+    forwards and down."""
     B, S, D = '#d8853c', '#a85e1e', '#5a3418'
+    far = '#b8692a'
     out = []
-    for s in (1, -1):                                                               # four legs a side
-        X = lambda v: 64 - (64 - v) * s
-        for y, dy in ((60, -6), (68, 0), (76, 6), (84, 12)):
-            out += [seg(X(56), y, X(38), y + dy - 4, 4, S), seg(X(38), y + dy - 4, X(28), y + dy + 8, 3.4, S)]
-    for s in (1, -1):                                                               # the arms and the open claws
-        X = lambda v: 64 - (64 - v) * s
-        out += [seg(X(56), 50, X(40), 40, 7, S), seg(X(40), 40, X(32), 28, 6, S)]
-    claw = 'M34 30C22 32 12 24 12 14C12 6 18 2 24 4C22 8 22 12 26 16C28 10 32 6 38 8C40 16 40 24 34 30Z'
-    out += sp(claw, B, S) + [g(sp(claw, B, S), 'matrix(-1 0 0 1 128 0)')]
-    for s in (1, -1):
-        X = lambda v: 64 - (64 - v) * s
-        out += [seg(X(54), 49, X(40), 39, 5, B), seg(X(40), 39, X(33), 28, 4.5, B)]
-    tail = [(64, 98), (66, 108), (74, 116), (86, 118), (98, 112), (106, 100), (108, 86), (104, 73)]
-    out += solid(lambda c: [ellipse(64, 76, 15, 24, c), ellipse(64, 50, 12, 10, c)] + [circle(x, y, 7.2 - i * .45, c) for i, (x, y) in enumerate(tail)], B, S)
-    out += [circle(98, 63, 7.5, S), circle(97, 62, 7, B), path('M92 58C86 52 78 52 72 56C78 57 84 60 88 66Z', '#3a2010'),
-            circle(95, 59, 2.2, WHITE, .45)]
-    for y in (64, 72, 80, 88):
-        out.append(band(64, y - 10, 14, 2.2, 55, 125, S))
-    for i, (x, y) in enumerate(tail[:-1]):
-        out.append(circle(x - 2, y - 2, 2, WHITE, .35))
-    out += eye(60, 46, 2.4, 3) + eye(68, 46, 2.4, 3) + [gloss(58, 70, 4, 8, 10, .45)]
+    for x, k in ((40, -1), (52, -.4), (64, .3), (76, 1)):                          # the legs on the far side
+        out += [seg(x + 4, 90, x + 4 + 7 * k, 98, 3.4, far), seg(x + 4 + 7 * k, 98, x + 6 + 12 * k, 108, 3, far)]
+    out += [seg(30, 84, 22, 70, 5.5, far), seg(22, 70, 18, 58, 5, far)]            # the far arm and pincer
+    out += [g([path('M20 60C10 58 4 50 6 42C12 46 16 46 20 44C20 40 24 36 30 38C30 46 28 56 20 60Z', far)], 'translate(4 -2)')]
+    tail = [(84, 82), (92, 74), (98, 64), (100, 52), (97, 41), (90, 33), (80, 29)]
+    out += solid(lambda c: [ellipse(60, 86, 27, 10, c), ellipse(32, 86, 12, 9, c)]
+                 + [circle(x, y, 7.4 - i * .5, c) for i, (x, y) in enumerate(tail)]
+                 + [path('M76 22C68 22 64 28 64 34C66 32 70 34 72 38C80 38 84 32 82 26Z', c)], B, S)
+    out += [path('M66 34C62 38 60 42 60 46C63 43 66 40 70 38Z', D)]               # the sting
+    for x in (50, 60, 70, 80):
+        out.append(band(x - 8, 86, 9, 1.8, -50, 50, S))
+    for i, (x, y) in enumerate(tail):
+        out.append(circle(x - 2, y - 2.5, 1.8, WHITE, .4))
+    for x, k in ((38, -1), (50, -.4), (62, .3), (74, 1)):                          # the legs on our side
+        out += solid(lambda c, x=x, k=k: [seg(x, 92, x + 7 * k - 2, 100, 3.8, c), seg(x + 7 * k - 2, 100, x + 12 * k - 2, 112, 3.2, c)],
+                     B, S, 1.5, 1.5)
+    out += solid(lambda c: [seg(26, 88, 18, 76, 6, c), seg(18, 76, 12, 64, 5.5, c),
+                            path('M14 66C4 64 -2 56 0 48C6 52 10 52 14 50C14 46 18 42 24 44C24 52 22 62 14 66Z', c)], B, S, 2, 2.5)
+    out += eye(30, 80, 2.2, 2.8) + eye(35, 79, 2, 2.6)
+    out += [gloss(52, 81, 9, 2.4, -4, .45), gloss(10, 52, 3, 1.6, -40, .5)]
     return out
 
 

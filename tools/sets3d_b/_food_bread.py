@@ -46,7 +46,7 @@ def croissant(art):
     # the grooves between the rolls, deepest at the outline notches
     for top, bot in (((28, 70), (30, 94)), ((44, 52), (44, 94)), ((84, 52), (84, 94)), ((100, 70), (98, 94))):
         mid = ((top[0] + bot[0]) / 2 + (2 if top[0] < 64 else -2), (top[1] + bot[1]) / 2)
-        out += line(art, [top, mid, bot], 5, '#6a3008', .5)
+        out += line(art, [top, mid, bot], 5.6, '#5a2404', .72)
     # the crown of each roll catches the light
     for x, y, rx, ry, a in ((64, 60, 11, 16, 0), (40, 66, 6, 11, 25), (88, 66, 6, 11, -25), (20, 86, 5, 7, 40),
                             (108, 86, 5, 7, -40)):
@@ -79,7 +79,7 @@ def baguette(art):
 # ---------------------------------------------------------------- 🫓 flatbread
 
 def flatbread(art):
-    m = dict(hi='#fff6d8', light='#fbe0a4', base='#eec27a', shade='#d49c52', deep='#94602a', bounce='#dea862')
+    m = dict(hi='#fff0c8', light='#f6d08a', base='#e4a854', shade='#c47e30', deep='#7e4a16', bounce='#d4944a')
     out = [shadow(art, 64, 108, 58, 6, .28)]
     # naan fresh from the tandoor: a teardrop puffed in big bubbles, each bubble charred dark on top, brushed with
     # butter and scattered with chopped coriander; a second naan under it
@@ -93,9 +93,9 @@ def flatbread(art):
     out.append(path(sd(top), art.ball(m, .42, .32, .85)))
     for x, y, r, a in ((30, 70, 7, -10), (50, 58, 6, 15), (78, 60, 8, 20), (44, 86, 6.5, -20), (70, 86, 5, 10),
                        (96, 72, 6, -15), (62, 72, 4.5, 0), (22, 84, 4, 10), (88, 90, 4, 0)):
-        out.append(blob(art, x, y, r * 1.9, r * 1.1, '#c07a30', .6, a, mid=.65))
+        out.append(blob(art, x, y, r * 1.9, r * 1.1, '#a85e1e', .65, a, mid=.65))
         out.append(blob(art, x - r * .5, y + r * .45, r * .9, r * .45, '#fff4d8', .7, a))
-        out.append(blob(art, x + r * .25, y - r * .2, r * 1.05, r * .62, '#5a2a0a', .8, a + 15, mid=.45))
+        out.append(blob(art, x + r * .25, y - r * .2, r * 1.15, r * .7, '#3a1604', .95, a + 15, mid=.5))
     for x, y, a in ((40, 66, 30), (58, 82, -20), (86, 68, 50), (72, 54, -40), (34, 80, 10), (98, 84, -30), (54, 70, 70)):
         out.append(ellipse(x, y, 2.6, 1.4, '#3e8a2a', rot=a))
     out.append(coat(art, top, '#fff0c8', hl=.45, dots=1, edge=.3))
@@ -147,9 +147,9 @@ def bagel(art):
                                                 (.92, m['base']), (1, m['shade'])], .5, .5, .52)))
     out.append(ellipse(cx, cy, rx, ry, art.lin([(0, '#ffffff', .15), (.5, '#ffffff', 0), (1, '#4a1e04', .25)], 0, 0, 1, 1)))
     # the hole: the far inner wall lit, the near one in shade
-    out.append(ellipse(cx, cy + 1, 15, 8.5, art.lin([(0, '#6e3a0e'), (.5, '#3a1a06'), (1, '#8e4c18')])))
-    out.append(ellipse(cx, cy + 4, 9, 4, '#f3efe6'))
-    out.append(ellipse(cx, cy + 4, 9, 4, art.lin([(0, '#7a4012', .7), (1, '#7a4012', 0)])))
+    out.append(ellipse(cx, cy + 1, 21, 12, art.lin([(0, '#5a2a08'), (.5, '#2a1004'), (1, '#8e4c18')])))
+    out.append(ellipse(cx, cy + 5, 14, 6.5, '#ffffff'))
+    out.append(ellipse(cx, cy + 5, 14, 6.5, art.lin([(0, '#7a4012', .6), (1, '#7a4012', 0)])))
     for x, y, a in ((34, 46, -20), (52, 36, 10), (78, 36, -10), (96, 46, 25), (40, 70, 30), (90, 70, -30), (64, 76, 0),
                     (30, 58, 60), (100, 58, -60), (64, 34, 0)):
         out.append(ellipse(x + .4, y + .8, 2.8, 1.5, '#7a4012', .4, a))
@@ -234,10 +234,10 @@ def cheese(art):
     out.append(path(poly_d(r1(rounded_pts(rind, 2.5))), art.lin([(0, '#f0a82a'), (1, '#c47c10')], 0, 0, 1, 0)))
     out.append(path(poly_d(r1(rounded_pts([A, B, C], 3))), art.lin([(0, m['hi']), (1, m['light'])], 0, 0, 1, 1)))
     # the holes of an Emmental: oval hollows, the shade at the top inner edge, the light at the bottom
-    for x, y, r in ((36, 90, 6), (60, 84, 8), (82, 96, 6.5), (50, 97, 3.5), (88, 78, 4), (24, 82, 3)):
-        out.append(ellipse(x, y, r, r * .85, art.lin([(0, '#b0700a'), (.6, '#e09a1e'), (1, '#ffe27a')])))
-    for x, y, r in ((50, 62, 5), (80, 56, 4), (98, 52, 3)):
-        out.append(ellipse(x, y, r, r * .45, art.lin([(0, '#c4800c'), (1, '#ffe27a')])))
+    for x, y, r in ((34, 90, 8), (62, 86, 10), (86, 98, 7.5), (50, 100, 4), (88, 80, 5), (22, 82, 3.6)):
+        out.append(ellipse(x, y, r, r * .85, art.lin([(0, '#8a5206'), (.55, '#d08a14'), (1, '#ffe27a')])))
+    for x, y, r in ((50, 62, 7), (80, 56, 5.5), (98, 52, 3.6)):
+        out.append(ellipse(x, y, r, r * .45, art.lin([(0, '#a0640a'), (1, '#ffe27a')])))
     for x, y, r in ((104, 64, 4), (106, 92, 5)):
         out.append(ellipse(x, y, r * .45, r * .9, art.lin([(0, '#a0640a'), (1, '#f0b84a')], 0, 0, 1, 0)))
     out.append(path(poly_d(r1([A, C, (C[0], C[1] + 1.8), (A[0] + 2, A[1] + 1.8)])), WHITE, .45))

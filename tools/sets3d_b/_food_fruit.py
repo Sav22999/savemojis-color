@@ -59,7 +59,7 @@ def melon(art):
             ang = math.degrees(math.atan2(y, x)) + 90 if abs(x) + abs(y) > .05 else 0
             k = (x * x + y * y) ** .5
             jx = ((la * 7 + lo * 13) % 5 - 2) * .4
-            out.append(ellipse(sx + jx, sy, 7.6, 7.6 * max(.3, (1 - k * k) ** .5), '#98a85a', .55, ang + jx * 8))
+            out.append(ellipse(sx + jx, sy, 7.2, 7.2 * max(.3, (1 - k * k) ** .5), '#7e9040', .75, ang + jx * 8))
     for a in (-55, -20, 15, 50):
         k = a / 90
         pts = [(54 + 44 * k * math.sin(math.pi * t) * .95, 16 + 84 * t) for t in (i / 12 for i in range(13))]
@@ -91,23 +91,23 @@ def watermelon(art):
     out = [shadow(art, 66, 104, 50, 5, .25)]
     # the thickness of the slice: the outside of the rind, striped
     side = r1([(x + 2.5, y + 6) for x, y in half])
-    out.append(path(poly_d(side), art.lin([(0, '#3e8e3a'), (1, '#1e5a22')], 0, 0, 1, 1)))
+    out.append(path(poly_d(side), art.lin([(0, '#2e7a2e'), (1, '#0e3a12')], 0, 0, 1, 1)))
     for a in range(20, 170, 24):
         p, q = polar(cx + 2.5, cy + 6, R, a - 5), polar(cx + 2.5, cy + 6, R, a + 5)
         out.append(path(poly_d(r1([p, q, (q[0] - 1, q[1] - 6), (p[0] - 1, p[1] - 6)])), '#173f18', .25))
     # the cut face: green rind, white-green pith, red flesh
-    out.append(path(poly_d(r1(half)), art.lin([(0, '#5ab04a'), (1, '#2e7a2e')], 0, 0, 0, 1)))
-    out.append(path(poly_d(r1([polar(cx, cy, R - 4.5, a) for a in range(0, 181, 6)])), '#e6f4c4'))
-    flesh = r1([polar(cx, cy, R - 9, a) for a in range(0, 181, 6)])
+    out.append(path(poly_d(r1(half)), art.lin([(0, '#3e9a36'), (1, '#1a5a1e')], 0, 0, 0, 1)))
+    out.append(path(poly_d(r1([polar(cx, cy, R - 7, a) for a in range(0, 181, 6)])), '#eef8d4'))
+    flesh = r1([polar(cx, cy, R - 12, a) for a in range(0, 181, 6)])
     out.append(path(poly_d(flesh), art.rad([(0, '#ff8a94'), (.5, '#f5485a'), (.9, '#de2a44'), (1, '#e64a5a')],
                                            .4, .1, .95)))
-    out.append(path(poly_d(r1([(cx - R + 9, cy), (cx + R - 9, cy), (cx + R - 10, cy + 3), (cx - R + 10, cy + 3)])),
+    out.append(path(poly_d(r1([(cx - R + 12, cy), (cx + R - 12, cy), (cx + R - 13, cy + 3), (cx - R + 13, cy + 3)])),
                     '#ffb0b8', .6))
     for x, y, a in ((40, 54, 25), (56, 62, 10), (74, 62, -10), (90, 54, -25), (48, 74, 18), (64, 80, 0), (80, 74, -18),
                     (64, 52, 0)):
         d = 'M0-4.6C2.2-2 2.8 1 2 3C1.2 4.6-1.2 4.6-2 3C-2.8 1-2.2-2 0-4.6Z'
-        out.append(path(d, art.lin([(0, '#4a3020'), (1, '#140a06')]), transform=f'translate({x} {y}) rotate({-a})'))
-        out.append(circle(x - .7, y - 1.6, .8, WHITE, .7))
+        out.append(path(d, art.lin([(0, '#3a2418'), (1, '#0a0503')]), transform=f'translate({x} {y}) rotate({-a}) scale(1.45)'))
+        out.append(circle(x - 1, y - 2.4, 1, WHITE, .75))
     out.append(coat(art, flesh, '#ffb0b8', poly=True, hl=.35, edge=.25))
     return out
 
@@ -224,14 +224,14 @@ def pineapple(art):
             p1 = (cx + k * 13 + fam * 60, cy + 60)
             seg = clip([p0, p1, (p1[0] + 2.2, p1[1]), (p0[0] + 2.2, p0[1])], ellipse_pts(cx, cy, rx - 1.5, ry - 1.5, 32))
             if len(seg) > 2:
-                out.append(path(poly_d(r1(seg)), '#9a5a10', .55))
+                out.append(path(poly_d(r1(seg)), '#7a3e06', .8))
     for j in range(-4, 5):
         for i in range(-3, 4):
             x, y = cx + i * 13 + (j % 2) * 6.5, cy + j * 6.5 * 1.0 * 2 / 2 * 2 - 0
             y = cy + j * 13 / 2 * 1
             x = cx + i * 13 + (6.5 if j % 2 else 0)
             if ((x - cx) / (rx - 6)) ** 2 + ((y - cy) / (ry - 6)) ** 2 < 1:
-                out.append(ellipse(x, y + 1, 2.2, 1.4, '#7a4208', .6))
+                out.append(ellipse(x, y + 1, 2.6, 1.7, '#5a2a04', .8))
                 out.append(ellipse(x - 1, y - 2.5, 3.5, 2, '#ffe8a0', .35))
     out.append(circle(cx, cy, 1, '#000000', 0))
     out.append(path(poly_d(r1(body)), art.lin([(0, '#ffffff', 0), (.6, '#5a2a04', 0), (1, '#5a2a04', .3)],
@@ -346,8 +346,8 @@ def strawberry(art):
     seeds = [(36, 52), (54, 50), (74, 50), (92, 52), (28, 70), (46, 68), (64, 68), (82, 68), (100, 70), (40, 86), (58, 86),
              (76, 86), (92, 86), (52, 102), (70, 102)]
     for x, y in seeds:
-        out.append(ellipse(x + .4, y + .6, 2.6, 3.4, '#7e0618', .45))
-        out.append(ellipse(x, y, 1.6, 2.4, art.lin([(0, '#fff6b0'), (1, '#e8c04a')])))
+        out.append(ellipse(x + .5, y + .8, 3.6, 4.6, '#6a0412', .5))
+        out.append(ellipse(x, y, 2.4, 3.4, art.lin([(0, '#fffad0'), (1, '#f0c840')])))
     out.append(coat(art, body, '#ff8a8a', hl=.55, dots=1, edge=.4))
     # the calyx: green sepals spread over the shoulders, the short stem
     sep = []
@@ -374,9 +374,10 @@ def blueberries(art):
         out.append(circle(cx, cy, r, art.ball(m, .36, .32, .75)))
         out.append(circle(cx - 3, cy - 4, r * .82, art.fade('#c8d4f4', .35)))       # the dusty bloom
         x, y = crown
-        star = star_pts(x, y, 7, 3.2, 5, -80)
-        out.append(path(poly_d(r1([(px, y + (py - y) * .6) for px, py in star])), '#1a2048'))
-        out.append(ellipse(x, y + .3, 3, 1.8, '#4a3a5a'))
+        star = star_pts(x, y, 10, 4.4, 5, -80)
+        out.append(path(poly_d(r1([(px, y + (py - y) * .6 + .8) for px, py in star])), '#9aaae0', .7))
+        out.append(path(poly_d(r1([(px, y + (py - y) * .6) for px, py in star])), '#0e1230'))
+        out.append(ellipse(x, y + .3, 3.6, 2.2, '#5a4a6a'))
         out.append(_glass_ball(art, cx, cy, r))
     out += leaf_c(art, (66, 32), (104, 12), 15, LEAF_G, bend=-.12, asym=.2, veins=2)
     return out
@@ -402,7 +403,7 @@ def kiwi(art):
         out.append(ellipse(x, y, 2.4, 1, '#6a4422', .3, a + 90))
     out.append(coat(art, body, '#d8b88a', poly=True, hl=.25, edge=.3))
     # a cut half in front: the thin brown skin, the green flesh with its ring of black seeds and the pale core
-    cx, cy, rx, ry = 82, 84, 32, 29
+    cx, cy, rx, ry = 80, 82, 40, 36
     out.append(ellipse(cx + 1.5, cy + 5, rx, ry, art.lin([(0, '#94683a'), (1, '#4a3018')], 0, 0, 1, 1)))
     out.append(ellipse(cx, cy, rx, ry, '#8a6a34'))
     out.append(ellipse(cx, cy, rx - 2, ry - 1.8, art.rad([(0, '#e6f6a0'), (.3, '#b2dc4e'), (.75, '#7cbc2c'), (1, '#5a9a1e')],
@@ -415,9 +416,10 @@ def kiwi(art):
     for i in range(14):
         a = i * 25.7 + 8
         p = polar(0, 0, 1, a)
-        x, y = cx + p[0] * 13, cy + p[1] * 11.8
-        out.append(ellipse(x, y, 1.1, 2.2, '#1a1408', rot=a + 90))
-    out.append(ellipse(cx, cy, 7.5, 6.4, art.rad([(0, '#fffbe0'), (1, '#e6eeb0')])))
+        for kk in (15.5, 20):
+            x, y = cx + p[0] * kk, cy + p[1] * kk * .9
+            out.append(ellipse(x, y, 1.5, 2.8, '#0e0a04', rot=a + 90 + (kk - 15) * 3))
+    out.append(ellipse(cx, cy, 10, 8.6, art.rad([(0, '#fffbe0'), (1, '#e6eeb0')])))
     out.append(coat(art, ellipse_pts(cx, cy, rx, ry, 32), '#e8ffb0', poly=True, hl=.4, edge=.2, dots=1))
     return out
 

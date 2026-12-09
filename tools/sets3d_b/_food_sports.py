@@ -79,11 +79,11 @@ def stitched_seam(art, P, f, w, color, stitch=None, n=140, ticks=26):
                 dx, dy = b[0] - a[0], b[1] - a[1]
                 L = math.hypot(dx, dy) or 1
                 ux, uy = dx / L, dy / L
-                k = 3.2 * (.35 + .65 * min(1, z * 1.5))
+                k = 4.2 * (.35 + .65 * min(1, z * 1.5))
                 for sgn in (-1, 1):
                     p0 = (x - uy * sgn * w * .3, y + ux * sgn * w * .3)
                     p1 = (x - uy * sgn * (w * .3 + k) - ux * k * .6, y + ux * sgn * (w * .3 + k) - uy * k * .6)
-                    out.append(path(poly_d(r1(strip_pts([p0, p1], 1.5 * (.4 + .6 * z), 1.2 * (.4 + .6 * z)))), stitch))
+                    out.append(path(poly_d(r1(strip_pts([p0, p1], 2 * (.4 + .6 * z), 1.6 * (.4 + .6 * z)))), stitch))
     return out
 
 
@@ -94,7 +94,7 @@ def baseball(art):
     leather = dict(hi='#ffffff', light='#ffffff', base='#f6f2ea', shade='#d8d0c2', deep='#9a9282', bounce='#c8c0b0')
     out = ball_base(art, cx, cy, R, leather, 120)
     P = sphere_proj(cx, cy, R, (math.radians(12), math.radians(8), math.radians(20)))
-    out += stitched_seam(art, P, tennis_curve, 2, '#e8c0b0', stitch='#d8202e', ticks=34)
+    out += stitched_seam(art, P, tennis_curve, 2.6, '#e06a60', stitch='#c8101e', ticks=30)
     out += ball_finish(art, cx, cy, R, '#ffffff', hl=.45, dots=0, terminator=.3)
     return out
 
@@ -106,7 +106,7 @@ def softball(art):
     optic = dict(hi='#fbffd0', light='#f2fa7a', base='#e2ee3a', shade='#c0cc22', deep='#7e8a0c', bounce='#ccd82a')
     out = ball_base(art, cx, cy, R, optic, 120)
     P = sphere_proj(cx, cy, R, (math.radians(-10), math.radians(6), math.radians(70)))
-    out += stitched_seam(art, P, tennis_curve, 3.2, '#f4f8d8', stitch='#d8202e', ticks=26)
+    out += stitched_seam(art, P, tennis_curve, 3, '#d8202e', stitch='#a00a18', ticks=24)
     out += ball_finish(art, cx, cy, R, '#f8ffa0', hl=.45, dots=0, terminator=.3)
     return out
 
@@ -118,7 +118,7 @@ def tennis(art):
     felt = dict(hi='#f0ffc0', light='#d8f05a', base='#c2e02a', shade='#9cbc18', deep='#5e7a08', bounce='#a8c820')
     out = ball_base(art, cx, cy, R, felt, 118)
     P = sphere_proj(cx, cy, R, (math.radians(-20), math.radians(20), math.radians(40)))
-    out += stitched_seam(art, P, lambda t: tennis_curve(t, .32), 5, '#ffffff')
+    out += stitched_seam(art, P, lambda t: tennis_curve(t, .32), 7, '#ffffff')
     for i in range(18):
         a, d = i * 47, ((i * 31) % 10) / 10
         x, y = cx + math.cos(math.radians(a)) * R * .8 * d, cy + math.sin(math.radians(a)) * R * .8 * d
@@ -139,12 +139,12 @@ def basketball(art):
         out.append(circle(x, y, 1, '#a84408', .35))
     P = sphere_proj(cx, cy, R, (math.radians(-18), math.radians(-24), math.radians(12)))
     ink = '#2a1408'
-    out += stitched_seam(art, P, lambda t: (math.sin(t * 2 * math.pi), 0, math.cos(t * 2 * math.pi)), 3.2, ink)
-    out += stitched_seam(art, P, lambda t: (0, math.sin(t * 2 * math.pi), math.cos(t * 2 * math.pi)), 3.2, ink)
+    out += stitched_seam(art, P, lambda t: (math.sin(t * 2 * math.pi), 0, math.cos(t * 2 * math.pi)), 4.4, ink)
+    out += stitched_seam(art, P, lambda t: (0, math.sin(t * 2 * math.pi), math.cos(t * 2 * math.pi)), 4.4, ink)
     for s in (-1, 1):
         k = .72
         out += stitched_seam(art, P, lambda t, s=s: (s * k, math.sqrt(1 - k * k) * math.sin(t * 2 * math.pi),
-                                                     math.sqrt(1 - k * k) * math.cos(t * 2 * math.pi)), 3.2, ink)
+                                                     math.sqrt(1 - k * k) * math.cos(t * 2 * math.pi)), 4.4, ink)
     out += ball_finish(art, cx, cy, R, '#ffb070', hl=.4, dots=0, terminator=.3)
     return out
 
@@ -308,22 +308,28 @@ def flying_disc(art):
 # ---------------------------------------------------------------- 🎳 bowling
 
 def bowling(art):
-    out = [shadow(art, 64, 120, 54, 5, .3)]
-    # a white pin with red neck stripes behind, the glossy ball in front
-    pin = [(84, 8), (92, 12), (95, 28), (90, 40), (90, 48), (98, 64), (102, 86), (98, 108), (90, 120), (78, 120), (70, 108),
-           (66, 86), (70, 64), (78, 48), (78, 40), (73, 28), (76, 12)]
-    out += solid(art, pin, dict(hi='#ffffff', light='#ffffff', base='#f4f4f2', shade='#d2d2cc', deep='#94948c',
-                                bounce='#c4c4bc'), lc=(.38, .3), r=.85, hl=.45, dots=1, edge=.3)
-    for y0, y1 in ((32, 36), (39, 43)):
-        band_ = clip([(60, y0), (110, y0), (110, y1), (60, y1)], smooth_pts(r1(pin), 4))
-        out.append(path(poly_d(r1(band_)), '#e8202e'))
+    out = [shadow(art, 66, 120, 56, 5, .3)]
+    # the pins are the sign: two white pins with bold red neck stripes, the ball rolling in at the front left
+    base = [(84, 8), (92, 12), (95, 28), (90, 40), (90, 48), (98, 64), (102, 86), (98, 108), (90, 120), (78, 120), (70, 108),
+            (66, 86), (70, 64), (78, 48), (78, 40), (73, 28), (76, 12)]
+    white = dict(hi='#ffffff', light='#ffffff', base='#f4f4f2', shade='#d2d2cc', deep='#94948c', bounce='#c4c4bc')
+    for dx, dy, k in ((22, -2, .94), (-8, 2, 1.0)):
+        pin = [(84 + dx + (x - 84) * k * 1.1, 8 + dy + (y - 8) * k) for x, y in base]
+        out.append(path(sd([(x + 2, y + 2) for x, y in pin]), '#3a3a40', .2))
+        out += solid(art, pin, white, lc=(.38, .3), r=.85, hl=.45, dots=1, edge=.3)
+        sp = smooth_pts(r1(pin), 4)
+        for y0, y1 in ((30, 35.5), (38.5, 44)):
+            yy0, yy1 = 8 + dy + (y0 - 8) * k, 8 + dy + (y1 - 8) * k
+            band_ = clip(sp, [(20, yy0), (128, yy0), (128, yy1), (20, yy1)])
+            out.append(path(poly_d(r1(band_)), art.lin([(0, '#ff5a5a'), (1, '#b81020')], 0, 0, 1, 0)))
     m = dict(hi='#8aa8ff', light='#3a5ad8', base='#1e2e9a', shade='#141e6e', deep='#060a30', bounce='#18268a')
-    out.append(circle(48, 84, 36, art.ball(m, .38, .32, .75)))
-    for x, y, r in ((36, 70, 5), (50, 64, 5), (44, 82, 6)):
+    cx, cy, R = 36, 96, 26
+    out.append(circle(cx, cy, R, art.ball(m, .38, .32, .75)))
+    for x, y, r in ((28, 86, 3.8), (38, 82, 3.8), (33, 94, 4.4)):
         out.append(ellipse(x, y, r, r * .85, art.lin([(0, '#000000'), (1, '#3a4a8a')])))
     from kit3d_b import glass as g
-    out.append(g(art, circle_pts(48, 84, 36, 40), '#8aa0ff', hl=.6, rim=.2, edge=.35, dots=1,
-                 element=lambda f: circle(48, 84, 36, f)))
+    out.append(g(art, circle_pts(cx, cy, R, 40), '#8aa0ff', hl=.6, rim=.2, edge=.35, dots=1,
+                 element=lambda f: circle(cx, cy, R, f)))
     return out
 
 

@@ -163,7 +163,7 @@ def curry_rice(art):
     out += solid(art, mound, RICE, lc=(.4, .3), r=.85, hl=.35, edge=.2)
     out += grains(art, 38, 70, 16, 12, 12, 5)
     out.append(path(sd([(56, 64), (64, 66), (66, 80), (62, 88), (54, 84)], .8), '#a85a1a', .9))
-    return out
+    return [group(out, 'translate(64 76) scale(1.12) translate(-64 -76)')]
 
 
 # ---------------------------------------------------------------- 🍜 steaming bowl
@@ -286,7 +286,7 @@ def sushi(art):
                                             bounce='#f0683a'), .4, .3, .85)))
     for t in (.15, .32, .5, .68, .85):
         a = lerp((14, 70), (116, 52), t)
-        out += line(art, [(a[0] - 6, a[1] - 10), (a[0], a[1]), (a[0] + 4, a[1] + 8)], 2.6, '#fff0e6', .85)
+        out += line(art, [(a[0] - 6, a[1] - 10), (a[0], a[1]), (a[0] + 4, a[1] + 8)], 3.6, '#ffffff', .95)
     out.append(coat(art, fish, '#ffb090', hl=.5, dots=1, edge=.3))
     return out
 
@@ -389,7 +389,7 @@ def dango(art):
 # ---------------------------------------------------------------- 🥟 dumpling
 
 def dumpling(art):
-    dough = dict(hi='#ffffff', light='#fffcf2', base='#f4ead4', shade='#d8c6a4', deep='#9a845e', bounce='#cdbb98')
+    dough = dict(hi='#ffffff', light='#fff6e2', base='#f0dcb4', shade='#d0b07c', deep='#8a6a3a', bounce='#c8a874')
     out = [shadow(art, 64, 110, 58, 6, .3)]
     # a gyoza: a plump crescent, the sealed edge folded into pleats along the top ridge, the pleats fanning down the
     # near side, the flat bottom crisp and golden from the pan
@@ -404,7 +404,7 @@ def dumpling(art):
         top.append((x, y - bump))
     body = top + [(120, 84), (108, 98), (64, 106), (20, 98), (8, 84)]
     out.append(path(sd(body, .8), art.ball(dough, .42, .32, .85)))
-    out.append(tone(art, body, [(0, '#d88a30', 0), (.72, '#d88a30', 0), (.86, '#d88a30', .55), (1, '#a85e14', .9)],
+    out.append(tone(art, body, [(0, '#d07a20', 0), (.62, '#d07a20', 0), (.8, '#c8701a', .75), (1, '#8a4808', 1)],
                     (64, 40), (64, 106), k=.8))
     for k in range(1, 7):
         t = k / 7

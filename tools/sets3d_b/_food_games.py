@@ -22,11 +22,14 @@ def bullseye(art):
         out.append(circle(cx, cy, R * k, art.ball(ramp(c) if c != '#ffffff' else WHITE_M, .4, .32, .85)))
     out.append(ball_shade(art, cx, cy, R, .25))
     # a dart in the centre, flights up to the right
-    out.append(path(poly_d(strip([(cx, cy), (cx + 30, cy - 30)], 2, 4)), art.lin([(0, '#eef1f5'), (1, '#6a7280')], 0, 0, 1, 0)))
-    out.append(path(poly_d(strip([(cx + 18, cy - 18), (cx + 34, cy - 34)], 5, 5)), '#2a2a3a'))
-    for a in (-45 + 30, -45 - 30):
-        f = [(cx + 32, cy - 32), polar(cx + 32, cy - 32, 22, a), polar(cx + 44, cy - 44, 8, a), (cx + 46, cy - 46)]
-        out.append(path(poly_d(r1(f)), art.lin([(0, '#5ad06a'), (1, '#1e8a3a')], 0, 0, 1, 1)))
+    out.append(path(poly_d(strip([(cx + 1, cy - 1), (cx + 16, cy - 16)], 2, 4)), art.lin([(0, '#eef1f5'), (1, '#6a7280')], 0, 0, 1, 0)))
+    out.append(path(poly_d(strip([(cx + 14, cy - 14), (cx + 34, cy - 34)], 8, 7)), art.lin([(0, '#5a606a'), (.4, '#1a1d22'),
+                                                                                          (1, '#000000')], 0, 0, 1, 0)))
+    out.append(path(poly_d(strip([(cx + 32, cy - 32), (cx + 46, cy - 46)], 4, 3)), '#ffc21a'))
+    for a in (-45 + 32, -45 - 32):
+        f = [(cx + 38, cy - 38), polar(cx + 38, cy - 38, 26, a), polar(cx + 54, cy - 54, 9, a), (cx + 56, cy - 56)]
+        out.append(path(poly_d(r1(f)), art.lin([(0, '#7ae07a'), (1, '#1e8a3a')], 0, 0, 1, 1)))
+    out.append(circle(cx, cy, 3.4, '#5a0410', .6))
     from kit3d_b import glass as g
     out.append(g(art, circle_pts(cx, cy, R, 40), '#ffd0d0', hl=.4, rim=.2, edge=.3, dots=0,
                  element=lambda f: circle(cx, cy, R, f)))
@@ -175,11 +178,11 @@ def video_game(art):
            (12, 50)]
     out += solid(art, pad, m, lc=(.42, .3), r=.85, hl=.45, dots=1, edge=.3, k=.85)
     # the cross pad, four coloured buttons, two small buttons in the middle
-    for (x0, y0, x1, y1) in ((24, 54, 44, 62), (30, 48, 38, 68)):
+    for (x0, y0, x1, y1) in ((20, 53, 46, 63), (28, 45, 38, 71)):
         out.append(path(poly_d(r1(rounded_pts([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 1.6))), '#0e1014'))
     out.append(path(poly_d(r1([(25, 55), (43, 55), (43, 57), (25, 57)])), '#5a6274', .7))
-    for x, y, c in ((96, 48, '#5ad06a'), (106, 58, '#e8303a'), (86, 58, '#3aa8f0'), (96, 68, '#ffc21a')):
-        out += sphere(art, x, y, 5, ramp(c), hl=.5, dots=0, edge=.2)
+    for x, y, c in ((96, 47, '#5ad06a'), (108, 58, '#e8303a'), (84, 58, '#3aa8f0'), (96, 69, '#ffc21a')):
+        out += sphere(art, x, y, 6.6, ramp(c), hl=.5, dots=0, edge=.2)
     for x in (56, 72):
         out.append(path(poly_d(r1(rounded_pts([(x - 5, 56), (x + 5, 56), (x + 5, 60), (x - 5, 60)], 2))), '#16181c'))
     return out
@@ -243,11 +246,11 @@ def game_die(art):
         x, y = on(face, u, v)
         x2, y2 = on(face, u + .01, v)
         return ellipse(x, y, r, r * .62, col, rot=math.degrees(math.atan2(y2 - y, x2 - x)))
-    out.append(pip([top[3], top[0], top[1], top[2]], .5, .5, 8.5))
-    for u, v in ((.25, .25), (.75, .75), (.5, .5)):
-        out.append(pip([lft[0], lft[1], lft[2], lft[3]], u, v, 5.4, '#1a1a1a'))
-    for u, v in ((.25, .25), (.25, .75), (.75, .25), (.75, .75)):
-        out.append(pip([rgt[0], rgt[1], rgt[2], rgt[3]], u, v, 5, '#1a1a1a'))
+    out.append(pip([top[3], top[0], top[1], top[2]], .5, .5, 10.5))
+    for u, v in ((.24, .24), (.76, .76), (.5, .5)):
+        out.append(pip([lft[0], lft[1], lft[2], lft[3]], u, v, 7, '#0e0e0e'))
+    for u, v in ((.26, .26), (.26, .74), (.74, .26), (.74, .74)):
+        out.append(pip([rgt[0], rgt[1], rgt[2], rgt[3]], u, v, 6.4, '#0e0e0e'))
     out.append(coat(art, top + [rgt[2], rgt[3], lft[3]], '#ffffff', poly=True, hl=.3, edge=.2))
     return out
 
@@ -316,9 +319,9 @@ def pinata(art):
         out.append(path(poly_d(strip([(18, 58), (18 + dx * .5, 58 + dy * .4), (18 + dx, 58 + dy)], 3.4, 2)), cols[(i + 2) % 6]))
     # one paper donkey: a single silhouette covered in horizontal bands of fringed tissue paper
     sil = [(16, 56), (28, 46), (50, 44), (72, 44), (80, 38), (82, 26), (79, 12), (82, 3), (88, 8), (90, 20), (94, 8), (100, 5),
-           (100, 18), (98, 24), (108, 28), (118, 36), (118, 45), (108, 49), (98, 49), (96, 60), (96, 80), (96, 112), (87, 112),
-           (86, 88), (84, 88), (84, 112), (75, 112), (74, 84), (48, 84), (47, 112), (38, 112), (37, 90), (35, 90), (34, 112),
-           (25, 112), (24, 82), (16, 74), (12, 64)]
+           (100, 18), (98, 24), (108, 28), (118, 36), (118, 45), (108, 49), (98, 49), (96, 60), (97, 80), (97, 113), (87, 113),
+           (86, 90), (82, 90), (82, 110), (73, 110), (72, 84), (48, 84), (47, 113), (37, 113), (36, 90), (33, 90), (33, 110),
+           (24, 110), (23, 82), (16, 74), (12, 64)]
     poly = r1(smooth_pts(sil, 3))
     out.append(path(poly_d(poly), cols[0]))
     for i, y in enumerate(range(0, 116, 9)):
@@ -328,6 +331,10 @@ def pinata(art):
         edge = clip(poly, [(0, y + 7.4), (128, y + 7.4), (128, y + 9.4), (0, y + 9.4)])
         if len(edge) > 2:
             out.append(path(poly_d(r1(edge)), '#000000', .16))
+    for x0, x1 in ((20, 34.5), (70, 84)):
+        far = clip(poly, [(x0, 86), (x1, 86), (x1, 116), (x0, 116)])
+        if len(far) > 2:
+            out.append(path(poly_d(r1(far)), '#1a1030', .3))
     out.append(path(poly_d(poly), art.rad([(0, '#ffffff', .3), (.45, '#ffffff', 0), (.75, '#1a1030', 0), (1, '#1a1030', .35)],
                                           .4, .3, .8)))
     out.append(coat(art, poly, '#ffffff', poly=True, hl=.4, dots=1, edge=.3))
@@ -479,27 +486,30 @@ def card(art, x, y, w, h, angle, c, face='#ffffff'):
 
 def joker(art):
     out = []
-    parts, pts = card(art, 20, 8, 88, 112, 0, None)
+    parts, pts = card(art, 16, 6, 96, 116, 0, None)
     out += parts
-    # the jester: a three-pointed hat in red, yellow and blue with bells, a smiling face, a ruff
-    hat = [((64, 52), (34, 18), (50, 50)), ((64, 52), (64, 14), (78, 50)), ((64, 52), (96, 20), (80, 52))]
-    hat = [[(46, 54), (30, 24), (58, 44)], [(56, 46), (64, 16), (72, 46)], [(70, 44), (98, 24), (82, 54)]]
+    # the jester fills the card: a big three-pointed cap in red, yellow and blue with gold bells, a white face with a
+    # wide grin, a zigzag ruff; a red frame line round the card
+    frame = rounded_pts([(22, 12), (106, 12), (106, 116), (22, 116)], 5, 2)
+    out.append(path(poly_d(r1(frame + frame[:1])), '#000000', 0))
+    out.append(path(poly_d(r1(strip_pts(frame + frame[:2], 1.6))), '#e8202e', .8))
+    hat = [[(40, 58), (24, 22), (60, 46)], [(52, 48), (64, 12), (76, 48)], [(68, 46), (104, 22), (88, 58)]]
     for tri, c in zip(hat, ('#e8202e', '#ffc21a', '#2e64d8')):
-        out.append(path(sd(tri, .4), art.lin([(0, lighter(c, .3)), (1, c)], 0, 0, 1, 1)))
-    for x, y in ((30, 24), (64, 16), (98, 24)):
-        out += sphere(art, x, y, 5, GOLD_M, hl=.5, dots=0, edge=.2)
-    out.append(path(sd([(44, 54), (64, 44), (84, 54), (84, 58), (44, 58)], .5), '#af52de'))
-    out += sphere(art, 64, 72, 15, dict(hi='#ffffff', light='#fff8f0', base='#fde8d6', shade='#ecc8ac', deep='#a8826a',
+        out.append(path(sd(tri, .4), art.lin([(0, lighter(c, .3)), (1, deeper(c, .1))], 0, 0, 1, 1)))
+    for x, y in ((24, 22), (64, 12), (104, 22)):
+        out += sphere(art, x, y, 6.4, GOLD_M, hl=.5, dots=0, edge=.2)
+    out.append(path(sd([(38, 58), (64, 46), (90, 58), (90, 63), (38, 63)], .5), '#af52de'))
+    out += sphere(art, 64, 78, 19, dict(hi='#ffffff', light='#fff8f0', base='#fde8d6', shade='#ecc8ac', deep='#a8826a',
                                         bounce='#d8b49a'), hl=.3, dots=0, edge=.2)
-    for s in (-1, 1):
-        out.append(circle(64 + s * 6, 69, 2, '#2a1a10'))
-        out.append(circle(64 + s * 10, 76, 3, '#ff7a8a', .5))
-    out.append(path(band_d(64, 74, 6, 2, 20, 160), '#b0102a'))
-    for k in range(7):
-        a = 200 + k * 23
-        p = polar(64, 90, 20, a - 180 + 180)
-        out.append(circle(40 + k * 8, 94 + (2 if k % 2 else 0), 6, '#ffffff'))
-        out.append(circle(40 + k * 8, 94 + (2 if k % 2 else 0), 6, art.lin([(0, '#ffffff'), (1, '#c8ccd4')], 0, 0, 0, 1)))
+    for s_ in (-1, 1):
+        out.append(ellipse(64 + s_ * 7.5, 74, 2.4, 3, '#2a1a10'))
+        out.append(circle(64 + s_ * 13, 83, 3.6, '#ff6a7a', .55))
+    out.append(path(sd([(52, 82), (64, 86), (76, 82), (72, 92), (64, 94), (56, 92)], .6), '#b0102a'))
+    ruff = []
+    for k in range(13):
+        x = 30 + k * 5.66
+        ruff.append((x, 98 if k % 2 == 0 else 110))
+    out.append(path(poly_d(r1(ruff + [(98, 112), (30, 112)])), art.lin([(0, '#ffd84a'), (1, '#e8202e')], 0, 0, 0, 1)))
     out.append(coat(art, pts, '#ffffff', poly=True, hl=.3, edge=.2))
     return out
 

@@ -87,8 +87,8 @@ def artist_palette(art):
     out.append(ellipse(70, 62, 10, 8, '#ffffff', 0))
     # blobs of paint
     for x, y, c in ((36, 50, '#e8202e'), (52, 32, '#ffc21a'), (76, 28, '#5ad06a'), (98, 40, '#2e64d8'), (104, 64, '#af52de'),
-                    (88, 86, '#ffffff')):
-        blob_ = [polar(x, y, 8 + (2 if k % 2 else 0) - (k % 3), k * 45) for k in range(8)]
+                    (88, 88, '#ff8a1a')):
+        blob_ = [polar(x, y, 10.5 + (2 if k % 2 else 0) - (k % 3), k * 45) for k in range(8)]
         out.append(path(sd([(px + 1, py + 2) for px, py in blob_], .7), deeper(c, .4), .4))
         out.append(path(sd(blob_, .7), art.ball(ramp(c) if c != '#ffffff' else dict(hi='#ffffff', light='#ffffff', base='#f2f2ee',
                                                                                    shade='#d0d0c8', deep='#8e8e84',

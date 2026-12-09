@@ -385,8 +385,8 @@ def wind_chime(art):
     out.append(path(poly_d(r1([(60, 84), (68, 84), (68, 86), (60, 86)])), '#3a7ae8', .7))
     out.append(path(poly_d(r1([(61, 92), (70, 92), (70, 94), (61, 94)])), '#e8303a', .6))
     bell = [(64, 16), (80, 20), (90, 34), (92, 52), (96, 58), (64, 60), (32, 58), (36, 52), (38, 34), (48, 20)]
-    out.append(path(sd(bell, .8), art.lin([(0, '#7f9cb4', .85), (.15, '#d8ecf8', .55), (.5, '#f4faff', .4), (.85, '#c8e0f4', .6),
-                                           (1, '#5a7c98', .9)], 0, 0, 1, 0)))
+    out.append(path(sd(bell, .8), art.lin([(0, '#4e7290', .95), (.15, '#b8d4ea', .7), (.5, '#eaf4fc', .5), (.85, '#a8c8e4', .7),
+                                           (1, '#3e6280', .95)], 0, 0, 1, 0)))
     out.append(path(sd([(36, 50), (64, 46), (92, 50), (93, 56), (64, 54), (35, 56)], .7), '#3a7ae8', .8))
     for x, y, a in ((52, 34, -20), (76, 38, 20)):
         f = rot_pts([(x - 9, y), (x - 3, y - 6), (x + 5, y - 4), (x + 10, y - 8), (x + 10, y + 6), (x + 4, y + 3), (x - 3, y + 6)],
@@ -468,23 +468,30 @@ def ribbon(art):
 # ---------------------------------------------------------------- 🎗️ reminder ribbon
 
 def reminder_ribbon(art):
-    m = dict(hi='#fff8c0', light='#ffe66a', base='#ffc81e', shade='#e8a00c', deep='#a86a04', bounce='#f0b02a')
-    out = [shadow(art, 64, 120, 30, 4, .2)]
-    # the looped awareness ribbon: one band crossing itself, the right tail in front
-    left_tail = [(56, 66), (36, 118), (48, 122), (62, 82)]
-    out.append(path(sd(left_tail, .5), art.lin([(0, m['shade']), (1, m['deep'])], 0, 0, 1, 1)))
-    loop = [(60, 70), (44, 40), (46, 18), (64, 8), (82, 18), (84, 40), (68, 70), (62, 60), (74, 38), (72, 24), (64, 18),
-            (56, 24), (54, 38), (66, 60)]
-    out += solid(art, loop, m, lc=(.4, .3), r=.85, hl=.45, edge=.3, k=.85)
-    right_tail = [(54, 60), (62, 56), (94, 116), (82, 122), (74, 104)]
-    out += solid(art, right_tail, m, lc=(.35, .3), r=.85, hl=.4, edge=.3, k=.5)
-    out.append(path(sd([(82, 122), (94, 116), (92, 112), (84, 118)], .5), m['deep'], .5))
+    m = dict(hi='#fff8c0', light='#ffe66a', base='#ffc81e', shade='#e8a00c', deep='#9a6004', bounce='#f0b02a')
+    out = [shadow(art, 64, 122, 34, 4, .2)]
+    # the awareness ribbon: one band crossing itself under a big open loop, the two tails cut in a V
+    path_ = smooth_pts([(30, 122), (48, 98), (64, 76), (84, 50), (90, 26), (78, 8), (64, 5), (50, 8), (38, 26), (44, 50),
+                        (64, 76), (80, 98), (98, 122)], 4, closed=False)
+    fill = art.lin([(0, m['light']), (.5, m['base']), (1, m['shade'])], 20, 0, 108, 0, user=True)
+    n = len(path_)
+
+    out.append(path(poly_d(r1(strip_pts(path_, 18))), m['deep'], .5))
+    out.append(path(poly_d(r1(strip_pts(path_, 15.6))), fill))
+    out += line(art, path_[n // 2 + 2:n - 4], 3, m['hi'], .55)
+    out += line(art, path_[6:n // 2 - 4], 3, m['hi'], .5)
+    # the crossing: the second passage lies on top, with a soft shadow on the band beneath
+    sub = path_[int(n * .64):int(n * .92)]
+    out.append(path(poly_d(r1(strip_pts(sub[4:-4], 21))), '#6a4002', .25))
+    out.append(path(poly_d(r1(strip_pts(sub[4:-4], 18))), m['deep'], .5))
+    out.append(path(poly_d(r1(strip_pts(sub, 15.6))), fill))
+    out += line(art, sub[3:-3], 3, m['hi'], .55)
     return out
 
 
 # ---------------------------------------------------------------- 🎟️ admission tickets / 🎫 ticket
 
-def ticket_shape(x, y, w, h, stub, notch=5):
+def ticket_shape(x, y, w, h, stub, notch=7):
     """A ticket with semicircle notches at the stub line, as anchors."""
     pts = [(x, y), (x + stub - notch, y)]
     pts += [polar(x + stub, y, notch, a) for a in range(180, -1, -30)]
@@ -498,9 +505,9 @@ def _ticket(art, x, y, w, h, stub, m, angle, c):
     pts = rot_pts(ticket_shape(x, y, w, h, stub), angle, c)
     out = [path(poly_d(r1([(px + 1.5, py + 3) for px, py in pts])), '#3a1a0a', .25),
            path(poly_d(r1(pts)), art.lin([(0, m['light']), (.6, m['base']), (1, m['shade'])], 0, 0, 1, 1))]
-    perf = [rot_pts([(x + stub, y + 7 + k * 6)], angle, c)[0] for k in range(int((h - 10) / 6) + 1)]
+    perf = [rot_pts([(x + stub, y + 11 + k * 6.5)], angle, c)[0] for k in range(int((h - 20) / 6.5) + 1)]
     for px, py in perf:
-        out.append(circle(px, py, 1.3, m['deep'], .6))
+        out.append(circle(px, py, 2.1, m['deep'], .9))
     inner = rot_pts([(x + stub + 8, y + 6), (x + w - 6, y + 6), (x + w - 6, y + h - 6), (x + stub + 8, y + h - 6)], angle, c)
     out.append(path(poly_d(r1(inner)), m['hi'], .35))
     star = rot_pts(star_pts(x + stub + (w - stub) / 2, y + h / 2, h * .26, h * .11), angle, c)

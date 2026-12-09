@@ -66,8 +66,8 @@ def soft_ice_cream(art):
         out.append(path(poly_d(r1(clip([(88 - k * 10, 62), (85 - k * 10, 62), (56 - k * 4, 124), (59 - k * 4, 124)], cone))),
                         '#9a5a1a', .4))
     out.append(path(poly_d(r1([(38, 62), (90, 62), (89, 70), (39, 70)])), art.tube(CONE, 38, 0, 90, 0, user=True)))
-    out += piped(art, 64, 70, 36, 4, 14, dict(hi='#ffffff', light='#ffffff', base='#fbf5e8', shade='#e2d4bc',
-                                               deep='#a8906c', bounce='#d4c4a8'), tip=(8, 10), tint='#fff8ec')
+    out += piped(art, 64, 70, 38, 4, 15, dict(hi='#ffffff', light='#ffffff', base='#f8f0dc', shade='#d6c09a',
+                                               deep='#8a6e44', bounce='#ccb690'), tip=(8, 10), tint='#fff8ec')
     return out
 
 
@@ -150,15 +150,15 @@ def doughnut(art):
     out.append(path(sd(ic), art.rad([(0, '#ffd0e0'), (.55, '#ff8ab0'), (.85, '#f06090'), (1, '#c83a6a')], .45, .4, .6)))
     out.append(ellipse(cx, cy, rx - 2, ry - 1.5, art.rad([(0, '#e05a88'), (.3, '#ff8ab0'), (.65, '#ffb8d0'), (.82, '#ff9ab8'),
                                                           (1, '#f070a0')], .5, .5, .52)))
-    out.append(ellipse(cx, cy + 1, 15, 8.5, art.lin([(0, '#6e3a0e'), (.5, '#3a1a06'), (1, '#8e4c18')])))
-    out.append(ellipse(cx, cy + 4, 9, 4, '#f3efe6'))
-    out.append(ellipse(cx, cy + 1, 17, 10, art.lin([(0, '#c83a6a', .8), (1, '#c83a6a', 0)])))
+    out.append(ellipse(cx, cy + 1, 21, 12, art.lin([(0, '#5a2a08'), (.5, '#2a1004'), (1, '#8e4c18')])))
+    out.append(ellipse(cx, cy + 5, 14, 6.5, '#ffffff'))
+    out.append(ellipse(cx, cy + 1, 23, 14, art.lin([(0, '#c83a6a', .8), (1, '#c83a6a', 0)])))
     cols = ['#ffffff', '#5ac8fa', '#ffd23a', '#7ad65a', '#af52de', '#ff6a3a']
     for i in range(20):
         a = i * 18 + 7
-        d = .5 + .32 * ((i * 7) % 3) / 2
+        d = .6 + .28 * ((i * 7) % 3) / 2
         x, y = cx + (rx - 4) * d * math.cos(math.radians(a)), cy + (ry - 3) * d * math.sin(math.radians(a))
-        out.append(path(poly_d(strip([(x - 2.6, y), (x + 2.6, y)], 2.2, 2.2)), cols[i % len(cols)],
+        out.append(path(poly_d(strip([(x - 3.6, y), (x + 3.6, y)], 3, 3)), cols[i % len(cols)],
                         transform=f'rotate({(i * 47) % 180} {num(x)} {num(y)})'))
     from kit3d_b import glass as g
     out.append(g(art, ellipse_pts(cx, cy, rx, ry, 32), '#ffc0d8', hl=.45, rim=.2, edge=.3, dots=1,
@@ -177,8 +177,8 @@ def cookie(art):
     out.append(path(sd(edge), art.ball(m, .4, .32, .8)))
     for x, y in ((40, 48), (62, 40), (86, 50), (50, 70), (76, 70), (30, 66), (96, 70), (64, 88), (42, 88), (86, 88),
                  (62, 58)):
-        lump = [polar(x, y, 5 * (1 if i % 2 else .8), i * 60 + x) for i in range(6)]
-        out.append(path(sd([(px + .8, py + 1.4) for px, py in lump]), '#5a2c08', .4))
+        lump = [polar(x, y, 6.6 * (1 if i % 2 else .8), i * 60 + x) for i in range(6)]
+        out.append(path(sd([(px + .8, py + 1.6) for px, py in lump]), '#4a2004', .5))
         out.append(path(sd(lump), art.ball(CHOC, .38, .3, .8)))
     for x, y in ((52, 54), (72, 82), (88, 60), (36, 78)):
         out += line(art, [(x - 6, y), (x, y - 2), (x + 6, y + 1)], 1.8, '#9a5a1e', .45)

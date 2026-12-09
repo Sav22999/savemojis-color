@@ -68,8 +68,8 @@ def potato(art):
     out.append(path(sd(body), art.ball(m, .38, .3, .8)))
     out.append(rtone(art, body, '#8a6a2a', .25, (84, 60), 26))
     for x, y, a in ((40, 52, -20), (74, 46, 10), (92, 76, 40), (54, 86, -10), (28, 76, -60)):
-        out.append(ellipse(x + .5, y + 1, 3.6, 1.6, '#5a3a18', .55, a))
-        out.append(ellipse(x, y - .6, 3.2, 1, '#f4dcac', .6, a))
+        out.append(ellipse(x + .5, y + 1, 4.6, 2.4, '#4a2a0e', .75, a))
+        out.append(ellipse(x, y - 1, 4, 1.3, '#f8e4b8', .7, a))
     for x, y in ((60, 64), (84, 92), (36, 64), (100, 60), (70, 98)):
         out.append(circle(x, y, 1.2, '#8a5a2a', .35))
     out.append(coat(art, body, '#f0d8a8', hl=.28, edge=.35))
@@ -293,7 +293,7 @@ def garlic(art):
     out.append(path(sd(body), art.ball(m, .38, .34, .82)))
     out.append(rtone(art, body, '#b07ab0', .35, (80, 96), 30))
     for x0, x1 in ((50, 34), (60, 54), (68, 76), (77, 96)):
-        out += line(art, [(63 + (x0 - 64) * .1, 26), ((x0 + x1) / 2, 64), (x1, 108)], 3.2, '#a08a74', .4)
+        out += line(art, [(63 + (x0 - 64) * .1, 26), ((x0 + x1) / 2, 64), (x1, 108)], 3.6, '#8a7058', .6)
         out += line(art, [(63 + (x0 - 64) * .1 - 2, 28), ((x0 + x1) / 2 - 3, 64), (x1 - 3, 106)], 2.4, WHITE, .6)
     out.append(coat(art, body, '#ffffff', hl=.38, edge=.3))
     for a in range(-40, 41, 16):
@@ -312,7 +312,7 @@ def onion(art):
     out.append(path(sd(body), art.ball(m, .38, .38, .82)))
     out.append(rtone(art, body, '#9a3a5a', .3, (90, 96), 26))
     for x1 in (30, 46, 64, 82, 98):
-        out += line(art, [(64, 20), ((64 + x1) / 2 + (x1 - 64) * .55, 64), (64 + (x1 - 64) * .6, 110)], 1.8, '#8a4a14', .4)
+        out += line(art, [(64, 20), ((64 + x1) / 2 + (x1 - 64) * .55, 64), (64 + (x1 - 64) * .6, 110)], 2.4, '#7a3a0a', .6)
     out.append(coat(art, body, '#ffd090', hl=.5, dots=1, edge=.4))
     out.append(path(sd([(60, 22), (61, 10), (64, 2), (67, 10), (68, 22)], .8), art.lin([(0, '#c8a070'), (1, '#8a6038')],
                                                                                        0, 0, 1, 0)))

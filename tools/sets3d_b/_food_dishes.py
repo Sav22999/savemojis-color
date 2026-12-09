@@ -91,27 +91,27 @@ def hot_dog(art):
 
 def sandwich(art):
     out = [shadow(art, 66, 112, 54, 6, .3)]
-    A, B, C = (12, 54), (92, 22), (116, 60)    # the triangle of the top slice: left, back, right corner
-    h = 44
+    A, B, C = (10, 46), (90, 14), (118, 52)    # the triangle of the top slice: left, back, right corner
+    h = 58
     # the cut face (front, A→C): the layers, top to bottom
     def band(y0, y1):
         return [(A[0], A[1] + y0), (C[0], C[1] + y0), (C[0], C[1] + y1), (A[0], A[1] + y1)]
     out.append(path(poly_d(r1(band(0, h))), '#f6e4c4'))
-    layers = [(0, 10, art.lin([(0, '#fffaf0'), (1, '#f0dcb8')], 0, 0, 0, 1)),
-              (10, 16, art.lin([(0, '#8ed65a'), (1, '#3e9a2e')], 0, 0, 0, 1)),
-              (16, 22, art.lin([(0, '#ff6a5a'), (1, '#c8201e')], 0, 0, 0, 1)),
-              (22, 27, art.lin([(0, '#ffe066'), (1, '#f0a818')], 0, 0, 0, 1)),
-              (27, 33, art.lin([(0, '#ffb0b0'), (1, '#e07a84')], 0, 0, 0, 1)),
-              (33, 44, art.lin([(0, '#fffaf0'), (1, '#e8d0a8')], 0, 0, 0, 1))]
+    layers = [(0, 11, art.lin([(0, '#fffaf0'), (1, '#f0dcb8')], 0, 0, 0, 1)),
+              (11, 20, art.lin([(0, '#8ed65a'), (1, '#2e8a22')], 0, 0, 0, 1)),
+              (20, 28, art.lin([(0, '#ff6a5a'), (1, '#c01818')], 0, 0, 0, 1)),
+              (28, 35, art.lin([(0, '#ffe066'), (1, '#f0a010')], 0, 0, 0, 1)),
+              (35, 45, art.lin([(0, '#ffb0b8'), (1, '#d8606e')], 0, 0, 0, 1)),
+              (45, 58, art.lin([(0, '#fffaf0'), (1, '#e8d0a8')], 0, 0, 0, 1))]
     for y0, y1, f in layers:
         out.append(path(poly_d(r1(band(y0, y1))), f))
     # the lettuce frills and the cheese corner peek out of the side
-    out.append(frills(art, [(A[0] - 3, A[1] + 12), lerp((A[0], A[1] + 12), (C[0], C[1] + 12), .5), (C[0] + 3, C[1] + 12)],
-                      6, LETTUCE, amp=1.6))
-    out.append(path(poly_d(r1([(C[0] - 2, C[1] + 22), (C[0] + 6, C[1] + 24), (C[0] + 2, C[1] + 28), (C[0] - 2, C[1] + 27)])),
+    out.append(frills(art, [(A[0] - 3, A[1] + 15), lerp((A[0], A[1] + 15), (C[0], C[1] + 15), .5), (C[0] + 3, C[1] + 15)],
+                      8, LETTUCE, amp=2))
+    out.append(path(poly_d(r1([(C[0] - 2, C[1] + 28), (C[0] + 7, C[1] + 30), (C[0] + 2, C[1] + 36), (C[0] - 2, C[1] + 35)])),
                     '#f6c030'))
     # the crust of both slices along the edges of the cut
-    for y0, y1 in ((0, 3), (41, 44)):
+    for y0, y1 in ((0, 3), (55, 58)):
         out.append(path(poly_d(r1(band(y0, y1))), '#c8823a'))
     for p in (A, C):
         out.append(path(poly_d(r1([(p[0] - 1.5, p[1]), (p[0] + 1.5, p[1]), (p[0] + 1.5, p[1] + h), (p[0] - 1.5, p[1] + h)])),
@@ -330,7 +330,7 @@ def cooking(art):
     out.append(path(sd(wav), art.rad([(0, '#ffffff'), (.75, '#fbfaf6'), (1, '#e6e2da')], .45, .4, .6)))
     out.append(path(sd([(x + 1.5, y + 2) for x, y in [(48, 50), (58, 46), (68, 50), (70, 62), (60, 70), (48, 66)]]),
                     '#c8b8a0', .4))
-    yolk = [(48, 52), (56, 46), (66, 48), (70, 58), (64, 68), (52, 68), (46, 60)]
+    yolk = [(44, 52), (54, 42), (68, 44), (74, 58), (66, 72), (50, 72), (42, 62)]
     out += solid(art, yolk, dict(hi='#fff6b0', light='#ffd24a', base='#ffb01e', shade='#f08a10', deep='#c06006',
                                  bounce='#e88a1e'), lc=(.38, .3), r=.8, hl=.6, dots=1, edge=.3)
     out.append(ellipse(cx - 20, cy - 26, 22, 5, WHITE, .18, -20))

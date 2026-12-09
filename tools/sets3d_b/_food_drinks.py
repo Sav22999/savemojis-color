@@ -181,13 +181,16 @@ def popping_bottle(art):
                  base='#e8b030', shade='#b07a10', deep='#6a4404', bounce='#c88a20'), 51, 0, 77, 0, user=True)))
     out.append(group(g, 'rotate(28 64 70) translate(-6 6)'))
     # the cork flying off, a burst of foam and spray
-    out.append(path(sd([(78, 30), (92, 10), (108, 4), (118, 14), (110, 30), (94, 38)], .8),
+    out.append(path(sd([(72, 36), (84, 16), (100, 6), (114, 12), (120, 26), (108, 40), (90, 44)], .8),
                     art.ball(dict(hi='#ffffff', light='#ffffff', base='#f6f8fa', shade='#d4dce4', deep='#9aa6b4',
                                   bounce='#c4ccd6'), .4, .35, .85)))
     for x, y, r in ((96, 12, 2.4), (112, 26, 2), (86, 28, 1.8), (104, 34, 1.6), (118, 6, 1.4)):
         out.append(circle(x, y, r, '#c8d8e4'))
-    cork = rot_pts([(100, 2), (112, 2), (110, 16), (102, 16)], 40, (106, 9))
-    out.append(path(sd(cork, .5), art.lin([(0, '#e8c48a'), (1, '#a07440')], 0, 0, 1, 0)))
+    cork = rot_pts([(102, 2), (118, 2), (115, 20), (105, 20)], 40, (110, 11))
+    out.append(path(sd(cork, .5), art.lin([(0, '#f0d09a'), (.5, '#c8985a'), (1, '#8a5a28')], 0, 0, 1, 0)))
+    out.append(ellipse(112, 6, 6, 2.6, '#a87a40', rot=40))
+    for a, b in (((96, 20), (88, 30)), ((104, 24), (100, 34)), ((92, 14), (82, 18))):
+        out.append(path(poly_d(strip([a, b], 2.4, .6)), '#ffd84a'))
     out += sparkle_set()
     return out
 
@@ -289,8 +292,15 @@ def clinking_mugs(art):
     out = [shadow(art, 64, 120, 58, 5, .28)]
     out.append(group(_mug(art, 40, 40, 112, 25), 'rotate(-16 40 112) translate(-4 4)'))
     out.append(group(_mug(art, 88, 40, 112, 25), 'translate(176 0) scale(-1 1) rotate(-16 88 112) translate(-4 4)'))
-    for x, y, r in ((64, 22, 3), (56, 14, 2.4), (72, 12, 2), (62, 6, 1.6), (78, 22, 1.8), (48, 24, 1.8)):
+    # the clink: foam splashing up where the rims meet, and a flash of impact
+    out.append(path(sd([(52, 42), (58, 26), (66, 20), (74, 26), (78, 42), (64, 48)], .8),
+                    art.ball(dict(hi='#ffffff', light='#ffffff', base='#fbf6ea', shade='#e2d6bc', deep='#a8946c',
+                                  bounce='#d4c6a8'), .4, .35, .85)))
+    for x, y, r in ((50, 22, 3.4), (80, 20, 3), (64, 12, 2.6), (44, 32, 2.4), (86, 32, 2.4)):
         out.append(circle(x, y, r, art.rad([(0, '#ffffff'), (1, '#e6dcc8')], .4, .35, .7)))
+    for a in (-150, -120, -60, -30):
+        p0, p1 = polar(64, 36, 22, a), polar(64, 36, 32, a)
+        out.append(path(poly_d(strip([p0, p1], 3, 1)), '#ffc21a'))
     return out
 
 
@@ -315,7 +325,10 @@ def clinking_glasses(art):
     out = [shadow(art, 64, 120, 54, 5, .28)]
     out.append(group(_flute(art, 40), 'rotate(14 40 118)'))
     out.append(group(_flute(art, 88), 'rotate(-14 88 118)'))
-    out.append(sparkle(64, 12, 9, .95, '#ffd84a'))
+    out.append(sparkle(64, 12, 14, 1, '#ffd84a'))
+    for a in (-160, -125, -55, -20):
+        p0, p1 = polar(64, 14, 16, a), polar(64, 14, 24, a)
+        out.append(path(poly_d(strip([p0, p1], 2.6, .8)), '#ffc21a'))
     out.append(sparkle(46, 6, 4, .9, '#ffd84a'))
     out.append(sparkle(84, 4, 3.4, .9, '#ffd84a'))
     return out
@@ -457,9 +470,9 @@ def ice(art):
         left = [T[0], T[3], (T[3][0], T[3][1] + h), (T[0][0], T[0][1] + h)]
         right = [T[3], T[2], (T[2][0], T[2][1] + h), (T[3][0], T[3][1] + h)]
         sil = [T[0], T[1], T[2], (T[2][0], T[2][1] + h), (T[3][0], T[3][1] + h), (T[0][0], T[0][1] + h)]
-        out.append(path(poly_d(r1(rounded_pts(left, 4, 2))), art.lin([(0, '#e6f6ff', .95), (1, '#9ccdf0', .9)], 0, 0, 1, 1)))
-        out.append(path(poly_d(r1(rounded_pts(right, 4, 2))), art.lin([(0, '#a8d8f6', .95), (1, '#5aa8e0', .95)], 0, 0, 1, 1)))
-        out.append(path(poly_d(r1(rounded_pts(T, 4, 2))), art.lin([(0, '#ffffff'), (1, '#d4eefc')], 0, 0, 1, 1)))
+        out.append(path(poly_d(r1(rounded_pts(left, 4, 2))), art.lin([(0, '#cdeafc', .95), (1, '#6ab4ea', .95)], 0, 0, 1, 1)))
+        out.append(path(poly_d(r1(rounded_pts(right, 4, 2))), art.lin([(0, '#7cc0f0', .95), (1, '#2a80cc', .95)], 0, 0, 1, 1)))
+        out.append(path(poly_d(r1(rounded_pts(T, 4, 2))), art.lin([(0, '#ffffff'), (1, '#c4e6fa')], 0, 0, 1, 1)))
         out.append(path(poly_d(r1(rounded_pts(scale_pts(sil, .45, (cx, cy + h * .3)), 6, 2))), '#ffffff', .4))
         out.append(path(poly_d(r1([(T[0][0] + 3, T[0][1] + 4), (T[3][0] - 2, T[3][1] + 3), (T[3][0] - 2, T[3][1] + 7),
                                    (T[0][0] + 3, T[0][1] + 8)])), '#ffffff', .7))

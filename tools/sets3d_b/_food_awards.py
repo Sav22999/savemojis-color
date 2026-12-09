@@ -119,24 +119,24 @@ def military_medal(art):
 
 
 def trophy(art):
-    out = [shadow(art, 64, 122, 40, 5, .3)]
-    # the handles, the cup (polished gold, deep bowl), the stem and knot, the dark wooden plinth with a plate
-    for s in (-1, 1):
-        out.append(path(band_d(64 + s * 40, 36, 15, 7, 90 if s < 0 else -90, 270 if s < 0 else 90),
+    out = [shadow(art, 64, 122, 36, 5, .3)]
+    # the cup is the thing: a big deep bowl of polished gold with two ear handles, on a short stem and a small plinth
+    for s_ in (-1, 1):
+        out.append(path(band_d(64 + s_ * 46, 34, 14, 8, 90 if s_ < 0 else -90, 270 if s_ < 0 else 90),
                         art.lin([(0, '#fff2a0'), (.5, '#ffc21a'), (1, '#b86a06')], 0, 0, 1, 1)))
-    prof = [(12, 40), (40, 37), (60, 28), (74, 14), (80, 7)]
+    prof = [(10, 50), (40, 46), (62, 32), (76, 14), (82, 7)]
     out += vbody(art, 64, prof, GOLD_M, e=.2, hl=.55, dots=1)
-    out.append(ellipse(64, 12, 40, 8, art.lin([(0, '#fff8c0'), (1, '#c87a06')])))
-    out.append(ellipse(64, 13, 35, 6.4, art.lin([(0, '#a85a04'), (1, '#ffd84a')])))
-    out.append(path(poly_d(lathe(64, [(78, 6), (88, 5), (94, 10), (100, 16)], .25, smooth=False)),
+    out.append(ellipse(64, 10, 50, 10, art.lin([(0, '#fff8c0'), (1, '#c87a06')])))
+    out.append(ellipse(64, 11, 44, 8, art.lin([(0, '#a85a04'), (1, '#ffd84a')])))
+    out.append(path(poly_d(lathe(64, [(80, 6), (92, 5), (98, 10), (104, 16)], .25, smooth=False)),
                     art.tube(GOLD_M, 48, 0, 80, 0, user=True)))
-    out.append(ellipse(64, 86, 10, 3, art.lin([(0, '#fff2a0'), (1, '#c87a06')])))
-    out.append(path(poly_d(r1(rounded_pts([(36, 100), (92, 100), (96, 122), (32, 122)], 3))),
-                    art.lin([(0, '#6a4a3a'), (.3, '#3a2418'), (1, '#1a0e08')], 32, 0, 96, 0, user=True)))
-    out.append(ellipse(64, 100, 28, 4.6, art.lin([(0, '#8a6a5a'), (1, '#3a2418')])))
-    out.append(path(poly_d(r1(rounded_pts([(48, 106), (80, 106), (80, 116), (48, 116)], 2))), art.lin([(0, '#fff2a0'),
+    out.append(ellipse(64, 90, 10, 3, art.lin([(0, '#fff2a0'), (1, '#c87a06')])))
+    out.append(path(poly_d(r1(rounded_pts([(40, 104), (88, 104), (92, 122), (36, 122)], 3))),
+                    art.lin([(0, '#6a4a3a'), (.3, '#3a2418'), (1, '#1a0e08')], 36, 0, 92, 0, user=True)))
+    out.append(ellipse(64, 104, 24, 4, art.lin([(0, '#8a6a5a'), (1, '#3a2418')])))
+    out.append(path(poly_d(r1(rounded_pts([(50, 109), (78, 109), (78, 117), (50, 117)], 2))), art.lin([(0, '#fff2a0'),
                                                                                               (1, '#c87a06')], 0, 0, 1, 1)))
-    star = star_pts(64, 40, 12, 5)
+    star = star_pts(64, 42, 14, 6)
     out.append(path(poly_d(r1([(x + 1, y + 1.4) for x, y in star])), '#b86a06', .5))
     out.append(path(poly_d(r1(star)), art.lin([(0, '#fffbe0'), (1, '#ffd23a')], 0, 0, 1, 1)))
     return out

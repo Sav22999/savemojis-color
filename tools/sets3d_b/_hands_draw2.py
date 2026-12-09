@@ -1,0 +1,360 @@
+"""SavEmojis Color 3D, version B — the second pass on the hands of the set `hands`: each emoji drawn on its own, from
+its gesture and its meaning, as ONE solid per hand (STYLE3D-B.md, "Hands"), with the pose builder of _hands_pose.py.
+Each function takes (art, tone[, mode]); `mode` 'flat' / 'shade' are the self-checks of _hands_new.Solid."""
+
+import math
+
+from kit3d_b import *  # noqa: F401,F403
+from sets3d_b import _hands_new as HN
+from sets3d_b._hands_pose import (cuff_lite, Place, HandShape, PH, finger_carving, palm_carving, fpt, shade_col, digit,
+                                   FING, tone, across, union, thin, finger_poly, capsule_side, _off)
+from sets3d_b._hands3d import sleeve, sleeve_side, Thumb
+
+
+def keep(mode, parts):
+    return [] if mode == 'shade' else parts
+
+
+def finish(h, out, hl=.06, dots=.7, rim=.3, edge=0, **kw):
+    return out + h.glass(hl=hl, dots=dots, rim=rim, edge=edge, hl_size=kw.pop('hl_size', .5), **kw)
+
+
+# ----------------------------------------------------------------------------------------------- open hands
+
+THUMB_OUT = dict(base=(-20, 28), joint=(-36, 12), tip=(-46, -2), wb=23, wj=14, wt=14.6, back=-1, bump=.5, dent=.3)
+THUMB_WIDE = dict(base=(-21, 30), joint=(-37, 17), tip=(-50, 7), wb=21, wj=13.2, wt=14, back=-1, bump=.8, dent=.6)
+THUMB_SIDE = dict(base=(-20, 30), joint=(-30, 12), tip=(-35, -4), wb=20, wj=13, wt=13.8, back=-1, bump=.7, dent=.5)
+
+
+def thumb_palm(h, th, crease=0):
+    """A thumb seen from its pad side (palm views), as soft overlays inside the hand's one outline: a soft shade along
+    its inner side (toward the palm), a soft light along its outer side and on the pad of its tip, a very faint crease
+    at the joint, the web with the index in a soft shade."""
+    w = th.wj
+    out = h.groove(th.line(.1, .92, -th.back, w * .3, 5), w * .36, .42, taper=(.3, .25))
+    out += h.groove(th.line(.2, .9, th.back, w * .32, 6), w * .3, .45, color=WHITE, taper=(.35, .35))
+    out += h.light_(*th.point(.93, th.back, w * .45), w * .3, w * .26, 0, .35)
+    if crease:
+        out += h.groove([th.point(.5, -th.back, .3), th.point(.5, -th.back, w * .32)], 2, crease, taper=(.2, .6))
+    return out
+
+
+def thumb_back(h, th):
+    """A thumb seen from its nail side (back views): a soft shade along its inner side, a soft light along its outer
+    side, a soft light on the knuckle, the nail near the end turned a little toward the viewer."""
+    w = th.wj
+    out = h.groove(th.line(.12, .92, -th.back, w * .3, 5), w * .36, .42, taper=(.3, .25))
+    out += h.groove(th.line(.2, .85, th.back, w * .32, 6), w * .28, .4, color=WHITE, taper=(.35, .35))
+    kx, ky = th.point(.5, th.back, w * .3)
+    out += h.light_(kx, ky, w * .26, w * .2, 0, .35)
+    (px, py) = th.point(.88, th.back, w * .36)
+    ux, uy = th.tangent(.9)
+    out += h.nail2(px, py, w * .26, w * .36, math.degrees(math.atan2(uy, ux)) + 90, .9, 0)
+    return out
+
+
+def open_hand(art, tone_, mode='full', fingers=None, thumb=THUMB_OUT, view='palm', place=None, front_t=.3,
+              nails=None, extra=None, light=(.42, .36), fold=None, hide=(), skip=(), m=None, **shape_kw):
+    """An open hand (palm or back view) from a finger spec: one solid, the shared carving.
+    fold: (axis, width) of a thumb folded across the palm (then `thumb` is None). m: a skin ramp to use instead of
+    the tone's (a far hand a tone deeper)."""
+    m = m or skin_ramp(tone_)
+    polys = shape_kw.pop('polys', None)
+    hole = shape_kw.pop('hole', None)
+    shape = HandShape(fingers, thumb=thumb, front_t=front_t, **shape_kw)
+    P = place or Place(71, 60, .9)
+    th = P.thumb(**thumb) if thumb else None
+    loc = shape.outline(Thumb(**thumb) if thumb else None)
+    if polys:            # extra parts joined into the one outline (crossed fingers, a curled index...)
+        loc = thin(union(smooth_pts(loc, 4), *polys), .3)
+    h = PH(art, loc, P, m, mode, light=light, hole=P.ps(hole) if hole else None)
+    out = h.body()
+    out += palm_carving(h, shape, view)
+    out += finger_carving(h, shape, view, nails=nails, hide=hide, skip=skip)
+    if fold:
+        out += across(h, *fold)
+    if th is not None:
+        out += thumb_back(h, th) if view == 'back' else thumb_palm(h, th)
+    if extra:
+        out += extra(h, shape)
+    return h, out
+
+
+def raised_hand(art, tone, mode='full'):
+    """✋ raised hand: the palm to the viewer, the four fingers straight up and together (a small notch between the
+    tips, soft grooves down to the knuckles), the thumb relaxed out to the side: "stop" / "high five"."""
+    f = {'i': ('up', -5, 1.0), 'm': ('up', -1.5, 1.0), 'r': ('up', 2.5, 1.0), 'l': ('up', 8, 1.0)}
+    h, out = open_hand(art, tone, mode, f, THUMB_OUT)
+    return finish(h, out)
+
+
+def raised_back(art, tone, mode='full'):
+    """🤚 raised back of hand: the same raised hand turned round, the BACK to the viewer (the back of a right hand:
+    thumb on the left): the five nails show, a soft light on each knuckle of the back of the hand, no palm hollow; the
+    thumb rests closer along the side, its nail seen from the side."""
+    f = {'i': ('up', -5, 1.0), 'm': ('up', -1.5, 1.0), 'r': ('up', 2.5, 1.0), 'l': ('up', 8, 1.0)}
+    th = dict(base=(-20, 28), joint=(-33, 11), tip=(-41, -4), wb=22, wj=13.6, wt=14.2, back=-1, bump=.5, dent=.3)
+
+    def knuckles(h, shape):
+        out = []
+        for k in 'imrl':
+            x, y = fpt(shape.parts[k], .02)
+            out += h.l(x - 1, y + 3, 4.6, 3.4, 0, .34)
+        return out
+    h, out = open_hand(art, tone, mode, f, th, view='back', extra=knuckles)
+    return finish(h, out)
+
+
+def splayed(art, tone, mode='full'):
+    """🖐️ hand with fingers splayed: the palm to the viewer, all five fingers spread wide apart (the background shows
+    between every finger, rounded webs low down), the thumb stretched far out."""
+    f = {'i': ('up', -17, .98), 'm': ('up', -4, 1.0), 'r': ('up', 10, .98), 'l': ('up', 26, 1.0)}
+    th = dict(base=(-20, 29), joint=(-38, 16), tip=(-52, 6), wb=22, wj=13.4, wt=14.2, back=-1, bump=.5, dent=.3)
+    h, out = open_hand(art, tone, mode, f, th, place=Place(70, 61, .86))
+    return finish(h, out)
+
+
+def vulcan(art, tone, mode='full'):
+    """🖖 vulcan salute: the palm to the viewer, index and middle finger pressed together leaning one way, ring and
+    little finger together leaning the other, a deep V between the middle and the ring finger down to the knuckles;
+    the thumb out wide."""
+    f = {'i': ('up', -13, 1.0), 'm': ('up', -9.5, 1.0), 'r': ('up', 13, 1.0), 'l': ('up', 17, 1.05)}
+    th = dict(base=(-20, 29), joint=(-37, 15), tip=(-49, 3), wb=22, wj=13.4, wt=14.2, back=-1, bump=.5, dent=.3)
+    h, out = open_hand(art, tone, mode, f, th, place=Place(70, 61, .88))
+    return finish(h, out)
+
+
+SIDE_THUMB = dict(base=(-20, 28), joint=(-31, 10), tip=(-37, -6), wb=22, wj=13.4, wt=14, back=-1, bump=.5, dent=.3)
+FLAT4 = {'i': ('up', -3, 1.0), 'm': ('up', -1, 1.0), 'r': ('up', 1.5, 1.0), 'l': ('up', 4.5, 1.0)}
+
+
+def _side_hand(art, tone, mode, place, view, cuff=None):
+    def knuckles(h, shape):
+        out = []
+        if view == 'back':
+            for k in 'imrl':
+                x, y = fpt(shape.parts[k], .02)
+                out += h.l(x - 1, y + 3, 4.6, 3.4, 0, .34)
+        return out
+    h, out = open_hand(art, tone, mode, FLAT4, SIDE_THUMB, view=view, place=place, extra=knuckles)
+    out = finish(h, out)
+    if cuff:
+        x0, y0, x1, y1, right = cuff
+        out += keep(mode, cuff_lite(art, x0, y0, x1, y1, side='right' if right else 'left'))
+    return out
+
+
+def rightwards(art, tone, mode='full'):
+    """🫱 rightwards hand: a hand held out flat to the right as if to shake hands: the fingers together pointing right,
+    the back of the hand to the viewer (nails, knuckles), the thumb along the top."""
+    return _side_hand(art, tone, mode, Place(62, 66, .78, 90), 'back', (5, 48, 21, 86, False))
+
+
+def leftwards(art, tone, mode='full'):
+    """🫲 leftwards hand: the mirror of 🫱 (the other hand): fingers pointing left, the back to the viewer, thumb on top."""
+    return _side_hand(art, tone, mode, Place(66, 66, .78, -90, flip=True), 'back', (107, 48, 123, 86, True))
+
+
+def palm_down(art, tone, mode='full'):
+    """🫳 palm down hand: the hand held flat, palm down, seen a little from above (so it looks shorter across): the
+    back of the hand and the nails show, the fingers point right and slightly down, the thumb on the far (top) side."""
+    return _side_hand(art, tone, mode, Place(63, 62, .78, 98, sx=.84), 'back', (5, 40, 21, 78, False))
+
+
+def palm_up(art, tone, mode='full'):
+    """🫴 palm up hand: the hand held out flat, palm up, as if offering or asking: we see the palm (no nails), the
+    fingers point right and slightly up, the thumb on the far (top) side."""
+    return _side_hand(art, tone, mode, Place(63, 68, .78, 82, sx=.84), 'palm', (5, 54, 21, 92, False))
+
+
+def _motion(x, ys, w):
+    return [crease(None, [(x, y), (x + w, y)], 5, '#7ec3f0', 1, soft=False) for y in ys]
+
+
+def pushing(art, tone, mode='full', mirror=False):
+    """🫷 leftwards pushing hand: a hand pushing to the left, fingers up and together, the back of the hand to the
+    viewer (nails, knuckles; the left hand, so its thumb is on the right), tilted into the push; motion lines behind
+    it on the right. 🫸 (mirror): the right hand pushing right, lines on the left."""
+    f = FLAT4
+    place = Place(58, 58, .8, -12) if not mirror else Place(70, 58, .8, 12, flip=True)
+    th = SIDE_THUMB
+
+    def knuckles(h, shape):
+        out = []
+        for k in 'imrl':
+            x, y = fpt(shape.parts[k], .02)
+            out += h.l(x - 1, y + 3, 4.6, 3.4, 0, .34)
+        return out
+    h, out = open_hand(art, tone, mode, f, th, view='back', place=place, extra=knuckles)
+    out = finish(h, out)
+    marks = []
+    for y, w in ((42, 12), (62, 16), (82, 12)):
+        x0 = 106 if not mirror else 22 - w
+        x0 = x0 if not mirror else x0
+        marks.append(rect(x0, y - 2.6, w, 5.2, 2.6, '#7ec3f0'))
+    return out + keep(mode, marks)
+
+
+# ----------------------------------------------------------------------------------------------- partly open
+
+def victory(art, tone, mode='full'):
+    """✌️ victory hand: the palm to the viewer, index and middle finger up in a V (the background between them down to
+    the knuckles), the ring and little finger curled into the palm, held down by the thumb folded across them (its
+    nail toward us)."""
+    f = {'i': ('up', -13, 1.0), 'm': ('up', 7, 1.0), 'r': ('curl', 0), 'l': ('curl', -1)}
+    fold = ([(-13, 35), (-3, 24), (8, 16), (19, 12)], 13.5)
+    h, out = open_hand(art, tone, mode, f, None, fold=fold, hide='rl', place=Place(68, 61, .92))
+    return finish(h, out)
+
+
+def index_up(art, tone, mode='full'):
+    """☝️ index pointing up: the palm to the viewer, the index straight up, the other three fingers curled into the
+    palm, the thumb folded across the middle and ring finger (its nail toward us). (👆 is the back of the hand.)"""
+    f = {'i': ('up', -2, 1.02), 'm': ('curl', 1), 'r': ('curl', 0), 'l': ('curl', -1)}
+    fold = ([(-13, 35), (-4, 22), (6, 14), (15, 10)], 13.5)
+    h, out = open_hand(art, tone, mode, f, None, fold=fold, hide='mr', place=Place(70, 64, .92))
+    return finish(h, out)
+
+
+def horns(art, tone, mode='full'):
+    """🤘 sign of the horns: the palm to the viewer, the index and the little finger up (leaning a little apart), the
+    middle and ring finger curled into the palm and held by the thumb folded across them."""
+    f = {'i': ('up', -9, 1.0), 'm': ('curl', 0), 'r': ('curl', 0), 'l': ('up', 12, 1.12)}
+    fold = ([(-13, 35), (-4, 22), (5, 14), (14, 10)], 13.5)
+    h, out = open_hand(art, tone, mode, f, None, fold=fold, hide='mr', place=Place(68, 61, .92))
+    return finish(h, out)
+
+
+def love_you(art, tone, mode='full'):
+    """🤟 love-you gesture (I L Y in sign language): the palm to the viewer, the thumb stretched out to the side, the
+    index and the little finger up, the middle and ring finger curled into the palm (their nails show)."""
+    f = {'i': ('up', -9, 1.0), 'm': ('curl', 0), 'r': ('curl', 0), 'l': ('up', 13, 1.12)}
+    th = dict(base=(-20, 29), joint=(-37, 16), tip=(-50, 5), wb=22, wj=13.4, wt=14.2, back=-1, bump=.5, dent=.3)
+    h, out = open_hand(art, tone, mode, f, th, place=Place(72, 62, .9))
+    return finish(h, out)
+
+
+def call_me(art, tone, mode='full'):
+    """🤙 call me hand: the thumb and the little finger stretched out (like a phone receiver), the index, middle and
+    ring finger curled into the palm (their nails show); the palm to the viewer, the hand tilted."""
+    f = {'i': ('curl', 0), 'm': ('curl', 0), 'r': ('curl', 0), 'l': ('up', 40, 1.12)}
+    th = dict(base=(-20, 29), joint=(-37, 14), tip=(-50, 0), wb=22, wj=13.4, wt=14.2, back=-1, bump=.5, dent=.3)
+    h, out = open_hand(art, tone, mode, f, th, place=Place(70, 64, .9, -14))
+    return finish(h, out)
+
+
+# ----------------------------------------------------------------------------------------------- one finger
+
+def _back_fist(art, tone, mode, up, place, ang=-1.5, lk=1.04):
+    """The back of a right hand (thumb side on the left), one finger up, the other three curled (their knuckles a
+    row of soft bumps), the thumb folded behind (only its base shows on the left edge)."""
+    f = {k: ('curl', 0) for k in 'imrl'}
+    f[up] = ('up', ang, lk)
+
+    def extra(h, shape):
+        out = []
+        for k in 'imrl':
+            x, y = fpt(shape.parts[k], .02)
+            if k == up:
+                out += h.l(x - 1, y + 3, 4.6, 3.4, 0, .3)
+        out += h.b(4, 14, 18, 7, 0, .16)                     # the fingers curving away under the knuckles
+        out += h.l(-19, 28, 5, 16, 6, .3)                    # the base of the thumb on the edge
+        out += h.g([(-21, 2), (-18, 14), (-14, 26)], 5, .22)
+        return out
+    h, out = open_hand(art, tone, mode, f, None, view='back', place=place, extra=extra, mound=.8)
+    return finish(h, out)
+
+
+def backhand_up(art, tone, mode='full'):
+    """👆 backhand index pointing up: the BACK of the hand to the viewer (the nail on the raised index, the knuckles
+    of the three curled fingers in a row), the thumb folded behind. (☝️ is the palm side.)"""
+    return _back_fist(art, tone, mode, 'i', Place(70, 64, .92))
+
+
+def backhand_down(art, tone, mode='full'):
+    """👇 backhand index pointing down: 👆 turned upside down (the same hand rotated, so the thumb side is now on
+    the right); the light still from the top left."""
+    out = _back_fist(art, tone, mode, 'i', Place(59, 68, .88, 180))
+    return out + keep(mode, cuff_lite(art, 41, 1, 85, 16, side='top'))
+
+
+def middle_finger(art, tone, mode='full'):
+    """🖕 middle finger: the back of the hand, the middle finger straight up with its nail, the index, ring and little
+    finger curled (a row of knuckles), the thumb folded behind."""
+    return _back_fist(art, tone, mode, 'm', Place(68, 64, .92), ang=0, lk=1.0)
+
+
+def crossed(art, tone, mode='full'):
+    """🤞 crossed fingers: the palm to the viewer, the middle finger crossed over the back of the index (so from the
+    palm the index is in front, leaning right across the middle finger that leans left behind it); the ring and
+    little finger curled, held by the folded thumb."""
+    f = {'i': ('curl', -2), 'm': ('curl', -2), 'r': ('curl', 0), 'l': ('curl', -1)}
+    ib, ia, il, iw = (-14, -3), 11, 43, 14.6
+    mb, ma, ml, mw = (-2, -6), -17, 49, 15.2
+    index = finger_poly(ib, ia, il, iw)
+    middle = finger_poly(mb, ma, ml, mw)
+    fold = ([(-13, 35), (-3, 24), (8, 16), (19, 12)], 13.5)
+
+    def extra(h, shape):
+        out = []
+        mp = ('up', mb, ma, ml, mw)
+        ip = ('up', ib, ia, il, iw)
+        out += h.l(*fpt(mp, .72, -mw * .1), mw * .17, ml * .18, ma, .38)          # the middle finger, behind
+        out += h.l(*fpt(mp, .93, -mw * .1), mw * .22, mw * .2, ma, .3)
+        # the index in front: its shadow on the middle finger, then the index itself with the hand's own gradient
+        out += h.g([fpt(ip, .35, iw * .62), fpt(ip, .6, iw * .62), fpt(ip, .85, iw * .55)], 5, .7, taper=(.2, .2))
+        out += h.front(finger_poly((ib[0], ib[1] + 6), ia, il + 6, iw))
+        out += h.l(*fpt(ip, .55, -iw * .12), iw * .17, il * .3, ia, .4)
+        out += h.b(*fpt(ip, .5, iw * .26), iw * .15, il * .32, ia, .28)
+        out += h.l(*fpt(ip, .9, -iw * .1), iw * .22, iw * .2, ia, .3)
+        return out
+    h, out = open_hand(art, tone, mode, f, None, fold=fold, hide='rl', place=Place(68, 62, .92),
+                       polys=[index, middle], extra=extra)
+    return finish(h, out)
+
+
+def ok_hand(art, tone, mode='full'):
+    """👌 OK hand: the palm to the viewer, the index curled round so that its pad meets the pad of the thumb, making a
+    ring with a hole through it (the background shows); the middle, ring and little finger up, fanning out."""
+    f = {'i': ('curl', -3), 'm': ('up', -4, 1.0), 'r': ('up', 8, .98), 'l': ('up', 20, 1.04)}
+    th = dict(base=(-20, 28), joint=(-33, 11), tip=(-39, -3), wb=22, wj=13.4, wt=14, back=-1, bump=.5, dent=.3)
+    ix = [(-14, -2), (-17, -17), (-23.5, -29), (-33, -32), (-40.5, -25), (-42, -13)]
+    index = capsule_side(ix, 11, 13.5)
+    hole = ellipse_pts(-29.5, -15, 6.4, 7.8, 14, 15)
+
+    def extra(h, shape):
+        out = []
+        out += h.g(_off(ix[1:], 4.4), 4.4, .55, taper=(.2, .3))                   # the inside of the ring in shade
+        out += h.b(-36, -22, 6, 9, 30, .16)
+        out += h.g([(-35, -2), (-29, -4.5), (-23, -8)], 4, .4)                     # the web under the ring
+        out += h.gl(_off(ix[1:-1], -2.6), 4, .45)                                 # the arch of the index lit
+        out += h.l(-41, -14, 3.2, 3, 0, .3)                                       # the two pads meeting
+        out += h.g([(-45, -8.5), (-40, -8), (-36, -9)], 2.6, .4, taper=(.3, .3))
+        return out
+    h, out = open_hand(art, tone, mode, f, th, place=Place(72, 64, .9), polys=[index], hole=hole, extra=extra,
+                       skip='i')
+    return finish(h, out, dots=0)
+
+
+DRAW = {
+    '1f44c': ok_hand,
+    '1f446': backhand_up,
+    '1f447': backhand_down,
+    '1f595': middle_finger,
+    '1f91e': crossed,
+    '270c': victory,
+    '261d': index_up,
+    '1f918': horns,
+    '1f91f': love_you,
+    '1f919': call_me,
+    '270b': raised_hand,
+    '1f91a': raised_back,
+    '1f590': splayed,
+    '1f596': vulcan,
+    '1faf1': rightwards,
+    '1faf2': leftwards,
+    '1faf3': palm_down,
+    '1faf4': palm_up,
+    '1faf7': pushing,
+    '1faf8': lambda art, tone, mode='full': pushing(art, tone, mode, True),
+}

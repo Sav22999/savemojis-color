@@ -31,7 +31,7 @@ APPROVED = {
 def _modules():
     """The emoji-by-emoji drawings: {code: fn(art, tone) -> elements}, later modules win."""
     out = {}
-    for mod in ('_hands_draw', '_hands_draw2', '_hands_draw3', '_hands_two3d', '_hands_body3d'):
+    for mod in ('_hands_draw', '_hands_draw2', '_hands_draw3', '_hands_two3d', '_hands_body3d', '_hands_parts3d'):
         try:
             m = __import__(f'sets3d_b.{mod}', fromlist=['DRAW'])
         except ModuleNotFoundError:
@@ -85,9 +85,95 @@ def _thin(d, eps=.2):
     return 'M' + 'L'.join(f'{f(x)} {f(y)}' for x, y in pts) + 'Z'
 
 
+def _tenths(v):
+    return int(round(float(v) * 10))
+
+
+def _fmt(t):
+    """A length in tenths, written as short as possible: 5 -> '.5', -12 -> '-1.2', 30 -> '3'."""
+    if t % 10 == 0:
+        return str(t // 10)
+    s = f'{abs(t) / 10:.1f}'.lstrip('0')
+    return ('-' if t < 0 else '') + s
+
+
+def _join(nums):
+    out = ''
+    for n in nums:
+        if out and not n.startswith('-') and not (n.startswith('.') and '.' in out.split()[-1].split('-')[-1]):
+            out += ' '
+        out += n
+    return out
+
+
+def _relative(d):
+    """M/C/L/Z path data rewritten with relative commands (the same points on the 0.1 grid, fewer characters):
+    each segment as offsets from the current point, a repeated command letter left out."""
+    toks = re.findall(r'[MCLZ]|-?\d*\.?\d+', d)
+    if not toks or toks[0] != 'M' or any(c.isalpha() and c not in 'MCLZ' for c in toks) or re.search(r'\.\d\d', d):
+        return d                                       # finer data (a unit shape scaled by a transform): as it is
+    out, cmd, i = [], None, 0
+    cx = cy = sx = sy = 0
+    last = None
+    while i < len(toks):
+        t = toks[i]
+        if t in 'MCLZ':
+            cmd = t
+            i += 1
+            if t == 'Z':
+                out.append('z')
+                cx, cy, last = sx, sy, 'z'
+            continue
+        n = {'M': 2, 'L': 2, 'C': 6}[cmd]
+        vals = [_tenths(v) for v in toks[i:i + n]]
+        i += n
+        if cmd == 'M':
+            if not out:
+                letter, nums = 'M', [_fmt(vals[0]), _fmt(vals[1])]
+            else:
+                letter, nums = 'm', [_fmt(vals[0] - cx), _fmt(vals[1] - cy)]
+            cx, cy = sx, sy = vals
+            cmd = 'L'                                  # coordinates after an M are line-tos
+            out.append(letter + _join(nums))
+            last = 'l' if letter == 'm' else 'L'       # after 'M' the implicit coordinates would be absolute
+            continue
+        rel = [v - (cx if k % 2 == 0 else cy) for k, v in enumerate(vals)]
+        letter = cmd.lower()
+        body = _join([_fmt(v) for v in rel])
+        if last == letter:
+            out.append(body if body.startswith('-') else ' ' + body)
+        else:
+            out.append(letter + body)
+        last = letter
+        cx, cy = vals[-2], vals[-1]
+    return ''.join(out)
+
+
+def _rot(m):
+    """An ellipse turned by a; turned by a +- 180 it is the same ellipse: keep the angle within -90..90."""
+    a = float(m.group(1))
+    while a > 90:
+        a -= 180
+    while a < -90:
+        a += 180
+    return f'rotate({a:g} {m.group(2)})'
+
+
 def compact(els):
-    """Path data with one decimal (0.05 of a unit on a 128 grid: invisible), so that the files stay small."""
-    return [re.sub(r'd="([^"]*)"', _round_d, e) if isinstance(e, str) else e for e in els]
+    """Path data with one decimal (0.05 of a unit on a 128 grid: invisible), written with relative commands; numbers
+    without their leading zero; radial gradients without the default centre and radius: the files stay small, the
+    drawing is the same."""
+    out = []
+    for e in els:
+        if isinstance(e, str):
+            e = re.sub(r'd="([^"]*)"', _round_d, e)
+            e = re.sub(r' d="([^"]*)"', lambda m: f' d="{_relative(m.group(1))}"', e)
+            e = e.replace(' cx="0.5" cy="0.5" r="0.5"', '')
+            e = re.sub(r'="(-?)0\.(\d)', r'="\1.\2', e)
+            if e.startswith('<ellipse'):
+                e = re.sub(r'rotate\((-?[\d.]+) ([^)]*)\)', _rot, e)
+        out.append(e)
+    return out
 
 
 def name(code, tone):

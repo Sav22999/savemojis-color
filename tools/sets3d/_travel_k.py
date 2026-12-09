@@ -459,9 +459,10 @@ def slab(art, x0, x1, yb, depth=1.0, kind=GRASS, m=None, t=None, r=None, walk=No
     while True:                                   # keep it inside the tile
         rx, ry, ang = _oblique_ellipse(cx, cy, a, b, d)
         xext = math.sqrt(a * a + (dx * b) ** 2)
-        if (cx - xext >= 1.5 and cx + xext <= 126.5) or a < (x1 - x0) / 2:
+        if (cx - xext >= 1.5 and cx + xext <= 126.5) or a < 10:
             break
         a -= 1
+        b = max(depth / 2, b - .02)
     c0, c1, c2 = kind['top']
     out = [ellipse(cx, cy, rx, ry, art.rad([(0, c0), (.68, c1), (.86, c2, .8), (1, c2, 0)]), rot=ang)]
     if shadow:
@@ -469,5 +470,14 @@ def slab(art, x0, x1, yb, depth=1.0, kind=GRASS, m=None, t=None, r=None, walk=No
         for a0, a1, ay, adep in ([(x0, x1, yb, depth)] if shadow is True else []) + list(more):
             scx, scy = (a0 + a1) / 2 + dx * adep * .5, ay + dy * adep * .5
             srx, sry, sang = _oblique_ellipse(scx, scy, (a1 - a0) / 2 + 2, adep / 2 + .08, d)
+            srx = min(srx, 126 - (scx + 7), scx + 7 - 2)
             out.append(ellipse(scx + 7, scy + 1.5, srx, sry, art.rad([(0, sc, .3), (.65, sc, .16), (1, sc, 0)]), rot=sang))
     return out
+
+
+def fit_x(parts, x0, x1, base, lo=2.0, hi=126.0):
+    """A long subject drawn from x0 to x1 scaled down evenly to run from lo to hi, its base line (wheels on the rail,
+    the waterline) kept at `base`: so the whole of it sits inside the tile."""
+    s = (hi - lo) / (x1 - x0)
+    k = lambda v: round(v, 2)
+    return [group(parts, f'translate({k(lo - s * x0)} {k(base * (1 - s))}) scale({k(s)})')]

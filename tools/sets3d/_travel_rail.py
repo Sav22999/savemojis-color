@@ -24,7 +24,7 @@ def locomotive(art):
     out = rail(art)
     blk = dict(hi='#8a929e', light='#5a606a', base='#353a44', shade='#22262e', deep='#121418', bounce='#2a2e36')
     # smoke from the chimney
-    for x, y, r, op in ((101, 16, 10, 1), (86, 10, 13, .95), (66, 10, 11, .85), (48, 14, 8, .7)):
+    for x, y, r, op in ((101, 18, 9, 1), (85, 14, 11.5, .95), (66, 14, 10, .85), (49, 17, 7.5, .7)):
         out.append(circle(x, y, r, art.rad([(0, '#ffffff', op), (.6, '#d8e0ea', op), (.9, '#a8b4c4', op * .8), (1, '#a8b4c4', 0)], .4, .35, .6)))
     # the chimney and dome
     out.append(path(poly_d(rounded_pts([(94, 48), (96, 34), (92, 26), (110, 26), (106, 34), (108, 48)], 2, 3)), art.tube(blk, 0, 0, 1, 0)))
@@ -93,7 +93,8 @@ def railway_car(art):
 def high_speed(art):
     """🚄 a high-speed train from the side: the long white body with the sleek pointed nose, a blue stripe, the
     band of windows and the driver's window on the nose."""
-    out = rail(art)
+    ground = rail(art)
+    out = []
     for x in (24, 74):
         out += bogie(art, x, gap=16, r=6.5)
     b, pts = coach_body(art, '#f2f5f9', x0=-4, x1=128, y0=40, y1=98, nose=True, stripe=(80, 86, '#2f6fe6'), shade='#8a96aa')
@@ -104,7 +105,7 @@ def high_speed(art):
     out += win_band(art, ws, 46, 66)
     out += crease(art, [(0, 74), (60, 73.5), (112, 75), (126, 84)], 2.2, '#9aa6ba', .4)
     out.append(headlight(art, [(116, 86), (124, 88), (124, 92), (117, 91)]))
-    return out
+    return ground + fit_x(out, -5, 129, 112)
 
 
 def bullet_train(art):
@@ -112,10 +113,11 @@ def bullet_train(art):
     very long, low aerodynamic nose that slopes from the roof down to a rounded tip just over the rails, the
     cockpit window set into the slope, the white body with the blue stripe sweeping down along the nose, the small
     passenger windows, the skirt hiding the bogies; soft speed streaks trail behind it."""
-    out = rail(art)
+    ground = rail(art)
+    out = []
     for x in (22, 64):
         out += bogie(art, x, gap=16, r=6)
-    prof = [(-4, 98), (-4, 46), (0, 43), (44, 43), (58, 44), (76, 49), (96, 60), (112, 74), (122, 86), (126, 93), (124, 97), (116, 99)]
+    prof = [(0, 99), (-4, 95), (-4, 48), (0, 43), (44, 43), (58, 44), (76, 49), (96, 60), (112, 74), (122, 86), (126, 93), (124, 97), (116, 99), (60, 99.5)]
     pts = smooth_pts(prof, 6)
     out.append(path(poly_d([(x + 1, y + 2.4) for x, y in pts]), '#1a2a40', .18))
     out.append(path(poly_d(pts), art.lin([(0, '#cfd7e2'), (.08, '#ffffff'), (.45, '#f2f5f9'), (.8, '#d4dbe6'), (1, '#9aa6ba')], 0, 43, 0, 100, user=True)))
@@ -136,7 +138,7 @@ def bullet_train(art):
     out.append(rect(54, 50, 9, 24, 2, '#c4ccd8', .6))
     out.append(ellipse(117, 87, 3.4, 1.8, art.rad([(0, '#ffffff'), (.6, '#fff2b0'), (1, '#b89a5a')]), rot=35))
     out.append(glass(art, pts, '#c8d6ea', hl=.4, dots=0, edge=.3, hl_shift=(0, -8)))
-    return out
+    return ground + fit_x(out, -6.5, 128, 112)
 
 
 def front_train(art, base, kind='train', shade=None):
@@ -190,7 +192,8 @@ def front_train(art, base, kind='train', shade=None):
 def station(art):
     """🚉 a railway station: the platform under a red canopy on slim posts, the round station clock hanging
     from it, a blue train waiting alongside."""
-    out = rail(art, 112)
+    ground = rail(art, 112)
+    out = []
     # the train beside the platform
     b, pts = coach_body(art, '#2f7fe6', x0=-2, x1=130, y0=48, y1=104)
     out += b
@@ -209,7 +212,7 @@ def station(art):
     out.append(circle(64, 38, 7, '#ffffff'))
     out.append(path(capsule_d((64, 38), (64, 33), .9), '#1f2a44'))
     out.append(path(capsule_d((64, 38), (68, 39.5), .9), '#1f2a44'))
-    return out
+    return ground + fit_x(out, -3, 131, 112)
 
 
 POLE_M = dict(hi='#ffffff', light='#e6eaf0', base='#b4bcc8', shade='#7e8896', deep='#4e5664', bounce='#8e98a6')

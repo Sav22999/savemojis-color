@@ -204,6 +204,8 @@ def traffic_light(art, vertical=True):
         # the visor: a dark hood over the top of the lamp
         visor = [polar(x, y, 16.5, a) for a in range(200, 341, 14)] + [polar(x, y, 14, a) for a in range(340, 199, -14)]
         out.append(path(poly_d(visor), art.lin([(0, '#4a505a'), (1, '#16181c')])))
+    if vertical:            # a little smaller, so the lit lamp's glow stays inside the tile
+        return [group(out, 'translate(6.4 12.4) scale(.9)')]
     return out
 
 

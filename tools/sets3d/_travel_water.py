@@ -179,7 +179,7 @@ def ship(art):
     out.append(path(poly_d(sup), art.lin([(0, '#ffffff'), (1, '#cfd6e0')], 0, 50, 0, 70, user=True)))
     for x in range(30, 98, 9):
         out.append(path(poly_d(rrect_pts(x, 56, 5, 6, 1.5)), sky_glass(art, 56, 62)))
-    h = smooth_pts([(4, 68), (114, 68), (126, 60), (118, 92), (108, 108), (14, 108), (6, 96)], 4)
+    h = smooth_pts([(8, 68), (114, 68), (124, 60), (117, 92), (108, 108), (16, 108), (9, 96)], 4)
     blk = dict(hi='#8a929e', light='#5a606a', base='#2a2e36', shade='#1a1d22', deep='#0a0c10', bounce='#22262c')
     out.append(hull(art, h, blk, 60, 108))
     out.append(path(poly_d(clip(h, [(0, 98), (128, 98), (128, 110), (0, 110)])), art.lin([(0, '#e8303a'), (1, '#8a0e18')])))

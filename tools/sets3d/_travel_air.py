@@ -62,7 +62,7 @@ def departure(art):
     out = [path(poly_d(rrect_pts(4, 112, 120, 6, 3)), art.lin([(0, '#7a828e'), (1, '#3a3f48')]))]
     for x in range(12, 120, 20):
         out.append(rect(x, 114, 10, 2, 1, '#ffffff', .9))
-    out.append(airliner_side(art, -22, gear=True))
+    out.append(group([airliner_side(art, -22, gear=True)], 'translate(8.4 5.6) scale(.9)'))
     return out
 
 

@@ -128,24 +128,42 @@ def chair(art):
 
 
 def toilet(art):
-    out = [shadow(art, 62, 118, 46, 5, .25)]
-    # the tank against the wall, the lid up a little, the round bowl on its pedestal (white porcelain, a chrome flush)
-    out += slab(art, rrect_pts(24, 10, 60, 40, 6), (2, 3), PORCELAIN, hl=.35, dots=1)
-    out.append(rect(22, 8, 64, 8, 4, lg(art, [(0, '#ffffff'), (1, '#c8d0dc')], (0, 8), (0, 16))))
-    out.append(rect(28, 13, 10, 4, 2, art.ball(CHROME)))
-    # the lid raised against the tank
-    lid = [(22, 62), (23, 38), (38, 24), (64, 20), (90, 24), (105, 38), (106, 62)]
-    out.append(path(smooth_d(lid, k=.6), lg(art, [(0, '#f4f7fb'), (.6, '#d4dce6'), (1, '#9aa6b6')], (22, 20), (106, 62))))
-    out.append(path(smooth_d([(30, 58), (31, 40), (42, 30), (64, 27), (86, 30), (97, 40), (98, 58)], k=.6), '#ffffff', .35))
-    out += solid(art, [(44, 92), (82, 92), (80, 116), (46, 116)], PORCELAIN, hl=.3, k=.4, edge=.2)
-    bowl = [(14, 62), (64, 54), (114, 62), (104, 86), (64, 98), (24, 86)]
-    out += solid(art, bowl, PORCELAIN, hl=.4, dots=1, k=.7, lc=(.38, .25), r=.85)
-    out.append(ellipse(64, 62, 48, 10, lg(art, [(0, '#ffffff'), (1, '#c8d0dc')], (16, 52), (112, 72))))
-    # the seat ring on the rim, the water in the opening
-    out.append(ellipse(64, 61.4, 45, 9, '#9aa6b6'))
-    out.append(ellipse(64, 61, 44, 8.4, lg(art, [(0, '#ffffff'), (1, '#dde4ec')], (20, 52), (108, 70))))
-    out.append(ellipse(64, 62.4, 32, 5.6, '#8a96a8'))
-    out.append(ellipse(64, 63, 31, 5, lg(art, [(0, '#8ab8d8'), (1, '#d8ecf8')], (33, 58), (95, 68))))
+    """A toilet seen from the front and a little above, in real proportions (taller than wide, about 0.7): the
+    cistern with its lid and flush button, the lid raised against it (a slim oval panel, the tank still showing
+    above it), the seat ring with its thickness and the water, the bowl narrowing into the pedestal and its foot.
+    ONE porcelain outline, cool blue-grey shading and a darker edge so it reads on a white page."""
+    out = [contact_shadow(art, 64, 117, 34, 4.5, .3)]
+    edge, deep = '#5e6e86', '#8796ac'
+    body = [(30, 9), (98, 9), (101, 12), (100, 19), (98, 21), (98, 60), (102, 68), (100, 78), (90, 90), (81, 98), (78, 107), (86, 113),
+            (87, 117), (41, 117), (42, 113), (50, 107), (47, 98), (38, 90), (28, 78), (26, 68), (30, 60), (30, 21), (28, 19), (27, 12)]
+    out.append(path(smooth_d([(x + 1.2, y + 1.6) for x, y in body], k=.35), edge, .85))
+    out.append(path(smooth_d([(x - .8, y - .8) for x, y in body], k=.35), '#7a8aa2', .6))
+    out.append(path(smooth_d(body, k=.35), lg(art, [(0, '#ffffff'), (.5, '#e6ebf2'), (1, deep)], (30, 10), (98, 117))))
+    # the cistern's front, its lid (top face seen from a little above, front edge) and the flush button
+    out.append(path(poly_d([(31, 20), (97, 20), (97, 58), (31, 58)]), lg(art, [(0, '#f2f5f9'), (.55, '#d6dde7'), (1, '#9aa8bc')], (31, 20), (97, 58))))
+    out.append(path(smooth_d([(28, 12.5), (34, 8.6), (94, 8.6), (100, 12.5), (94, 14.4), (34, 14.4)], k=.4), lg(art, [(0, '#ffffff'), (1, '#dfe5ee')], (28, 8), (100, 15))))
+    out.append(path(poly_d([(28.4, 13.4), (99.6, 13.4), (99, 20), (29, 20)]), lg(art, [(0, '#dfe6ee'), (1, '#97a5ba')], (0, 13), (0, 20))))
+    out.append(ellipse(64, 11.6, 6, 2, '#6e7e96'))
+    out.append(ellipse(64, 11, 5, 1.6, art.ball(CHROME)))
+    out += fold(art, [(34, 22), (34, 40), (35, 56)], 1.6, '#ffffff', .6)
+    out += fold(art, [(94, 22), (94, 40), (93, 56)], 1.8, deep, .5)
+    # the lid raised against the cistern: a slim oval panel, its thickness at the bottom right
+    out.append(ellipse(64.6, 47.6, 31, 16.4, '#8a98ae'))
+    out.append(ellipse(65, 48.6, 30, 15.6, edge))
+    out.append(ellipse(64, 47, 30, 15.4, lg(art, [(0, '#ffffff'), (.6, '#e4eaf1'), (1, '#a4b2c6')], (34, 32), (94, 62))))
+    out.append(ellipse(52, 41, 10, 3, '#ffffff', .6, -12))
+    # the seat ring with its thickness, the opening and the clear light blue water
+    out.append(ellipse(64, 71.6, 38, 12, edge))
+    out.append(ellipse(64, 68.6, 38, 12, lg(art, [(0, '#ffffff'), (.6, '#edf1f6'), (1, '#b0bccd')], (26, 57), (102, 81))))
+    out.append(ellipse(64, 69.4, 25, 7, '#6e7e96'))
+    out.append(ellipse(64, 70.4, 23.6, 6, lg(art, [(0, '#5aaaf0'), (1, '#c8e8ff')], (40, 64), (88, 76))))
+    out.append(ellipse(56, 69, 8, 1.4, '#ffffff', .7))
+    out.append(spec(art, 38, 63, 7, 2, -10, .8))
+    # the bowl under the seat in shade, the pedestal tapering in and flaring into its foot
+    out.append(path(smooth_d([(29, 78), (64, 86), (99, 78), (90, 90), (64, 95), (38, 90)], k=.5), deep, .5))
+    out += fold(art, [(52, 96), (51, 104), (54, 110)], 2.2, '#ffffff', .6)
+    out += fold(art, [(77, 96), (77, 104), (80, 110)], 2.6, deep, .55)
+    out.append(path(smooth_d([(41, 117), (42, 113.4), (86, 113.4), (87, 117)], k=.4), lg(art, [(0, deep), (1, edge)], (0, 113), (0, 117))))
     return out
 
 

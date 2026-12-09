@@ -1,3 +1,4 @@
+import math
 """SavEmojis Color 3D — smileys: face-neutral-skeptical (🤐 🤨 😐 😑 😶 🫥 😶‍🌫️ 😏 😒 🙄 😬 😮‍💨 🤥 🫨 🙂‍↔️ 🙂‍↕️) and
 face-sleepy (😌 😔 😪 🤤 🫩). 😴 is the approved sample drawing."""
 
@@ -137,17 +138,26 @@ NOSE = dict(hi='#ffdcaa', light='#ffb866', base='#ef9638', shade='#cf7220', deep
 
 def lying(art):
     """🤥 lying face (Pinocchio): the nose grown long and straight out to the side, a deeper warm tone than the face
-    so it stands out, casting its shadow on the cheek; eyes glancing away, an uneasy smile."""
-    nose = [(56, 57.5), (80, 56.5), (104, 55.5), (117, 55), (124.5, 58.5), (124.5, 66), (117, 69.5), (103, 70),
-            (80, 71.5), (57, 75)]
+    so it stands out, casting its shadow on the cheek; eyes glancing away, an uneasy smile.
+    The nose grows out of a soft bulb in the middle of the face (it melts into the skin there), tapers along the
+    shaft and ends in a round knob, lit from above like a rod: no hard root, no specular dot."""
+    tip_x, tip_y, tip_r = 115, 64.6, 6.2
+    arc = [(tip_x + tip_r * math.cos(math.radians(a)), tip_y + tip_r * math.sin(math.radians(a))) for a in range(-100, 101, 25)]
+    nose = ([(55, 64), (63, 58.4), (77, 58.4), (91, 59), (104, 59.9)] + arc +
+            [(104, 69.5), (91, 71), (77, 73), (63, 76.6), (55, 72)])
+    shaft = art.lin([(0, NOSE['hi']), (.22, NOSE['light']), (.55, NOSE['base']), (.85, NOSE['shade']), (1, NOSE['deep'])],
+                    0, 0, 0, 1)
     out = [face(art), eyes(art, 46, 19, 8.6, 11.4, look=(-3, 0), lid=.15), brows(art, 30, 20, 18, 2, -1.5, 4.4)]
     out += ink(art, [(42, 92), (56, 96), (72, 95), (84, 90)], 5.6)
-    out += mark('nose', [ellipse(84, 79, 32, 6.5, art.fade('#a8520a', .5)), ellipse(98, 77, 14, 4, art.fade('#a8520a', .4)),
-            ellipse(58, 66, 9, 11, art.fade('#a8520a', .45)),
-            path(smooth_d(nose, k=.8), art.lin([(0, NOSE['hi']), (.25, NOSE['light']), (.6, NOSE['base']), (.9, NOSE['shade']), (1, NOSE['deep'])],
-                                              0, 0, 0, 1)),
-            path(smooth_d(nose, k=.8), art.lin([(0, FACE['base'], .9), (.18, FACE['base'], 0)], 0, 0, 1, 0)),
-            ellipse(119, 59.5, 4, 2, art.fade(WHITE, .75)), ellipse(94, 59.5, 22, 1.8, art.fade(WHITE, .55))], x=56, y=66)
+    out += mark('nose', [
+        ellipse(91, 80, 27, 5.2, art.fade('#a8520a', .32)),                       # its shadow on the cheek
+        ellipse(64, 68, 11, 12.5, art.fade('#d07a1e', .3)),                        # the bulb where it grows out of the face
+        path(smooth_d(nose, k=.8), shaft),
+        path(smooth_d(nose, k=.8), art.lin([(0, FACE['base'], 1), (.1, FACE['base'], .8), (.3, FACE['base'], 0)], 0, 0, 1, 0)),   # melts into the skin
+        ellipse(tip_x - .5, tip_y + .5, tip_r, tip_r, art.rad([(0, NOSE['light'], .0), (.7, NOSE['shade'], 0), (1, NOSE['deep'], .35)],
+                                                         .38, .35, .62)),         # the round knob of the tip
+        path(smooth_d([(72, 60.6), (94, 60.8), (109, 61.4), (94, 64.4), (72, 64.6)], k=.8), art.lin([(0, WHITE, 0), (.3, WHITE, .28), (.85, WHITE, .2), (1, WHITE, 0)], 0, 0, 1, 0)),
+    ], x=62, y=67)
     return out
 
 

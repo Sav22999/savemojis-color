@@ -363,22 +363,6 @@ def _smooth_left(loc, y0=-20.0, y1=9.0, keep=None):
     return [(side(y) if (x < -8 and y0 < y < y1) else x, y) for x, y in loc]
 
 
-def _x_gap(ip, mp, iw, mw, y_palm=-1.0):
-    """🤞: the open space under the crossing, between the index's right edge and the middle finger's left edge, down
-    to the palm: a hole through the hand (the background shows), its bottom rounded."""
-    def edge(part, side):
-        return [fpt(part, t / 40, side) for t in range(41)]
-    a, b = edge(ip, iw / 2 + .7), edge(mp, -mw / 2 - .7)
-    best = min(((abs(p[0] - q[0]) + abs(p[1] - q[1]), i, j) for i, p in enumerate(a) for j, q in enumerate(b)
-                if p[1] < y_palm and q[1] < y_palm))
-    _, i, j = best
-    top = a[i]
-    left = [p for p in a[:i] if p[1] <= y_palm]
-    right = [q for q in b[:j] if q[1] <= y_palm]
-    bottom = ((left[0][0] + right[0][0]) / 2, y_palm + 1.4)
-    return [bottom] + right + [top] + left[::-1]
-
-
 def crossed(art, tone, mode='full'):
     """🤞 crossed fingers: the palm to the viewer, the middle finger crossed over the back of the index (so from the
     palm the index is in front, leaning right across the middle finger that leans left behind it); the ring and
@@ -394,13 +378,16 @@ def crossed(art, tone, mode='full'):
     f = {'i': ('curl', -9), 'm': ('curl', -9), 'r': ('curl', 0), 'l': ('curl', -1)}
     # an X: the index from the palm on the left (a little lower) leaning right, the middle from the right leaning
     # left; their axes cross about 40% up, above the palm, so two shafts show under the crossing and two tips above
-    ib, ia, il, iw = (-18, 1), 28, 47, 11.6
-    mb, ma, ml, mw = (2, -3), -28, 51, 12
-    index = finger_poly(ib, ia, il, iw)
-    middle = finger_poly(mb, ma, ml, mw)
+    # the set's own finger widths and lengths (as on ✌️ 🤟: FING), with their natural taper and round tips
+    (_, il, iw, iwt), (_, ml, mw, mwt) = FING['i'], FING['m']
+    il, ml = il * 1.06, ml * 1.06          # a touch longer: leaning 32°, they would look shorter than on ✌️
+    ib, ia = (-17, 1), 32
+    mb, ma = (4, -3), -32
+    index = finger_poly(ib, ia, il, iw, iwt)
+    middle = finger_poly(mb, ma, ml, mw, mwt)
     # the index painted again in front: a hair inside its outline, so its base never pokes past the hand's side
     ip, mp = ('up', ib, ia, il, iw), ('up', mb, ma, ml, mw)
-    front_index = offset_pts(finger_poly((ib[0], ib[1] + 1.5), ia, il + 1.5, iw), -.8)
+    front_index = offset_pts(finger_poly((ib[0], ib[1] + 1.5), ia, il + 1.5, iw, iwt), -.8)
     fold = ([(-13, 35), (-3, 24), (8, 16), (19, 12)], 13.5)
     side = {}
 
@@ -442,7 +429,7 @@ def crossed(art, tone, mode='full'):
     # the index and middle are the crossed fingers drawn as polys: their curled stand-ins in the HandShape get no
     # carving at all (they used to put two nails on the middle of the palm)
     h, out = open_hand(art, tone, mode, f, None, fold=fold, hide='rlim', skip='im', place=Place(68, 62, .92),
-                       polys=[index, middle], extra=extra, light=(.5, .48), hole=_x_gap(ip, mp, iw, mw),
+                       polys=[index, middle], extra=extra, light=(.5, .48),
                        loc_fn=lambda loc: _smooth_left(loc, keep=side))
     return finish(h, out, hl=.04)
 

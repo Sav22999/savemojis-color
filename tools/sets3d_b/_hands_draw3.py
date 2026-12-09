@@ -283,57 +283,63 @@ def rsquare(cx, cy, a, b, n=4.0, k=24):
 
 def at_viewer(art, tone, mode='full'):
     """🫵 index pointing at the viewer, FRONTAL: a right hand, palm down, seen from the front and a little from above.
-    A compact fist, wider than tall: the back of the hand a broad, low, lit dome (foreshortened), the small wrist
-    receding behind it into a small cuff; along the bottom of the dome the knuckle row, and under it the middle, ring
-    and little fingers curled, seen end-on as three SHORT rounded blocks side by side (left of the index) that turn
-    under into shadow at once; the thumb lying along the bottom right, its tip tucked under the index, its nail seen
-    from the side; and the index coming AT us: the top of the finger a short band that tapers toward its knuckle
-    (farther away), ending in a round DOME that bulges out of the fist's outline at the lower right, the nail a soft
-    pink cap on the upper part of the dome (slim cuticle arc, light free edge), the pad under it the brightest area,
-    a soft shadow round the dome on the fingers behind. One solid; one light from the top left."""
+    A compact fist, wider than tall: the back of the hand a broad, low dome, the wrist going back up out of the tile
+    (into shadow), no sleeve; the knuckle row, and under it the middle, ring and little fingers curled, seen end-on
+    as three short rounded blocks (left of the index) turning under into shadow; the thumb tucked low on the right;
+    and the index coming AT us: a finger shaft that tapers back to its knuckle (soft side edges, darker as it
+    recedes) ending in a big round tip, offset at the lower right, the LIGHTEST form of all (the nearest): the shaft and
+    tip carry their own light, centred on the pad, while the fist behind is a little darker; the nail a large, pale
+    pink cap over the upper half of the tip, curved with it (soft darker cuticle arc and side grooves, light free
+    edge); a soft shadow round the finger on the fingers behind. One silhouette; light from the top left."""
     m = skin_ramp(tone)
-    dome = [(22, 70), (24, 56), (32, 44), (46, 35), (64, 31), (82, 33), (96, 40), (105, 52), (108, 66), (106, 76),
-            (70, 78), (24, 78)]
-    wrist = [(72, 24), (90, 24), (94, 38), (68, 38)]
-    blocks = [(32.4, 17.4), (50, 18.2), (68.4, 19)]                          # little, ring, middle: centre x, width
-    colp = [rsquare(x, 76, w / 2, 11, 2.6, 18) for x, w in blocks]
-    tip = ellipse_pts(87, 92, 19.6, 18.6, 24, 0)
-    band = [(80, 60), (94, 60), (104, 88), (70, 88)]                       # the top of the index, tapering back
-    thumb_ax = [(104, 72), (114, 88), (101, 103)]                         # lying low, its tip under the index
+    dome = [(22, 72), (24, 58), (30, 46), (42, 36), (56, 30), (72, 28), (88, 31), (100, 40), (106, 53), (108, 66),
+            (106, 76), (70, 78), (24, 80)]                                 # the back of the hand: a broad low dome
+    blocks = [(32.4, 17.4), (50, 18.2), (67.4, 18.6)]                      # little, ring, middle: centre x, width
+    colp = [rsquare(x, 77, w / 2, 11, 2.6, 18) for x, w in blocks]
+    tc, tr = (86, 95), 22.6
+    tip = ellipse_pts(tc[0], tc[1], tr, tr - 1, 26, 0)
+    band = capsule_side([(86, 54), (86, 76), (86, 92)], 42, 38)             # the shaft: nearly as wide as the tip
+    thumb_ax = [(104, 72), (115, 88), (103, 104)]
     thumb = capsule_side(thumb_ax, 15, 19)
-    loc = thin(union(wrist, smooth_pts(dome, 3), *colp, band, tip, thumb), .4)
-    out = keep(mode, cuff_lite(art, 69, 17, 93, 27, side='top'))            # behind: the wrist recedes
-    h = PH(art, loc, ID, m, mode, light=(.38, .26), r=.9)
+    finger = union(band, tip)
+    loc = thin(union(smooth_pts(dome, 3), *colp, finger, thumb), .4)
+    h = PH(art, loc, ID, m, mode, light=(.36, .3), r=.9)
     h.STEP_MIN, h.STEP_K = 6.4, 2.0
-    out += h.body()
+    out = h.body()
     if mode != 'full':
         return out
-    out += h.b(81, 32, 11, 5, 0, .3)                                        # the wrist going back
-    out += h.l(56, 46, 26, 9, -4, .4)                                       # the back of the hand: a lit dome
-    out += h.gl([(56, 38), (46, 60)], 2.4, .25)                             # a tendon
-    # the knuckle row and the curled fingers end-on: a bump on top of each block, grooves between, the bottoms
-    # turning under into shadow
+    out += h.b(64, 46, 40, 16, 0, .16)                                      # the back of the hand, behind
+    out += h.l(50, 44, 16, 6, -8, .25)
+    out += h.b(56, 70, 40, 16, 0, .3)                                       # the fist behind: a little darker
+    # the knuckle row and the curled fingers end-on
     for x, w in blocks:
-        out += h.l(x - 1, 67, w * .3, 3, 0, .5)
-        out += h.b(x, 87, w * .42, 3.4, 0, .45)
-    for x in (41.2, 59.2):
-        out += h.g([(x, 66), (x, 76), (x, 88)], 3.6, .7, taper=(.1, .2))
-    out += h.g([(26, 64), (50, 63), (76, 64)], 4, .3, taper=(.2, .2))      # where the back meets the knuckles
-    # the thumb along the bottom right, its nail seen from the side near the index
-    out += h.g([(103, 76), (107, 88), (100, 98)], 4, .55, taper=(.2, .2))
-    out += h.n(108.4, 100, 3.6, 4.6, 60, .95, 0)
-    # the soft shadow round the index on the fingers and knuckles behind, then the index (the band and the dome)
-    out += h.g([(66, 106), (65, 92), (70, 78), (76, 64), (84, 58)], 10, .75, taper=(.2, .3))
-    out += h.front(union(band, tip))
-    out += h.g([(79.6, 62), (73, 76), (70, 86)], 3, .35, taper=(.2, .3))     # the band's tapering sides
-    out += h.g([(94.4, 62), (101, 76), (104, 86)], 3, .35, taper=(.2, .3))
-    out += h.l(84, 68, 4, 6, 0, .35)                                        # the band's top, lit
-    out += h.l(84, 92, 16, 14, 0, .5)                                       # the dome, nearest
-    out += h.l(84, 101, 10, 5.4, 0, .75)                                    # the pad: the brightest area
-    out += h.b(96, 100, 6, 6, 0, .25)
-    out += h.n(87, 83, 13, 8.4, 0, .95, 0)                                  # the nail: a soft cap on the dome
-    out += h.g([(76, 79), (87, 75.4), (98, 79)], 2.2, .4, taper=(.2, .2))   # the slim cuticle arc
-    out += h.gl([(77, 88), (87, 90.6), (97, 88)], 2.4, .75)                 # the light free edge
+        out += h.l(x - 1, 68, w * .3, 2.8, 0, .42)
+        out += h.b(x, 88, w * .42, 3.4, 0, .45)
+    for x in (41.2, 58.8):
+        out += h.g([(x, 67), (x, 77), (x, 89)], 3.6, .7, taper=(.1, .2))
+    # the thumb tucked low on the right, its nail seen from the side
+    out += h.g([(103, 76), (108, 90), (100, 100)], 4, .55, taper=(.2, .2))
+    out += h.n(109, 101, 3.6, 4.6, 60, .95, 0)
+    # the soft shadow round the finger on the fingers and the back behind it
+    out += h.g([(60, 108), (60, 90), (62, 72), (66, 58)], 11, .9, taper=(.15, .45))
+    # the finger: its own light, centred low on the pad (the nearest point), darker back toward the knuckle
+    out += h.front(finger)                                                  # the hand's own volume: no seam
+    out += h.l(85, 92, 23, 24, 0, .8)                                       # the tip, nearest: the lightest form
+    out += h.g([(68, 56), (66.4, 70), (66, 84)], 3.4, .35, taper=(.15, .3))   # the shaft's soft side edges
+    out += h.g([(104, 56), (105.6, 70), (106, 84)], 3.4, .4, taper=(.15, .3))
+    out += h.g([(70, 50), (86, 46.4), (102, 50)], 4.4, .3, taper=(.25, .25))   # the soft fold into the back of the hand
+    out += h.l(85, 66, 8, 5, 0, .3)                                          # the top of the shaft
+    out += h.l(83, 104, 12, 6.4, 0, .8)                                     # the pad: the brightest area
+    # the nail: a large pale pink cap over the upper half of the tip, curved with it
+    nc0 = mix(mix(m['light'], m['hi'], .5), '#f2aca6', .36)        # a few steps lighter and pinker than the tip
+    nc1 = mix(m['light'], '#e0968e', .38)
+    nf = art.rad([(0, nc0, 1), (.75, nc1, 1), (.92, nc1, .6), (1, nc1, 0)], .48, .62, .62)
+    out += h.g([(70, 79), (86, 73.6), (102, 79)], 3.4, .6, taper=(.15, .15))   # the soft cuticle arc (knuckle side)
+    out += h.g([(70.2, 81), (71.4, 89)], 3, .45, taper=(.2, .2))              # the side grooves
+    out += h.g([(101.8, 81), (100.6, 89)], 3, .45, taper=(.2, .2))
+    out += [el1(86, 83.4, 16, 9.6, nf)]
+    out += h.gl([(74, 90.6), (86, 93), (98, 90.6)], 2.4, .45)                 # the lighter free edge, toward us
+    out += h.l(81, 79.6, 2.6, 1.4, -6, .45)                                   # one small specular light
     return finish(h, out, hl=.04)
 
 

@@ -289,24 +289,17 @@ def broccoli(art):
     stalk = [(52, 122), (54, 100), (46, 82), (40, 66), (52, 70), (60, 80), (64, 66), (70, 80), (78, 68), (90, 66),
              (80, 84), (74, 100), (76, 122)]
     out += solid(art, stalk, stalk_m, lc=(.35, .3), r=.85, hl=.3, edge=.3, k=.8)
-    # the crown: one scalloped silhouette of florets, each floret a soft dome carved inside
-    flor = [(14, 60), (20, 42), (30, 32), (40, 20), (56, 12), (72, 13), (88, 18), (100, 30), (110, 40), (116, 58),
-            (108, 72), (94, 76), (80, 74), (66, 78), (50, 74), (34, 76), (20, 72)]
+    # the crown: five rounded floret clumps with bumpy (never pointed) outlines and a fine bud texture
     m = dict(hi='#b8e890', light='#6cbc4a', base='#3a922e', shade='#287222', deep='#124a12', bounce='#2e7e26')
-    scal = []
-    for i in range(len(flor)):
-        p, q = flor[i], flor[(i + 1) % len(flor)]
-        scal.append(p)
-        mx, my = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
-        scal.append(lerp((64, 52), (mx, my), .93))
-    out.append(path(sd(scal, .9), art.ball(m, .38, .3, .8)))
-    for x, y, r in ((36, 42, 15), (62, 32, 17), (90, 40, 15), (50, 60, 13), (80, 60, 13), (24, 60, 10), (106, 58, 10)):
-        out.append(blob(art, x + r * .35, y + r * .4, r * .8, r * .7, '#0e3a0e', .35, mid=.6))
-        out.append(blob(art, x - r * .3, y - r * .35, r * .55, r * .5, '#c8f0a0', .4))
-    for x, y in ((30, 36), (44, 28), (58, 22), (74, 24), (86, 30), (98, 38), (40, 50), (66, 44), (92, 52), (54, 50),
-                 (78, 46), (28, 54), (106, 50)):
-        out.append(circle(x, y, 1.6, '#d8f8b0', .5))
-    out.append(coat(art, scal, '#b0f090', hl=.35, edge=.35, k=.9))
+    for i, (x, y, R) in enumerate(((63, 30, 23), (36, 42, 21), (91, 42, 21), (46, 60, 17), (82, 60, 17))):
+        n = 7 if R > 20 else 6
+        pts = [polar(x, y, R * (.9 + .1 * abs(math.sin(math.radians(a) * n / 2))), a + 9 * i) for a in range(0, 360, 12)]
+        out.append(ellipse(x + 2, y + 4, R, R * .92, art.fade('#0e3a0e', .4)))
+        out.append(path(sd(pts, .8), art.ball(m, .38, .3, .82)))
+        for k, (dx, dy) in enumerate(((-.4, -.35), (.1, -.5), (.45, -.15), (-.15, .05), (.3, .35), (-.5, .2), (0, .55),
+                                      (-.2, -.7), (.55, .2))):
+            out.append(circle(x + dx * R, y + dy * R, 1.5, '#d8f8b0' if dy < .1 else '#1e5a1a', .55))
+        out.append(blob(art, x - R * .3, y - R * .35, R * .45, R * .38, '#d0f4a8', .45))
     return out
 
 

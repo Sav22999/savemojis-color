@@ -170,10 +170,12 @@ def curry_rice(art):
 
 def steaming_bowl(art):
     glaze = dict(hi='#ffa090', light='#e84a3a', base='#c42a20', shade='#961c14', deep='#5a0c08', bounce='#a82418')
-    out = [shadow(art, 64, 120, 48, 6, .3)]
+    out = [shadow(art, 64, 126, 44, 6, .3)]
     out += steam(art, ((44, 24, 0), (64, 30, 1.2), (84, 24, 2.4)), 40, 1)
     out += chopsticks(art, (72, 52), (118, 12), (78, 54), (124, 20), '#c8823a')
-    out += vbody(art, 64, [(56, 56), (92, 54), (114, 44), (120, 34)], glaze, e=.22, hl=.45, dots=1)
+    # the foot ring the bowl stands on
+    out.append(path(poly_d(lathe(64, [(112, 25), (121, 24)], e=.22, smooth=False)), art.tube(glaze, 40, 0, 88, 0, user=True)))
+    out += vbody(art, 64, [(56, 56), (90, 54), (110, 44), (116, 33)], glaze, e=.22, hl=.45, dots=1)
     out.append(path(poly_d(r1(ellipse_pts(64, 68, 52.5, 11.5, 24, a0=0, a1=180) + ellipse_pts(64, 71, 52, 11.4, 24, a0=180,
                                                                                             a1=0))), '#ffd27a', .9))
     out.append(ellipse(64, 56, 54, 12, art.lin([(0, '#ffb0a0'), (1, '#a01c14')])))
@@ -295,21 +297,53 @@ def sushi(art):
 
 def fried_shrimp(art):
     batter = dict(hi='#fff4c0', light='#ffd87a', base='#f2b440', shade='#d08a20', deep='#8a5208', bounce='#dc9a2a')
-    out = [shadow(art, 64, 114, 52, 5, .3)]
-    # the tail fan: red-orange, poking out of the batter
-    tail = [(92, 30), (104, 10), (114, 14), (112, 26), (124, 24), (122, 36), (106, 44)]
-    out.append(path(sd(tail, .7), art.lin([(0, '#ff8a5a'), (.5, '#e83a1e'), (1, '#9a1a0a')], 0, 0, 1, 1)))
-    out += line(art, [(100, 36), (108, 20)], 1.6, '#ffc0a0', .6)
-    out += line(art, [(104, 38), (118, 28)], 1.6, '#ffc0a0', .6)
-    # the body curved in its golden crunchy batter
-    body = [(100, 32), (108, 44), (104, 64), (88, 86), (64, 104), (38, 114), (16, 112), (12, 100), (30, 92), (56, 78),
-            (76, 60), (88, 40)]
-    out.append(path(sd(body), art.ball(batter, .38, .3, .8)))
-    for i in range(22):
-        t = i / 22
-        p = (100 - t * 84 + (i % 3) * 3, 40 + t * 66 + (i % 2) * 4)
-        out.append(ellipse(p[0], p[1], 3, 2.2, '#fff6d0' if i % 2 else '#b87414', .55, i * 30))
-    out.append(coat(art, body, '#ffe0a0', hl=.38, edge=.3))
+    out = [shadow(art, 62, 114, 50, 5, .3)]
+    A, K, B = (16, 100), (78, 106), (90, 42)
+
+    def P(t, k=0):
+        x = (1 - t) ** 2 * A[0] + 2 * t * (1 - t) * K[0] + t * t * B[0]
+        y = (1 - t) ** 2 * A[1] + 2 * t * (1 - t) * K[1] + t * t * B[1]
+        dx = 2 * (1 - t) * (K[0] - A[0]) + 2 * t * (B[0] - K[0])
+        dy = 2 * (1 - t) * (K[1] - A[1]) + 2 * t * (B[1] - K[1])
+        n = math.hypot(dx, dy)
+        return x - dy / n * k, y + dx / n * k, dx / n, dy / n
+    # the tail: a short bare shell segment coming out of the batter, then the red fan
+    bx, by, ux, uy = P(1)
+    nx, ny = -uy, ux
+    seg = [(bx + nx * 5 - ux * 2, by + ny * 5 - uy * 2), (bx + nx * 4.4 + ux * 9, by + ny * 4.4 + uy * 9),
+           (bx - nx * 4.4 + ux * 9, by - ny * 4.4 + uy * 9), (bx - nx * 5 - ux * 2, by - ny * 5 - uy * 2)]
+    out.append(path(poly_d(r1(rounded_pts(seg, 2, 2))), art.lin([(0, '#ffb08a'), (1, '#e0603a')], 0, 0, 1, 1)))
+    out += line(art, [(bx + nx * 4 + ux * 4, by + ny * 4 + uy * 4), (bx - nx * 4 + ux * 4, by - ny * 4 + uy * 4)], 1.4,
+                '#a83a1a', .5)
+    fx, fy = bx + ux * 8, by + uy * 8
+    fan = [(fx + nx * 3.5, fy + ny * 3.5), (fx + nx * 16 + ux * 17, fy + ny * 16 + uy * 17),
+           (fx + nx * 6 + ux * 25, fy + ny * 6 + uy * 25), (fx + ux * 18, fy + uy * 18),
+           (fx - nx * 6 + ux * 25, fy - ny * 6 + uy * 25), (fx - nx * 16 + ux * 17, fy - ny * 16 + uy * 17),
+           (fx - nx * 3.5, fy - ny * 3.5)]
+    out.append(path(sd(fan, .5), art.lin([(0, '#ff8a5a'), (.5, '#e83a1e'), (1, '#9a1a0a')], 0, 0, 1, 1)))
+    for sg in (1, -1):
+        out += line(art, [(fx + ux * 2, fy + uy * 2), (fx + nx * 8 * sg + ux * 14, fy + ny * 8 * sg + uy * 14)], 1.4,
+                    '#ffc0a0', .6)
+    # the body curled in a crisp, bumpy panko batter, thickest at the head end
+    side = []
+    for sg in (1, -1):
+        row = []
+        for i in range(41):
+            t = i / 40
+            w = (14.5 - 5 * t) * (max(0, 1 - ((.12 - t) / .12) ** 2) ** .5 if t < .12 else 1)
+            if t > .9:
+                w *= 1 - (t - .9) * 3.5
+            w *= 1 + .1 * abs(math.sin(t * 46 + (0 if sg > 0 else 1.3)))
+            x, y, _, _ = P(t, w * sg)
+            row.append((x, y))
+        side.append(row)
+    body = side[0] + side[1][::-1]
+    out.append(path(poly_d(r1(body)), art.ball(batter, .38, .3, .8)))
+    for i in range(26):
+        t = .06 + .84 * i / 26
+        x, y, _, _ = P(t, ((i * 7) % 5 - 2) * 3.4)
+        out.append(ellipse(x, y, 2.6, 1.8, '#fff6d0' if i % 2 else '#b87414', .6, i * 37))
+    out.append(coat(art, body, '#ffe0a0', hl=.38, edge=.3, poly=True))
     return out
 
 

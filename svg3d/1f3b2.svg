@@ -5,13 +5,11 @@
   <path d="M18.2 37L18.6 34.5L20 33.5L22.5 34.2L59.5 51.8L62 53.6L63.5 56L64 59L64 109L63.5 111.5L62.1 112.3L59.8 111.3L24.2 88.7L21.9 86.6L20.4 84.1L19.8 81Z" fill="url(#g1f3b2_3)"/>
   <path d="M64 59L64.5 56L66 53.6L68.5 51.8L105.5 34.2L108 33.5L109.4 34.5L109.8 37L108.2 81L107.6 84.1L106.1 86.6L103.8 88.7L68.2 111.3L65.9 112.3L64.5 111.5L64 109Z" fill="url(#g1f3b2_4)"/>
   <ellipse cx="64" cy="32.5" rx="10.5" ry="6.51" fill="#e8202e" transform="rotate(-24.54 64 32.5)"/>
-  <ellipse cx="29.4" cy="50.59" rx="7" ry="4.34" fill="#0e0e0e" transform="rotate(27.25 29.4 50.59)"/>
-  <ellipse cx="53.32" cy="93.23" rx="7" ry="4.34" fill="#0e0e0e" transform="rotate(30.84 53.32 93.23)"/>
-  <ellipse cx="41.5" cy="71.5" rx="7" ry="4.34" fill="#0e0e0e" transform="rotate(29.05 41.5 71.5)"/>
-  <ellipse cx="75.82" cy="63.47" rx="6.4" ry="3.97" fill="#0e0e0e" transform="rotate(-27.39 75.82 63.47)"/>
-  <ellipse cx="75.58" cy="91.53" rx="6.4" ry="3.97" fill="#0e0e0e" transform="rotate(-30.71 75.58 91.53)"/>
-  <ellipse cx="97.66" cy="52.17" rx="6.4" ry="3.97" fill="#0e0e0e" transform="rotate(-27.39 97.66 52.17)"/>
-  <ellipse cx="96.94" cy="78.83" rx="6.4" ry="3.97" fill="#0e0e0e" transform="rotate(-30.71 96.94 78.83)"/>
+  <ellipse cx="30.81" cy="52.96" rx="7" ry="4.34" fill="#0e0e0e" transform="rotate(27.46 30.81 52.96)"/>
+  <ellipse cx="51.97" cy="90.68" rx="7" ry="4.34" fill="#0e0e0e" transform="rotate(30.64 51.97 90.68)"/>
+  <ellipse cx="98.6" cy="50.59" rx="6.6" ry="4.09" fill="#0e0e0e" transform="rotate(-27.25 98.6 50.59)"/>
+  <ellipse cx="86.5" cy="71.5" rx="6.6" ry="4.09" fill="#0e0e0e" transform="rotate(-29.05 86.5 71.5)"/>
+  <ellipse cx="74.68" cy="93.23" rx="6.6" ry="4.09" fill="#0e0e0e" transform="rotate(-30.84 74.68 93.23)"/>
   <path d="M64 12L110 32L64 54L18 32L108 86L64 114L20 86Z" fill="url(#g1f3b2_5)"/>
   <path d="M53.8 67L50.2 68.4L46.7 69.4L43.3 69.8L40.1 69.6L37.1 68.9L34.5 67.6L34.1 67.3L59.6 24.6L61.9 24.7L64.9 25.4L67.5 26.6L69.7 28.4L71.5 30.6L72.7 33.2L73.5 36.2L73.6 39.4L73.2 42.9L72.3 46.4L70.8 49.9L69.5 52.3L64 54.9L33.5 40.3L33.1 40.9L32.9 41.3L63.7 59.8L63.7 59.8L60.6 62.6L57.3 65Z" fill="url(#g1f3b2_6)"/>
 </svg>

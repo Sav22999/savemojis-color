@@ -44,8 +44,8 @@ def steam(art, xs, y0, h, w=5.5):
 def fries(art):
     out = [shadow(art, 64, 120, 40, 5, .3)]
     # the fries: back row darker, front row lighter, each a crisp square-ended stick with a golden tube shading
-    sticks = [(40, 18, -14), (54, 10, -6), (70, 12, 4), (86, 18, 12), (100, 28, 20), (30, 30, -22), (47, 24, -10),
-              (62, 20, 0), (78, 24, 8), (93, 32, 16)]
+    sticks = [(43, 18, -13), (55, 10, -6), (70, 12, 4), (84, 18, 11), (92, 28, 17), (37, 30, -18), (49, 24, -9),
+              (63, 20, 0), (77, 24, 7), (90, 32, 14)]
     for i, (x, y, a) in enumerate(sticks):
         back = i < 5
         L = 60
@@ -304,10 +304,12 @@ def _glass_c(art, cx, cy, r, tint, hl=.4, dots=0):
 # ---------------------------------------------------------------- 🥚 egg
 
 def egg(art):
-    m = dict(hi='#ffffff', light='#fffdf8', base='#f3e9da', shade='#d2bfa4', deep='#9a8264', bounce='#cbb89e')
-    body = [(64, 10), (84, 18), (98, 44), (102, 74), (94, 100), (64, 118), (34, 100), (26, 74), (30, 44), (44, 18)]
-    out = [shadow(art, 66, 118, 34, 5, .32)]
-    out += solid(art, body, m, lc=(.4, .34), r=.8, tint='#ffffff', hl=.45, dots=0, edge=.3)
+    m = dict(hi='#fffaf0', light='#fbefdc', base='#f0dcc0', shade='#d0b490', deep='#94744e', bounce='#c4a682')
+    body = [(64, 20), (81, 27), (93, 48), (97, 74), (92, 97), (78, 109), (64, 112), (50, 109), (36, 97), (31, 74), (35, 48),
+            (47, 27)]
+    out = [shadow(art, 66, 112, 30, 4.5, .34)]
+    out += solid(art, body, m, lc=(.36, .32), r=.8, tint='#ffffff', hl=.45, dots=0, edge=.3)
+    out.append(rtone(art, body, '#8a6a44', .38, (98, 84), 40, mid=.4))
     return out
 
 
@@ -516,16 +518,28 @@ def popcorn(art):
 def butter(art):
     out = [shadow(art, 64, 112, 56, 6, .3)]
     out += plate(art, 64, 92, 58, 20, well=.75)
-    # a block of butter, a slice cut off and lying beside it
-    top = [(20, 62), (78, 48), (104, 60), (46, 76)]
-    out += box(art, top, 22, (art.lin([(0, '#fffbe0'), (1, '#fff0a0')], 0, 0, 1, 1),
-                              art.lin([(0, '#fff2a0'), (1, '#f4d860')], 0, 0, 1, 0),
-                              art.lin([(0, '#f0d050'), (1, '#d8b030')], 0, 0, 1, 0)))
-    out.append(path(poly_d(r1([top[0], top[3], (top[3][0], top[3][1] + 1.5), (top[0][0], top[0][1] + 1.5)])), WHITE, .6))
-    s = [(84, 88), (108, 82), (114, 86), (90, 92)]
-    out += box(art, s, 5, ('#fff6c0', '#f4d860', '#d8b030'))
-    out.append(coat(art, [top[0], top[1], top[2], (top[2][0], top[2][1] + 22), (top[3][0], top[3][1] + 22),
-                          (top[0][0], top[0][1] + 22)], '#fff8c0', poly=True, hl=.38, edge=.2))
+    # a block of butter (top, left end and front faces meeting at its edges) with one slice cut off its right end
+    fl0, U, D, h = (36, 72), (1, -.3), (22, 11), 22
+
+    def pt(l, d=0, z=0):
+        return fl0[0] + U[0] * l - D[0] * d, fl0[1] + U[1] * l - D[1] * d + z
+
+    def slab(l0, l1, cut):
+        top = [pt(l0, 1), pt(l1, 1), pt(l1), pt(l0)]
+        end = [pt(l0, 1), pt(l0), pt(l0, 0, h), pt(l0, 1, h)]
+        front = [pt(l0), pt(l1), pt(l1, 0, h), pt(l0, 0, h)]
+        return [path(poly_d(r1(rounded_pts(end, 1.2, 2))), art.lin([(0, '#fff6c8' if cut else '#fff0a8'), (1, '#f2d870')], 0, 0, 1, 1)),
+                path(poly_d(r1(rounded_pts(front, 1.2, 2))), art.lin([(0, '#f8dc68'), (1, '#e0b838')], 0, 0, 0, 1)),
+                path(poly_d(r1(rounded_pts(top, 1.2, 2))), art.lin([(0, '#fffde8'), (1, '#fff0a0')], 0, 0, 1, 1))]
+    out.append(shadow(art, *pt(30, .5, h + 1), 46, 6, .3))
+    out += slab(0, 46, False)
+    out += line(art, [pt(0, 1), pt(46, 1)], 1.6, WHITE, .7)
+    out += line(art, [pt(0), pt(46)], 1.4, WHITE, .6)
+    # the cut slice, tipped a little away from the block
+    out += slab(51, 58, True)
+    out += line(art, [pt(51, 1), pt(51), pt(51, 0, h)], 1.2, WHITE, .5)
+    out.append(coat(art, [pt(0, 1), pt(46, 1), pt(46), pt(46, 0, h), pt(0, 0, h), pt(0, 1, h)], '#fff8c0', poly=True,
+                    hl=.38, edge=.2))
     return out
 
 
@@ -535,25 +549,22 @@ def salt(art):
     out = [shadow(art, 64, 120, 34, 5, .3)]
     # a glass shaker full of white salt, a chrome cap with holes, a few grains spilt
     prof = [(44, 30), (60, 34), (90, 36), (114, 30)]
-    body, pts = glass_vessel(art, 64, prof, e=.22, op=.3)
-    salt_pts = lathe(64, [(66, 32), (90, 34), (111, 28)], e=.22)
-    out.append(path(poly_d(salt_pts), art.tube(dict(hi='#ffffff', light='#ffffff', base='#f2f4f8', shade='#c8ced8',
-                                                     deep='#8e98a8', bounce='#c4cad6'), 30, 0, 98, 0, user=True)))
+    body, pts = glass_vessel(art, 64, prof, e=.22, op=.6)
+    salt_pts = lathe(64, [(60, 32), (90, 34), (111, 28)], e=.22)
+    out.append(path(poly_d(salt_pts), art.tube(dict(hi='#ffffff', light='#fbfcfe', base='#e0e5ec', shade='#a4aebc',
+                                                     deep='#646e7e', bounce='#aab2c0'), 30, 0, 98, 0, user=True)))
     for i in range(14):
-        x, y = 40 + (i * 37) % 48, 72 + (i * 23) % 38
-        out.append(circle(x, y, 1, '#b0b8c4', .6))
-    out.append(ellipse(64, 66, 32, 7, art.lin([(0, '#ffffff'), (1, '#dfe4ea')])))
+        x, y = 40 + (i * 37) % 48, 68 + (i * 23) % 40
+        out.append(circle(x, y, 1, '#9aa4b2', .5))
+    out.append(ellipse(64, 60, 32, 7, art.lin([(0, '#ffffff'), (1, '#d4dae2')])))
     out += body
     out.append(streak(art, 42, 50, 104, 5, .55))
     out.append(coat(art, pts, '#e8f4ff', poly=True, hl=.3, edge=0, dots=1))
     cap = lathe(64, [(18, 22), (24, 30), (44, 31)], e=.22)
     out.append(path(poly_d(cap), art.tube(METAL, 33, 0, 95, 0, user=True)))
     out.append(ellipse(64, 18, 22, 4.8, art.lin([(0, '#ffffff'), (1, '#a4acb8')])))
-    for x, y in ((56, 17), (64, 16), (72, 17), (60, 20), (68, 20)):
-        out.append(ellipse(x, y, 1.6, .9, '#3a404a'))
-    for x, y in ((96, 118), (102, 116), (100, 120), (108, 118), (90, 119)):
-        out.append(path(poly_d(r1([(x - 1.2, y - 1), (x + 1.2, y - 1.2), (x + 1, y + 1), (x - 1.2, y + 1)])), WHITE))
-        out.append(path(poly_d(r1([(x - 1.2, y + 1), (x + 1, y + 1), (x + 1, y + 1.6), (x - 1.2, y + 1.6)])), '#a4acb8'))
+    for x, y in ((54, 17), (64, 16), (74, 17), (59, 20.5), (69, 20.5)):
+        out.append(ellipse(x, y, 2.3, 1.3, '#2a3038'))
     return out
 
 

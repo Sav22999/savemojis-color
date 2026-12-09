@@ -100,6 +100,9 @@ def glass_of_milk(art):
     out = [shadow(art, 64, 122, 34, 5, .28)]
     gd, pts = glass_drink(art, 64, [(16, 32), (118, 26)], 26, MILK, e=.2, op=.3, streaks=((-.62, .6), (.55, .3)))
     out += gd
+    # a clearer glass edge and a cool shade down the milk's right side, so the white glass reads on white
+    out.append(path(poly_d(r1(pts)), art.lin([(0, '#5a7896', .65), (.07, '#5a7896', .05), (.5, '#5a7896', 0),
+                                              (.8, '#7890aa', .28), (1, '#4a6884', .75)], 36, 0, 92, 0, user=True)))
     out.append(path(poly_d(r1(ellipse_pts(64, 118, 26, 5.2, 20, a0=0, a1=180) + ellipse_pts(64, 113, 24, 4.6, 20, a0=180,
                                                                                          a1=0))), '#c8d8e4', .6))
     return out
@@ -182,8 +185,8 @@ def popping_bottle(art):
     out.append(group(g, 'rotate(28 64 70) translate(-6 6)'))
     # the cork flying off, a burst of foam and spray
     out.append(path(sd([(72, 36), (84, 16), (100, 6), (114, 12), (120, 26), (108, 40), (90, 44)], .8),
-                    art.ball(dict(hi='#ffffff', light='#ffffff', base='#f6f8fa', shade='#d4dce4', deep='#9aa6b4',
-                                  bounce='#c4ccd6'), .4, .35, .85)))
+                    art.ball(dict(hi='#ffffff', light='#f8fafc', base='#e6ecf2', shade='#bcc8d4', deep='#7e8c9c',
+                                  bounce='#b0bccA'.lower()), .4, .35, .85)))
     for x, y, r in ((96, 12, 2.4), (112, 26, 2), (86, 28, 1.8), (104, 34, 1.6), (118, 6, 1.4)):
         out.append(circle(x, y, r, '#c8d8e4'))
     cork = rot_pts([(102, 2), (118, 2), (115, 20), (105, 20)], 40, (110, 11))
@@ -267,8 +270,9 @@ def _mug(art, cx, top, bot, r, tilt=0):
     out = []
     prof = [(top, r), (bot, r)]
     # the handle: a thick glass loop at the right
-    out.append(path(band_d(cx + r + 4, (top + bot) / 2 + 2, 15, 9, -80, 80), art.lin([(0, '#d8ecf8', .8), (.5, '#ffffff', .6),
-                                                                                (1, '#8fa8bc', .9)], 0, 0, 1, 1)))
+    hr = (bot - top) * .26
+    out.append(path(band_d(cx + r - 2, (top + bot) / 2 + 2, hr, 9, -108, 108), art.lin([(0, '#b4ccdc', .95), (.5, '#f2f8fc', .8),
+                                                                                    (1, '#5e7c94', .95)], 0, 0, 1, 1)))
     gd, pts = glass_drink(art, cx, prof, top + 8, BEER, e=.2, wall=3, op=.35, streaks=((-.62, .55), (.45, .3)))
     out += gd
     for k in range(-2, 3):
@@ -289,18 +293,21 @@ def beer_mug(art):
 
 
 def clinking_mugs(art):
-    out = [shadow(art, 64, 120, 58, 5, .28)]
-    out.append(group(_mug(art, 40, 40, 112, 25), 'rotate(-16 40 112) translate(-4 4)'))
-    out.append(group(_mug(art, 88, 40, 112, 25), 'translate(176 0) scale(-1 1) rotate(-16 88 112) translate(-4 4)'))
-    # the clink: foam splashing up where the rims meet, and a flash of impact
-    out.append(path(sd([(52, 42), (58, 26), (66, 20), (74, 26), (78, 42), (64, 48)], .8),
-                    art.ball(dict(hi='#ffffff', light='#ffffff', base='#fbf6ea', shade='#e2d6bc', deep='#a8946c',
-                                  bounce='#d4c6a8'), .4, .35, .85)))
-    for x, y, r in ((50, 22, 3.4), (80, 20, 3), (64, 12, 2.6), (44, 32, 2.4), (86, 32, 2.4)):
-        out.append(circle(x, y, r, art.rad([(0, '#ffffff'), (1, '#e6dcc8')], .4, .35, .7)))
-    for a in (-150, -120, -60, -30):
-        p0, p1 = polar(64, 36, 22, a), polar(64, 36, 32, a)
-        out.append(path(poly_d(strip([p0, p1], 3, 1)), '#ffc21a'))
+    out = [shadow(art, 64, 120, 54, 5, .28)]
+    # two mugs, handles on the outer sides, tilted so their rims meet at the top
+    out.append(group(_mug(art, 96, 46, 114, 20), 'translate(128 0) scale(-1 1) rotate(-10 96 114)'))
+    out.append(group(_mug(art, 96, 46, 114, 20), 'rotate(-10 96 114)'))
+    # the clink: a splash of beer foam where the rims meet, beer droplets flying off
+    splash = [(64 + 13 * (.62 + .38 * abs(math.cos(math.radians(a) * 2.5))) * math.cos(math.radians(a)),
+               30 + 10 * (.62 + .38 * abs(math.cos(math.radians(a) * 2.5))) * math.sin(math.radians(a))) for a in range(0, 360, 12)]
+    out.append(path(sd(splash, .8),
+                    art.ball(dict(hi='#ffffff', light='#fffdf6', base='#f8efd8', shade='#e0cfa8', deep='#a8905c',
+                                  bounce='#d4c09a'), .4, .35, .85)))
+    for x, y, r in ((50, 18, 2.6), (78, 16, 2.4), (58, 10, 2), (72, 8, 1.8), (46, 28, 2), (84, 26, 2)):
+        out.append(circle(x, y, r, art.rad([(0, '#fff2a0'), (.6, '#ffc21a'), (1, '#d88a08')], .4, .35, .7)))
+        out.append(circle(x - r * .3, y - r * .3, r * .35, WHITE, .8))
+    for x, y, r in ((64, 14, 2.2), (54, 22, 1.6), (76, 22, 1.6)):
+        out.append(circle(x, y, r, art.rad([(0, '#ffffff'), (1, '#e6d8b8')], .4, .35, .7)))
     return out
 
 
@@ -360,20 +367,37 @@ def tumbler(art):
 
 def pouring(art):
     water = dict(hi='#e8f8ff', light='#8fd4ff', base='#3aa3ec', shade='#1f78c8', deep='#0e4a8a', bounce='#2a8ad8')
-    out = [shadow(art, 72, 122, 34, 4, .25)]
-    # the falling stream, then the tipped glass over it, a splash at the bottom
-    stream = [(32, 40), (38, 60), (52, 86), (66, 104), (72, 118)]
-    out.append(path(poly_d(strip(stream, 9, 6)), art.lin([(0, water['light']), (.5, water['base']), (1, water['shade'])],
+    out = [shadow(art, 66, 122, 34, 4, .25)]
+    ang, off = -64, (18, -2)
+    ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+
+    def W(p):                                         # the glass's own coordinates to the tile's
+        x, y = p[0] + off[0] - 64, p[1] + off[1] - 64
+        return 64 + x * ca - y * sa, 64 + x * sa + y * ca
+    # the water left in the tipped glass: its surface level with the lip it pours over
+    lip = max((W((64 + 26 * math.cos(t / 12 * math.pi), 30 + 5.2 * math.sin(t / 12 * math.pi))) for t in range(24)),
+              key=lambda q: q[1])
+    inner = [W(q) for q in lathe(64, [(31, 23.6), (97, 19.6)], e=.2, smooth=False)]
+    ys = lip[1] - 1.5
+    liquid = clip(inner, [(0, ys), (128, ys), (128, 128), (0, 128)])
+    if liquid:
+        out.append(path(poly_d(r1(liquid)), art.lin([(0, water['light']), (.5, water['base']), (1, water['shade'])],
+                                                    0, 0, 0, 1)))
+        xs = [x for x, y in liquid if abs(y - ys) < .6]
+        if len(xs) > 1:
+            out += line(art, [(min(xs) + 2, ys + .8), (max(xs) - 2, ys + .8)], 2, '#e8f8ff', .9)
+    # the stream falling from the lip, a splash at the bottom
+    stream = [(lip[0] + 1, lip[1] - 1), (lip[0] - 1, lip[1] + 14), (lip[0] + 3, lip[1] + 34), (lip[0] + 8, 118)]
+    out.append(path(poly_d(strip(stream, 8, 5)), art.lin([(0, water['light']), (.5, water['base']), (1, water['shade'])],
                                                          0, 0, 1, 0)))
-    out.append(path(poly_d(strip([(x - 2, y) for x, y in stream], 2.4, 1.6)), '#ffffff', .7))
-    for x, y, r in ((60, 116, 3), (84, 116, 2.6), (56, 108, 2), (88, 108, 1.8), (72, 112, 1.6)):
+    out.append(path(poly_d(strip([(x - 1.8, y) for x, y in stream], 2.2, 1.4)), '#ffffff', .7))
+    sx = lip[0] + 8
+    for x, y, r in ((sx - 12, 116, 3), (sx + 12, 116, 2.6), (sx - 16, 108, 2), (sx + 16, 108, 1.8), (sx, 111, 1.6)):
         out.append(path(sd([(x, y - r * 1.6), (x + r, y), (x, y + r), (x - r, y)], .9), art.lin([(0, water['light']),
                                                                                               (1, water['base'])])))
-    out.append(ellipse(72, 120, 18, 3.4, water['base'], .5))
-    g = []
-    gd, pts = glass_drink(art, 64, [(30, 26), (100, 22)], 56, water, e=.2, wall=2.2, op=.3)
-    g += gd
-    out.append(group(g, 'rotate(-118 64 64) translate(8 -6)'))
+    out.append(ellipse(sx, 120, 18, 3.4, water['base'], .5))
+    gd, pts = glass_drink(art, 64, [(30, 26), (100, 22)], 56, None, e=.2, wall=2.2, op=.45)
+    out.append(group(gd, f'rotate({ang} 64 64) translate({off[0]} {off[1]})'))
     return out
 
 

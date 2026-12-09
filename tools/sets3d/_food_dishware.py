@@ -43,10 +43,13 @@ def spoon_pts(cx=64, top=6, bottom=122):
 
 
 def cutlery(art, pts, angle, c, x0, x1, shadow_off=(2.5, 3)):
-    """A piece of polished cutlery: a soft shadow on the surface under it, the steel with a bright band along it."""
+    """A piece of polished cutlery: a soft contact shadow on the surface under it, the steel with a bright band along it."""
     p = rot_pts(pts, angle, c)
     d = sd(p, .45)
-    return [path(sd([(x + shadow_off[0], y + shadow_off[1]) for x, y in p], .45), '#2a3040', .22),
+    ys = [y for _, y in pts]
+    mid = rot_pts([(c[0], (min(ys) + max(ys)) / 2)], angle, c)[0]
+    return [blob(art, mid[0] + shadow_off[0], mid[1] + shadow_off[1] + 2, 9, (max(ys) - min(ys)) / 2, '#2a3040', .3,
+                 angle, mid=.45),
             group([path(sd(pts, .45), steel_fill(art, x0, x1))], f'rotate({num(angle)} {num(c[0])} {num(c[1])})'),
             coat(art, p, '#ffffff', d=d, hl=.35, edge=.2, dots=1, k=.45)]
 
@@ -56,13 +59,11 @@ def cutlery(art, pts, angle, c, x0, x1, shadow_off=(2.5, 3)):
 def chopsticks(art):
     out = [shadow(art, 70, 112, 50, 5, .22)]
     lac = dict(hi='#ff9a8a', light='#e8463a', base='#c0281e', shade='#901a14', deep='#520a06', bounce='#a82018')
-    # a ceramic rest, then the two lacquered chopsticks lying on it, tapering to bare wooden tips
-    rest = [(30, 46), (36, 38), (48, 34), (56, 40), (52, 50), (38, 52)]
-    out.append(shadow(art, 44, 52, 16, 3, .3))
-    out += solid(art, rest, dict(hi='#ffffff', light='#ffffff', base='#eef1f5', shade='#c4cad3', deep='#8e97a4',
-                                 bounce='#b8c0cc'), hl=.4, edge=.2)
+    # the two lacquered chopsticks lying side by side, tapering to bare wooden tips
     for (a, b), off in ((((8, 26), (116, 110)), 0), (((22, 14), (124, 100)), 1)):
-        out.append(path(poly_d(strip([(a[0] + 2, a[1] + 6), (b[0] + 2, b[1] + 8)], 8, 3.6)), '#2a1a10', .2))
+        m_ = lerp(a, b, .5)
+        out.append(blob(art, m_[0] + 2, m_[1] + 6, math.dist(a, b) / 2, 6, '#2a1a10', .22,
+                        math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])), mid=.45))
         out.append(path(poly_d(strip([a, b], 8, 3.4)), side_gradient(art, lac, a, b, 4)))
         t0 = lerp(a, b, .78)
         out.append(path(poly_d(strip([t0, b], 4.4, 3.4)), side_gradient(art, ramp('#e8c08a'), t0, b, 2.4)))
@@ -97,7 +98,7 @@ def spoon(art):
     out += cutlery(art, spoon_pts(64, 2, 126), 35, (64, 64), 51, 77)
     # the hollow of the bowl: dark at the top edge, bright where it curves up at the bottom
     c = rot_pts([(64, 22)], 35, (64, 64))[0]
-    out.append(ellipse(c[0], c[1], 9.5, 15, art.lin([(0, '#5a6270', .55), (.45, '#ffffff', 0), (1, '#ffffff', .7)], 0, 0, 0, 1),
+    out.append(ellipse(c[0], c[1], 9.5, 15, art.lin([(0, '#4a5260', .8), (.45, '#ffffff', 0), (1, '#ffffff', .8)], 0, 0, 0, 1),
                        rot=35))
     return out
 
@@ -131,10 +132,10 @@ def jar(art):
     # the heavy glass base, the threaded neck and a screw lid of brushed steel
     prof = [(30, 32), (36, 32), (42, 40), (48, 43), (112, 43), (118, 39)]
     pts = lathe(64, prof, e=.2, smooth=False)
-    out.append(path(poly_d(pts), art.lin([(0, '#4e7290', .9), (.1, '#a8c4d8', .6), (.3, '#f4faff', .3), (.62, '#eef6fb', .3),
-                                          (.86, '#94b4c8', .65), (1, '#3e6280', .95)], 21, 0, 107, 0, user=True)))
+    out.append(path(poly_d(pts), art.lin([(0, '#3a5e7c', 1), (.12, '#86a8c0', .75), (.3, '#e4f0f8', .4), (.62, '#dceaf4', .4),
+                                          (.84, '#7a9cb6', .8), (1, '#2e5272', 1)], 21, 0, 107, 0, user=True)))
     out.append(path(poly_d(r1(ellipse_pts(64, 112, 41, 8, 24, a0=0, a1=180) + ellipse_pts(64, 104, 40, 8, 24, a0=180, a1=0))),
-                    art.lin([(0, '#6a90aa', .55), (1, '#b8d4e4', .7)], 0, 0, 0, 1)))
+                    art.lin([(0, '#4a7090', .85), (1, '#9abed4', .85)], 0, 0, 0, 1)))
     out.append(ellipse(64, 104, 38, 7, '#ffffff', .35))
     out.append(path(poly_d(r1(ellipse_pts(64, 43, 43, 8.6, 24, a0=0, a1=180) + ellipse_pts(64, 46, 42, 8.4, 24, a0=180, a1=0))),
                     '#6a8ea8', .45))

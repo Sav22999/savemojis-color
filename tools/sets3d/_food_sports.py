@@ -55,8 +55,16 @@ def ball_finish(art, cx, cy, R, tint, hl=.5, dots=1, terminator=.35):
 
 
 def stitched_seam(art, P, f, w, color, stitch=None, n=140, ticks=26):
-    """A seam (a band) with V stitches across it on both sides, like a baseball's."""
+    """A seam (a band) with V stitches across it on both sides, like a baseball's. Every piece is clipped to the ball's
+    outline, so nothing runs past its edge."""
     out = []
+    (cx, cy), _ = P((0, 0, 0))
+    R = math.sqrt(sum((P(e)[0][0] - cx) ** 2 + (P(e)[0][1] - cy) ** 2 for e in ((1, 0, 0), (0, 1, 0), (0, 0, 1))) / 2)
+    disc = circle_pts(cx, cy, R - .6, 64)
+
+    def inside_ball(poly):
+        q = clip(poly, disc)
+        return r1(q) if len(q) > 2 else None
     for run in seam_points(P, f, n):
         pts = [s for s, _, _ in run]
         if len(pts) < 2:
@@ -70,7 +78,9 @@ def stitched_seam(art, P, f, w, color, stitch=None, n=140, ticks=26):
             ww = w * (.35 + .65 * min(1, zs[i] * 1.5)) / 2
             left.append((x - dy / L * ww, y + dx / L * ww))
             right.append((x + dy / L * ww, y - dx / L * ww))
-        out.append(path(poly_d(r1(left + right[::-1])), color))
+        q = inside_ball(left + right[::-1])
+        if q:
+            out.append(path(poly_d(q), color))
         if stitch:
             step = max(1, len(pts) // max(1, int(ticks * len(pts) / n)))
             for i in range(1, len(pts) - 1, max(2, int(n / ticks / 1.0))):
@@ -83,7 +93,9 @@ def stitched_seam(art, P, f, w, color, stitch=None, n=140, ticks=26):
                 for sgn in (-1, 1):
                     p0 = (x - uy * sgn * w * .3, y + ux * sgn * w * .3)
                     p1 = (x - uy * sgn * (w * .3 + k) - ux * k * .6, y + ux * sgn * (w * .3 + k) - uy * k * .6)
-                    out.append(path(poly_d(r1(strip_pts([p0, p1], 2 * (.4 + .6 * z), 1.6 * (.4 + .6 * z)))), stitch))
+                    q = inside_ball(strip_pts([p0, p1], 2 * (.4 + .6 * z), 1.6 * (.4 + .6 * z)))
+                    if q:
+                        out.append(path(poly_d(q), stitch))
     return out
 
 
@@ -93,7 +105,7 @@ def baseball(art):
     cx, cy, R = 64, 62, 54
     leather = dict(hi='#ffffff', light='#ffffff', base='#f6f2ea', shade='#d8d0c2', deep='#9a9282', bounce='#c8c0b0')
     out = ball_base(art, cx, cy, R, leather, 120)
-    P = sphere_proj(cx, cy, R, (math.radians(12), math.radians(8), math.radians(20)))
+    P = sphere_proj(cx, cy, R, (math.radians(2), math.radians(0), math.radians(118)))
     out += stitched_seam(art, P, tennis_curve, 2.6, '#e06a60', stitch='#c8101e', ticks=30)
     out += ball_finish(art, cx, cy, R, '#ffffff', hl=.45, dots=0, terminator=.3)
     return out
@@ -105,7 +117,7 @@ def softball(art):
     cx, cy, R = 64, 62, 54
     optic = dict(hi='#fbffd0', light='#f2fa7a', base='#e2ee3a', shade='#c0cc22', deep='#7e8a0c', bounce='#ccd82a')
     out = ball_base(art, cx, cy, R, optic, 120)
-    P = sphere_proj(cx, cy, R, (math.radians(-10), math.radians(6), math.radians(70)))
+    P = sphere_proj(cx, cy, R, (math.radians(-2), math.radians(0), math.radians(28)))
     out += stitched_seam(art, P, tennis_curve, 3, '#d8202e', stitch='#a00a18', ticks=24)
     out += ball_finish(art, cx, cy, R, '#f8ffa0', hl=.45, dots=0, terminator=.3)
     return out
@@ -401,20 +413,28 @@ def lacrosse(art):
     out.append(path(poly_d(strip([(22, 122), (70, 56)], 6, 6)), art.lin([(0, '#eef1f5'), (.5, '#a4acb8'), (1, '#4a525e')],
                                                                     0, 0, 1, 0)))
     out.append(path(poly_d(strip([(22, 122), (34, 106)], 7, 7)), '#2a2a2a'))
-    # the head: a plastic frame with a mesh pocket
-    head = [(70, 58), (62, 40), (64, 18), (80, 6), (100, 8), (114, 22), (112, 42), (96, 56), (80, 64)]
-    out.append(path(sd(head, .8), '#ffffff', .0))
-    inner = scale_pts(head, .8, (88, 34))
-    mesh = []
-    for k in range(-4, 5):
+    # the head: a narrow V-shaped (shovel) frame, open wide at the scoop, with a deep mesh pocket
+    T, ux, uy = (70, 58), .59, -.81
+    nx, ny = -uy, ux
+
+    def H(u, v):
+        return T[0] + ux * u + nx * v, T[1] + uy * u + ny * v
+    prof = [(0, 4), (10, 6.5), (24, 11), (38, 15.5), (48, 18), (55, 17), (59, 12), (61, 0)]
+    head = [H(u, w) for u, w in prof] + [H(u, -w) for u, w in prof[::-1][1:-1]]
+    inner = [H(u, w * .74) for u, w in prof[1:-1]] + [H(60 * .96, 0)] + [H(u, -w * .74) for u, w in prof[::-1][2:-1]]
+    pocket = smooth_pts(r1(inner), 3)
+    out.append(path(poly_d(r1(pocket)), art.lin([(0, '#f4ead8', .55), (1, '#c8b494', .55)], 0, 0, 1, 1)))
+    for k in range(-5, 6):
         for sgn in (1, -1):
-            l = [(88 + k * 7 - 30 * sgn, 34 - 30), (88 + k * 7 + 30 * sgn, 34 + 30)]
-            seg = clip([l[0], l[1], (l[1][0] + 1.2, l[1][1]), (l[0][0] + 1.2, l[0][1])], smooth_pts(r1(inner), 3))
+            l0, l1 = H(-4, k * 5 - 26 * sgn), H(64, k * 5 + 26 * sgn)
+            seg = clip([l0, l1, (l1[0] + 1.1, l1[1]), (l0[0] + 1.1, l0[1])], pocket)
             if len(seg) > 2:
-                out.append(path(poly_d(r1(seg)), '#c8b090', .9))
-    out.append(path(sd(inner, .8), art.lin([(0, '#3a2a1a', .05), (1, '#3a2a1a', .25)], 0, 0, 1, 1)))
-    ring = smooth_pts(r1(head), 4)
-    out.append(path(poly_d(strip(ring + [ring[0], ring[1]], 5, 5, per=1)), art.lin([(0, '#ffffff'), (1, '#a8b0bc')], 0, 0, 1, 1)))
+                out.append(path(poly_d(r1(seg)), '#b89a70', .9))
+    out.append(path(poly_d(r1(pocket)), art.lin([(0, '#3a2a1a', .45), (.5, '#3a2a1a', .15), (1, '#3a2a1a', 0)],
+                                               *H(4, 0), *H(50, 0), user=True)))
+    ring = smooth_pts(r1(head), 3)
+    out.append(path(poly_d(strip(ring + [ring[0], ring[1]], 4.6, 4.6, per=1)), art.lin([(0, '#ffffff'), (1, '#a8b0bc')],
+                                                                                      0, 0, 1, 1)))
     out += sphere(art, 98, 100, 12, dict(hi='#fff8d0', light='#ffe066', base='#ffc81e', shade='#e8a00c', deep='#a86a04',
                                          bounce='#f0b02a'), hl=.5, dots=1, edge=.3)
     return out
@@ -487,11 +507,13 @@ def boxing_glove(art):
     out.append(path(poly_d(r1(rounded_pts(cuff, 5))), art.tube(dict(hi='#ffffff', light='#ffffff', base='#f2f2ee',
                  shade='#cfcfc6', deep='#8e8e84', bounce='#c0c0b6'), 36, 0, 94, 0, user=True)))
     out.append(path(poly_d(r1([(38, 106), (92, 106), (93, 110), (37, 110)])), '#e01a24'))
-    mitt = [(36, 92), (24, 70), (22, 44), (32, 22), (56, 10), (82, 12), (102, 26), (110, 50), (106, 76), (94, 94)]
+    # the mitt and its thumb in one padded solid, a soft crease where the thumb lies against the fist
+    mitt = [(38, 94), (28, 87), (18, 73), (15, 57), (20, 44), (30, 38), (31, 26), (44, 14), (62, 8), (84, 10), (102, 24),
+            (110, 48), (106, 76), (94, 94)]
     out.append(path(sd(mitt), art.ball(m, .4, .3, .82)))
-    thumb = [(24, 72), (20, 56), (26, 44), (38, 46), (44, 60), (42, 78), (34, 86)]
-    out.append(path(sd([(x + 2, y + 2) for x, y in thumb]), '#4a0208', .35))
-    out += solid(art, thumb, m, lc=(.35, .3), r=.85, hl=.4, edge=.2)
+    out += line(art, [(31, 40), (40, 52), (43, 68), (38, 86)], 4, '#6a040c', .45)
+    out += line(art, [(28, 44), (36, 54), (38, 68), (33, 82)], 2.4, '#ffb0b0', .5)
+    out.append(blob(art, 25, 60, 6, 12, '#ffc0c0', .45, 10))
     out += line(art, [(46, 30), (70, 22), (94, 30)], 3, '#6a040c', .3)
     out.append(coat(art, mitt, '#ff8a8a', hl=.55, dots=1, edge=.35))
     return out
@@ -628,14 +650,22 @@ def diving_mask(art):
 def running_shirt(art):
     m = dict(hi='#d8f0ff', light='#7ac0f8', base='#3a8ae8', shade='#2268c0', deep='#0e3a7a', bounce='#2a78d0')
     out = [shadow(art, 64, 122, 40, 4, .25)]
-    shirt = [(34, 8), (44, 8), (50, 24), (64, 30), (78, 24), (84, 8), (94, 8), (96, 30), (104, 50), (102, 118), (26, 118),
-             (24, 50), (32, 30)]
+    # a running singlet: narrow shoulder straps, a scooped neck, deep scooped armholes; the back seen inside the neck
+    out.append(path(sd([(48, 8), (64, 20), (80, 8), (80, 30), (48, 30)], .6), art.lin([(0, '#1a4a9a'), (1, '#0e3a7a')],
+                                                                                      0, 0, 0, 1)))
+    shirt = [(39, 7), (49, 7), (52, 22), (64, 38), (76, 22), (79, 7), (89, 7), (88, 28), (91, 42), (98, 50), (107, 55),
+             (108, 70), (105, 118), (23, 118), (20, 70), (21, 55), (30, 50), (37, 42), (40, 28)]
+    spts = smooth_pts(shirt, 4)
     out += solid(art, shirt, m, lc=(.4, .3), r=.85, hl=.35, edge=.25, k=.6)
-    # the diagonal sash from the shoulder to the hip, a red edge along it
-    out.append(path(poly_d(r1([(36, 24), (48, 20), (102, 92), (102, 108)])), art.lin([(0, '#ffffff'), (1, '#dde2ea')], 0, 0, 1, 1)))
-    out.append(path(poly_d(r1([(36, 24), (40, 23), (102, 103), (102, 108)])), '#e8302a'))
-    out.append(path(poly_d(r1([(46, 21), (48, 20), (102, 92), (102, 95)])), '#e8302a'))
-    out += line(art, [(32, 40), (30, 80), (32, 116)], 3, m['deep'], .25)
+    # the diagonal sash from the left shoulder to the right hip, red edges along it
+    for quad, fill in (([(36, 6), (50, 6), (112, 96), (112, 112)], art.lin([(0, '#ffffff'), (1, '#dde2ea')], 0, 0, 1, 1)),
+                       ([(36, 6), (39, 6), (112, 108), (112, 112)], '#e8302a'),
+                       ([(47, 6), (50, 6), (112, 96), (112, 99)], '#e8302a')):
+        q = clip(spts, quad)
+        if len(q) > 2:
+            out.append(path(poly_d(r1(q)), fill))
+    out += line(art, [(25, 66), (25, 90), (27, 116)], 3, m['deep'], .22)
+    out += line(art, [(52, 24), (64, 37), (76, 24)], 2, '#ffffff', .35)
     return out
 
 

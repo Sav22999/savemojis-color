@@ -149,25 +149,21 @@ def baguette(art):
 # ---------------------------------------------------------------- 🫓 flatbread
 
 def flatbread(art):
-    m = dict(hi='#fff0c8', light='#f6d08a', base='#e4a854', shade='#c47e30', deep='#7e4a16', bounce='#d4944a')
-    out = [shadow(art, 64, 108, 58, 6, .28)]
-    # naan fresh from the tandoor: a teardrop puffed in big bubbles, each bubble charred dark on top, brushed with
-    # butter and scattered with chopped coriander; a second naan under it
-    tear = [(-60, 6), (-54, -14), (-36, -28), (-8, -34), (24, -32), (48, -20), (62, -2), (56, 16), (32, 28), (0, 32),
-            (-32, 28), (-52, 18)]
-    under = rot_pts([(72 + x * .9, 50 + y * .66) for x, y in tear], 12, (72, 50))
-    out.append(path(sd([(x + .5, y + 4) for x, y in under]), '#8a5420'))
-    out.append(path(sd(under), art.ball(m, .42, .32, .85)))
-    top = rot_pts([(62 + x, 72 + y * .74) for x, y in tear], -8, (62, 72))
-    out.append(path(sd([(x + .5, y + 4.5) for x, y in top]), art.lin([(0, '#c8904a'), (1, '#7a4418')], 0, 0, 0, 1)))
+    m = dict(hi='#fff4d6', light='#f8dca0', base='#ecbc6c', shade='#cc8c3c', deep='#8a5420', bounce='#dca458')
+    out = [shadow(art, 64, 106, 58, 6, .28)]
+    # one big naan, a soft teardrop puffed in pale raised bubbles with a few small light-brown blisters
+    tear = [(-62, 0), (-58, -10), (-48, -16), (-34, -22), (-8, -32), (22, -36), (46, -28), (60, -10), (60, 10), (46, 28), (20, 36),
+            (-8, 30), (-34, 22), (-50, 16), (-59, 9)]
+    top = rot_pts([(64 + x * .98, 66 + y * 1.02) for x, y in tear], -28, (64, 66))
+    out.append(path(sd([(x + .4, y + 2.6) for x, y in top]), art.lin([(0, '#d8a060'), (1, '#9a6028')], 0, 0, 0, 1)))
     out.append(path(sd(top), art.ball(m, .42, .32, .85)))
-    for x, y, r, a in ((30, 70, 7, -10), (50, 58, 6, 15), (78, 60, 8, 20), (44, 86, 6.5, -20), (70, 86, 5, 10),
-                       (96, 72, 6, -15), (62, 72, 4.5, 0), (22, 84, 4, 10), (88, 90, 4, 0)):
-        out.append(blob(art, x, y, r * 1.9, r * 1.1, '#a85e1e', .65, a, mid=.65))
-        out.append(blob(art, x - r * .5, y + r * .45, r * .9, r * .45, '#fff4d8', .7, a))
-        out.append(blob(art, x + r * .25, y - r * .2, r * 1.15, r * .7, '#3a1604', .95, a + 15, mid=.5))
-    for x, y, a in ((40, 66, 30), (58, 82, -20), (86, 68, 50), (72, 54, -40), (34, 80, 10), (98, 84, -30), (54, 70, 70)):
-        out.append(ellipse(x, y, 2.6, 1.4, '#3e8a2a', rot=a))
+    out.append(tone(art, top, [(0, '#7a4418', 0), (.6, '#7a4418', 0), (1, '#7a4418', .3)], (40, 40), (90, 100)))
+    for x, y, r, a in ((30, 92, 7, -30), (48, 76, 9, -30), (70, 56, 9, -30), (92, 40, 8, -30), (62, 88, 8, -30), (84, 70, 9, -30),
+                       (102, 58, 6, -30), (40, 100, 5, -30), (60, 38, 6, -30), (24, 76, 5, -30)):
+        out.append(blob(art, x + r * .3, y + r * .45, r * 1.6, r, '#a86a28', .3, a, mid=.5))
+        out.append(blob(art, x, y, r * 1.5, r * .95, '#fff6dc', .75, a, mid=.5))
+        out.append(blob(art, x + r * .2, y, r * 1.1, r * .7, '#d49448', .45, a, mid=.35))
+        out.append(blob(art, x - r * .45, y - r * .3, r * .45, r * .25, '#ffffff', .7, a))
     out.append(coat(art, top, '#fff0c8', hl=.45, dots=1, edge=.3))
     return out
 
@@ -371,13 +367,16 @@ def cut_of_meat(art):
     out.append(path(sd([(x + 1, y + 11) for x, y in top[5:]] + [(x + 1, y + 2) for x, y in top[5:][::-1]]),
                     art.lin([(0, '#fff6ec'), (1, '#e8d0b8')], 0, 0, 0, 1), .0))
     out.append(path(sd(top), art.ball(m, .4, .35, .82)))
-    # the fat cap along one side and the marbling
-    fat = [(16, 76), (12, 58), (22, 38), (46, 26), (76, 24), (78, 30), (50, 32), (30, 42), (22, 58), (26, 76)]
-    out.append(path(sd(fat, .8), art.lin([(0, '#ffffff'), (1, '#f0dccc')], 0, 0, 1, 1)))
-    for pts in (((40, 52), (56, 58), (70, 54)), ((60, 70), (78, 66), (96, 70)), ((84, 44), (96, 50), (104, 60)),
-                ((36, 70), (46, 76))):
-        out += line(art, list(pts), 2.6, '#ffd8d8', .7)
-    # the bone of a T-bone? no: a plain sirloin, glossy
+    # a thick fat cap along the outer edge (on the top and down the side wall) and a fine marbling
+    rim_o = top[8:] + top[:6]
+    rim_i = [lerp(p, (70, 62), .2) for p in rim_o[::-1]]
+    out.append(path(sd([(x + 1, y + 11) for x, y in top[8:] + top[:6]] + [(x, y) for x, y in rim_o[::-1]], .8),
+                    art.lin([(0, '#f6e8da'), (1, '#c8a890')], 0, 0, 0, 1)))
+    out.append(path(sd(rim_o + rim_i, .8), art.lin([(0, '#ffffff'), (1, '#f0dccc')], 0, 0, 1, 1)))
+    for pts in (((40, 50), (50, 56), (62, 52), (70, 56)), ((56, 72), (68, 66), (80, 70), (92, 66)),
+                ((80, 42), (92, 48), (100, 58)), ((36, 66), (46, 72), (54, 70)), ((52, 42), (60, 44)),
+                ((92, 70), (104, 64)), ((70, 80), (84, 78)), ((62, 52), (64, 62), (58, 68)), ((88, 52), (84, 60), (88, 66))):
+        out += line(art, list(pts), 1.8, '#ffe2e2', .8)
     out.append(coat(art, top, '#ff8a8a', hl=.45, dots=1, edge=.3))
     return out
 
@@ -394,7 +393,7 @@ def bacon(art):
         top = [wave(i / 16, -12) for i in range(17)]
         bot = [wave(i / 16, 12) for i in range(17)][::-1]
         strip_ = top + bot
-        out.append(path(poly_d(r1([(x + 1, y + 3) for x, y in strip_])), '#5a1408', .3))
+        out.append(shadow(art, 66 + dx, 64 + dy + 18, 50, 4, .14))
         out.append(path(poly_d(r1(strip_)), art.lin([(0, '#e8504a'), (1, '#a8241e')], 0, 0, 0, 1)))
         for off, w, c in ((-6, 4, '#fff2e6'), (3, 2.6, '#ffd8cc'), (8.5, 2.2, '#fff2e6')):
             pts = [wave(i / 16, off) for i in range(17)]

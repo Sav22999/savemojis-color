@@ -150,23 +150,19 @@ def firecracker(art):
 # ---------------------------------------------------------------- ✨ sparkles
 
 def sparkles(art):
+    gold = dict(hi='#fffbd0', light='#ffe04a', base='#ffbc10', shade='#e8920a', deep='#a85a00', bounce='#f0a010')
     out = []
-    for cx, cy, r in ((52, 70, 44), (102, 26, 20), (100, 98, 15)):
-        pts = []
-        for i in range(8):
-            a = i * 45 - 90
-            rr = r if i % 2 == 0 else r * .2
-            pts.append(polar(cx, cy, rr, a))
-        # concave sides: a smooth 4-point star
-        d = 'M' + ' '.join('')
+    for cx, cy, r in ((50, 70, 42), (100, 28, 21), (100, 98, 16)):
+        # a fat four-point star, its sides curved inward
         star = []
         for i in range(4):
-            tip = polar(cx, cy, r, i * 90 - 90)
-            nxt = polar(cx, cy, r, i * 90)
-            mid = polar(cx, cy, r * .16, i * 90 - 45)
-            star += [tip, lerp(tip, mid, .55), mid, lerp(mid, nxt, .45)]
-        out.append(path(poly_d(r1([(x + 1.5, y + 2.5) for x, y in star])), '#c87a06', .35))
-        out += solid(art, star, GOLD_M, lc=(.4, .35), r=.7, hl=.5, dots=1, edge=.3, k=.55)
+            tip, nxt = polar(cx, cy, r, i * 90 - 90), polar(cx, cy, r, i * 90)
+            ctl = polar(cx, cy, r * .34, i * 90 - 45)
+            for k in range(8):
+                t = k / 8
+                star.append(((1 - t) ** 2 * tip[0] + 2 * t * (1 - t) * ctl[0] + t * t * nxt[0],
+                             (1 - t) ** 2 * tip[1] + 2 * t * (1 - t) * ctl[1] + t * t * nxt[1]))
+        out += solid(art, star, gold, lc=(.4, .35), r=.7, hl=.5, dots=1, edge=.3, k=.55, poly=True)
     return out
 
 
@@ -208,24 +204,23 @@ def party_popper(art):
 
 def confetti_ball(art):
     out = []
-    for i, pts in enumerate((((50, 66), (40, 90), (48, 110), (36, 124)), ((60, 70), (62, 96), (54, 114)),
-                             ((72, 70), (80, 96), (74, 120)), ((80, 66), (96, 88), (92, 108), (104, 122)))):
+    for i, pts in enumerate((((56, 34), (44, 62), (50, 90), (38, 118)), ((61, 34), (58, 64), (64, 92), (56, 114)),
+                             ((67, 34), (72, 62), (66, 90), (76, 120)), ((72, 34), (86, 60), (82, 88), (94, 116)))):
         out.append(path(poly_d(strip(list(pts), 4, 3)), CONFETTI[i]))
     for i, (x, y) in enumerate(((20, 84), (110, 86), (30, 106), (100, 104), (64, 104), (14, 112), (116, 112), (44, 82), (86, 80))):
         q = rot_pts([(x - 2.6, y - 4.4), (x + 2.6, y - 4.4), (x + 2.6, y + 4.4), (x - 2.6, y + 4.4)], i * 41, (x, y))
         out.append(path(poly_d(r1(q)), CONFETTI[i % 6]))
     # the two golden halves of the kusudama ball, hinged at the top and swung open like a clam
-    H = (64, 22)
-    for a0, sweep in ((112, 1), (68, -1)):
+    H = (64, 26)
+    for a0, sweep in ((150, 1), (30, -1)):
         P = polar(H[0], H[1], 46, a0)
         c = lerp(H, P, .5)
         half = [polar(c[0], c[1], 23, a0 + sweep * k * 15) for k in range(13)]
-        out.append(path(poly_d(r1([(x + 1.5, y + 3) for x, y in half])), '#6a3a02', .3))
         out += solid(art, half, GOLD_M, lc=(.42, .3), r=.8, hl=.45, dots=1, edge=.3, poly=True)
         out.append(ellipse(c[0], c[1], 23, 6.5, art.lin([(0, '#8a4a04'), (1, '#e0a010')]), rot=a0 - 90 + (180 if sweep < 0 else 0)))
         out.append(ellipse(c[0], c[1], 20, 4.4, art.lin([(0, '#5a2a02'), (1, '#a86a08')]), rot=a0 - 90 + (180 if sweep < 0 else 0)))
-    out.append(path(poly_d(strip([(64, 4), (64, 22)], 3, 3)), '#c87a06'))
-    out += sphere(art, 64, 22, 5, RED_M, hl=.5, dots=1, edge=.2)
+    out.append(path(poly_d(strip([(64, 6), (64, 26)], 3, 3)), '#c87a06'))
+    out += sphere(art, 64, 26, 5, RED_M, hl=.5, dots=1, edge=.2)
     return out
 
 
@@ -238,13 +233,13 @@ def tanabata(art):
     for y in (40, 80):
         x = 72 - (y - 4) * 18 / 120
         out.append(path(poly_d(strip([(x - 6, y + 1), (x + 6, y - 1)], 3, 3)), '#2e7a20'))
-    for b, t in (((68, 30), (104, 18)), ((64, 52), (24, 40)), ((60, 76), (98, 66)), ((66, 40), (40, 18))):
+    for b, t in (((68, 30), (104, 18)), ((64, 52), (24, 40)), ((60, 76), (98, 66)), ((66, 40), (40, 18)),
+                 ((58, 90), (16, 84))):
         out += leaf_c(art, b, t, 9, ramp('#4ea534'), bend=.06, veins=0, hl=.3)
     # the paper wishes (tanzaku) hanging on threads
-    for x, y, c, a in ((94, 32, '#ff5a8a', 8), (30, 56, '#ffc21a', -8), (96, 80, '#3aa8f0', 6), (32, 98, '#af52de', -6)):
-        out.append(path(poly_d(strip([(x, y - 12), (x, y - 4)], 1.2, 1.2)), '#8a929e'))
+    for x, y, c, a in ((94, 32, '#ff5a8a', 8), (30, 56, '#ffc21a', -8), (96, 80, '#3aa8f0', 6), (22, 98, '#af52de', -6)):
+        out.append(path(poly_d(strip([(x, y - (8 if x < 25 else 12)), (x, y - 4)], 1.2, 1.2)), '#8a929e'))
         q = rot_pts([(x - 7, y - 4), (x + 7, y - 4), (x + 7, y + 26), (x - 7, y + 26)], a, (x, y))
-        out.append(path(poly_d(r1([(px + 1.5, py + 2) for px, py in q])), '#1a2a10', .2))
         out.append(path(poly_d(r1(q)), art.lin([(0, lighter(c, .35)), (1, c)], 0, 0, 1, 1)))
     return out
 

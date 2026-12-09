@@ -44,28 +44,34 @@ def grapes(art):
 # ---------------------------------------------------------------- 🍈 melon
 
 def melon(art):
-    skin = dict(hi='#fbfbe6', light='#eef0c8', base='#d8dca0', shade='#aab470', deep='#748440', bounce='#b4bc7c')
+    skin = dict(hi='#dfe6b8', light='#bcc890', base='#9aaa6a', shade='#76864a', deep='#4c5c2a', bounce='#8a9a5c')
     body = ellipse_pts(54, 58, 46, 43, 40)
     out = [shadow(art, 62, 112, 52, 6, .25), path(poly_d(r1(body)), art.ball(skin, .38, .3, .78))]
-    # the raised net of a cantaloupe: green-grey skin showing through a pale reticulated net (cells on the sphere)
-    for la in range(-72, 73, 18):
-        for lo in range(-90, 91, 20):
-            lo2 = lo + (10 if (la // 18) % 2 else 0)
-            x = math.cos(math.radians(la)) * math.sin(math.radians(lo2))
-            y = math.sin(math.radians(la))
-            z = math.cos(math.radians(la)) * math.cos(math.radians(lo2))
-            if z < .12:
+    # the raised net of a cantaloupe: pale beige lines in irregular cells over the grey-green skin
+    nodes = {}
+    for i, la in enumerate(range(-78, 79, 13)):
+        for j, lo in enumerate(range(-96, 97, 16)):
+            h = (i * 37 + j * 61) % 11 - 5
+            la2, lo2 = la + h * .9, lo + (8 if i % 2 else 0) + ((i * 13 + j * 29) % 7 - 3) * 1.4
+            x = math.cos(math.radians(la2)) * math.sin(math.radians(lo2))
+            y = math.sin(math.radians(la2))
+            z = math.cos(math.radians(la2)) * math.cos(math.radians(lo2))
+            nodes[i, j] = (54 + x * 44, 58 + y * 41, z)
+    d = []
+    for (i, j), (x0, y0, z0) in nodes.items():
+        for nb in ((i, j + 1), (i + 1, j)) + (((i + 1, j + (1 if i % 2 else -1)),) if (i * 5 + j * 3) % 4 == 0 else ()):
+            if nb not in nodes:
                 continue
-            sx, sy = 54 + x * 42, 58 + y * 40
-            ang = math.degrees(math.atan2(y, x)) + 90 if abs(x) + abs(y) > .05 else 0
-            k = (x * x + y * y) ** .5
-            jx = ((la * 7 + lo * 13) % 5 - 2) * .4
-            out.append(ellipse(sx + jx, sy, 7.2, 7.2 * max(.3, (1 - k * k) ** .5), '#7e9040', .75, ang + jx * 8))
-    for a in (-55, -20, 15, 50):
-        k = a / 90
-        pts = [(54 + 44 * k * math.sin(math.pi * t) * .95, 16 + 84 * t) for t in (i / 12 for i in range(13))]
-        out += line(art, pts[1:-1], 2.4, '#e8f0c0', .55)
-    out.append(coat(art, body, '#f0f6c0', poly=True, hl=.4, edge=.4))
+            x1, y1, z1 = nodes[nb]
+            if z0 < .08 or z1 < .08 or all(math.hypot(x - 84, y - 64) < 36 and y > 64 for x, y in ((x0, y0), (x1, y1))):
+                continue
+            L = math.hypot(x1 - x0, y1 - y0) or 1
+            w0, w1 = .5 + z0 * 1.1, .5 + z1 * 1.1
+            nx, ny = -(y1 - y0) / L, (x1 - x0) / L
+            d.append('M%s %sL%s %sL%s %sL%s %sZ' % tuple(num(v) for v in (
+                x0 + nx * w0, y0 + ny * w0, x1 + nx * w1, y1 + ny * w1, x1 - nx * w1, y1 - ny * w1, x0 - nx * w0, y0 - ny * w0)))
+    out.append(f'<path d="{"".join(d)}" fill="#f2ecd2" fill-opacity=".9"/>')
+    out.append(coat(art, body, '#e8f0c0', poly=True, hl=.4, edge=.25))
     out.append(ellipse(54, 16, 4, 2.4, '#6e7a2a'))
     # a crescent slice in front: the orange flesh, the pale seed bed, the green rind
     cx, cy = 84, 64
@@ -247,8 +253,8 @@ def mango(art):
     m = dict(hi='#fff6c0', light='#ffd860', base='#f8b030', shade='#e0861c', deep='#9a4a0a', bounce='#e89a2a')
     C, A = (64, 68), 28
     # a kidney-shaped oval: the back convex, the belly slightly hollow, a small pointed beak at the far end
-    loc = [(-54, -6), (-46, -26), (-26, -38), (0, -40), (26, -35), (46, -20), (57, -2), (56, 14), (52, 26), (42, 30),
-           (24, 32), (6, 27), (-12, 25), (-30, 31), (-46, 22)]
+    loc = [(-54, -4), (-47, -24), (-27, -37), (0, -40), (26, -35), (45, -22), (55, -6), (58, 8), (61, 19), (55, 23),
+           (40, 29), (20, 31), (0, 29), (-20, 29), (-38, 25), (-50, 14)]
     body = rot_pts([(C[0] + x, C[1] + y) for x, y in loc], A, C)
     stem_end = rot_pts([(C[0] - 52, C[1] - 10)], A, C)[0]
     far = rot_pts([(C[0] + 54, C[1] + 16)], A, C)[0]

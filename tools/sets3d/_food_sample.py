@@ -22,7 +22,7 @@ def pizza(art):
     out.append(path(poly_d(drip), art.lin([(0, '#ffd23a'), (1, '#f09a1a')])))
     out.append(ellipse(64.5, 121, 1.4, 3, WHITE, .5))
     # pepperoni: big, red, cupped slices with a greasy shine
-    for x, y, r in ((42, 52, 13), (84, 51, 13), (64, 79, 12), (57, 102, 8.5), (92, 74, 8)):
+    for x, y, r in ((45, 53, 12.5), (83, 52, 12.5), (63, 80, 11.5), (66, 100, 6.5), (83, 72, 6.5)):
         out.append(circle(x + 1.2, y + 2, r, '#7a1a08', .4))
         out.append(circle(x, y, r, art.rad([(0, '#ff5a40'), (.55, '#e02a1e'), (.85, '#a01410'), (1, '#c82a1a')], .45, .4, .6)))
         for dx, dy in ((-.3, -.2), (.25, .1), (-.05, .35)):

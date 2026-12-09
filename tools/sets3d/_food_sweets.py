@@ -66,7 +66,7 @@ def soft_ice_cream(art):
         out.append(path(poly_d(r1(clip([(88 - k * 10, 62), (85 - k * 10, 62), (56 - k * 4, 124), (59 - k * 4, 124)], cone))),
                         '#9a5a1a', .4))
     out.append(path(poly_d(r1([(38, 62), (90, 62), (89, 70), (39, 70)])), art.tube(CONE, 38, 0, 90, 0, user=True)))
-    out += piped(art, 64, 70, 38, 4, 15, dict(hi='#ffffff', light='#ffffff', base='#f8f0dc', shade='#d6c09a',
+    out += piped(art, 64, 68, 27, 4, 15.5, dict(hi='#ffffff', light='#ffffff', base='#f8f0dc', shade='#d6c09a',
                                                deep='#8a6e44', bounce='#ccb690'), tip=(8, 10), tint='#fff8ec')
     return out
 
@@ -401,9 +401,20 @@ def honey_pot(art):
     out.append(path(sd(drip, .7), art.lin([(0, '#ffd84a', .95), (.6, '#f0a010', .95), (1, '#c87808', .95)], 0, 0, 0, 1)))
     for x, y in ((50, 50), (88, 52), (72, 64)):
         out.append(ellipse(x, y, 3.4, 1.4, '#fff6c0', .7))
-    out += box(art, [(76, 26), (90, 23), (94, 28), (80, 31)], 12, ('#f0c080', '#d0904a', '#9a6a3a'))
-    for y in (28, 32, 36):
-        out.append(path(poly_d(r1([(80, y), (94, y - 3), (94, y - 1.5), (80, y + 1.5)])), '#8a5a2a', .6))
+    # the honey dipper's head: a round wooden head ringed with grooves, coated and dripping honey
+    hx, hy, ang = 82, 32, -48
+    ux, uy = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    out.append(ellipse(hx + 1, hy + 2, 12, 9, art.fade('#5a2a04', .35), rot=ang))
+    out.append(ellipse(hx, hy, 12, 9, art.rad([(0, '#f8d498'), (.6, '#d49a58'), (1, '#8a5a2a')], .4, .35, .7), rot=ang))
+    for k in (-6, -2, 2, 6):
+        cx, cy = hx + ux * k, hy + uy * k
+        r = 8.6 * (1 - (k / 12) ** 2) ** .5
+        out += line(art, [(cx - uy * r, cy + ux * r), (cx + ux * 1.2, cy + uy * 1.2), (cx + uy * r, cy - ux * r)], 1.8,
+                    '#6a3a14', .65)
+    out.append(path(sd([(hx - 9, hy + 2), (hx - 2, hy + 6), (hx + 6, hy + 4), (hx + 4, hy + 9), (hx + 1, hy + 16),
+                        (hx - 2, hy + 9), (hx - 8, hy + 7)], .7), art.lin([(0, '#ffd84a', .9), (1, '#e09010', .95)], 0, 0, 0, 1)))
+    out.append(ellipse(hx + 1, hy + 18.5, 2.2, 2.8, '#f0a818'))
+    out.append(ellipse(hx - 3, hy - 3, 3.4, 2, '#fff6dc', .7, rot=ang))
     return out
 
 

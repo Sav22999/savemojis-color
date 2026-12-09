@@ -247,10 +247,11 @@ def game_die(art):
         x2, y2 = on(face, u + .01, v)
         return ellipse(x, y, r, r * .62, col, rot=math.degrees(math.atan2(y2 - y, x2 - x)))
     out.append(pip([top[3], top[0], top[1], top[2]], .5, .5, 10.5))
-    for u, v in ((.24, .24), (.76, .76), (.5, .5)):
+    # 1, 2 and 3 meet at one corner of a real die (opposite faces add up to 7)
+    for u, v in ((.27, .27), (.73, .73)):
         out.append(pip([lft[0], lft[1], lft[2], lft[3]], u, v, 7, '#0e0e0e'))
-    for u, v in ((.26, .26), (.26, .74), (.74, .26), (.74, .74)):
-        out.append(pip([rgt[0], rgt[1], rgt[2], rgt[3]], u, v, 6.4, '#0e0e0e'))
+    for u, v in ((.76, .24), (.5, .5), (.24, .76)):
+        out.append(pip([rgt[0], rgt[1], rgt[2], rgt[3]], u, v, 6.6, '#0e0e0e'))
     out.append(coat(art, top + [rgt[2], rgt[3], lft[3]], '#ffffff', poly=True, hl=.3, edge=.2))
     return out
 
@@ -273,7 +274,6 @@ def puzzle_piece(art):
           [(64 + 12 * math.cos(math.radians(a)), 108 - 12 * math.sin(math.radians(a))) for a in range(0, 181, 20)] + \
           [(52, 108), (18, 108), (18, 82)] + hole_left[::-1] + [(18, 58)]
     out = [shadow(art, 60, 118, 44, 4, .25)]
-    out.append(path(poly_d(r1([(x + 2, y + 3) for x, y in pts])), '#0a3a08', .3))
     out += solid(art, rounded_pts(pts, 3, 2), m, lc=(.4, .3), r=.85, hl=.45, dots=1, edge=.3, poly=True)
     return out
 
@@ -428,10 +428,10 @@ def heart_pts(cx, cy, s):
             (cx + 22 * s, cy - 36 * s), (cx + 38 * s, cy - 26 * s), (cx + 40 * s, cy - 4 * s), (cx + 22 * s, cy + 18 * s)]
 
 
-def suit(art, pts, m, shadow_=True, k=.75):
-    out = []
-    out.append(path(sd([(x + 2, y + 3) for x, y in pts], .7), m['deep'], .3))
-    out += solid(art, pts, m, lc=(.4, .3), r=.85, hl=.55, dots=1, edge=.35, k=k)
+def suit(art, pts, m, shadow_=True, k=.75, poly=False):
+    ys = [y for _, y in pts]
+    out = [shadow(art, 64, max(ys) + 2, 30, 4, .28)] if shadow_ else []
+    out += solid(art, pts, m, lc=(.4, .3), r=.85, hl=.55, dots=1, edge=.35, k=k, poly=poly)
     return out
 
 
@@ -442,8 +442,14 @@ def spade(art):
 
 
 def heart(art):
-    pts = heart_pts(64, 66, 1.35)
-    return suit(art, [(x, min(y, 120)) for x, y in pts], RED_M)
+    # the classic card heart: two round lobes and a straight-sided point, exactly symmetric
+    pts = []
+    for i in range(48):
+        t = i / 48 * 2 * math.pi
+        x = 16 * math.sin(t) ** 3
+        y = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
+        pts.append((64 + x * 3.3, 60 - y * 3.3))
+    return suit(art, r1(pts), RED_M, poly=True)
 
 
 def diamond(art):
@@ -452,16 +458,42 @@ def diamond(art):
 
 
 def club(art):
-    out = []
-    lobes = ((64, 36, 22), (38, 70, 22), (90, 70, 22))
-    stem = [(58, 74), (70, 74), (80, 116), (48, 116)]
-    out.append(path(poly_d(r1([(x + 2, y + 3) for x, y in stem])), '#000000', .3))
+    # one merged solid: three round lobes flowing into each other and into the flared stem (a smooth union of shapes)
+    lobes = ((64, 34, 22), (37, 68, 22), (91, 68, 22))
+    stem = [(60, 66), (68, 66), (72, 92), (82, 114), (46, 114), (56, 92)]
+
+    def sd_poly(p):
+        d, inside_ = 1e9, False
+        for i in range(len(stem)):
+            a, b = stem[i], stem[(i + 1) % len(stem)]
+            ex, ey = b[0] - a[0], b[1] - a[1]
+            t = max(0, min(1, ((p[0] - a[0]) * ex + (p[1] - a[1]) * ey) / (ex * ex + ey * ey)))
+            d = min(d, math.hypot(p[0] - a[0] - ex * t, p[1] - a[1] - ey * t))
+            if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < a[0] + (p[1] - a[1]) * ex / ey:
+                inside_ = not inside_
+        return -d if inside_ else d
+
+    def smin(a, b, k=7.0):
+        h = max(k - abs(a - b), 0) / k
+        return min(a, b) - h * h * k / 4
+
+    def field(p):
+        v = sd_poly(p)
+        for x, y, r in lobes:
+            v = smin(v, math.hypot(p[0] - x, p[1] - y) - r)
+        return v
+    C = (64, 66)
+    pts = []
+    for i in range(72):
+        a = math.radians(i * 5)
+        r = 70
+        while r > 0 and field((C[0] + r * math.cos(a), C[1] + r * math.sin(a))) > 0:
+            r -= .5
+        pts.append((C[0] + r * math.cos(a), C[1] + r * math.sin(a)))
+    out = [shadow(art, 64, 116, 30, 4, .28)]
+    out += solid(art, r1(pts), BLACK_M, lc=(.4, .3), r=.85, hl=.5, dots=1, edge=.35, poly=True)
     for x, y, r in lobes:
-        out.append(circle(x + 2, y + 3, r, '#000000', .3))
-    out.append(path(sd(stem, .3), art.lin([(0, BLACK_M['light']), (1, BLACK_M['deep'])], 0, 0, 1, 1)))
-    out.append(path(poly_d(r1([(50, 56), (78, 56), (78, 76), (50, 76)])), BLACK_M['base']))
-    for x, y, r in lobes:
-        out += sphere(art, x, y, r, BLACK_M, hl=.5, dots=1, edge=.3)
+        out.append(blob(art, x - r * .3, y - r * .35, r * .45, r * .35, '#ffffff', .22))
     return out
 
 

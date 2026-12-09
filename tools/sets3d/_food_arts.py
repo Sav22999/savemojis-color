@@ -45,9 +45,13 @@ def performing_arts(art):
     gold = GOLD_M
     blue = dict(hi='#d8e8ff', light='#8ab4ff', base='#4a7ae8', shade='#2e58c0', deep='#0e2a7a', bounce='#3a68d8')
     out = []
+    # one red ribbon tying the masks together: it runs behind both, its ends fluttering out at either side
+    rib = [(10, 118), (16, 104), (14, 94), (30, 80), (64, 62), (100, 60), (112, 50), (116, 36), (124, 26)]
+    out.append(path(poly_d(strip(rib, 4.6, 4.6)), art.lin([(0, '#ff6a6a'), (.5, '#e8303a'), (1, '#a8141e')], 0, 0, 1, 1)))
+    out += line(art, rib[:3], 1.4, '#ffb0b0', .7)
+    out += line(art, rib[-3:], 1.4, '#ffb0b0', .7)
     out += _mask(art, 44, 54, 1.05, blue, False, -14)
     out += _mask(art, 84, 72, 1.05, gold, True, 12)
-    out.append(path(poly_d(strip([(96, 36), (112, 22), (122, 34)], 3, 2)), '#e8303a'))
     return out
 
 

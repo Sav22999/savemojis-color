@@ -1,0 +1,259 @@
+"""SavEmojis Color 3D (B) — people: family (holding hands, kiss, couple with heart, families) and person-symbol
+(speaking head, busts in silhouette, people hugging, family, footprints, fingerprint), plus the two-tone sequences of
+bunny ears and wrestling.
+
+`group_or_none(art, name, units)` draws every sequence made of more than one person, each person with their own skin
+tone (taken from the sequence, never drawn by hand)."""
+
+import math
+
+from sets3d_b._people_figure import *  # noqa: F401,F403
+from sets3d_b._people_kit import lod
+from sets3d_b._people_engine import Who, bust, body, head, GENDER_CLOTH, cloth as cloth_
+from sets3d_b import _people_activity as act
+from sets3d_b import _people_sport as sport
+
+SINGLE = {}
+
+PERSON = {'1f9d1': ('n', 'adult'), '1f468': ('m', 'adult'), '1f469': ('w', 'adult'), '1f9d2': ('n', 'child'),
+          '1f466': ('m', 'child'), '1f467': ('w', 'child')}
+COUPLE = {'1f46b': ('w', 'm'), '1f46c': ('m', 'm'), '1f46d': ('w', 'w'), '1f48f': ('n', 'n'), '1f491': ('n', 'n')}
+HAIR = {('n', 'adult'): 'person', ('m', 'adult'): 'man', ('w', 'adult'): 'wb', ('n', 'child'): 'kid', ('m', 'child'): 'boy',
+        ('w', 'child'): 'girl'}
+TOP = {'n': '#2fb59a', 'm': '#4a86e6', 'w': '#e8577a'}
+KID_TOP = {'n': '#ffb43a', 'm': '#4ac0e6', 'w': '#ff79a6'}
+
+
+def reg(*keys):
+    def f(fn):
+        for k in keys:
+            SINGLE[k] = fn
+        return fn
+    return f
+
+
+def heart_shape(art, cx, cy, s, color='#f0384a'):
+    return vol(art, heart_pts(cx, cy, s), ramp(color), '#ffb0b8', .36, .28, .8, edge=.3, hl=.45)
+
+
+# ---------------------------------------------------------------- holding hands
+
+def hand_pose(cx, side, g):
+    """A standing figure facing us at x = cx; side -1: the person on the left (their right hand, on the viewer's right,
+    reaches to the middle), +1 the person on the right."""
+    w = 1.0 if g != 'w' else .94
+    sw, hw = 11.5 * w, 10 * w
+    inner = (64 + side * 2.5, 76)
+    a_left = (-1, (cx - 13, 56), (cx - 14, 72), 'open') if side < 0 else (-1, (cx - 15, 58), inner, 'open')
+    a_right = (1, (cx + 15, 58), inner, 'open') if side < 0 else (1, (cx + 13, 56), (cx + 14, 72), 'open')
+    return Pose(neck=(cx, 38), pelvis=(cx, 71), sw=sw, ww=8.4 * w, hw=hw, turn=0, near=1,
+                arms=[a_left, a_right],
+                legs=[(-1, (cx - 6, 93), (cx - 6, 112), (cx - 10.5, 116)), (1, (cx + 6, 93), (cx + 6, 112), (cx + 10.5, 116))])
+
+
+def holding_hands(art, p1, p2):
+    out = [ground_shadow(art, 64, 117, 50, 3.2)]
+    for (g, tone), cx, side in ((p1, 38, -1), (p2, 90, 1)):
+        who = Who(tone, g, hair=HAIR[(g, 'adult')])
+        out += figure(art, who, hand_pose(cx, side, g), top=TOP[g], bottom='#3b5a8c')
+    return out
+
+
+# ---------------------------------------------------------------- kiss, couple with heart
+
+def side_bust(art, who, turn, face, color):
+    back, hd = head(art, who, face, turn=turn)
+    return back + body(art, who, color, 'crew') + hd
+
+
+def kiss(art, p1, p2):
+    """💏 two people leaning in to kiss, seen as busts turned toward each other, a small red heart above."""
+    out = []
+    (g1, t1), (g2, t2) = p1, p2
+    a = side_bust(art, Who(t1, g1, hair=HAIR[(g1, 'adult')]), .9, 'kiss', TOP[g1])
+    b = side_bust(art, Who(t2, g2, hair=HAIR[(g2, 'adult')]), -.9, 'kiss', TOP[g2])
+    out.append(tr(b, 50, 30, .72, rot=-8, cx=64, cy=100))
+    out.append(tr(a, -14, 30, .72, rot=8, cx=64, cy=100))
+    out += heart_shape(art, 64, 18, 16)
+    return out
+
+
+def couple(art, p1, p2):
+    """💑 a couple side by side, smiling, a big red heart above between them."""
+    out = []
+    (g1, t1), (g2, t2) = p1, p2
+    b = bust(art, Who(t2, g2, hair=HAIR[(g2, 'adult')]), TOP[g2], face='happy')
+    a = bust(art, Who(t1, g1, hair=HAIR[(g1, 'adult')]), TOP[g1], face='happy')
+    out += heart_shape(art, 64, 22, 22)
+    out.append(tr(b, 54, 40, .68, rot=-4, cx=64, cy=100))
+    out.append(tr(a, -18, 40, .68, rot=4, cx=64, cy=100))
+    return out
+
+
+# ---------------------------------------------------------------- families
+
+def family(art, members):
+    """A family: the adults behind, the children in front, all smiling."""
+    adults = [m for m in members if m[1] == 'adult']
+    kids = [m for m in members if m[1] == 'child']
+    out = []
+    na, nk = len(adults), len(kids)
+    ax = {1: [64], 2: [40, 88]}[na] if na else []
+    if na == 1:
+        ax = [44] if nk else [64]
+    s_a = .6 if na == 2 else .64
+    for (g, age, tone), x in zip(adults, ax):
+        who = Who(tone, g, hair=HAIR[(g, age)])
+        out.append(tr(bust(art, who, TOP[g], face='happy'), x - 64 * s_a, 18 + (8 if na == 1 else 0), s_a))
+    if na == 1:
+        kx = {1: [92], 2: [80, 106]}[nk]
+        s_k = .44 if nk == 1 else .38
+        ky = 64 if nk == 1 else 72
+    else:
+        kx = {1: [64], 2: [44, 84]}[nk] if nk else []
+        s_k = .44
+        ky = 70
+    for (g, age, tone), x in zip(kids, kx):
+        who = Who(tone, g, 'child')
+        out.append(tr(bust(art, who, KID_TOP[g], face='happy'), x - 64 * s_k, ky, s_k))
+    return out
+
+
+@reg('1f46a')
+def family_symbol(art, tone, g):
+    """👪 family: a man, a woman and a child."""
+    return family(art, [('m', 'adult', tone), ('w', 'adult', tone), ('m', 'child', tone)])
+
+
+# ---------------------------------------------------------------- person-symbol
+
+SIL = dict(hi='#e6eef8', light='#b8c8de', base='#8aa0c0', shade='#6a80a4', deep='#4e6488', bounce='#7a90b4')
+
+
+def silhouette(art, m=SIL, tint='#e8f0ff'):
+    """A bust in silhouette: one smooth shape for the head, the neck and the shoulders."""
+    shapes = (('ell', 64, 50, 24, 27, 0), ('spoly', ((54, 70), (74, 70), (76, 88), (52, 88))),
+              ('spoly', ((14, 128), (16, 110), (28, 96), (48, 88), (64, 87), (80, 88), (100, 96), (112, 110), (114, 128))))
+    reg_ = biggest(outline(shapes, 2.0, .5))
+    return vol(art, list(reg_[0]), m, tint, .4, .3, .85, edge=.4, hl=.35, bs=True)
+
+
+@reg('1f464')
+def bust_silhouette(art, tone, g):
+    """👤 a bust in silhouette."""
+    return silhouette(art)
+
+
+@reg('1f465')
+def busts_silhouette(art, tone, g):
+    """👥 two busts in silhouette, one behind the other."""
+    back = silhouette(art, dict(SIL, base='#7088ae', light='#a0b4d2', shade='#566c94'))
+    return [tr(back, 34, 0, .82), tr(silhouette(art), -6, 20, .86)]
+
+
+@reg('1f5e3')
+def speaking_head(art, tone, g):
+    """🗣️ a speaking head: a head in profile facing left in silhouette, the mouth open, sound waves coming out."""
+    shapes = (('spoly', ((40, 30), (56, 14), (80, 10), (100, 20), (110, 40), (108, 62), (100, 76), (102, 100), (110, 128), (40, 128),
+                         (48, 108), (40, 100), (34, 98), (34, 90), (30, 86), (34, 80), (30, 76), (34, 68), (24, 60), (32, 52), (32, 42))),)
+    reg_ = biggest(outline(shapes, 2.2, .5))
+    out = vol(art, list(reg_[0]), SIL, '#e8f0ff', .45, .3, .85, edge=.4, hl=.35, bs=True)
+    out += pcrease(art, [(34, 78), (40, 79), (44, 78)], 1.6, SIL['deep'], .6, soft=False)
+    for i, r in enumerate((10, 18, 26)):
+        a0, a1 = math.radians(150), math.radians(210)
+        pts = [(28 + r * math.cos(a0 + (a1 - a0) * t / 8), 76 + r * math.sin(a0 + (a1 - a0) * t / 8)) for t in range(9)]
+        out.append(path(pd(strip(pts, 3.4 - i * .5, .3)), '#5a7ad0'))
+    return out
+
+
+@reg('1fac2')
+def hugging(art, tone, g):
+    """🫂 people hugging: two figures in silhouette embracing, the arms around each other."""
+    a = dict(SIL)
+    b = dict(hi='#e8e2f6', light='#c0b4de', base='#9a8ac4', shade='#7a6aa8', deep='#5a4c88', bounce='#8a7ab8')
+    out = []
+    left = (('ell', 50, 42, 16, 18, 10), ('cap', (52, 56), (52, 74), 7, 7),
+            ('spoly', ((14, 128), (16, 96), (30, 78), (46, 72), (62, 76), (72, 92), (74, 128))))
+    right = (('ell', 80, 46, 16, 18, -10), ('cap', (78, 60), (80, 78), 7, 7),
+             ('spoly', ((56, 128), (56, 98), (66, 82), (84, 76), (102, 80), (114, 98), (116, 128))))
+    for shapes, m in ((right, b), (left, a)):
+        reg_ = biggest(outline(shapes, 2.0, .5))
+        out += vol(art, list(reg_[0]), m, '#f0f4ff', .4, .3, .85, edge=.4, hl=.3, bs=True)
+    arm_r = (('cap', (100, 86), (60, 104), 7, 6.4),)
+    reg_ = biggest(outline(arm_r, 1.2, .5))
+    out += vol(art, list(reg_[0]), b, '#f0f4ff', .4, .3, .85, edge=.35, hl=0, bs=True)
+    arm_l = (('cap', (28, 84), (78, 90), 7, 6.4),)
+    reg_ = biggest(outline(arm_l, 1.2, .5))
+    out += vol(art, list(reg_[0]), a, '#f0f4ff', .4, .3, .85, edge=.35, hl=0, bs=True)
+    return out
+
+
+@reg('1f463')
+def footprints(art, tone, g):
+    """👣 footprints: two bare footprints, one ahead of the other, the soles and toes pressed in."""
+    m = dict(hi='#d8d0c8', light='#b8aca0', base='#8a7c70', shade='#6a5c50', deep='#4a3e34', bounce='#7a6c60')
+    out = []
+    for cx, cy, rot in ((46, 78, -10), (84, 46, 8)):
+        sole = [(0, -18), (8, -14), (10, 0), (8, 14), (4, 22), (-4, 22), (-8, 12), (-6, 0), (-8, -12)]
+        r = math.radians(rot)
+
+        def P(x, y):
+            return (cx + x * math.cos(r) - y * math.sin(r), cy + x * math.sin(r) + y * math.cos(r))
+        out += vol(art, [P(*q) for q in sole], m, '#f0e8e0', .4, .3, .85, edge=.3, hl=.3)
+        for i, (tx, ty, tr_) in enumerate(((-6, -26, 3.6), (0, -28, 3), (5, -27, 2.6), (9, -24, 2.2), (12, -20, 1.9))):
+            x, y = P(tx, ty)
+            out.append(circle(x, y, tr_, art.ball(m, .35, .3, .8)))
+    return out
+
+
+@reg('1fac6')
+def fingerprint(art, tone, g):
+    """🫆 a fingerprint: concentric looping ridges in a rounded oval, like an ink print."""
+    out = [path(cd(ellipse_pts(64, 64, 40, 50, 28)), art.ball(ramp('#e8e0f6'), .38, .3, .85))]
+    col = '#6a4ac0'
+    for i in range(7):
+        rx, ry = 6 + i * 5, 8 + i * 6
+        pts = []
+        gap = .45 - i * .03
+        for t in range(25):
+            a = math.pi / 2 + gap + (2 * math.pi - 2 * gap) * t / 24
+            pts.append((64 + rx * math.cos(a), 66 + ry * math.sin(a) * (1 if math.sin(a) < 0 else .8)))
+        out.append(path(pd(strip(pts, 2.6, .25)), col, .9))
+    return out
+
+
+# ---------------------------------------------------------------- the dispatcher
+
+def group_or_none(art, name, units):
+    with lod(.6):
+        return _group(art, name, units)
+
+
+def _group(art, name, units):
+    codes = [u[0] for u in units]
+    tones = [u[1] for u in units]
+    if len(units) == 1 and codes[0] in COUPLE:
+        g1, g2 = COUPLE[codes[0]]
+        p1, p2 = (g1, tones[0]), (g2, tones[0])
+        if codes[0] == '1f48f':
+            return kiss(art, p1, p2)
+        if codes[0] == '1f491':
+            return couple(art, p1, p2)
+        return holding_hands(art, p1, p2)
+    persons = [(PERSON[c][0], PERSON[c][1], t) for c, t in units if c in PERSON]
+    if len(persons) < 2:
+        return None
+    pairs = [(g, t) for g, a, t in persons]
+    if '1f91d' in codes:
+        return holding_hands(art, pairs[0], pairs[1])
+    if '1f48b' in codes:
+        return kiss(art, pairs[0], pairs[1])
+    if '2764' in codes:
+        return couple(art, pairs[0], pairs[1])
+    if '1f430' in codes:
+        return act.bunny_ears(art, pairs[0][1], pairs[0][0], pairs[1][1])
+    if '1faef' in codes:
+        return sport.wrestling(art, pairs[0][1], pairs[0][0], pairs[1][1])
+    if all(c in PERSON for c in codes):
+        return family(art, persons)
+    return None

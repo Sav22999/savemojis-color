@@ -14,7 +14,7 @@ faint shade at the bottom, and the very weak glass of cloth (no bubble, no specu
 import math
 import re
 
-from kit3d import WHITE, glass, path
+from kit3d import WHITE, glass, path, mark
 
 # ---------------------------------------------------------------- numbers
 
@@ -572,7 +572,7 @@ class Cloth:
             d = d_of([shape or self.outline()])
             out.append(path(d, art.rad([(0, '#5d6573', 0), (.8, '#5d6573', 0), (.93, '#5d6573', .16),
                                         (1, '#5d6573', .3)], .5, .5, .54)))
-        return out
+        return mark('cloth', out, x0=self.x0, W=self.W, amp=self.amp, waves=self.waves, phase=self.phase)
 
 
 FLAG = Cloth()          # the cloth of every country flag (that of 🇮🇹)

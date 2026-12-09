@@ -20,9 +20,9 @@ def star_struck(art):
     out = [face(art)]
     for x, rot in ((41, -96), (87, -84)):
         parts, outline = faceted_star(art, x, 47, 24, 10.8, m, 2.6, rot=rot)
-        out += [ellipse(x + 1, 50, 22, 21, art.fade('#c86a06', .35))] + parts
-        out.append(path(poly_d(outline), art.lin([(0, '#1e78c8', 0), (.6, '#1e78c8', 0), (1, '#0d4c96', .45)])))
-        out.append(glint(x - 5, 41, 2.6, .9))
+        out += [ellipse(x + 1, 50, 22, 21, art.fade('#c86a06', .35))]
+        out.append(mark('stareye', parts + [path(poly_d(outline), art.lin([(0, '#1e78c8', 0), (.6, '#1e78c8', 0), (1, '#0d4c96', .45)])),
+                                            glint(x - 5, 41, 2.6, .9)], cx=x, cy=47))
     out.append(mouth_open(art, 75, 108, 30, curve=2.5))
     return out
 

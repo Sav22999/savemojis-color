@@ -108,9 +108,9 @@ def _bell(art):
     # the lip: a bright rolled edge, the dark inside and the clapper
     out.append(ellipse(64, 104, 50, 9, lg(art, [(0, '#fff6c0'), (.5, '#ffc21e'), (1, '#b06a06')], (14, 95), (114, 113))))
     out.append(ellipse(64, 104, 44, 6, art.rad([(0, '#3a2408'), (.7, '#7a4a0a'), (1, '#c08a20')], .5, .3, .7)))
-    out.append(path(poly_d(strip_pts([(64, 100), (64, 108)], 3)), '#5a3a08'))
-    out.append(circle(64, 112, 10.5, art.ball(M('#a86a10', '#ffe08a'), .36, .3, .8)))
-    out.append(circle(60.5, 108.5, 2.6, WHITE, .8))
+    out.append(mark('clapper', [path(poly_d(strip_pts([(64, 100), (64, 108)], 3)), '#5a3a08'),
+                                circle(64, 112, 10.5, art.ball(M('#a86a10', '#ffe08a'), .36, .3, .8)),
+                                circle(60.5, 108.5, 2.6, WHITE, .8)]))
     out += fold(art, [(30, 86), (64, 92), (98, 86)], 2.4, '#a86206', .3)
     return out
 

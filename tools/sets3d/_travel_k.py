@@ -102,19 +102,21 @@ def wheel(art, x, y, r, rim=None, spokes=5, well=True, hub_m=None, tyre='#2a2d33
     rr = r * (rim or .59)
     out.append(circle(x, y, rr, art.rad([(0, '#ffffff'), (.5, '#c9ced6'), (.85, '#7a828e'), (1, '#4a525e')], .4, .35, .65)))
     if spokes:
+        k0 = len(out)
         for k in range(spokes):
             a_ = k * 360 / spokes
             out.append(path(smooth_d([polar(x, y, rr * .3, a_ - 104), polar(x, y, rr * .9, a_ - 98),
                                       polar(x, y, rr * .9, a_ - 82), polar(x, y, rr * .3, a_ - 76)], k=.5), '#5a626e', .7))
+        out[k0:] = mark('spokes', out[k0:], cx=x, cy=y)
     out.append(circle(x, y, rr * .28, art.ball(hub_m or CHROME)))
     out.append(glass(art, circle_pts(x, y, r, 32), '#9aa2ae', element=lambda f: circle(x, y, r, f), hl=.3, dots=.6, edge=.3))
-    return out
+    return mark('wheel', out, cx=x, cy=y, r=r)
 
 
 def small_wheel(art, x, y, r, hub='#c9ced6'):
     """A small wheel (bikes' hubs aside): a tyre and a plain hub, for carts, skates, trolleys."""
-    return [circle(x, y, r, art.rad([(0, '#5a5f68'), (.7, '#2a2d33'), (1, '#141518')], .4, .35, .65)),
-            circle(x, y, r * .45, art.rad([(0, '#ffffff'), (.6, hub), (1, deeper(hub, .3))], .4, .35, .65))]
+    return mark('wheel', [circle(x, y, r, art.rad([(0, '#5a5f68'), (.7, '#2a2d33'), (1, '#141518')], .4, .35, .65)),
+            circle(x, y, r * .45, art.rad([(0, '#ffffff'), (.6, hub), (1, deeper(hub, .3))], .4, .35, .65))], cx=x, cy=y, r=r)
 
 
 # ---------------------------------------------------------------- lights, trims
@@ -283,6 +285,7 @@ def offset_pts(pts, e):
     return out
 
 
+@marked('cloud')
 def cloud(art, pts, tint='#c4d2e6', base='#f7fafd', dark=False, puffs=()):
     """A cloud as ONE soft solid lit from the top left: a crisp cool rim round its silhouette so it reads on white, a
     cool blue-grey underside, a soft light on the upper left of each puff (no smudges at the joins), the glass coat."""
@@ -303,12 +306,14 @@ def cloud(art, pts, tint='#c4d2e6', base='#f7fafd', dark=False, puffs=()):
     return out
 
 
+@marked('sun')
 def sun_disc(art, cx, cy, r, rays=True, glow_=True, ray_len=1.6, n=12):
     """The sample sun (☀️) at any size and place."""
     out = []
     if glow_:
         out.append(glow(art, cx, cy, r * 1.75, '#ffb020', .35))
     if rays:
+        k0 = len(out)
         for i in range(n):
             a = i * 360 / n - 90
             long = r * (ray_len if i % 2 == 0 else ray_len * .88)
@@ -316,12 +321,14 @@ def sun_disc(art, cx, cy, r, rays=True, glow_=True, ray_len=1.6, n=12):
             p0, p1, p2 = polar(cx, cy, r0, a - 9 * 12 / n), polar(cx, cy, long, a), polar(cx, cy, r0, a + 9 * 12 / n)
             out.append(path(smooth_d([p0, p1, p2], k=.25), art.lin([(0, '#ff9a1a'), (1, '#ffd23a')],
                                                                     *polar(cx, cy, r0, a), *p1, user=True)))
+        out[k0:] = mark('rays', out[k0:], cx=cx, cy=cy)
     m = dict(hi='#fffbe0', light='#ffe866', base='#ffc928', shade='#ff9f1a', deep='#f07a12', bounce='#ffa630')
     out += [circle(cx, cy, r, art.ball(m, .4, .35, .72)),
             glass(art, circle_pts(cx, cy, r), '#fff07a', element=lambda f: circle(cx, cy, r, f))]
     return out
 
 
+@marked('drop')
 def drop(art, cx, cy, s, m=None, rot=0):
     """A rain drop / water drop: round at the bottom, pointed at the top, glassy blue."""
     pts = [(0, -1.25), (.45, -.35), (.62, .2), (.5, .62), (0, .86), (-.5, .62), (-.62, .2), (-.45, -.35)]
@@ -340,6 +347,7 @@ def stars_bg(cx_list, op=.95):
             for x, y, s in cx_list]
 
 
+@marked('sparkle')
 def sparkle(x, y, s, op=.95, color=WHITE):
     return path(poly_d([polar(x, y, s if i % 2 == 0 else s * .22, i * 45 - 90) for i in range(8)]), color, op)
 

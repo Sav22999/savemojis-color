@@ -166,6 +166,7 @@ def eyes(art, who, kind='open', L=None, dx=0, lean=False, look=(0, 0)):
     out = []
     ey = L['ey']
     for i, x in enumerate(L['ex']):
+        k0 = len(out)
         x += dx
         if kind == 'open':
             rx, ry = L['erx'], L['ery']
@@ -191,6 +192,7 @@ def eyes(art, who, kind='open', L=None, dx=0, lean=False, look=(0, 0)):
             out.append(ellipse(x + .4, ey + 1, rx + 1.4, ry + 1, art.fade(m['deep'], .3)))
             out.append(ellipse(x, ey, rx, ry, eye_fill(art)))
             out.append(glint(x - rx * .3, ey - ry * .39, rx * .39))
+        out[k0:] = mark('eye', out[k0:], cx=x, cy=ey)
     return out
 
 
@@ -210,7 +212,7 @@ def brows(art, who, kind='calm', L=None, dx=0):
         'up': ([(l - 5.5, by - 1), (l - .5, by - 3.5), (l + 5.5, by - 1.5)], [(r - 5.5, by - 1.5), (r + .5, by - 3.5), (r + 5.5, by - 1)]),
     }
     a, b = shapes[kind]
-    return pcrease(art, a, w, c, .8, soft=False) + pcrease(art, b, w, c, .8, soft=False)
+    return mark('brow', pcrease(art, a, w, c, .8, soft=False) + pcrease(art, b, w, c, .8, soft=False))
 
 
 def mouth(art, who, kind='smile', L=None, dx=0, lean=False):
@@ -266,7 +268,7 @@ def mouth(art, who, kind='smile', L=None, dx=0, lean=False):
         out += pcrease(art, [(cx - 2.4, y + 3.2), (cx + 2.4, y + 3.2)], 1.1, li, .8, soft=False)
     elif kind == 'o':
         out.append(ellipse(cx, y + 3.6, 3.4, 4.2, art.lin([(0, MOUTH_IN[0]), (1, MOUTH_IN[1])])))
-    return out
+    return mark('mouth', out)
 
 
 def nose(art, who, L=None, dx=0, lean=False):
@@ -758,7 +760,7 @@ def head(art, who, face='smile', hat_trim=False, lean=False, face_skip=(), extra
     out += front
     if who.glasses:
         out += glasses(art, who)
-    return back, out
+    return mark('head', back), mark('head', out)
 
 
 def bust(art, who, color=None, kind='crew', face='smile', behind=(), over_body=(), on_head=(), front=(), under_hair=(),
@@ -773,6 +775,6 @@ def bust(art, who, color=None, kind='crew', face='smile', behind=(), over_body=(
     out += list(over_body)
     out += list(under_hair)
     out += hd
-    out += list(on_head)
-    out += list(front)
+    out += mark('head', list(on_head))
+    out += mark('front', list(front))
     return out

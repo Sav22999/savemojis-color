@@ -18,8 +18,8 @@ def dog(art):
     for s in (-1, 1):
         e = smooth_pts([(64 + s * 28, 25), (64 + s * 47, 27), (64 + s * 58, 46), (64 + s * 61, 68), (64 + s * 57, 86),
                         (64 + s * 50, 94), (64 + s * 45, 89), (64 + s * 42, 80), (64 + s * 36, 64), (64 + s * 30, 46)], 6)
-        out.append(path(poly_d(e), art.ball(ear, .3 if s < 0 else .5, .25, .85)))
-        out.append(glass(art, e, '#c08a60', hl=.3, dots=0, edge=.35, rim=.5))
+        out.append(mark('earl' if s < 0 else 'earr', [path(poly_d(e), art.ball(ear, .3 if s < 0 else .5, .25, .85)),
+                                                      glass(art, e, '#c08a60', hl=.3, dots=0, edge=.35, rim=.5)]))
     head = smooth_pts([(64, 18), (88, 22), (100, 42), (102, 70), (94, 96), (78, 110), (64, 113), (50, 110), (34, 96),
                        (26, 70), (28, 42), (40, 22)], 6)
     out.append(path(poly_d(head), art.ball(fur, .4, .3, .78)))
@@ -34,8 +34,8 @@ def dog(art):
     out += [ellipse(45, 46, 6, 3, art.fade('#8a4c1a', .45), rot=-10), ellipse(83, 46, 6, 3, art.fade('#8a4c1a', .45), rot=10)]
     # mouth and the tongue out
     tongue = smooth_pts([(55, 94), (73, 94), (75, 108), (64, 116), (53, 108)], 6)
-    out.append(path(poly_d(tongue), art.rad([(0, TONGUE[0]), (.5, TONGUE[1]), (1, TONGUE[2])], .4, .3, .8)))
-    out.append(ellipse(64, 103, 1.2, 7, TONGUE[2], .5))
+    out.append(mark('tongue', [path(poly_d(tongue), art.rad([(0, TONGUE[0]), (.5, TONGUE[1]), (1, TONGUE[2])], .4, .3, .8)),
+                               ellipse(64, 103, 1.2, 7, TONGUE[2], .5)]))
     out.append(path(band_d(56, 88, 8, 3, 20, 150), art.lin([(0, '#5a3010'), (1, '#2a1406')])))
     out.append(path(band_d(72, 88, 8, 3, 30, 160), art.lin([(0, '#5a3010'), (1, '#2a1406')])))
     out.append(path(poly_d([(63, 82), (65, 82), (65, 90), (63, 90)]), '#3a1e0a'))
@@ -163,6 +163,7 @@ def butterfly(art):
         # hind wing
         hind = smooth_pts([(X(4), 66), (X(30), 64), (X(46), 78), (X(44), 100), (X(28), 114), (X(10), 104), (X(4), 86)], 6)
         fore = smooth_pts([(X(4), 60), (X(10), 34), (X(30), 14), (X(54), 10), (X(62), 22), (X(56), 50), (X(36), 66), (X(6), 70)], 6)
+        k0 = len(out)
         for wing, cy in ((hind, 88), (fore, 40)):
             out.append(path(poly_d(wing), art.rad([(0, '#121a2c'), (1, '#05070c')])))
             inner = [(64 + (x - 64) * .78 + s * -1, cy + (y - cy) * .78) for x, y in wing]
@@ -173,6 +174,8 @@ def butterfly(art):
             out.append(glass(art, inner, '#a8f0ff', hl=.4, dots=0, edge=.3))
         for x, y, r in ((52, 18, 3.2), (58, 28, 2.6), (40, 106, 2.6), (30, 112, 2)):
             out.append(circle(X(x), y, r, WHITE, .9))
+        out[k0:] = mark('wingl' if s < 0 else 'wingr', out[k0:])
+    k0 = len(out)
     # body and antennae
     out.append(path(capsule_d((64, 44), (64, 100), 4.2, 2.8), art.tube(dict(hi='#8a8f9a', light='#4a4f5a', base='#262a32',
                                                                             shade='#14161c', deep='#08090c', bounce='#202228'))))
@@ -182,6 +185,7 @@ def butterfly(art):
         pts = bezier_pts((64 + s * 2, 36), (64 + s * 6, 20), (64 + s * 16, 10), n=12)
         out.append(path(poly_d(strip_pts(pts, 2, 1.2)), '#20232a'))
         out.append(circle(64 + s * 16, 10, 2.4, '#20232a'))
+    out[k0:] = mark('body', out[k0:])
     return out
 
 
@@ -193,6 +197,7 @@ def sunflower(art):
     out += leaf(art, (64, 108), (28, 101), 17, bend=.14, asym=-.15, veins=2)
     # petals: two rings, the back ring darker
     cx, cy = 64, 52
+    k0 = len(out)
     for ring, (r, n, off, dark) in enumerate(((44, 16, 11.25, True), (40, 16, 0, False))):
         for i in range(n):
             a = off + i * 360 / n
@@ -203,6 +208,7 @@ def sunflower(art):
             col = ('#f59a06', '#d06e02') if dark else ('#ffd43a', '#f59e0a')
             out.append(path(smooth_d(pts, k=.7), art.lin([(0, col[1]), (.5, col[0]), (1, lighter(col[0], .2))],
                                                           *polar(cx, cy, 22, a), *tip, user=True)))
+    out[k0:] = mark('petals', out[k0:], cx=cx, cy=cy)
     # the seed disc: dark, with a spiral of seeds lit from the top left
     out.append(circle(cx, cy, 27, art.rad([(0, '#7a4420'), (.55, '#4a2810'), (.9, '#2e1606'), (1, '#200e04')], .42, .38, .65)))
     out.append(circle(cx, cy, 14, art.fade('#9a6236', .5)))                  # the younger, lighter centre
@@ -210,6 +216,7 @@ def sunflower(art):
     out.append(circle(cx, cy, 27, art.rad([(0, '#a86a34', 0), (.8, '#a86a34', 0), (.88, '#a86a34', .55),
                                            (.96, '#a86a34', .2), (1, '#a86a34', 0)])))
     out.append(circle(cx - 7, cy - 8, 16, art.fade('#ffffff', .1)))
+    out[k0:] = mark('flowerhead', out[k0:], cx=cx, cy=cy)
     return out
 
 DRAW = {

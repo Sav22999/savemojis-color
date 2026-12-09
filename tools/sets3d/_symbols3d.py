@@ -25,13 +25,13 @@ def fire(art):
                (74, 70), (80, 60), (88, 76), (94, 92), (90, 108), (80, 118)]
     pts_in = [(64, 121), (52, 116), (47, 104), (50, 90), (56, 80), (62, 70), (68, 82), (74, 92), (80, 100),
               (78, 112), (72, 118)]
-    return [path(smooth_d(flame_pts(), k=.9), outer),
-            path(smooth_d(pts_mid, k=.9), mid),
-            path(smooth_d(pts_in, k=.95), inner),
-            ellipse(64, 110, 13, 9, art.fade('#ffffff', .6)),
-            glass(art, smooth_pts(flame_pts(), 6), '#ffd84a', hl=.4, rim=.6, edge=.5, dots=.8, hl_shift=(4, 14)),
+    return [mark('flame1', path(smooth_d(flame_pts(), k=.9), outer)),
+            mark('flame2', path(smooth_d(pts_mid, k=.9), mid)),
+            mark('flame3', path(smooth_d(pts_in, k=.95), inner)),
+            mark('flame3', ellipse(64, 110, 13, 9, art.fade('#ffffff', .6))),
+            mark('flame1', glass(art, smooth_pts(flame_pts(), 6), '#ffd84a', hl=.4, rim=.6, edge=.5, dots=.8, hl_shift=(4, 14))),
             # a little hot spot of light on the left tongue (the flame is the light: no glossy highlight)
-            ellipse(30, 86, 4, 12, art.fade('#ffb84a', .55), rot=-10)]
+            mark('flame1', ellipse(30, 86, 4, 12, art.fade('#ffb84a', .55), rot=-10))]
 
 
 def faceted_star(art, cx, cy, ro, ri, m, round_r=5, height=.55, rot=-90):
@@ -233,7 +233,7 @@ def flag_it(art):
     out.append(path(poly_d(shape), art.lin(lo, x0, 0, x1, 0, user=True)))
     out.append(path(poly_d(shape), art.lin([(0, WHITE, .25), (.4, WHITE, 0), (1, '#000000', .12)], 0, y0, 0, y1, user=True)))
     out.append(glass(art, shape, '#ffffff', hl=.12, rim=.3, edge=0, dots=0))
-    return out
+    return mark('cloth', out, x0=x0, W=x1 - x0, amp=7, waves=3, phase=.3)
 
 
 DRAW = {

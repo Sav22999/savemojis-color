@@ -23,12 +23,14 @@ def pizza(art):
     out.append(ellipse(64.5, 121, 1.4, 3, WHITE, .5))
     # pepperoni: big, red, cupped slices with a greasy shine
     for x, y, r in ((45, 53, 12.5), (83, 52, 12.5), (63, 80, 11.5), (66, 100, 6.5), (83, 72, 6.5)):
+        k0 = len(out)
         out.append(circle(x + 1.2, y + 2, r, '#7a1a08', .4))
         out.append(circle(x, y, r, art.rad([(0, '#ff5a40'), (.55, '#e02a1e'), (.85, '#a01410'), (1, '#c82a1a')], .45, .4, .6)))
         for dx, dy in ((-.3, -.2), (.25, .1), (-.05, .35)):
             out.append(circle(x + dx * r, y + dy * r, r * .12, '#8a1008', .55))
         out.append(glass(art, circle_pts(x, y, r, 24), '#ff8a6a', element=lambda f, x=x, y=y, r=r: circle(x, y, r, f), hl=.5,
                          edge=.4))
+        out[k0:] = mark('pepperoni', out[k0:])
     leaf = smooth_pts([(70, 60), (78, 56), (86, 60), (78, 66)], 6)
     out.append(path(poly_d(leaf), art.lin([(0, '#7ac24a'), (1, '#2e7a24')])))
     # the crust: a bold baked rim, its shadow falling on the cheese

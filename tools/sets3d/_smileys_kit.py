@@ -60,6 +60,7 @@ BLUE_SKIN = dict(hi='#e2f6ff', light='#a6defc', base='#6cc0f2', shade='#3f9fe0',
 PURPLE_SKIN = dict(hi='#dccbff', light='#b393f5', base='#8e64e6', shade='#7148cc', deep='#4f2c9e', bounce='#7a52d2')
 
 
+@marked('face')
 def face(art, m=None, tint=None, cx=64, cy=64, r=58):
     """The face sphere of the sample (m=None) or the same sphere in another skin colour."""
     if m is None and (cx, cy, r) == (64, 64, 58):
@@ -104,6 +105,7 @@ def ink(art, pts, t=5.5, ends=.45, shade=.35, col=INK_C, k=8):
     return out
 
 
+@marked('eyec')
 def chevron(art, cx, cy, s=10, d=1, t=6, open_=.62):
     """A squeezed-shut eye as a soft '>' (d=1, the left eye) or '<' (d=-1)."""
     return ink(art, [(cx - s * .5 * d, cy - s * open_), (cx + s * .55 * d, cy), (cx - s * .5 * d, cy + s * open_)], t, .55, k=6)
@@ -123,6 +125,7 @@ def calm_pair(art, y=58, dx=20, r=10, t=5, rot=0):
     return [closed_eye(art, 64 - dx, y, r, t, up=False, rot=rot), closed_eye(art, 64 + dx, y, r, t, up=False, rot=-rot)]
 
 
+@marked('eye')
 def lidded(art, cx, cy, rx, ry, look=(0, 0), lid=.4, slant=0.0, m=None):
     """The sample eye with its upper lid lowered, in the colour of the face (m) and optionally slanted (slant > 0
     lowers the inner end: anger; < 0 raises it: sadness). side: -1 left eye, 1 right eye (for the slant)."""
@@ -166,6 +169,7 @@ def mouth_rim(art, pts, k=1.06, op=.55):
     return path(poly_d(rim), art.lin([(0, FACE['deep'], op * .45), (.6, FACE['deep'], op), (1, '#c0620e', op * 1.3)]))
 
 
+@marked('mouth')
 def mouth_hole(art, pts, rim=True):
     """The dark inside of an open mouth of any outline."""
     out = [mouth_rim(art, pts)] if rim else []
@@ -173,6 +177,7 @@ def mouth_hole(art, pts, rim=True):
     return out
 
 
+@marked('tongue')
 def tongue_in(art, pts, cx, cy, rx, ry):
     """A tongue lying at the bottom of an open mouth (clipped to it when the mouth is convex)."""
     t = clip(ellipse_pts(cx, cy, rx, ry, 36), pts)
@@ -181,6 +186,7 @@ def tongue_in(art, pts, cx, cy, rx, ry):
     return [path(poly_d(t), art.rad([(0, TONGUE[0]), (.5, TONGUE[1]), (1, TONGUE[2])], cx=.45, cy=.3, r=.7))]
 
 
+@marked('teeth')
 def teeth_band(art, pts, y0, y1, upper=True, gaps=(), gap_op=.18):
     """Teeth inside a mouth outline between y0 and y1 (upper row: white at the top; lower row: at the bottom)."""
     poly = clip(pts, [(-500, y0), (500, y0), (500, y1), (-500, y1)])
@@ -204,6 +210,7 @@ def smile_pts(x0, x1, top_y, mid_top, bot_y, n=14):
     return top[:-1] + bot[:-1]
 
 
+@marked('mouth')
 def o_mouth(art, cx, cy, rx, ry, tongue=True, teeth=False):
     """A round open mouth (surprise, 'oh'): lip rim, deep inside, a small tongue at the bottom."""
     pts = ellipse_pts(cx, cy, rx, ry, 36)
@@ -215,6 +222,7 @@ def o_mouth(art, cx, cy, rx, ry, tongue=True, teeth=False):
     return out
 
 
+@marked('tongue')
 def tongue_out(art, cx, top, w=13, l=20, rot=0, groove=True):
     """A tongue sticking out of the mouth: a rounded pink lobe hanging from y=top, a groove down its middle, the
     shade of the lip on its root. rot turns it around its root."""
@@ -229,6 +237,7 @@ def tongue_out(art, cx, top, w=13, l=20, rot=0, groove=True):
     return [group(out, f'rotate({num(rot)} {num(cx)} {num(top)})')] if rot else out
 
 
+@marked('mouth')
 def kiss_lips(art, cx=66, cy=86, s=1.0, heart=False):
     """Puckered lips seen from the front: a small '3' of two soft lobes (the lips pushed forward), a rosy tint."""
     S = lambda pts: [(cx + x * s, cy + y * s) for x, y in pts]
@@ -237,11 +246,13 @@ def kiss_lips(art, cx=66, cy=86, s=1.0, heart=False):
     return out
 
 
+@marked('sweat')
 def drop_sweat(art, cx, cy, s=11, rot=-15):
     """A big cool drop of sweat on the forehead."""
     return tear3d(art, cx, cy, s, rot)
 
 
+@marked('tear')
 def tear_line(art, x, y0, y1, w=6):
     """A tear running down the cheek: a narrow glassy trail ending in a round drop."""
     pts = [(x - w * .22, y0), (x + w * .22, y0), (x + w * .45, y1 - w * .8), (x - w * .45, y1 - w * .8)]
@@ -255,6 +266,7 @@ def mini_heart(art, cx, cy, s, rot=0, m=RED):
     return heart3d(art, cx, cy, s, m, rot=rot)
 
 
+@marked('sparkle')
 def sparkle4(art, x, y, s, color='#ffe25a', op=1.0):
     """A four-pointed twinkle with a soft glow."""
     pts = []
@@ -285,6 +297,7 @@ def puff_pts(cx, cy, rx, ry, bumps=7, depth=.16, phase=0, flat_bottom=0.0, n=8):
     return pts
 
 
+@marked('puff')
 def puff(art, cx, cy, rx, ry, bumps=7, depth=.16, phase=0, m=CLOUD, flat_bottom=0.0, op=1.0, gloss=True):
     pts = puff_pts(cx, cy, rx, ry, bumps, depth, phase, flat_bottom)
     s = soft(m, .2)
@@ -295,6 +308,7 @@ def puff(art, cx, cy, rx, ry, bumps=7, depth=.16, phase=0, m=CLOUD, flat_bottom=
     return out
 
 
+@marked('lines')
 def motion_arcs(art, cx, cy, r, a0, a1, n=2, gap=7, w=4, color='#c98a1e', op=.75):
     """Curved motion lines beside a shaking thing (arcs concentric with it)."""
     out = []
@@ -323,6 +337,7 @@ def frown_pts(cx, top, bottom, half, n=14):
     return arch[:-1] + low[:-1]
 
 
+@marked('mouth')
 def frown_mouth(art, cx, top, bottom, half, teeth=False, tongue=True):
     pts = frown_pts(cx, top, bottom, half)
     out = mouth_hole(art, pts)
@@ -333,6 +348,7 @@ def frown_mouth(art, cx, top, bottom, half, teeth=False, tongue=True):
     return out
 
 
+@marked('eye')
 def wet_eye(art, cx, cy, rx, ry, look=(0, 0), well=.5):
     """A big pleading eye brimming with tears: the sample eye with a larger iris, a line of water along the lower
     lid and an extra sparkle."""
@@ -365,6 +381,7 @@ def fear_wash(art, end=76, op=.95, color='#3f7cf2'):
     return out
 
 
+@marked('sweat')
 def bold_drop(art, cx, cy, s, rot=0):
     """A drop of sweat that must read on a blue (or pale) ground: a deeper blue drop inside a thin white rim."""
     t = f'translate({num(cx)} {num(cy)}) rotate({num(rot)})'

@@ -146,6 +146,7 @@ def line(art, pts, w, color, op=.5, per=3, taper=.7):
     return [path(poly_d(r1(left + right[::-1])), color, op)]
 
 
+@marked('sparkle')
 def sparkle(x, y, s, op=.95, fill=WHITE):
     pts = []
     for i in range(8):

@@ -13,6 +13,7 @@ bottom right edge with a thin warmer bounce light on the very edge, a soft conta
 """
 
 import math
+import re
 
 # ---------------------------------------------------------------- numbers and colours
 
@@ -220,6 +221,70 @@ def group(parts, transform):
     return f'<g transform="{transform}">{body}</g>'
 
 
+# ---------------------------------------------------------------- animation markers (tools/animate3d.py)
+#
+# mark(name, parts) names a meaningful part of a drawing (eye, mouth, tear, heart, wheel, cloth, ...) for the animated
+# set. With MARK off (always, for svg3d/) it returns `parts` itself, untouched: the still drawings stay byte-identical.
+# With MARK on (only tools/animate3d.py sets it) every element of `parts` gets class="name" (an outer mark is put in
+# front of the inner ones: class="head eye") and optional data-* values; nothing else changes, the list keeps its
+# shape and length, so code that slices or post-processes the parts works the same. animate3d checks that a marked
+# file without its class/data attributes is exactly the still file.
+
+MARK = False
+_MARK_N = 0
+_TAG0 = re.compile(r'^(\s*<[A-Za-z]+)([^>]*?)(/?>)')
+_CLS = re.compile(r' class="([^"]*)"')
+_N = re.compile(r' data-n="[^"]*"')
+
+
+def _mark_el(s, name, data):
+    m = _TAG0.match(s) if isinstance(s, str) else None
+    if not m or s.lstrip().startswith('<defs'):
+        return s
+    attrs = m.group(2)
+    c = _CLS.search(attrs)
+    if c is None:
+        attrs += f' class="{name}"'
+    elif name not in c.group(1).split():
+        attrs = attrs[:c.start()] + f' class="{name} {c.group(1)}"' + attrs[c.end():]
+    elif c.group(1).split()[-1] == name:
+        # the same part marked again by an outer helper (an eye and its lid): one instance, the outer call's
+        attrs = _N.sub(f' data-n="{data["n"]}"', attrs)
+    for k, v in data.items():
+        if f' data-{k}="' not in attrs:
+            attrs += f' data-{k}="{v}"'
+    return m.group(1) + attrs + m.group(3) + s[m.end():]
+
+
+def _mark_all(p, name, data):
+    if isinstance(p, list):
+        return [_mark_all(q, name, data) for q in p]
+    if isinstance(p, tuple):
+        return tuple(_mark_all(q, name, data) for q in p)
+    return _mark_el(p, name, data)
+
+
+def mark(name, parts, **data):
+    """parts unchanged (MARK off), or every element of parts marked as the part `name` (see above)."""
+    if not MARK:
+        return parts
+    global _MARK_N
+    _MARK_N += 1
+    data = {k: (num(v) if isinstance(v, (int, float)) else v) for k, v in data.items()}
+    data['n'] = _MARK_N                     # this one call (two eyes are two instances of "eye")
+    return _mark_all(parts, name, data)
+
+
+def marked(name, **data):
+    """The decorator form of mark(): everything the drawing helper returns is the part `name`."""
+    def wrap(fn):
+        def inner(*a, **kw):
+            return mark(name, fn(*a, **kw), **data)
+        inner.__name__, inner.__doc__, inner.__wrapped__ = fn.__name__, fn.__doc__, fn
+        return inner
+    return wrap
+
+
 # ---------------------------------------------------------------- geometry
 
 def polar(cx, cy, r, a):
@@ -415,6 +480,7 @@ def glow(art, cx, cy, r, color, op=.5):
 FC, FR = (64, 64), 58          # face centre and radius
 
 
+@marked('face')
 def face_sphere(art, m=FACE, cx=64, cy=64, r=58):
     """The warm yellow sphere: radial light from the top left, a deeper shade and a bounce at the bottom right, a soft
     specular highlight on the forehead."""
@@ -435,6 +501,7 @@ def eye_socket(art, cx, cy, rx, ry):
     return ellipse(cx + .6, cy + 1, rx * 1.55, ry * 1.4, art.fade(FACE['deep'], .22))
 
 
+@marked('eye')
 def eye_real(art, cx, cy, rx=8, ry=10.5, look=(0, 0), iris=IRIS, iris_r=None, lid=0.0):
     """An eye: white with a lid shadow at the top, iris with a radial gradient, pupil, catchlights.
     lid (0..1) lowers a skin-coloured upper lid."""
@@ -463,6 +530,7 @@ def eye_real(art, cx, cy, rx=8, ry=10.5, look=(0, 0), iris=IRIS, iris_r=None, li
     return out
 
 
+@marked('eye')
 def dark_eye(art, cx, cy, rx=7, ry=9.5):
     """A glossy dark eye (friendly), with depth and two catchlights."""
     fill = art.rad([(0, '#6b4424'), (.5, '#3b2210'), (1, '#1c0f06')], cx=.42, cy=.6, r=.6)
@@ -470,6 +538,7 @@ def dark_eye(art, cx, cy, rx=7, ry=9.5):
             glint(cx - rx * .3, cy - ry * .42, rx * .38), glint(cx + rx * .35, cy + ry * .3, rx * .16, .7)]
 
 
+@marked('eyec')
 def closed_eye(art, cx, cy, r=9, t=5, up=True, rot=0):
     """A closed eye as a thick soft arc: up=True is a happy '∩', False a sleepy '∪'. Shaded like a crease."""
     a0, a1 = (200, 340) if up else (20, 160)
@@ -479,6 +548,7 @@ def closed_eye(art, cx, cy, r=9, t=5, up=True, rot=0):
             path(band_d(cx, cy, r, t, a0, a1), fill)]
 
 
+@marked('brow')
 def brow(art, x0, y0, x1, y1, t=5.5, bend=-2):
     """An eyebrow: a tapered soft shape from (x0, y0) to (x1, y1) bulging up by bend."""
     mx, my = (x0 + x1) / 2, (y0 + y1) / 2
@@ -499,6 +569,7 @@ def brow(art, x0, y0, x1, y1, t=5.5, bend=-2):
     return [path(smooth_d(outline[::2] + [outline[-1]]), art.lin([(0, '#6a4020'), (1, '#2e180a')]))]
 
 
+@marked('mouth')
 def mouth_open(art, top, bottom, half, cx=64, curve=3, teeth=True, tongue=True, lower_teeth=False, rim=True,
                tongue_w=.55, tongue_y=None, teeth_h=None, outline=None):
     """An open mouth: D shape from y=top to y=bottom, half width `half`. Lip rim, dark inner depth, upper teeth
@@ -561,12 +632,14 @@ def mouth_shape_pts(top, bottom, half, cx=64, curve=3):
     return pts
 
 
+@marked('mouth')
 def smile_line(art, cx, cy, r, t, a0=28, a1=152):
     """A closed smile: a deep crease (a dark arc with a lighter lower lip bulge under it)."""
     return [path(band_d(cx + .4, cy + 1.6, r, t + 2.4, a0 - 2, a1 + 2), art.fade(FACE['deep'], .55)),
             path(band_d(cx, cy, r, t, a0, a1), art.lin([(0, '#6e3a16'), (1, '#3a1a08')]))]
 
 
+@marked('cheek')
 def cheeks(art, y=78, dx=36, rx=11, ry=7, op=.55):
     return [ellipse(64 - dx, y, rx, ry, art.fade(BLUSH, op, .4)), ellipse(64 + dx, y, rx, ry, art.fade(BLUSH, op, .4))]
 
@@ -578,6 +651,7 @@ HEART_D = ('M0 .95C-.16 .8-1 .26-1-.3C-1-.76-.62-.96-.33-.96C-.15-.96-.04-.86 0-
 DROP_D = 'M0-1C.22-.62 .7-.12 .7 .3C.7 .72 .38 1 0 1C-.38 1-.7 .72-.7 .3C-.7-.12-.22-.62 0-1Z'
 
 
+@marked('heart')
 def heart3d(art, cx, cy, s, m=RED, rot=0, gloss=True):
     """A puffy glossy heart of half-width s."""
     t = f'translate({num(cx)} {num(cy)}) rotate({num(rot)}) scale({num(s)})'
@@ -592,6 +666,7 @@ def heart3d(art, cx, cy, s, m=RED, rot=0, gloss=True):
     return out
 
 
+@marked('tear')
 def tear3d(art, cx, cy, s, rot=0):
     """A water drop: clear blue glass with a bright refraction at the bottom and a sharp highlight."""
     t = f'translate({num(cx)} {num(cy)}) rotate({num(rot)}) scale({num(s)})'
@@ -600,6 +675,7 @@ def tear3d(art, cx, cy, s, rot=0):
                    ellipse(-.25, .05, .12, .3, WHITE, .85, 15)], t)]
 
 
+@marked('mouth')
 def mouth_line(art, pts, t=5.5):
     """A closed mouth as a tapered crease through pts, with a soft shade under it."""
     curve = smooth_pts(pts, 8, closed=False)
@@ -904,6 +980,7 @@ def leaf_pts(base, tip, width, bend=.12, asym=.15):
     return [base] + left + [tip] + right
 
 
+@marked('leaf')
 def leaf(art, base, tip, width, m=None, bend=.12, asym=.15, veins=3):
     """A leaf: organic outline, a gradient across it, a soft midrib and side veins, the glass coat."""
     m = m or ramp('#4caf3a')
@@ -929,6 +1006,7 @@ def leaf(art, base, tip, width, m=None, bend=.12, asym=.15, veins=3):
     return out
 
 
+@marked('stem')
 def stem(art, pts, w0, w1, m=None):
     """A tapered, gently curving stem (organic, not a capsule)."""
     m = m or ramp('#4caf3a')

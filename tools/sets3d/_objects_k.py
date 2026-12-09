@@ -211,6 +211,7 @@ def tf(pts, dx=0, dy=0, s=1.0, rot=0, c=(64, 64)):
     return out
 
 
+@marked('sparkle')
 def sparkle(x, y, s, op=.95, color=WHITE):
     return path(poly_d([polar(x, y, s if i % 2 == 0 else s * .22, i * 45 - 90) for i in range(8)]), color, op)
 

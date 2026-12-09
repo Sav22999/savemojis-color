@@ -88,6 +88,7 @@ def shadow(art, cx, cy, rx, ry=4.5, op=.28):
     return contact_shadow(art, cx, cy, rx, ry, op)
 
 
+@marked('eye')
 def round_eye(art, cx, cy, r, iris='#c8861e', iris_light=None, pupil=.5, ry=None):
     """A glossy eye with a coloured iris and a round pupil (wolves, birds, owls, reptiles with round pupils)."""
     ry = ry or r
@@ -98,6 +99,7 @@ def round_eye(art, cx, cy, r, iris='#c8861e', iris_light=None, pupil=.5, ry=None
             glint(cx - r * .3, cy - ry * .36, min(r, ry) * .32), glint(cx + r * .3, cy + ry * .3, min(r, ry) * .13, .7)]
 
 
+@marked('eye')
 def dot_eye(art, cx, cy, r, color='#1a0e06'):
     """A small glossy black eye seen from the side (full-body animals)."""
     return [ellipse(cx, cy, r, r * 1.05, art.rad([(0, '#5a3a24'), (.5, color), (1, '#000000')], .4, .65, .6)),
@@ -117,6 +119,7 @@ def w_mouth(art, cx, cy, r=5.5, t=2.4, color=('#6a3412', '#3a1a08'), stem=4):
             rect(cx - t * .35, cy - stem, t * .7, stem, 0, color[1])]
 
 
+@marked('whisker')
 def whiskers(art, cx, cy, dx0=24, dx1=54, color='#fffaf2', under='#6a4a2a', spread=(-5, 5), gap=7, w=1.6):
     out = []
     for s in (-1, 1):

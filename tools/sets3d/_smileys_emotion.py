@@ -38,7 +38,7 @@ def hundred(art):
         ring = [polar(cx, 52, 1, a) for a in range(-30, 391, 20)]      # past a full turn: no seam
         ring = [(cx + (x - cx) * 15, 52 + (y - 52) * 27) for x, y in ring]
         g += ink(art, ring, 14, 1, 0, col, k=3)
-    g += ink(art, [(22, 98), (70, 94), (118, 90)], 11, .7, 0, col) + ink(art, [(30, 114), (72, 110), (114, 106)], 10, .7, 0, col)
+    g += mark('underline', ink(art, [(22, 98), (70, 94), (118, 90)], 11, .7, 0, col) + ink(art, [(30, 114), (72, 110), (114, 106)], 10, .7, 0, col))
     out.append(group(g, 'skewX(-12) translate(10 0)'))
     out.append(spec(art, 30, 34, 4, 9, 10, .5))
     return out

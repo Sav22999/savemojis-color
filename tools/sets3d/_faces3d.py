@@ -142,6 +142,7 @@ def thinking(art):
     return thinking_face(art) + [thinking_hand(art)]
 
 
+@marked('zzz')
 def zee(art, x, y, s, base):
     """A thick Z letter as a polygon, extruded."""
     pts = [(0, 0), (1, 0), (1, .22), (.38, .78), (1, .78), (1, 1), (0, 1), (0, .78), (.62, .22), (0, .22)]

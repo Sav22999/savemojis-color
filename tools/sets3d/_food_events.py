@@ -162,7 +162,7 @@ def sparkles(art):
                 t = k / 8
                 star.append(((1 - t) ** 2 * tip[0] + 2 * t * (1 - t) * ctl[0] + t * t * nxt[0],
                              (1 - t) ** 2 * tip[1] + 2 * t * (1 - t) * ctl[1] + t * t * nxt[1]))
-        out += solid(art, star, gold, lc=(.4, .35), r=.7, hl=.5, dots=1, edge=.3, k=.55, poly=True)
+        out += mark('sparkle', solid(art, star, gold, lc=(.4, .35), r=.7, hl=.5, dots=1, edge=.3, k=.55, poly=True))
     return out
 
 
@@ -185,10 +185,11 @@ def party_popper(art):
     # streamers and confetti bursting out of the mouth of the cone
     for i, pts in enumerate((((54, 64), (60, 40), (50, 24), (60, 6)), ((60, 70), (84, 52), (96, 30), (118, 24)),
                              ((62, 76), (90, 72), (104, 84), (124, 76)), ((56, 66), (40, 46), (28, 40), (16, 22)))):
-        out.append(path(poly_d(strip(list(pts), 4, 3)), CONFETTI[i]))
+        out.append(mark('streamer', path(poly_d(strip(list(pts), 4, 3)), CONFETTI[i])))
     for i, (x, y) in enumerate(((74, 30), (100, 50), (84, 14), (110, 64), (36, 22), (92, 92), (68, 46), (112, 10), (44, 50))):
         q = rot_pts([(x - 2.6, y - 4.4), (x + 2.6, y - 4.4), (x + 2.6, y + 4.4), (x - 2.6, y + 4.4)], i * 37, (x, y))
-        out.append(path(poly_d(r1(q)), CONFETTI[i % 6]))
+        out.append(mark('confetti', path(poly_d(r1(q)), CONFETTI[i % 6])))
+    k0 = len(out)
     # the cone: gold paper with red spiral stripes, its open mouth towards the top right
     cone = [(10, 118), (48, 58), (70, 80)]
     out.append(path(poly_d(r1(cone)), art.lin([(0, '#fff2a0'), (.5, '#ffc21a'), (1, '#c87a06')], 0, 0, 1, 1)))
@@ -197,6 +198,7 @@ def party_popper(art):
         out.append(path(poly_d(r1(clip([a, (a[0] + 6, a[1] + 2), (b[0] + 2, b[1] + 6), b], cone))), '#e8202e', .9))
     out.append(ellipse(59, 69, 15.5, 6, art.lin([(0, '#c87a06'), (1, '#5a3002')]), rot=45))
     out.append(coat(art, cone, '#fff2a0', poly=True, hl=.4, edge=.2))
+    out[k0:] = mark('cone', out[k0:])
     return out
 
 

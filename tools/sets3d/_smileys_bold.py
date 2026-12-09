@@ -85,10 +85,11 @@ def loudly_crying(art):
     for x, s in ((42, -1), (86, 1)):
         river = smooth_pts([(x - 10, 59), (x + 10, 59), (x + 12 + 3 * s, 80), (x + 14 + 6 * s, 100), (x + 15 + 8 * s, 122),
                             (x - 15 + 8 * s, 122), (x - 13 + 6 * s, 100), (x - 11 + 3 * s, 80)], 6)
-        out.append(path(poly_d(clip(river, disc)), art.lin([(0, '#bfe9ff'), (.3, '#4cb4f5'), (.7, '#1f86e0'), (1, '#1462b8')], 0, 0, 1, 0)))
         hl = clip(smooth_pts([(x - 6, 64), (x - 2, 64), (x - 2 + 3 * s, 90), (x - 1 + 6 * s, 118), (x - 5 + 6 * s, 118),
                               (x - 7 + 3 * s, 90)], 6), ellipse_pts(64, 64, 57, 57, 64))
-        out.append(path(poly_d(hl), art.lin([(0, WHITE, .75), (1, WHITE, .25)])))
+        out.append(mark('stream', [
+            path(poly_d(clip(river, disc)), art.lin([(0, '#bfe9ff'), (.3, '#4cb4f5'), (.7, '#1f86e0'), (1, '#1462b8')], 0, 0, 1, 0)),
+            path(poly_d(hl), art.lin([(0, WHITE, .75), (1, WHITE, .25)]))]))
     out += [closed_eye(art, 42, 58, 11, 7, up=True, rot=-14), closed_eye(art, 86, 58, 11, 7, up=True, rot=14),
             brow(art, 30, 38, 52, 32, 4.8, 2), brow(art, 76, 32, 98, 38, 4.8, 2)]
     wail = smooth_pts([(44, 80), (64, 74), (84, 80), (92, 104), (64, 111), (36, 104)], 10)

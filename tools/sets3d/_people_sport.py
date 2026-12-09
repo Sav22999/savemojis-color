@@ -328,6 +328,7 @@ def bicycle(art, frame='#e2343a', mtb=False):
     r = 17
     out += wheel(art, 28, 100, r, spokes=0 if mtb else 6, tire='#2a2d36' if not mtb else '#3a2d26')
     out += wheel(art, 100, 100, r, spokes=0 if mtb else 6, tire='#2a2d36' if not mtb else '#3a2d26')
+    k0 = len(out)
     f = art.tube(ramp(frame), 0, 0, 1, 0)
     for a, b in (((28, 100), (54, 100)), ((54, 100), (88, 70)), ((54, 100), (48, 66)), ((48, 66), (90, 66)), ((90, 66), (100, 100)),
                  ((28, 100), (48, 66)), ((88, 60), (92, 70))):
@@ -335,6 +336,7 @@ def bicycle(art, frame='#e2343a', mtb=False):
     out += vol(art, [(40, 62), (54, 60), (54, 65), (42, 66)], ramp('#22262f'), '#6a7080', .4, .3, .9, edge=.3, hl=.2, k=.6)
     out.append(path(pd(strip([(84, 58), (94, 56)], 2.4, .02)), '#22262f'))
     out.append(circle(54, 100, 4, art.ball(METAL, .35, .3, .8)))
+    out[k0:] = mark('bike', out[k0:])
     return out
 
 

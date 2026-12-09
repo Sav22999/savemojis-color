@@ -107,12 +107,14 @@ def wheel(art, cx, cy, r, tire='#2a2d36', hub=METAL, spokes=8, rim=None):
     """A wheel: a dark tyre with a rounded profile, a silver rim, spokes, a hub."""
     out = [path(ring_d(cx, cy, r, r - 3.2), art.ball(ramp(tire), .35, .3, .9), evenodd=True)]
     out.append(path(ring_d(cx, cy, r - 3.2, r - 5), art.ball(rim or hub, .35, .3, .9), evenodd=True))
+    k0 = len(out)
     for i in range(spokes):
         a = math.pi * i / spokes
         out.append(path(pd(strip([(cx - (r - 4) * math.cos(a), cy - (r - 4) * math.sin(a)),
                                   (cx + (r - 4) * math.cos(a), cy + (r - 4) * math.sin(a))], .8, .02)), '#9aa2ae'))
+    out[k0:] = mark('spokes', out[k0:], cx=cx, cy=cy)
     out.append(circle(cx, cy, max(2, r * .16), art.ball(hub, .35, .3, .8)))
-    return out
+    return mark('wheel', out, cx=cx, cy=cy, r=r)
 
 
 def seated_pose(x=0, arm=None):

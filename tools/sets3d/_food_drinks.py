@@ -215,6 +215,7 @@ def popping_bottle(art):
     for y, w in ((97, 9), (101, 6)):
         g += line(art, [(64 - w, y), (64 + w, y)], 1.6, '#b88418', .9)
     out.append(group(g, f'translate({num(T[0])} {num(T[1])}) rotate({A}) scale({k}) translate(-64 -120)'))
+    k0 = len(out)
     # the spray: foam spurting from the mouth in the direction of the tilt, curved streams and rounded droplets
     M = W((64, 8))
     ux, uy = sa, -ca
@@ -231,6 +232,7 @@ def popping_bottle(art):
         x, y = F(d, s)
         out.append(circle(x, y, r, art.rad([(0, '#ffffff'), (.55, '#fbf0d0'), (1, '#c8a860')], .38, .32, .7)))
         out.append(circle(x - r * .3, y - r * .32, r * .3, WHITE, .9))
+    out[k0:] = mark('foam', out[k0:])
     # the mushroom cork in its wire cage, flying off with a clear gap, tilted, with motion marks behind it
     C = F(32, 2)
     cork = [group([path(sd([(-4.4, 6), (-4.8, -1), (-8.6, -3.6), (-8, -9), (0, -11.4), (8, -9), (8.6, -3.6), (4.8, -1), (4.4, 6)], .6),
@@ -242,12 +244,15 @@ def popping_bottle(art):
                    path(poly_d(r1(strip([(3, -10.4), (4.4, 2.6)], .9, .9))), '#b8c0cc'),
                    circle(0, -10.6, 1.6, '#c8d0da')],
                   f'translate({num(C[0])} {num(C[1])}) rotate(50) scale(1.1)')]
+    k0 = len(out)
     out += cork
     for o, d0 in ((-7, 12), (0, 16), (7, 12)):
         p0 = (C[0] - ux * d0 + nx * o + 9, C[1] - uy * d0 + ny * o - 2)
         out.append(path(poly_d(r1(strip([p0, (p0[0] + 5, p0[1] - 3)], 1.3, 1.3))), '#a8b2c0', .75))
+    out[k0:] = mark('cork', out[k0:])
     for x, y, s_ in ((C[0] - 14, C[1] - 6, 4.4), (C[0] + 14, C[1] + 6, 3.6), (M[0] - 14, M[1] - 8, 3.6), (M[0] + 26, M[1] + 10, 3)):
         out.append(sparkle(x, y, s_, .95, '#ffc21a'))
+    out[1] = mark('bottle', out[1])
     return out
 
 

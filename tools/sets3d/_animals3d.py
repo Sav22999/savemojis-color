@@ -6,6 +6,7 @@ import math
 from kit3d import *  # noqa: F401,F403
 
 
+@marked('eye')
 def animal_eye(art, cx, cy, rx, ry, iris='#3b2210', slit=False, iris_light=None):
     """A glossy animal eye: dark (or coloured iris with a slit pupil), deep catchlights."""
     out = [ellipse(cx + .5, cy + 1, rx * 1.25, ry * 1.2, art.fade('#3a1a05', .35))]

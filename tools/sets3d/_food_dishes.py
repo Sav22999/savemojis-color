@@ -31,11 +31,13 @@ def frills(art, pts, w, m, op=1.0, amp=3.0):
 def steam(art, xs, y0, h, w=5.5):
     out = []
     for x, hh, ph in xs:
+        k0 = len(out)
         pts = [(x + 4.5 * math.sin(ph + t * 4.4), y0 - t * hh) for t in (i / 8 for i in range(9))]
         out.append(path(poly_d(r1(strip_pts(smooth_pts(pts, 2, closed=False), w, 1.5))),
                         art.lin([(0, '#c4d0de', 0), (.25, '#c4d0de', .75), (1, '#e4ecf4', 0)], 0, 1, 0, 0)))
         out.append(path(poly_d(r1(strip_pts(smooth_pts(pts, 2, closed=False), 2, .6))),
                         art.lin([(0, WHITE, 0), (.25, WHITE, .9), (1, WHITE, 0)], 0, 1, 0, 0)))
+        out[k0:] = mark('steam', out[k0:])
     return out
 
 

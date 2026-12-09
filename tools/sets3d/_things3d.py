@@ -8,6 +8,7 @@ METAL = dict(hi='#ffffff', light='#eef1f5', base='#c9ced6', shade='#949ca8', dee
 CHROME = dict(hi='#ffffff', light='#f4f6f9', base='#b8bec8', shade='#6e7684', deep='#3e4450', bounce='#9aa2ae')
 
 
+@marked('sparkle')
 def sparkle(x, y, s, op=.95):
     pts = []
     for i in range(8):
@@ -128,8 +129,9 @@ def coffee(art):
     for x, h, ph in ((50, 34, 0), (66, 40, 1.2), (80, 30, 2.4)):
         pts = [(x + 5 * math.sin(ph + t * 4.4), 40 - t * h) for t in (i / 14 for i in range(15))]
         sh = strip_pts(pts, 5.5, 1.5)
-        out.append(path(poly_d(sh), art.lin([(0, '#b8c6d6', .0), (.25, '#b8c6d6', .8), (1, '#dfe8f2', 0)], 0, 1, 0, 0)))
-        out.append(path(poly_d(strip_pts(pts, 2.2, .6)), art.lin([(0, WHITE, 0), (.25, WHITE, .9), (1, WHITE, 0)], 0, 1, 0, 0)))
+        out.append(mark('steam', [
+            path(poly_d(sh), art.lin([(0, '#b8c6d6', .0), (.25, '#b8c6d6', .8), (1, '#dfe8f2', 0)], 0, 1, 0, 0)),
+            path(poly_d(strip_pts(pts, 2.2, .6)), art.lin([(0, WHITE, 0), (.25, WHITE, .9), (1, WHITE, 0)], 0, 1, 0, 0))]))
     return out
 
 
@@ -312,7 +314,7 @@ def gift(art):
 def car(art):
     paint = art.lin([(0, '#ff8a8a'), (.18, '#ff4a52'), (.42, '#e01c30'), (.5, '#ff7a80'), (.53, '#b0101f'),
                      (.8, '#8a0a18'), (1, '#c8303c')], 0, 34, 0, 104, user=True)
-    out = [contact_shadow(art, 64, 112, 58, 6, .35)]
+    out = [mark('shadow', contact_shadow(art, 64, 112, 58, 6, .35))]
     for x in (32, 96):                                       # wheel wells, seen through the arches
         out.append(circle(x, 95, 17.5, art.rad([(0, '#0e0406'), (1, '#3a0c12')])))
     body = [(11, 97), (7, 88), (7.5, 76), (13, 67), (28, 62.5), (41, 60.5), (50, 41), (60, 35.5), (81, 35.5), (93, 43),
@@ -343,14 +345,18 @@ def car(art):
     out.append(path(smooth_d([(112, 87.5), (123, 86), (122, 92.5), (113, 92.5)], k=.7), chrome))
     # wheels: tyres and alloy rims (wheels are round)
     for x in (32, 96):
+        k0 = len(out)
         out.append(circle(x, 96, 14.5, art.rad([(0, '#5a5f68'), (.7, '#2a2d33'), (.9, '#141518'), (1, '#2e3138')], .4, .35, .65)))
         out.append(circle(x, 96, 8.5, art.rad([(0, '#ffffff'), (.5, '#c9ced6'), (.85, '#7a828e'), (1, '#4a525e')], .4, .35, .65)))
+        k1 = len(out)
         for a_ in range(0, 360, 72):
             p = polar(x, 96, 5.8, a_ - 90)
             out.append(path(smooth_d([polar(x, 96, 2.6, a_ - 104), polar(x, 96, 7.6, a_ - 98), polar(x, 96, 7.6, a_ - 82),
                                       polar(x, 96, 2.6, a_ - 76)], k=.5), '#5a626e', .75))
+        out[k1:] = mark('wheelspin', out[k1:], cx=x, cy=96)
         out.append(circle(x, 96, 2.4, art.ball(CHROME)))
         out.append(glass(art, circle_pts(x, 96, 14.5, 32), '#9aa2ae', element=lambda f, x=x: circle(x, 96, 14.5, f), hl=.3, dots=.6, edge=.3))
+        out[k0:] = mark('wheel', out[k0:], cx=x, cy=96)
     return out
 
 
@@ -363,8 +369,8 @@ def rocket(art):
                        -w, 0, w, 0, user=True)
     out = []
     # flame
-    out.append(path(smooth_d([(-11, 34), (11, 34), (8, 52), (0, 74), (-8, 52)], k=.8), art.lin([(0, '#ff6a1c'), (1, '#ff3a1c', 0)], 0, 34, 0, 76, user=True)))
-    out.append(path(smooth_d([(-7, 34), (7, 34), (5, 46), (0, 60), (-5, 46)], k=.8), art.lin([(0, '#fff6c0'), (.5, '#ffd23a'), (1, '#ff9a1a', 0)], 0, 34, 0, 60, user=True)))
+    out.append(mark('flame', path(smooth_d([(-11, 34), (11, 34), (8, 52), (0, 74), (-8, 52)], k=.8), art.lin([(0, '#ff6a1c'), (1, '#ff3a1c', 0)], 0, 34, 0, 76, user=True))))
+    out.append(mark('flame', path(smooth_d([(-7, 34), (7, 34), (5, 46), (0, 60), (-5, 46)], k=.8), art.lin([(0, '#fff6c0'), (.5, '#ffd23a'), (1, '#ff9a1a', 0)], 0, 34, 0, 60, user=True))))
     # fins
     for s in (-1, 1):
         fin = rounded_pts([(s * 14, 2), (s * 30, 26), (s * 30, 40), (s * 14, 30)], [2, 4, 3, 2])
@@ -432,10 +438,10 @@ def house(art):
 
 
 def bulb(art):
-    out = [glow(art, 64, 50, 56, '#ffd84a', .55)]
+    out = [mark('glow', glow(art, 64, 50, 56, '#ffd84a', .55))]
     glass_pts = smooth_pts([(64, 12), (90, 22), (98, 46), (90, 66), (80, 80), (78, 92), (50, 92), (48, 80), (38, 66), (30, 46), (38, 22)], 8)
-    out.append(path(poly_d(glass_pts), art.rad([(0, '#ffffff'), (.25, '#fff6c0'), (.6, '#ffe066'), (.9, '#ffc93a'), (1, '#f5a623')],
-                                           .45, .42, .62)))
+    out.append(mark('bulbglass', path(poly_d(glass_pts), art.rad([(0, '#ffffff'), (.25, '#fff6c0'), (.6, '#ffe066'), (.9, '#ffc93a'), (1, '#f5a623')],
+                                           .45, .42, .62))))
     # filament on its wires
     wire = '#8a6a3a'
     out.append(path(poly_d(strip_pts([(58, 92), (56, 62)], 1.6)), wire))

@@ -36,10 +36,11 @@ def dial(art, cx, cy, r, hours, minutes, face='#ffffff', ticks=True, numerals_bo
                 out.append(circle(x, y, r * .035, '#8a96aa'))
     ah = (hours % 12) * 30 + minutes * .5
     am = minutes * 6
-    out += hand(art, cx, cy, ah, r * .54, r * .12, r * .08, color=hand_color)
-    out += hand(art, cx, cy, am, r * .8, r * .095, r * .06, color=hand_color)
+    out += mark('hourhand', hand(art, cx, cy, ah, r * .54, r * .12, r * .08, color=hand_color), cx=cx, cy=cy)
+    out += mark('minhand', hand(art, cx, cy, am, r * .8, r * .095, r * .06, color=hand_color), cx=cx, cy=cy)
     if seconds is not None:
-        out += hand(art, cx, cy, seconds, r * .8, r * .02, r * .015, tail=r * .16, color=centre, shadow=False)
+        out += mark('sechand', hand(art, cx, cy, seconds, r * .8, r * .02, r * .015, tail=r * .16, color=centre, shadow=False),
+                    cx=cx, cy=cy)
     out.append(circle(cx, cy, r * .13, art.ball(m_of(centre), .35, .3, .8)))
     return out
 
@@ -107,8 +108,8 @@ def alarm_clock(art):
     for s in (-1, 1):
         out.append(path(capsule_d((cx + s * 20, cy + 28), (cx + s * 31, 117), 5, 4), art.tube(CHROME, 0, 0, 1, 0)))
     # the bells sit on the shoulders of the drum (partly behind it), the hammer between them on a short post
-    out.append(path(capsule_d((cx, cy - R - 7), (cx, cy - R + 4), 2.4), art.tube(CHROME, 0, 0, 1, 0)))
-    out.append(path(capsule_d((cx - 7, cy - R - 8), (cx + 7, cy - R - 8), 2.8), art.tube(CHROME, 0, 0, 0, 1)))
+    out.append(mark('hammer', [path(capsule_d((cx, cy - R - 7), (cx, cy - R + 4), 2.4), art.tube(CHROME, 0, 0, 1, 0)),
+                               path(capsule_d((cx - 7, cy - R - 8), (cx + 7, cy - R - 8), 2.8), art.tube(CHROME, 0, 0, 0, 1))]))
     for s in (-1, 1):
         bx, by = polar(cx, cy, R * .9, -90 + s * 44)
         bell = [(x, y) for x, y in smooth_pts([(0, -19), (12, -14), (16, 0), (-16, 0), (-12, -14)], 6)]

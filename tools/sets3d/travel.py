@@ -6,7 +6,7 @@ places, ground, water and air transport, the hotel, time (clock faces, watches),
 own from the real vehicle, building or phenomenon. The style is in STYLE3D.md.
 """
 
-from kit3d import Art, group, path, smooth_d, glow
+from kit3d import Art, group, path, smooth_d, glow, mark
 from sets3d import _things3d, _symbols3d
 from sets3d._travel_k import compact
 
@@ -43,7 +43,7 @@ def rocket_flame(art):
     flame = [glow(art, 0, 54, 24, '#ff8a1a', .45),
              path(smooth_d([(-15, 32), (15, 32), (12, 52), (0, 78), (-12, 52)], k=.8), art.lin([(0, '#ff5a1a'), (.7, '#ff3a1c', .7), (1, '#ff3a1c', 0)], 0, 32, 0, 78, user=True)),
              path(smooth_d([(-10, 32), (10, 32), (8, 48), (0, 66), (-8, 48)], k=.8), art.lin([(0, '#ffe066'), (.6, '#ffa21a'), (1, '#ff7a1a', 0)], 0, 32, 0, 66, user=True))]
-    return [group(flame, 'translate(66 62) rotate(45) scale(1.02)')] + _things3d.DRAW['1f680'](art)
+    return [mark('flame', group(flame, 'translate(66 62) rotate(45) scale(1.02)'))] + _things3d.DRAW['1f680'](art)
 
 
 def car_windscreen(art):
@@ -71,7 +71,7 @@ def star_glow(art):
 
 def fire_glow(art):
     """🔥 the sample fire with the heat glowing round it."""
-    return [glow(art, 64, 76, 62, '#ff7a1a', .4)] + _symbols3d.DRAW['1f525'](art)
+    return [mark('glow', glow(art, 64, 76, 62, '#ff7a1a', .4))] + _symbols3d.DRAW['1f525'](art)
 
 
 # subjects that touched the tile edge, moved and scaled so they sit inside the 2-unit margin (from their ink box)

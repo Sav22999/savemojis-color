@@ -560,7 +560,7 @@ def praying_a2(art, m=M, mode='full', ang=10):
     out += keep(mode, [group(sl, f'rotate({num(ang)} 64 70)')])
     for a in (-150, -126, -40, -16):
         p0, p1 = polar(66, 60, 50, a), polar(66, 60, 58, a)
-        out += keep(mode, crease(art, [p0, p1], 4.2, '#ffb52e', 1, soft=False))
+        out += mark('rays', keep(mode, crease(art, [p0, p1], 4.2, '#ffb52e', 1, soft=False)))
     return out
 
 

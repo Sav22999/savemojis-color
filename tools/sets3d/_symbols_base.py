@@ -16,7 +16,7 @@ import math
 import re
 
 from kit3d import (Art, WHITE, circle, ellipse, glass, lighter, deeper, mix, num, path, rect, rounded_pts,  # noqa: F401
-                     circle_pts, poly_d, smooth_d, polar)
+                     circle_pts, poly_d, smooth_d, polar, marked)
 
 # ---------------------------------------------------------------- the colours of the families
 
@@ -77,6 +77,7 @@ def side_fill(art, p):
     return art.lin([(0, p['side'][0]), (1, p['side'][1])])
 
 
+@marked('button')
 def button(art, key, x=9, y=8, w=110, h=108, r=26, side=SIDE, hl=.6, dots=1.0):
     """The square key of ✅ in another colour (x, y, w, h: the face; smaller keys for ◼ ◾ ▪; dots=0: no specular
     dot)."""
@@ -87,6 +88,7 @@ def button(art, key, x=9, y=8, w=110, h=108, r=26, side=SIDE, hl=.6, dots=1.0):
                   element=lambda f: rect(x, y, w, h, r, f))]
 
 
+@marked('button')
 def disc_button(art, key, cx=64, cy=61, r=56, side=SIDE, hl=.6, dots=1.0):
     """A round key (Ⓜ ㊗ ⛔): the same construction on a disc."""
     p = PAL[key] if isinstance(key, str) else key
@@ -95,6 +97,7 @@ def disc_button(art, key, cx=64, cy=61, r=56, side=SIDE, hl=.6, dots=1.0):
             glass(art, circle_pts(cx, cy, r), p['tint'], hl=hl, dots=dots, element=lambda f: circle(cx, cy, r, f))]
 
 
+@marked('button')
 def plate(art, key, d, pts, side=SIDE, hl=.6, dots=1.0):
     """A key of any outline: d = its path, pts = the same outline sampled (for the glass)."""
     p = PAL[key] if isinstance(key, str) else key
@@ -686,7 +689,8 @@ def glyph_gap(polys, p, evenodd=False):
     return -best if inside else best
 
 
-DOT = re.compile(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" fill="#ffffff" fill-opacity="0.9"/>')
+DOT = re.compile(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" fill="#ffffff" fill-opacity="0.9"'
+                 r'((?: (?:class|data-[\w-]+)="[^"]*")*)/>')        # (+ the animation markers of kit3d.mark, if on)
 
 
 def dot_clear(parts, d, matrix=None, gap=7, face=(9, 8, 110, 108, 26), evenodd=False):
@@ -730,6 +734,8 @@ def dot_clear(parts, d, matrix=None, gap=7, face=(9, 8, 110, 108, 26), evenodd=F
             break
     if best:
         flat[i] = circle(best[0], best[1], r, WHITE, .9)
+        if m.group(4):
+            flat[i] = flat[i][:-2] + m.group(4) + '/>'
     else:
         flat.pop(i)
     return flat

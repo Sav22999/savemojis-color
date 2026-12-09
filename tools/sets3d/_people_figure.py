@@ -332,7 +332,7 @@ def figure(art, who, pose, top='#2fb59a', bottom='#4e77b8', shoes='#3a3f4c', sle
             t += f' rotate({num(pose.tilt)})'
         t += f' scale({num(hs)}) translate(-64 -56)'
         return [group(parts, t)]
-    out += place(back)
+    out += mark('head', place(back))
 
     # the skin: ONE silhouette of the torso, the organic limbs and the hands (a hand flows out of its wrist); the
     # clothes are regions of that same silhouette laid over it
@@ -414,8 +414,8 @@ def figure(art, who, pose, top='#2fb59a', bottom='#4e77b8', shoes='#3a3f4c', sle
         if shoes and len(l_) > 3 and l_[3]:
             out += shoe_shape(art, l_[2], l_[3], shoes)
     # the neck and the head
-    out += place(hd + list(on_head))
-    out += list(front)
+    out += mark('head', place(hd + list(on_head)))
+    out += mark('front', list(front))
     if fit:
         # with the emoji's big head the figure may reach over the top: scale it down about its feet (on the ground)
         tops = [pose.head[1] - HEAD_TOP * hs] + [a[2][1] - 8 for a in pose.arms]

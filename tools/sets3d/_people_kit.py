@@ -226,6 +226,12 @@ _DATTR = re.compile(r' d="([^"]*)"')
 
 
 _PATH_TAG = re.compile(r'<path d="([^"]*)"([^>]*?)/>')
+_MARKS = re.compile(r' (class|data-[\w-]+)="[^"]*"')
+
+
+def _unmarked(attrs):
+    """The attributes without the animation markers (kit3d.mark): with markers on, the same paths merge as without."""
+    return _MARKS.sub('', attrs) if ' class="' in attrs else attrs
 
 
 def merge_flat(parts):
@@ -238,7 +244,7 @@ def merge_flat(parts):
         gap = text[i:m.start()]
         d, attrs = m.group(1), m.group(2)
         flat = 'url(' not in attrs
-        if last is not None and flat and attrs == last[1] and not gap.strip():
+        if last is not None and flat and _unmarked(attrs) == _unmarked(last[1]) and not gap.strip():
             last[0].append(d)
         else:
             if last is not None:

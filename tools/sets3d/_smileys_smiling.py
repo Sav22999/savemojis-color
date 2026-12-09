@@ -138,6 +138,7 @@ def smiling_blush(art):
             brows(art, 37, 20, 18, 0, -2, 4.4), smile_line(art, 64, 64, 28, 7, 32, 148)]
 
 
+@marked('halo')
 def halo(art, front):
     cx, cy, rx, ry, w = 64, 19, 46, 13.5, 11
     a0, a1 = (0, 180) if front else (180, 360)
@@ -154,7 +155,7 @@ def halo(art, front):
 def halo_face(art):
     """😇 smiling face with halo: the gentle 😊 smile under a ring of pale blue light floating above the head (its
     back half behind the head, the front half over the forehead)."""
-    return [ellipse(64, 19, 58, 16, art.fade('#7fd6ff', .4)), halo(art, False), face(art, cy=72, r=53),
+    return [mark('halo', ellipse(64, 19, 58, 16, art.fade('#7fd6ff', .4))), halo(art, False), face(art, cy=72, r=53),
             blush(art, 85, 35, 10.5, 6.6, .55), happy_pair(art, 66, 18, 9.6, 6.4), brows(art, 51, 18, 16, 0, -2, 4.2),
             smile_line(art, 64, 75, 22, 6.2, 34, 146), halo(art, True)]
 

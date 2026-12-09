@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs><linearGradient id="g2796_1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4560"/><stop offset="1" stop-color="#232b40"/></linearGradient><linearGradient id="g2796_2" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#7d8aa8"/><stop offset="0.5" stop-color="#56627f"/><stop offset="1" stop-color="#414c68"/></linearGradient><linearGradient id="g2796_3" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#aab3c6" stop-opacity="0.42"/><stop offset="0.6" stop-color="#7d8aa8" stop-opacity="0.12"/><stop offset="1" stop-color="#7d8aa8" stop-opacity="0"/></linearGradient><linearGradient id="g2796_4" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.34"/><stop offset="0.3" stop-color="#ffffff" stop-opacity="0.1"/><stop offset="0.48" stop-color="#ffffff" stop-opacity="0"/><stop offset="0.78" stop-color="#b4c0dc" stop-opacity="0"/><stop offset="1" stop-color="#b4c0dc" stop-opacity="0.3"/></linearGradient></defs>
+  <path d="M18 49L110 49A13 13 0 0 1 110 75L18 75A13 13 0 0 1 18 49Z" fill="url(#g2796_1)" transform="translate(0 7)"/>
+  <path d="M18 49L110 49A13 13 0 0 1 110 75L18 75A13 13 0 0 1 18 49Z" fill="url(#g2796_2)"/>
+  <path d="M18 55.5L110 55.5A6.5 6.5 0 0 1 110 68.5L18 68.5A6.5 6.5 0 0 1 18 55.5Z" fill="url(#g2796_3)" transform="translate(-.6 -1.2)"/>
+  <path d="M18 49L110 49A13 13 0 0 1 110 75L18 75A13 13 0 0 1 18 49Z" fill="url(#g2796_4)"/>
+</svg>

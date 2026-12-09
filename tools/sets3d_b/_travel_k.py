@@ -428,86 +428,46 @@ def solid_d(*polys):
 
 
 GRASS = dict(top=('#a8e46e', '#74c64a', '#4ea838'), side=('#7a5a34', '#4e3418'), shade='#1e3a10', tuft='#2e7a22')
-STONE_GROUND = dict(top=('#f6f4ef', '#e2ded6', '#c9c3b8'), side=('#a8a196', '#7a7468'), shade='#3a3020')
+STONE_GROUND = dict(top=('#ebe8e2', '#d4d0c8', '#b8b2a6'), side=('#a8a196', '#7a7468'), shade='#3a3020')
 DRY = dict(top=('#d4cc84', '#aea85a', '#8a8640'), side=('#7a6440', '#4e3c20'), shade='#2a2a10', tuft='#5a5a20')
 
 
-def slab(art, x0, x1, yb, depth=1.0, kind=GRASS, m=(6, 4, .3, .14), t=4.0, r=5.0, walk=None, shadow=True, d=D, more=()):
-    """The ground the building stands ON, in the building's own oblique projection: the top face follows the
-    footprint (x0..x1 along the front wall at height yb, `depth` along D) and runs a little beyond it on all sides
-    (m = left, right, front, back margins; front/back in units of D), with rounded corners; the top is grass (or
-    paving) lit from the top left; under the front and right edges its thickness shows as a darker band; a soft
-    shadow of the building falls on it away from the light. walk = (xa, xb): a path from the door to the front edge."""
-    ml, mr, mf, mb = m
+def _oblique_ellipse(cx, cy, a, b, d=D):
+    """The ellipse with half-axes a (along the front wall) and b (along D, in units of D), as seen in the oblique
+    view: returns (rx, ry, rotation in degrees) of the same ellipse drawn rotated."""
     dx, dy = d
+    # A = [[a, dx*b], [0, dy*b]]; the ellipse is A applied to the unit circle: its axes come from A A^T
+    p, q, r_ = a * a + (dx * b) ** 2, dx * b * dy * b, (dy * b) ** 2
+    tr, det = p + r_, p * r_ - q * q
+    l1 = tr / 2 + math.sqrt(max(0, tr * tr / 4 - det))
+    l2 = tr / 2 - math.sqrt(max(0, tr * tr / 4 - det))
+    ang = math.degrees(.5 * math.atan2(2 * q, p - r_))
+    return math.sqrt(l1), math.sqrt(max(l2, 0)), ang
 
-    def P(u, v):                       # u along the front wall, v along the depth (0 = front wall, 1 = back wall)
-        return u + dx * v, yb + dy * v
-    corners = [P(x0 - ml, -mf), P(x1 + mr, -mf), P(x1 + mr, depth + mb), P(x0 - ml, depth + mb)]
-    top = rounded_pts(corners, r, 4)
+
+def slab(art, x0, x1, yb, depth=1.0, kind=GRASS, m=None, t=None, r=None, walk=None, shadow=True, d=D, more=(),
+         side=14.0, ends=.9):
+    """The soft ground halo the building stands on: a flat ellipse of grass (or paving) centred on the building's
+    whole footprint (x0..x1 along the front wall at height yb, `depth` along D) and seen in the same oblique view, a
+    little wider than the footprint (side units at the ends of the front wall, `ends` D in front and behind), so it
+    peeks out on every side; its gradient fades softly at the edge. Over it a soft contact shadow of the building
+    toward the back right. (m, t, r, walk are left from the earlier slab and ignored.)"""
+    dx, dy = d
+    cx, cy = (x0 + x1) / 2 + dx * depth / 2, yb + dy * depth / 2
+    a, b = (x1 - x0) / 2 + side, depth / 2 + ends
+    b = min(b, (126.5 - cy) / abs(dy))
+    while True:                                   # keep it inside the tile
+        rx, ry, ang = _oblique_ellipse(cx, cy, a, b, d)
+        xext = math.sqrt(a * a + (dx * b) ** 2)
+        if (cx - xext >= 1.5 and cx + xext <= 126.5) or a < (x1 - x0) / 2:
+            break
+        a -= 1
     c0, c1, c2 = kind['top']
-    out = [path(poly_d([(x, y + t) for x, y in top]), art.lin([(0, kind['side'][0]), (1, kind['side'][1])], 0, yb - 10, 0, yb + 14, user=True))]
-    xs, ys = [p[0] for p in top], [p[1] for p in top]
-    out.append(path(poly_d(top), art.lin([(0, c0), (.55, c1), (1, c2)], min(xs), min(ys), max(xs), max(ys), user=True)))
-    if kind.get('tuft'):               # a slightly darker tone along the front edge and a few tufts: texture
-        tc = kind['tuft']
-        a, b = P(x0 - ml + 3, -mf + .03), P(x1 + mr - 3, -mf + .03)
-        c, e = P(x1 + mr - 3, -mf + .32), P(x0 - ml + 3, -mf + .32)
-        out.append(path(poly_d([a, b, c, e]), art.lin([(0, tc, 0), (1, tc, .28)], 0, e[1], 0, a[1], user=True)))
-        span_u = x1 + mr - (x0 - ml)
-        for i, (fu, fv) in enumerate(((.08, .3), (.27, .55), (.5, .22), (.66, .62), (.86, .35), (.38, .8), (.95, .7))):
-            if walk and walk[0] - 4 <= x0 - ml + fu * span_u <= walk[1] + 4:
-                continue
-            tx, ty = P(x0 - ml + fu * span_u, -mf * fv + .06)
-            out.append(path(poly_d([(tx - 2.4, ty), (tx - 1.6, ty - 3.2), (tx - .6, ty - .8), (tx, ty - 4.2), (tx + .7, ty - .8),
-                                    (tx + 1.8, ty - 3), (tx + 2.4, ty)]), tc, .45))
-    if walk:
-        xa, xb = walk
-        w = [P(xa, .02), P(xb, .02), P(xb + 1.5, -mf + .05), P(xa - 1.5, -mf + .05)]
-        out.append(path(poly_d([(x + .8, y + .8) for x, y in w]), '#6a5a3a', .25))
-        out.append(path(poly_d(w), art.lin([(0, '#fffaf0'), (1, '#eadcc0')], 0, yb, 0, yb - dy * mf, user=True)))
+    out = [ellipse(cx, cy, rx, ry, art.rad([(0, c0), (.68, c1), (.86, c2, .8), (1, c2, 0)]), rot=ang)]
     if shadow:
         sc = kind['shade']
         for a0, a1, ay, adep in ([(x0, x1, yb, depth)] if shadow is True else []) + list(more):
-            cx, cy = (a0 + a1) / 2 + dx * adep * .5, ay + dy * adep * .5
-            out.append(ellipse(cx + 9, cy + 3, (a1 - a0) / 2 + dx * adep * .45 + 6, 7 + 6 * adep,
-                               art.rad([(0, sc, .32), (.6, sc, .18), (1, sc, 0)]), rot=math.degrees(math.atan2(dy, dx))))
-            out.append(path(poly_d(strip_pts([(a0, ay), (a1, ay), (a1 + dx * adep, ay + dy * adep)], 2.6)), sc, .22))
-    rec = getattr(art, '_slabs', None)
-    if rec is not None:
-        rec.append(dict(x0=x0, x1=x1, yb=yb, depth=depth, kind=kind, m=m, t=t, r=r, walk=walk, shadow=shadow, d=d,
-                        more=tuple(more), n=len(out)))
+            scx, scy = (a0 + a1) / 2 + dx * adep * .5, ay + dy * adep * .5
+            srx, sry, sang = _oblique_ellipse(scx, scy, (a1 - a0) / 2 + 2, adep / 2 + .08, d)
+            out.append(ellipse(scx + 7, scy + 1.5, srx, sry, art.rad([(0, sc, .3), (.65, sc, .16), (1, sc, 0)]), rot=sang))
     return out
-
-
-def roomy(art, out, scale=.85, side=10, front=1.0, back=.3, bottom=125.5, width=126.0, lo=.72):
-    """More lawn: the drawing `out` begins with a slab() (recorded on art). The building (everything after the
-    slab) is scaled down around the footprint's centre on its base line, the slab is drawn again round the smaller
-    footprint with wide margins (side units left and right, front/back along D), and the whole is moved so the plate
-    is centred in the tile and its thickness band ends at `bottom`. If the plate would be wider than `width` the
-    building is scaled down a little more (never below lo)."""
-    rec = art._slabs[0]
-    rest = out[rec['n']:]
-    x0, x1, yb, dep, (dx, dy) = rec['x0'], rec['x1'], rec['yb'], rec['depth'], rec['d']
-    ax = (x0 + x1) / 2 + dx * dep * .5
-    span = lambda k: (x1 - x0) * k + 2 * side + dx * (dep * k + front + back)
-    s = scale
-    if span(s) > width:
-        s = max(lo, (width - 2 * side - dx * (front + back)) / (x1 - x0 + dx * dep))
-    while span(s) > width and side > 6:
-        side -= .5
-    while span(s) > width and front > .6:
-        front -= .05
-    X = lambda u: ax + (u - ax) * s
-    nx0, nx1, ndep = X(x0), X(x1), dep * s
-    left = nx0 - side - dx * front
-    right = nx1 + side + dx * (ndep + back)
-    tx = 64 - (left + right) / 2
-    ty = bottom - (yb - dy * front + rec['t'])
-    walk = rec['walk'] and (X(rec['walk'][0]) + tx, X(rec['walk'][1]) + tx)
-    more = [(X(a0) + tx, X(a1) + tx, yb + ty + (ay - yb) * s, ad * s) for a0, a1, ay, ad in rec['more']]
-    art._slabs = None
-    plate = slab(art, nx0 + tx, nx1 + tx, yb + ty, ndep, rec['kind'], (side, side, front, back), rec['t'], rec['r'],
-                 walk, rec['shadow'], rec['d'], more)
-    k = lambda v: round(v, 2)
-    return plate + [group(rest, f'translate({k(ax * (1 - s) + tx)} {k(yb * (1 - s) + ty)}) scale({k(s)})')]

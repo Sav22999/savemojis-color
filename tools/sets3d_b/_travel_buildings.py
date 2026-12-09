@@ -137,7 +137,7 @@ def houses(art):
 
 def house_garden(art):
     """🏡 a house with a garden: the sample house a little smaller, a round tree beside it, flowers and a fence."""
-    out = slab(art, 22, 88.4, 111.2, .8, m=(4, 4, 0.52, .16), walk=(53.2, 67.6))
+    out = slab(art, 6, 88.4, 111.2, .8, m=(4, 4, 0.52, .16), walk=(53.2, 67.6))
     out.append(group(house_p(art), 'translate(18 20) scale(.8)'))
     # the tree (one leafy crown, its trunk)
     out.append(path(poly_d(rounded_pts([(14, 76), (20, 76), (21, 112), (13, 112)], 2, 3)), art.lin([(0, '#a86e3a'), (1, '#5a3418')], 0, 0, 1, 0)))
@@ -481,7 +481,7 @@ def classical(art):
     out.append(path(poly_d([(x0 - 4, yt), (51, 22), (x1 + 4, yt)]), art.lin([(0, '#ffffff'), (1, '#ddd6c8')], 0, 0, 1, 1)))
     out.append(path(poly_d([(x0 + 8, yt - 2.5), (51, 27), (x1 - 8, yt - 2.5)]), '#c8c0b2', .6))
     for i, (dy, ins) in enumerate(((0, 0), (5, 3), (10, 6))):
-        out.append(path(poly_d([(x0 - 8 + ins * -1, yb + dy), (x1 + 8 + ins, yb + dy), (x1 + 8 + ins, yb + dy + 5), (x0 - 8 - ins, yb + dy + 5)]),
+        out.append(path(poly_d([(x0 - 4 - ins * .8, yb + dy), (x1 + 4 + ins * .8, yb + dy), (x1 + 4 + ins * .8, yb + dy + 5), (x0 - 4 - ins * .8, yb + dy + 5)]),
                         art.lin([(0, '#ffffff'), (1, '#cfc8ba')])))
     return out
 

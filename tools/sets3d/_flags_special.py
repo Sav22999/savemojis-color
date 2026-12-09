@@ -69,7 +69,7 @@ def black(art):
 
 
 def white(art):
-    return on_pole(art, field('#f3f3f0'), back=BACK)
+    return on_pole(art, field('#f3f3f0'), back=BACK, soft_edge=True)
 
 
 def rainbow(art):

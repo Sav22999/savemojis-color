@@ -6,7 +6,7 @@ import math
 
 from kit3d import *  # noqa: F401,F403
 from sets3d import _hands_new as HN
-from sets3d._hands_pose import cuff_lite, Place, PH, capsule_side, _off, shade_col, el1, across, union, thin, finger_poly
+from sets3d._hands_pose import cuff_lite, cuff, cuff_shadow, Place, PH, capsule_side, _off, shade_col, el1, across, union, thin, finger_poly
 from sets3d._hands3d import sleeve, sleeve_side
 
 
@@ -33,13 +33,14 @@ def motion(mode, x, ys, w, color=MOTION):
 # ----------------------------------------------------------------------------------------------- 👉 👈
 
 POINT = [
-    (20, 99), (19.5, 78), (20.5, 58), (23.5, 45), (30, 37), (40, 32), (52, 30), (64, 30), (73.5, 31.4), (79.5, 34),
-    (81, 38), (78.6, 41.2),                                                          # the thumb on top, its end
-    (92, 41.4), (105, 41.4), (113.6, 42.2), (118.6, 45), (119.4, 49.2), (116.8, 53.2), (109, 54.8), (96, 55.2),
-    (87, 55.6),                                                                      # the index, pointing
-    (91, 58.6), (92.4, 64.4), (90, 70), (84.6, 72),                                  # the middle finger, curled
-    (87.6, 75.6), (87.4, 81.6), (83.4, 86.4), (78, 88),                              # the ring finger
-    (80, 91.4), (78.6, 96.4), (72, 100), (60, 101.4), (44, 101.8), (30, 101)]        # the little finger, the heel
+    (22, 94), (20.4, 84), (20.4, 68), (22, 58),                                      # the wrist (in the cuff)
+    (27, 46), (35, 38), (46, 32.4), (58, 30), (69, 30.2), (77, 32.2), (81.4, 36), (80.6, 40.4),  # back; the thumb
+    (90, 41.6), (104, 41.6), (113.6, 42.4), (118.6, 45.2), (119.4, 49.4), (116.8, 53.4), (108, 55), (95, 55.4),
+    (88, 56),                                                                        # the index, pointing
+    (93, 60), (94, 66), (91, 71.4), (85, 73.4),                                      # the middle finger, curled
+    (88.6, 77), (88, 83.4), (83, 88.4), (77, 89.6),                                  # the ring finger
+    (79, 93), (76.6, 98.4), (68, 102),                                               # the little finger, tucked in
+    (56, 104), (44, 103.4), (34, 100.6), (26.4, 97)]                                 # the heel, rounding to the wrist
 
 
 def pointing(art, tone, mode='full', left=False):
@@ -67,13 +68,16 @@ def pointing(art, tone, mode='full', left=False):
     out += h.n(112.6, 46.4, 4.2, 3.4, 0, .9, .3)
     out += h.l(82, 44.6, 3.4, 2.6, 0, .35)                                            # its knuckle
     # the thumb on top: its shadow on the hand and the index, a light along it, the nail at its end
-    out += h.g([(44, 41), (58, 42.6), (70, 42.8), (79, 41.6)], 5, .55, taper=(.4, .1))
-    out += h.l(56, 34.4, 16, 2.6, -2, .45)
-    out += h.n(74.4, 35.2, 3.8, 3, -4, .9, .3)
+    out += h.g([(40, 42), (56, 43.4), (70, 43.6), (80, 42)], 5.4, .7, taper=(.4, .1))
+    out += h.l(57, 35, 16, 2.8, -2, .5)
+    out += h.n(74.6, 35.4, 4, 3.2, -4, .9, .35)
     # the back of the hand: lit, a soft valley toward the wrist
     out += h.l(46, 60, 14, 12, 0, .26)
+    cx, cy = P.p(21.6, 76)
+    ax = 1 if left else -1
+    out += cuff_shadow(h, cx, cy, ax, 0, 21)
     out = finish(h, out)
-    out += keep(mode, cuff_lite(art, 110, 52, 126, 104, side='right') if left else cuff_lite(art, 2, 52, 18, 104))
+    out += keep(mode, cuff(art, cx, cy, ax, 0, 21, 128 - cx if left else cx))
     return out
 
 
@@ -137,7 +141,6 @@ def oncoming_fist(art, tone, mode='full'):
         out += h.l(x, y, rx, 4.4, 0, .5)
         out += h.g([(x0 + 3, y + 13), (x, y + 15.4), (x1 - 3, y + 13)], 4, .4, taper=(.3, .3))
         out += h.l(x - 1, y + 27, rx * .8, 8, 0, .36)
-        out += h.g([(x0 + 4, y + 39), (x, y + 41.4), (x1 - 4, y + 39)], 4, .4, taper=(.3, .3))
     for x0 in (43.4, 65.4, 87.2):
         out += h.g([(x0, 28), (x0 + .8, 48), (x0, 70)], 4.6, .65, taper=(.12, .2))
     # the thumb folded across the bottom
@@ -188,14 +191,15 @@ def side_fist(art, tone, mode='full', left=False):
 # ----------------------------------------------------------------------------------------------- 🤏
 
 PINCH = [
-    (96, 30), (84, 26), (70, 25.4), (56, 26.4), (42, 27.6), (30, 28.4), (22.4, 30.6), (19.6, 35.4), (22.4, 40),
-    (30, 41.4), (42, 42), (52, 43.6), (60, 46.6), (65, 51),                          # the index; the web
-    (58, 55.4), (45, 56.4), (33, 57), (26, 59.2), (23.6, 63.6), (26.4, 67.6),        # the thumb
-    (34, 69), (46, 69.4), (56, 71), (61.6, 74),
-    (56.6, 78), (55.4, 84), (59.2, 88.4),                                            # the middle finger, curled
-    (55.4, 91.6), (55.8, 97.4), (60.2, 100.8),                                       # the ring finger
-    (57.6, 104), (59, 109), (64.6, 111.4),                                           # the little finger
-    (72, 116.6), (86, 119.4), (100, 116.6), (109, 107), (112.4, 90), (112, 70), (109.6, 50), (104, 36)]
+    (98, 31.4), (86, 26.6), (72, 25.4), (58, 26.2), (45, 28.4), (35, 31.6), (27.6, 36.4), (23.2, 42),
+    (23.4, 47.4), (27.6, 49.2),                                                      # the index, curving down
+    (34, 46.4), (44, 45), (54, 46.6), (62.4, 51),                                    # its underside; the web
+    (52, 54.8), (40, 55), (32, 53.6), (27.2, 53.4), (24.2, 57.2), (26.4, 61.6),      # the thumb, its tip up
+    (34, 63.6), (46, 64.4), (56, 66.6), (61.6, 72),
+    (56.6, 77), (55.4, 83), (59.2, 87.4),                                            # the middle finger, curled
+    (55.4, 90.6), (55.8, 96.4), (60.2, 99.8),                                        # the ring finger
+    (57.6, 103), (59, 108), (64.6, 110.4),                                           # the little finger
+    (74, 116.4), (88, 118.6), (101, 114.4), (108.6, 105), (112, 92), (112, 76), (109.4, 60), (104.4, 44)]
 
 
 def pinching(art, tone, mode='full'):
@@ -212,15 +216,15 @@ def pinching(art, tone, mode='full'):
     for x, y in ((62, 81), (61.4, 94.6), (63, 106)):
         out += h.l(x, y, 4.4, 2.6, 0, .4)
     # the index: lit along its top, shaded underneath, its nail along the top near the tip
-    out += h.l(56, 30, 22, 2.6, -3, .45)
-    out += h.g([(36, 40), (48, 41.4), (58, 44)], 4, .4, taper=(.3, .3))
-    out += h.n(27, 32, 4.2, 2.8, -8, .9, .3)
+    out += h.l(58, 30, 22, 2.6, -3, .42)
+    out += h.g([(34, 43.4), (46, 42.4), (58, 46)], 3.6, .4, taper=(.3, .3))
+    out += h.n(31, 36.6, 4, 2.6, -28, .9, .3)
     # the thumb: lit along its top, the shade under it on the curled fingers, its nail
-    out += h.l(44, 60.6, 14, 2.4, 0, .4)
-    out += h.g([(36, 70), (48, 71.4), (58, 73)], 4.6, .55, taper=(.3, .2))
-    out += h.n(28.6, 61.4, 3.8, 2.6, -6, .9, .3)
-    # the back of the hand: lit, turning away on the right
-    out += h.b(104, 84, 6, 22, 0, .2)
+    out += h.l(44, 58.6, 13, 2.4, 0, .4)
+    out += h.g([(36, 68.6), (48, 70), (58, 72)], 4.6, .55, taper=(.3, .2))
+    out += h.n(29.6, 56.6, 3.8, 2.6, -10, .9, .3)
+    # the back of the hand: lit, rounding away on the right
+    out += h.b(104, 82, 7, 24, 0, .2)
     out = finish(h, out)
     return out
 
@@ -238,7 +242,7 @@ def finger_heart(art, tone, mode='full'):
     across IN FRONT of it near its tip, their crossing making a small heart shape; the other fingers curled below;
     a small heart beside it."""
     m = skin_ramp(tone)
-    mass = [(66, 62), (80, 54), (96, 53), (107, 60), (111.6, 78), (111.6, 100), (107, 116), (96, 123.4), (82, 123.6),
+    mass = [(66, 62), (80, 54), (95, 52.6), (106, 58), (111, 70), (112.4, 86), (110.4, 102), (104.6, 115), (95, 122.6), (82, 123.6),
             (72, 118.4), (67.6, 114), (63, 112), (61.4, 106), (65, 101.6), (61, 98.6), (59.6, 92.6), (63.4, 88.4),
             (59.6, 85), (58.6, 79), (62, 74.6), (61.6, 68)]
     ix = [(76, 70), (64, 48), (54, 26)]
@@ -266,7 +270,7 @@ def finger_heart(art, tone, mode='full'):
     out += h.n(47.6, 54.4, 4, 3.2, 0, .95, .3)
     out += h.l(92, 92, 10, 18, 0, .24)
     out = finish(h, out)
-    return heart_mark(art, 25, 26, 22, mode) + out
+    return heart_mark(art, 31, 29, 17, mode) + out
 
 
 # ----------------------------------------------------------------------------------------------- 🫵
@@ -281,66 +285,65 @@ def rsquare(cx, cy, a, b, n=4.0, k=24):
     return pts
 
 
+VIEWER = [
+    (23, 84), (21.4, 72), (23.6, 60), (29, 48), (40, 38), (54, 31.4), (70, 28.6), (86, 30.4), (99, 37.6),
+    (106.6, 50), (109.4, 63),                                                        # the back of the hand: a dome
+    (115, 74), (118, 86), (116, 95.4), (111.4, 100.8), (106, 104),                   # the thumb tucked on the right
+    (103, 109.6), (97, 114.6), (90, 117.4), (82, 117.4), (74.6, 114.4), (68, 108.4), (64.2, 100.6), (63.6, 92),
+    (60.6, 88.8), (58.8, 86.4), (56.8, 88.8), (50, 89.6), (43.2, 88.8), (41.2, 86.4), (39.2, 88.8), (32.4, 89.2),
+    (26.4, 87.6)]                                                                    # the tip; the curled fingers
+FINGER_COL = [(64.4, 64), (67.4, 56), (75, 51.6), (86, 50.4), (97, 51.6), (104.6, 56), (107.4, 64), (107.8, 80),
+              (106.4, 96),
+              (103, 109.6), (97, 114.6), (90, 117.4), (82, 117.4), (74.6, 114.4), (68, 108.4), (64.2, 100.6),
+              (63.4, 84)]                                                            # the index column, foreshortened
+
+
 def at_viewer(art, tone, mode='full'):
-    """🫵 index pointing at the viewer, FRONTAL: a right hand, palm down, seen from the front and a little from above.
-    A compact fist, wider than tall: the back of the hand a broad, low dome, the wrist going back up out of the tile
-    (into shadow), no sleeve; the knuckle row, and under it the middle, ring and little fingers curled, seen end-on
-    as three short rounded blocks (left of the index) turning under into shadow; the thumb tucked low on the right;
-    and the index coming AT us: a finger shaft that tapers back to its knuckle (soft side edges, darker as it
-    recedes) ending in a big round tip, offset at the lower right, the LIGHTEST form of all (the nearest): the shaft and
-    tip carry their own light, centred on the pad, while the fist behind is a little darker; the nail a large, pale
-    pink cap over the upper half of the tip, curved with it (soft darker cuticle arc and side grooves, light free
-    edge); a soft shadow round the finger on the fingers behind. One silhouette; light from the top left."""
+    """🫵 index pointing at the viewer, FRONTAL (the owner's design): a right hand, palm down, seen from the front
+    and a little from above, no sleeve. A compact fist, wider than tall: the back of the hand a broad, low dome; the
+    knuckle row, and under it the middle, ring and little fingers curled, seen end-on as three short rounded blocks
+    (left of the index) turning under into shadow; the thumb tucked low on the right; and the index coming AT us,
+    foreshortened to a short column ending in a big round tip at the lower right: on the tip the NAIL (seen from a
+    little above: a curved cap with a pale free edge, its cuticle fading into the skin) and under it the fleshy pad.
+    One clean silhouette in one opaque skin ramp (no white washes); light from the top left."""
     m = skin_ramp(tone)
-    dome = [(22, 72), (24, 58), (30, 46), (42, 36), (56, 30), (72, 28), (88, 31), (100, 40), (106, 53), (108, 66),
-            (106, 76), (70, 78), (24, 80)]                                 # the back of the hand: a broad low dome
-    blocks = [(32.4, 17.4), (50, 18.2), (67.4, 18.6)]                      # little, ring, middle: centre x, width
-    colp = [rsquare(x, 77, w / 2, 11, 2.6, 18) for x, w in blocks]
-    tc, tr = (86, 95), 22.6
-    tip = ellipse_pts(tc[0], tc[1], tr, tr - 1, 26, 0)
-    band = capsule_side([(86, 54), (86, 76), (86, 92)], 42, 38)             # the shaft: nearly as wide as the tip
-    thumb_ax = [(104, 72), (115, 88), (103, 104)]
-    thumb = capsule_side(thumb_ax, 15, 19)
-    finger = union(band, tip)
-    loc = thin(union(smooth_pts(dome, 3), *colp, finger, thumb), .4)
-    h = PH(art, loc, ID, m, mode, light=(.36, .3), r=.9)
-    h.STEP_MIN, h.STEP_K = 6.4, 2.0
+    h = PH(art, VIEWER, ID, m, mode, light=(.38, .3), r=.88)
     out = h.body()
     if mode != 'full':
         return out
-    out += h.b(64, 46, 40, 16, 0, .16)                                      # the back of the hand, behind
-    out += h.l(50, 44, 16, 6, -8, .25)
-    out += h.b(56, 70, 40, 16, 0, .3)                                       # the fist behind: a little darker
+    out += h.b(64, 76, 40, 13, 0, .22)                                      # the fist under the dome, a step darker
     # the knuckle row and the curled fingers end-on
-    for x, w in blocks:
-        out += h.l(x - 1, 68, w * .3, 2.8, 0, .42)
-        out += h.b(x, 88, w * .42, 3.4, 0, .45)
+    for x, w in ((32.4, 17.4), (50, 18.2)):
+        out += h.l(x - 1, 70, w * .3, 2.8, 0, .36)
+        out += h.b(x, 86, w * .42, 3.2, 0, .4)
     for x in (41.2, 58.8):
-        out += h.g([(x, 67), (x, 77), (x, 89)], 3.6, .7, taper=(.1, .2))
-    # the thumb tucked low on the right, its nail seen from the side
-    out += h.g([(103, 76), (108, 90), (100, 100)], 4, .55, taper=(.2, .2))
-    out += h.n(109, 101, 3.6, 4.6, 60, .95, 0)
-    # the soft shadow round the finger on the fingers and the back behind it
-    out += h.g([(60, 108), (60, 90), (62, 72), (66, 58)], 11, .9, taper=(.15, .45))
-    # the finger: its own light, centred low on the pad (the nearest point), darker back toward the knuckle
-    out += h.front(finger)                                                  # the hand's own volume: no seam
-    out += h.l(85, 92, 23, 24, 0, .8)                                       # the tip, nearest: the lightest form
-    out += h.g([(68, 56), (66.4, 70), (66, 84)], 3.4, .35, taper=(.15, .3))   # the shaft's soft side edges
-    out += h.g([(104, 56), (105.6, 70), (106, 84)], 3.4, .4, taper=(.15, .3))
-    out += h.g([(70, 50), (86, 46.4), (102, 50)], 4.4, .3, taper=(.25, .25))   # the soft fold into the back of the hand
-    out += h.l(85, 66, 8, 5, 0, .3)                                          # the top of the shaft
-    out += h.l(83, 104, 12, 6.4, 0, .8)                                     # the pad: the brightest area
-    # the nail: a large pale pink cap over the upper half of the tip, curved with it
-    nc0 = mix(mix(m['light'], m['hi'], .5), '#f2aca6', .36)        # a few steps lighter and pinker than the tip
-    nc1 = mix(m['light'], '#e0968e', .38)
-    nf = art.rad([(0, nc0, 1), (.75, nc1, 1), (.92, nc1, .6), (1, nc1, 0)], .48, .62, .62)
-    out += h.g([(70, 79), (86, 73.6), (102, 79)], 3.4, .6, taper=(.15, .15))   # the soft cuticle arc (knuckle side)
-    out += h.g([(70.2, 81), (71.4, 89)], 3, .45, taper=(.2, .2))              # the side grooves
-    out += h.g([(101.8, 81), (100.6, 89)], 3, .45, taper=(.2, .2))
-    out += [el1(86, 83.4, 16, 9.6, nf)]
-    out += h.gl([(74, 90.6), (86, 93), (98, 90.6)], 2.4, .45)                 # the lighter free edge, toward us
-    out += h.l(81, 79.6, 2.6, 1.4, -6, .45)                                   # one small specular light
-    return finish(h, out, hl=.04)
+        out += h.g([(x, 68), (x, 78), (x, 88)], 3.6, .7, taper=(.1, .2))
+    # the thumb tucked low on the right: its soft shade inside, the shadow of the tip on it
+    out += h.g([(108, 66), (113, 80), (111, 94)], 4.4, .36, taper=(.3, .3))
+    out += h.l(112, 76, 2.6, 6, -20, .3)
+    # the soft shadow round the index column on the fingers and the thumb behind it
+    out += h.g([(62, 106), (60.6, 94), (61.6, 78), (64, 66)], 9, .8, taper=(.12, .5))
+    out += h.g([(108.4, 66), (110.4, 80), (108.6, 98), (104, 108)], 7, .6, taper=(.4, .2))
+    # the index column painted again in the hand's own gradient (no seam), then its roundness
+    out += h.front(FINGER_COL)
+    out += h.g([(68, 54), (86, 49), (104, 54)], 4.4, .3, taper=(.3, .3))     # the soft fold into the back of the hand
+    out += h.g([(67.6, 60), (66.6, 74), (66.6, 88)], 3.4, .3, taper=(.15, .3))  # its soft side edges
+    out += h.g([(104, 60), (105, 74), (104.4, 88)], 4, .42, taper=(.15, .3))
+    out += h.l(80, 64, 8, 5, 0, .22)                                          # the top of the column
+    # the round tip: lit from the top left, turning into shade at the lower right
+    out += h.g([(72, 110.6), (84, 114.4), (96, 111.6), (103, 103)], 6, .3, taper=(.3, .2))
+    out += h.l(81, 104, 13, 7, -6, .2)                                        # the pad, the nearest form
+    # the nail: a curved cap on the upper half of the tip, the cuticle fading into the skin, a pale free edge
+    nc0 = mix(mix(m['light'], m['hi'], .4), '#f4b0aa', .3)
+    nc1 = mix(m['base'], '#d98a84', .3)
+    cap = [(71.4, 80.4), (78, 76.6), (86, 75.4), (94, 76.6), (100.6, 80.4), (100.4, 86), (98.2, 90.4), (92.4, 93.6),
+           (86, 94.4), (79.6, 93.6), (73.8, 90.4), (71.6, 86)]
+    out += h.g([(72, 91.4), (86, 96.6), (100, 91.4)], 3.6, .5, taper=(.2, .2))   # the shadow under the free edge
+    nf = art.lin([(0, nc1, .2), (.3, nc0, .92), (.82, nc0, .95), (1, mix(nc0, '#ffffff', .45), 1)], 0, 0, 0, 1)
+    out += [path(smooth_d(cap, k=.9), nf)]
+    out += h.g([(72.6, 80.6), (86, 76.4), (99.4, 80.6)], 2.6, .32, taper=(.2, .2))  # the cuticle fold
+    out += h.l(80, 81.4, 4, 1.8, -8, .5)                                      # one soft shine on the nail
+    return finish(h, out, hl=.03, rim=.22)
 
 
 # ----------------------------------------------------------------------------------------------- 🫹 🫺 (thumb signs)
@@ -378,54 +381,62 @@ def thumb_sign(art, tone, mode='full', right=False):
     t = 'translate(64 62) scale(.9) rotate(-90) translate(-64 -64)'
     if right:
         t = 'translate(64 62) scale(-.9 .9) rotate(-90) translate(-64 -64)'
-        cuff = cuff_lite(art, 10, 89, 66, 109, side='top')
-    else:
-        cuff = cuff_lite(art, 62, 89, 118, 109, side='top')
-    return [group(out, t)] + keep(mode, cuff)
+    # the wrist (the left side of 👍's fist) now faces down: the matte sleeve wraps it and runs down out of the tile
+    cf = cuff(art, 38 if right else 90, 91.4, 0, 1, 26, 36)
+    return [group(out, t)] + keep(mode, cf)
 
 
 # ----------------------------------------------------------------------------------------------- 🤌
 
+PINCHED = [
+    (30.6, 124.6), (26.6, 114), (24.8, 102.6), (27, 88), (33, 74), (41, 60.4), (49.6, 47), (58, 34.6), (65, 24),
+    (71, 17), (75.6, 12.6),                                                  # the wrist; the thumb's outer edge
+    (80, 11.2), (83.4, 12.6), (86.6, 10.6), (91.4, 11.8), (94.4, 15.6), (97.8, 19.6),   # the tips drawn together
+    (101.2, 34), (103.8, 51.3), (102.9, 70.2), (96.8, 87.6), (86, 99.6), (72, 109), (62, 114),  # fingers, back
+    (57, 118.6), (55, 125), (43, 126.8)]                                     # the wrist
+PINCH_HOLE = [(73.8, 27.7), (68.6, 38), (65, 51.3), (67.7, 60.8), (76.5, 63.9), (82.7, 54.5), (80.9, 38.8)]
+PINCH_THUMB = [(29, 92), (36, 75), (45.3, 60), (56.4, 39.4), (63.5, 23.2), (68.4, 18.6), (73.4, 20.4), (74.6, 26),
+               (69.3, 43.6), (60.3, 66.3), (53.6, 81.3), (44, 92)]
+
+
+def _arc(cx, cy, r, a0, a1, n=6):
+    return [polar(cx, cy, r, a0 + (a1 - a0) * k / (n - 1)) for k in range(n)]
+
+
 def pinched(art, tone, mode='full'):
-    """🤌 pinched fingers (the Italian "ma che vuoi?"): the hand upright, a little tilted, seen from the thumb side:
-    all five fingertips drawn together into one bunch at the top; the thumb along the left curving up to the tips,
-    the index, middle, ring and little finger side by side on the right, each a ridge curving in; between the thumb
-    and the index the cupped hand leaves an elongated opening (the background shows); small motion marks."""
+    """🤌 pinched fingers (the Italian "ma che vuoi?"), as in the flat set: the hand rising from the wrist at the
+    bottom left, the palm toward us, leaning right: the four fingers curl up and the thumb rises from the palm, all
+    the tips converge into ONE pinched tip pointing up; the thumb lies in FRONT along the left edge (its nail near
+    the tip), the index curls behind it with the cupped palm leaving a narrow opening between them (the background
+    shows), the middle, ring and little finger behind on the right; the back of the hand rounds into the wrist.
+    Curved motion marks on both sides (the hand shakes up and down)."""
     m = skin_ramp(tone)
-    o = lambda pts: [(x - 64, y - 64) for x, y in pts]
-    palm = o([(52, 124), (45, 112), (50, 98), (64, 90), (84, 89), (98, 96), (101, 112), (95, 124)])
-    fingers = [
-        ([(62, 98), (60, 62), (60, 42), (60, 23)], 12.4, 14),
-        ([(74, 98), (74, 60), (70.4, 39), (64, 21)], 12.4, 14),
-        ([(86, 100), (86.6, 66), (80.6, 44), (69, 25)], 11.6, 13.4),
-        ([(95, 106), (96.6, 77), (90.6, 55), (77, 34)], 10.6, 12.4)]
-    tx = o([(56, 112), (40, 90), (37.6, 66), (44, 42), (56, 22)])
-    tips = [(51, 25), (59, 17.6), (68, 16.4), (76, 20.4), (82.4, 29)]           # thumb, index ... little: the bunch
-    polys = [capsule_side(o(a), w, w0) for a, w, w0 in fingers] + [capsule_side(tx, 12.4, 17)]
-    polys += [o(ellipse_pts(x, y, 7.6, 7.6, 12, 0)) for x, y in tips]
-    loc = thin(union(smooth_pts(palm, 4), *polys), .4)
-    P = Place(68, 66, .94, 14)
-    h = PH(art, loc, P, m, mode, light=(.42, .34), r=.84)
+    h = PH(art, PINCHED, ID, m, mode, light=(.38, .34), r=.86, hole=PINCH_HOLE)
     out = h.body()
-    # the fingers: grooves where they meet, deepest up at the bunched tips, fading toward the palm
-    for (pa, _, _), (pb, _, _) in zip(fingers, fingers[1:]):
-        mid = [((x0 + x1) / 2 - 64, (y0 + y1) / 2 - 64) for (x0, y0), (x1, y1) in zip(pa, pb)]
-        out += h.g(mid[1:], 3.6, .75, taper=(.05, .4))
-    for ax, w, w0 in fingers:
-        out += h.l(ax[2][0] - 2 - 64, ax[2][1] - 64, 2.4, 9, 0, .4)
-    # the hollow of the cupped hand between the thumb and the index, in deep shade
-    out += h.g(o([(55.6, 34), (55, 52), (55.6, 74)]), 4.4, .7, taper=(.1, .4))
-    out += h.g(o([(42, 50), (41, 64), (42.6, 80)]), 4, .4, taper=(.3, .3))
-    out += h.gl(o([(33, 84), (30, 66), (33, 48)]), 4, .45)
-    # the five fingertips pressed together on top: each a lit round end, the nails of the thumb, index, middle
-    for (x, y), rot in zip(tips, (40, 14, -6, -24, -40)):
-        out += h.b(x - 64, y - 64 + 6, 5, 2.4, rot, .45)                            # the crease under each tip
-        out += h.n(x - 64, y - 64 + .6, 4, 5, rot, .95, .4)
-        out += h.l(x - 64 - 1.4, y - 64 - 3.4, 3, 2, rot, .6)
-    out += h.b(30, 34, 7, 18, 0, .18)                                               # the back turning away
+    # the fingers on the right: grooves from the tips down, the index curling into the palm round the opening
+    out += h.g([(86.6, 14), (92, 32), (94, 52), (92, 72)], 3.6, .62, taper=(.12, .5))
+    out += h.g([(94.4, 17), (99, 34), (100.4, 52)], 3.4, .55, taper=(.12, .5))
+    out += h.g([(83.6, 36), (86.4, 52), (84.4, 68), (78, 80)], 4.4, .5, taper=(.3, .4))
+    out += h.gl([(89.6, 24), (89, 44), (88, 64)], 3.4, .3)
+    out += h.gl([(97.4, 30), (98, 48)], 3, .3)
+    out += h.b(98, 74, 6, 16, 10, .22)                                              # the back turning away
+    out += h.g([(66, 64.6), (72, 68.4), (79, 67)], 4, .5, taper=(.2, .2))           # the palm under the opening
+    # the thumb in front: its shadow on the palm and on the index, then the thumb in the hand's own gradient
+    out += h.g([(48, 93), (57, 84), (63.4, 70), (70.8, 50), (76.4, 30)], 6.4, .7, taper=(.2, .12))
+    out += h.b(76, 22, 3.6, 4.4, 30, .45)
+    out += h.front(PINCH_THUMB)
+    out += h.gl([(36, 82), (46, 62), (56, 43), (64, 28)], 4.4, .4)
+    out += h.g([(52, 80), (60, 62), (67, 44)], 3.6, .3, taper=(.3, .2))               # its own shade side
+    out += h.n(68.6, 24.4, 3.4, 4.8, 33, .92, .3)
+    out += h.g([(40, 100), (54, 95), (66, 86)], 4, .3, taper=(.4, .4))              # the crease at its base
+    for x, y, rot in ((82.4, 15.6, 10), (90, 15.4, 30)):
+        out += h.n(x, y, 2.4, 2.2, rot, .8, 0)                                      # the fingertips' nails
+    out += h.l(78, 92, 12, 8, -30, .2)                                             # the palm
     out = finish(h, out)
-    marks = [rect(10, 48, 6.4, 22, 3.2, MOTION), rect(1, 54, 6.4, 10, 3.2, MOTION),
-             rect(112, 48, 6.4, 22, 3.2, MOTION), rect(121, 54, 6.4, 10, 3.2, MOTION)]
+    marks = []
+    for r in (48, 55):
+        marks += crease(None, _arc(66, 46, r, 162, 198), 4.6, MOTION, 1, soft=False)
+        marks += crease(None, _arc(66, 46, r, -18, 18), 4.6, MOTION, 1, soft=False)
     return out + keep(mode, marks)
 
 
@@ -482,22 +493,22 @@ def writing_hand(art, tone, mode='full'):
     back of the hand at the top right; its dark nib touches a line at the bottom left; the curled fingers below."""
     hand = [
         (96, 30), (84, 27), (70, 27.4), (56, 29), (42, 31.6), (30, 34), (23.4, 37), (21, 41.6), (23.4, 46),
-        (30, 47), (42, 47.4), (52, 48.4), (58, 50),                                  # the index; the web
-        (50, 52), (40, 52.4), (31, 52.6), (25.4, 54.6), (23.6, 59), (26.4, 63),     # the thumb
+        (30, 46.2), (42, 45.4), (52, 46.2), (58.4, 49.6),                            # the index; the web
+        (50, 52.4), (40, 52.6), (31, 52.8), (25.4, 54.6), (23.6, 59), (26.4, 63),   # the thumb, pressing the pen
         (34, 64.4), (46, 65.4), (56, 68), (61.6, 72),
         (56.6, 76), (55.4, 82), (59.2, 86.4), (55.4, 89.6), (55.8, 95.4), (60.2, 98.8),
         (57.6, 102), (59, 107.4), (64.6, 110),
         (72, 116), (86, 119), (100, 116.6), (109, 107), (112.4, 90), (112, 70), (109.6, 50), (104, 36)]
     P0 = Place(0, 0, .8, -26)
-    nx, ny = P0.p(-12, 60)
+    nx, ny = P0.p(-12, 62.6)
     P = Place(12 - nx, 106 - ny, .8, -26)
     m = skin_ramp(tone)
     out = [rect(4, 108, 62, 6.4, 3.2, '#6b5642', .85)]
     # the pen, behind the hand: the body, then the nib
-    axis = [(-2, 55.4), (40, 44), (82, 32.6), (124, 21)]
+    axis = [(-2, 58), (40, 46.6), (82, 35.2), (124, 23.6)]
     pen = PH(art, capsule_side(axis, 13.4, 13.4), P, PEN, mode, light=(.4, .3), r=.86)
     out += pen.body() + pen.gl(_off(axis[1:3], -3.4), 3, .75) + finish(pen, [], hl=.1, dots=0, rim=.3)
-    nib = [(-.6, 48.6), (2.4, 61.6), (-14, 61)]
+    nib = [(-.6, 51.2), (2.4, 64.2), (-14, 63.6)]
     nb = PH(art, nib, P, ramp('#2b303b'), mode, light=(.4, .3), r=.8)
     out += nb.body() + finish(nb, [], hl=0, dots=0, rim=0)
     h = PH(art, hand, P, m, mode, light=(.42, .3), r=.84)
@@ -511,7 +522,8 @@ def writing_hand(art, tone, mode='full'):
     ho += h.g([(36, 65), (48, 66.4), (58, 69)], 4.6, .55, taper=(.3, .2))
     ho += h.n(29, 56.8, 3.6, 2.4, -6, .9, .3)
     ho += h.b(104, 84, 6, 22, 0, .2)
-    ho += h.g([(24, 50), (40, 50), (56, 50.6)], 4, .55, taper=(.2, .3))            # the pen's shadow in the grip
+    ho += h.g([(26, 55), (40, 55.2), (54, 54)], 3.6, .55, taper=(.2, .3))          # the pen's shadow on the thumb
+    ho += h.g([(28, 43.6), (42, 43.2), (52, 44)], 3, .4, taper=(.2, .3))           # and under the index
     out += finish(h, ho)
     return out
 

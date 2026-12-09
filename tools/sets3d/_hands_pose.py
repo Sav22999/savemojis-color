@@ -27,9 +27,32 @@ from kit3d import inside as _inside
 from sets3d._hands3d import Thumb, tone
 
 
+def skin_shade(m, k=1.0):
+    """The colour of the soft shades on a skin ramp, taken from the ramp itself: the hue of the skin (pulled a little
+    toward warm orange, never toward olive or grey), more saturated and darker. k > 1 deeper, k < 1 lighter.
+    The default yellow keeps SHADOW."""
+    import colorsys
+    if m is SKIN and k == 1.0:
+        return SHADOW
+    r, g, b = rgb(m['base'])
+    h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+    if not (4 / 360 <= h <= 52 / 360):         # not a skin (lips, steel, a lung): the deep tone of its own ramp
+        return deeper(m['deep'], .3 * k)
+    h = h * .45 + (25 / 360) * .55
+    s = min(.92, max(.62, s * 1.5))
+    v = max(.08, min(1, v * .6 / k))
+    return hexc(*(round(c * 255) for c in colorsys.hsv_to_rgb(h, s, v)))
+
+
+def deeper_skin(m, k=.22):
+    """A skin ramp a step deeper and warm (the hand behind another): built from the skin's base pulled toward its
+    own warm shade, so light tones never turn grey or muddy."""
+    return ramp(mix(m['base'], skin_shade(m), k))
+
+
 def shade_col(m):
-    """The colour of the soft grooves on a skin ramp (a deep warm shadow of that skin)."""
-    return SHADOW if m is SKIN else deeper(m['deep'], .3)
+    """The colour of the soft grooves on a skin ramp (a deep warm shadow of that skin, see skin_shade)."""
+    return skin_shade(m)
 
 
 class Place:
@@ -276,7 +299,10 @@ class PH(Lean):
             xs, ys = [p[0] for p in self.pts], [p[1] for p in self.pts]
             x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
             m = self.m
-            stops = [(0, m['hi']), (.22, m['light']), (.5, m['base']), (.8, m['shade']), (.95, m['deep']), (1, m['bounce'])]
+            # the highlight colour pulled toward the light tone: thin parts near the light centre (an extended
+            # finger, a fingertip, the ring of 👌) keep the colour of the skin instead of fading to white
+            stops = [(0, mix(m['hi'], m['light'], .45)), (.22, m['light']), (.5, m['base']), (.8, m['shade']),
+                     (.95, m['deep']), (1, m['bounce'])]
             self._ufill = self.art.rad(stops, self.light[0], self.light[1], self.r, user=True,
                                        transform=f'translate({num(x0)} {num(y0)}) scale({num(x1 - x0)} {num(y1 - y0)})')
         return self._ufill
@@ -347,7 +373,7 @@ def fpt(part, t, side=0.0):
     return bx + ux * L * t - uy * side, by + uy * L * t + ux * side
 
 
-def finger_carving(h, shape, view='palm', lights=.38, nails=None, touch_op=.62, hide=(), skip=()):
+def finger_carving(h, shape, view='palm', lights=.38, nails=None, touch_op=.62, hide=(), skip=(), nail_rim=0, nail_k=1.0):
     """The shared carving of the fingers of a HandShape:
     - 'up' fingers: a soft light along each (its roundness) and a soft shade along its right (shade) side; on the
       back view the nail near the tip and a soft light on the middle knuckle;
@@ -368,8 +394,8 @@ def finger_carving(h, shape, view='palm', lights=.38, nails=None, touch_op=.62, 
             out += h.l(*fpt(part, .55, -w * .12), w * .17, L * .3, ang, lights)
             out += h.b(*fpt(part, .5, w * .24), w * .17, L * .36, ang, .3)
             if nails:
-                nx, ny = fpt(part, .9 - 3.2 / L, -w * .04)
-                out += h.n(nx, ny, w * .27, w * .36, ang, .9, 0)
+                nx, ny = fpt(part, .9 - 3.2 * nail_k / L, -w * .04)
+                out += h.n(nx, ny, w * .27 * nail_k, w * .36 * nail_k, ang, .9, nail_rim)
             else:
                 out += h.l(*fpt(part, .9, -w * .1), w * .22, w * .2, ang, .3)          # the pad of the tip
         else:
@@ -404,7 +430,7 @@ def finger_carving(h, shape, view='palm', lights=.38, nails=None, touch_op=.62, 
     return out
 
 
-def palm_carving(h, shape, view='palm', thumb=None):
+def palm_carving(h, shape, view='palm', thumb=None, valley=True):
     """The volume of the palm or the back of the hand: palm view: the hollow of the palm (a soft shade in the middle),
     the thenar mound lit, the heel of the little-finger side turning away; back view: a soft valley behind the knuckles,
     the little-finger side in shade."""
@@ -416,7 +442,8 @@ def palm_carving(h, shape, view='palm', thumb=None):
     else:
         out += h.l(-2, 22, 16, 18, 0, .2)
         out += h.b(24, 34, 7, 22, -6, .24)
-        out += h.g([(-15, 1), (-3, -2), (9.5, 0), (20, 6)], 6, .16, taper=(.2, .2))
+        if valley:
+            out += h.g([(-15, 1), (-3, -2), (9.5, 0), (20, 6)], 6, .16, taper=(.2, .2))
     return out
 
 
@@ -558,7 +585,60 @@ def finger_poly(base, ang, L, wb, wt=None, bend=0.0, n=4):
     return left + end + right
 
 
+def cuff(art, cx, cy, ax, ay, hw, length, color='#4f86e8', bulge=.2):
+    """The shared MATTE sleeve cuff: a fabric band that wraps the wrist, the hand coming out of its opening.
+    (cx, cy) is the middle of the opening, (ax, ay) the direction from the hand into the sleeve (it runs on out of
+    the drawing), hw the half width across the arm, `length` how far it runs. The opening is a gently convex rim
+    (the end of a cylinder seen a little from the side) with a narrow turned-back hem; the cloth is a soft linear
+    ramp across the arm, lit on the side facing the top left; no gloss, no white streak."""
+    L = math.hypot(ax, ay) or 1
+    ax, ay = ax / L, ay / L
+    px, py = -ay, ax                                     # across the arm
+    if px * -1 + py * -1 < 0:                            # v < 0 is the lit side (toward the top left)
+        px, py = -px, -py
+    P = lambda u, v: (cx + ax * u + px * v, cy + ay * u + py * v)
+    b = hw * bulge
+    rim = lambda off, n=6: [P(off - b * math.sqrt(max(0, 1 - (v / hw) ** 2)), v)
+                            for v in (hw * (-1 + 2 * i / n) for i in range(n + 1))]
+    r = min(3.0, hw * .2)
+    pts = rim(0)[::-1][1:-1] + [P(.6, -hw), P(length - r, -hw), P(length, -hw + r), P(length, hw - r),
+                                P(length - r, hw), P(.6, hw)]
+    pts = pts[::-1]
+    c = ramp(color)
+    x0, y0 = P(0, -hw)
+    x1, y1 = P(0, hw)
+    fill = art.lin([(0, mix(c['light'], c['base'], .35)), (.4, c['base']), (.8, mix(c['base'], c['shade'], .7)),
+                    (1, mix(c['shade'], c['deep'], .5))], x0, y0, x1, y1, user=True)
+    out = [path(smooth_d(pts, k=.5), fill)]
+    # the turned-back hem along the opening: a slightly lighter band, then the soft fold line behind it
+    hem = rim(.4, 4)[1:-1] + rim(3.6, 4)[1:-1][::-1]
+    out.append(path(smooth_d(hem, k=.5), '#ffffff', .16))
+    fold = rim(4.4, 4)[1:-1] + rim(5.8, 4)[1:-1][::-1]
+    out.append(path(smooth_d(fold, k=.5), c['deep'], .3))
+    return out
+
+
+def cuff_shadow(h, cx, cy, ax, ay, hw, op=.42):
+    """The soft shadow of the cuff on the wrist, just out of its opening (h: the hand solid, page coordinates)."""
+    L = math.hypot(ax, ay) or 1
+    ax, ay = ax / L, ay / L
+    b = hw * .2
+    ang = math.degrees(math.atan2(ay, ax))
+    return h.blob(cx - ax * (b + 1.5), cy - ay * (b + 1.5), 5, hw * .85, ang, h.sh, op)
+
+
 def cuff_lite(art, x0, y0, x1, y1, color='#4f86e8', side='left'):
+    """A matte cuff in a box (the older call): side 'left' / 'right' (the hand on the other side of the cuff) or
+    'top' (the hand hangs down out of it). The box's outer edge is where the sleeve runs on to."""
+    w, h = x1 - x0, y1 - y0
+    if side == 'top':
+        return cuff(art, (x0 + x1) / 2, y1, 0, -1, w / 2, y1 if y0 < 6 else h, color)
+    if side == 'right':
+        return cuff(art, x0, (y0 + y1) / 2, 1, 0, h / 2, 128 - x0 if x1 > 122 else w, color)
+    return cuff(art, x1, (y0 + y1) / 2, -1, 0, h / 2, x1 if x0 < 6 else w, color)
+
+
+def _cuff_lite_old(art, x0, y0, x1, y1, color='#4f86e8', side='left'):
     """A light shirt cuff for the hands that come in from a side or from the top (cheaper than sleeve_side: one
     rich ball gradient, a flat soft highlight band and the fold crease, no glass coat). side: 'left' / 'right' (the
     hand's side of the cuff is the other one) or 'top' (an upright cuff at the top of a hand pointing down)."""

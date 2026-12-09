@@ -10,6 +10,7 @@ import math
 import re
 
 from kit3d import *  # noqa: F401,F403
+from sets3d._hands_pose import skin_shade
 import kit as FK
 from sets import _hands_body as B
 from sets3d import _hands_render as HR
@@ -148,7 +149,7 @@ def organ_glass(h, tint, hl=.55, dots=1.0, rim=.7, edge=.45):
     return glass(h.art, h.pts, tint, hl=hl, dots=dots, rim=rim, edge=edge, element=lambda f: path(h.d, f))
 
 
-def skin_solid(art, contour, tone, light=(.4, .34), r=.82, drop=True):
+def skin_solid(art, contour, tone, light=(.4, .34), r=.82, drop=False):
     m = skin_ramp(tone)
     h = Lean(art, contour, m, 'full', light, r)
     return h, h.body(drop=(1.4, 1.8, .16) if drop else None)
@@ -281,7 +282,7 @@ def ear(art, tone='', aid=False):
                (40, 117), (33, 106), (35, 95), (41, 87), (39, 77), (33, 66), (31, 50), (36, 30), (45, 17)]
     h, out = skin_solid(art, contour, tone)
     m = h.m
-    sh = SHADOW if m is SKIN else deeper(m['deep'], .3)
+    sh = skin_shade(m)
     # the groove inside the rim, all along it
     out += h.groove([(46, 26), (60, 20), (78, 22), (90, 34), (93, 50), (88, 68), (80, 82)], 6, .5, color=sh, taper=(.3, .35))
     out += h.groove([(40, 30), (56, 15), (80, 16), (96, 30), (99, 50)], 3.2, .55, color=WHITE, taper=(.3, .4))
@@ -289,13 +290,16 @@ def ear(art, tone='', aid=False):
     inner = [(58, 30), (74, 31), (85, 44), (85, 58), (78, 70), (70, 82), (63, 93), (55, 94), (61, 85), (62, 76),
              (54, 68), (50, 56), (52, 42)]
     bowl = smooth_d(inner)
-    out.append(path(bowl, art.rad([(0, sh, .55), (.55, sh, .32), (1, sh, .12)], 52, 66, 30, user=True)))
-    out += h.blob(54, 70, 7, 9, 0, deeper(sh, .3), .5)
+    # the bowl's shade is a deeper tone of the skin itself (warm, never grey or olive)
+    dk = mix(m['deep'], sh, .35)
+    out.append(path(bowl, art.rad([(0, dk, .62), (.5, m['shade'], .5), (1, m['shade'], .1)], 52, 66, 30, user=True)))
+    out += h.blob(54, 70, 6.4, 8.4, 0, skin_shade(m, 1.25), .4)
+    out += h.groove([(64, 34), (72, 40), (74, 52), (68, 66)], 3.4, .3, color=sh, taper=(.3, .3))  # under the ridge
     # the inner ridge and the little flap in front of the opening catch the light
     out += h.groove([(70, 36), (78, 46), (77, 58), (70, 70)], 3.2, .5, color=WHITE, taper=(.3, .3))
     out += h.light_(44, 80, 3.6, 6, -10, .45)
     out += h.light_(51, 109, 9, 6, -20, .4)
-    out += h.glass(hl=.3, dots=.6, rim=.5, edge=.18)
+    out += h.glass(hl=.3, dots=.6, rim=.5, edge=0)
     if aid:
         out += hearing_aid(art)
     return out
@@ -323,7 +327,7 @@ def nose(art, tone=''):
                (64, 109), (54, 112), (42, 111), (30, 104), (23, 90), (28, 75), (40, 66), (49, 50), (54, 30), (57, 11)]
     h, out = skin_solid(art, contour, tone, light=(.42, .4))
     m = h.m
-    sh = SHADOW if m is SKIN else deeper(m['deep'], .3)
+    sh = skin_shade(m)
     out += h.blob(76, 50, 6, 24, -6, sh, .22)                                  # the bridge's side away from the light
     out += h.groove([(30, 80), (36, 88), (40, 100), (46, 106)], 4.4, .5, color=sh, taper=(.2, .4))     # the wings
     out += h.groove([(98, 80), (92, 88), (88, 100), (82, 106)], 4.4, .55, color=sh, taper=(.2, .4))
@@ -333,7 +337,7 @@ def nose(art, tone=''):
     out += h.light_(61, 36, 3, 18, 4, .45)                                     # bridge
     out += h.light_(60, 84, 10, 8, -20, .5)                                    # tip
     out += h.light_(35, 88, 4, 6, 20, .35)
-    out += h.glass(hl=.3, dots=.6, rim=.5, edge=.18)
+    out += h.glass(hl=.3, dots=.6, rim=.5, edge=0)
     return out
 
 
@@ -357,7 +361,7 @@ def foot(art, tone=''):
             (39, 76)]
     h, out = skin_solid(art, pts, tone, light=(.4, .4))
     m = h.m
-    sh = SHADOW if m is SKIN else deeper(m['deep'], .3)
+    sh = skin_shade(m)
     for i, (x, y, r) in enumerate(TOES):
         out += h.groove([(x - r * .8, y + r * 1.0), (x, y + r * 1.25), (x + r * .8, y + r * 1.0)], r * .45, .4,
                         color=sh, taper=(.35, .35))
@@ -367,7 +371,7 @@ def foot(art, tone=''):
     out += h.blob(50, 46, 12, 7, -10, sh, .12)                                  # under the ball
     out += h.light_(55, 74, 8, 22, 8, .35)
     out += h.light_(60, 110, 9, 7, 0, .3)
-    out += h.glass(hl=.28, dots=.6, rim=.5, edge=.18)
+    out += h.glass(hl=.16, dots=0, rim=.4, edge=0)
     return out
 
 
@@ -379,7 +383,7 @@ def leg(art, tone=''):
                (45, 114), (48, 104), (47, 94), (43, 82), (46, 70), (57, 61), (44, 47), (29, 33), (16, 20)]
     h, out = skin_solid(art, contour, tone, light=(.42, .32))
     m = h.m
-    sh = SHADOW if m is SKIN else deeper(m['deep'], .3)
+    sh = skin_shade(m)
     out += h.light_(88, 52, 7, 10, 20, .45)                                    # knee
     out += h.blob(56, 58, 7, 9, 30, sh, .22)                                   # the back of the knee
     out += h.blob(52, 84, 6, 14, 0, sh, .18)                                   # calf
@@ -390,7 +394,7 @@ def leg(art, tone=''):
     out += h.nail(113, 116.5, 3, 2.4, -10, .9, .4)
     out += h.light_(88, 112, 9, 2.6, -5, .35)
     out += h.light_(40, 22, 6, 13, -40, .35)
-    out += h.glass(hl=.28, dots=.6, rim=.5, edge=.18)
+    out += h.glass(hl=.16, dots=0, rim=.4, edge=0)
     return out
 
 
@@ -403,29 +407,38 @@ def biceps(art, tone='', metal=False):
     thumb across them). One solid from the sleeve to the knuckles. metal=True: 🦾, the same arm as a robot arm in
     brushed metal with a round elbow joint, panel seams and bolts."""
     contour = [(8, 125), (8, 96), (14, 86), (26, 76), (38, 66.5), (52, 61.5), (66, 63), (76, 69.5), (81, 73),
-               (79.5, 62), (77, 51), (71, 46.5), (67, 41), (69.5, 36.5), (65, 31.5), (67.5, 27), (65, 22),
-               (68, 17.5), (67, 12.5), (71, 8), (81, 5.5), (94, 6.5), (104, 11.5), (110, 21), (110.5, 33), (107, 43),
-               (104.5, 52), (108.5, 66), (112, 84), (114, 100), (112, 114), (104, 122), (92, 125), (60, 125.5),
+               (79.6, 63), (76.6, 56.4),                                                   # the forearm, the wrist
+               (72.4, 53.6), (69, 49.4), (69.4, 45), (72, 42.6),                           # the little finger
+               (67.6, 40), (65.4, 35), (66.4, 30.4), (69.6, 28.4),                         # the ring finger
+               (65.6, 25.4), (63.8, 20), (65.4, 15), (69.4, 13),                           # the middle finger
+               (67.4, 9.6), (70.4, 5.4), (78, 3.6), (90, 3.8), (101, 7.6), (108.4, 15.6), (110.6, 27), (108.6, 39),
+               (105, 49),                                                                  # the index; the back
+               (104.5, 54), (108.5, 66), (112, 84), (114, 100), (112, 114), (104, 122), (92, 125), (60, 125.5),
                (30, 125.5)]
+    from sets3d._hands_pose import PH, Place
     if metal:
-        h, out = organ(art, contour, METAL_M, light=(.4, .3), r=.9)
+        h = PH(art, contour, Place(0, 0, 1), METAL_M, 'full', light=(.4, .3), r=.9)
+        mf = art.ball(METAL_M, .4, .3, .9)
+        out = [path(h.d, mf)]
+        h.user_fill = lambda: mf
         sh = deeper(METAL_M['deep'], .25)
         seam = deeper(METAL_M['deep'], .35)
     else:
-        h, out = skin_solid(art, contour, tone, light=(.42, .36), r=.85)
-        sh = SHADOW if h.m is SKIN else deeper(h.m['deep'], .3)
-    # the curled fingers: soft grooves between the rows, a light on each knuckle
-    for y0, y1 in ((36.5, 37), (27, 27.5), (17.5, 18.5)):
-        out += h.groove([(69, y0), (76, y0 + .3), (84, y1)], 3.6, .7, color=sh, taper=(.1, .6))
-    for y in (41, 31.5, 22.5, 13):
-        out += h.light_(71, y, 4, 2.6, 0, .4)
-    # the thumb lying across the front of the fingers, from its base low on the right to its tip on the left
-    out += h.groove([(102, 44), (92, 38), (82, 33), (76, 31)], 4.4, .6, color=sh, taper=(.2, .3))
-    out += h.groove([(100, 36), (90, 29), (80, 26)], 3.2, .55, color=WHITE, taper=(.3, .3))
-    if not metal:
-        out += h.nail(80, 28.5, 3.2, 2.4, -25, .85, .35)
+        h = PH(art, contour, Place(0, 0, 1), skin_ramp(tone), 'full', light=(.42, .36), r=.85)
+        out = h.body()
+        sh = skin_shade(h.m)
+    # the fist, the curled fingers facing left: a soft groove between each, a light on each middle knuckle
+    for y0 in (43.6, 29.6, 14.4):
+        out += h.groove([(70, y0), (77, y0 + .6), (85, y0 + 1.2)], 4, .75, color=sh, taper=(.05, .6))
+    for y in (49.6, 36, 21.4, 9):
+        out += h.light_(70.4, y, 3.6, 3, 0, .48)
+    out += h.light_(92, 14, 10, 5, -10, .35)                     # the back of the hand, lit on top
+    # the thumb folded across the fingers, from its base on the right to its tip on the left: its shadow, the
+    # thumb painted again in the arm's own gradient, its light, its nail
+    from sets3d._hands_pose import across
+    out += across(h, [(103, 44), (95, 37.6), (86, 33.6), (77.6, 32)], 11.6, nail=not metal, w0=14)
     # wrist, biceps, elbow, forearm
-    out += h.groove([(80, 50), (92, 52), (104, 51)], 4, .4, color=sh, taper=(.3, .3))
+    out += h.groove([(80, 56), (92, 57.4), (104, 56)], 4, .36, color=sh, taper=(.3, .3))
     out += h.light_(46, 72, 16, 7, -14, .5)
     out += h.blob(46, 104, 34, 12, -4, sh, .2)                     # the underside of the upper arm
     out += h.groove([(80, 74), (84, 84), (88, 94)], 5, .45, color=sh, taper=(.2, .5))    # the crook of the elbow
@@ -439,11 +452,12 @@ def biceps(art, tone='', metal=False):
                 circle(96.4, 106.2, 1.6, WHITE, .7)]
         for x, y in ((24, 112), (56, 114), (100, 70), (78, 12)):
             out += [circle(x, y, 2.6, seam, .8), circle(x - .6, y - .7, 1, WHITE, .6)]
-        out += organ_glass(h, lighter(METAL_M['base'], .5), hl=.45, dots=1, edge=.3)
+        out += organ_glass(h, lighter(METAL_M['base'], .5), hl=.45, dots=1, edge=0)
     else:
-        out += h.glass(hl=.25, dots=.6, rim=.5, edge=.18)
-    from sets3d._hands3d import sleeve_side
-    out += sleeve_side(art, 3, 83, 16, 124)                        # inside the tile, 2 units of margin
+        out += h.glass(hl=.18, dots=0, rim=.45, edge=0)
+    from sets3d._hands_pose import cuff, cuff_shadow
+    out += cuff_shadow(h, 15, 105.6, -1, 0, 20.4)
+    out += cuff(art, 15, 105.6, -1, 0, 20.4, 14.4)                 # the matte sleeve, to the tile's edge
     return out
 
 
@@ -458,7 +472,9 @@ def bone(art, tone=''):
     loc = [(-30, -7.5), (0, -6.2), (30, -7.5), (33, -16), (40, -25), (51, -25.5), (56.5, -17), (54, -7), (48, 0),
            (54, 7), (56.5, 17), (51, 25.5), (40, 25), (33, 16), (30, 7.5), (0, 6.2), (-30, 7.5), (-33, 16), (-40, 25),
            (-51, 25.5), (-56.5, 17), (-54, 7), (-48, 0), (-54, -7), (-56.5, -17), (-51, -25.5), (-40, -25), (-33, -16)]
-    h, out = organ(art, [P(x, y) for x, y in loc], BONE_M, light=(.34, .3))
+    h, out = organ(art, [P(x, y) for x, y in loc], BONE_M, light=(.34, .3), drop=False)
+    # a soft rim a little deeper than the ivory all round: the bone stands out on white at 20 px
+    out.insert(0, path(h.d, '#b8a684', .55, transform='translate(64 64) scale(1.03) translate(-64 -64)'))
     sh = deeper(BONE_M['deep'], .1)
     for sx in (-1, 1):
         out += h.blob(*P(sx * 42, 0), 5, 4, -40, sh, .2)

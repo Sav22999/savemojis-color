@@ -310,11 +310,12 @@ def thumbs_a2(art, m=M, mode='full', down=False):
     else:
         for x, y in ((100, 69), (101, 88), (98.5, 105.5)):
             out += h.light_(x, y, 3, 2.3, -35, .5)
+    from sets3d._hands_pose import cuff             # the shared matte cuff (imported here: _hands_pose imports us)
     if down:
-        out += h.glass(hl=.12, dots=.7, rim=.45, edge=.25, hl_size=.7, hl_shift=(4, 8), light=(1, 1))
-        return [group(out, 'rotate(180 64 64)'), keep(mode, sleeve_side_r(art, 95, 2, 117, 72))]
+        out += h.glass(hl=.12, dots=0, rim=.45, edge=.25, hl_size=.7, hl_shift=(4, 8), light=(1, 1))
+        return [group(out, 'rotate(180 64 64)'), keep(mode, cuff(art, 95.4, 35, 1, 0, 27, 32.6))]
     out += h.glass(hl=.12, dots=.7, rim=.45, edge=.25, hl_size=.7, hl_shift=(-4, -8))
-    out += keep(mode, sleeve_side(art, 11, 56, 33, 126))
+    out += keep(mode, cuff(art, 32.6, 93, -1, 0, 27, 32.6))
     return out
 
 

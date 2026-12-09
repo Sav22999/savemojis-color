@@ -556,8 +556,10 @@ class Cloth:
         return out
 
     def flag(self, art, elements, strength=1.0, outline_local=None, rigid_size=64, one_emblem=False, emblem_scale=1.0,
-             back=None, emblem_region=None):
-        """The finished cloth: the design, then the shading. outline_local: a non-rectangular field (Nepal)."""
+             back=None, emblem_region=None, soft_edge=False):
+        """The finished cloth: the design, then the shading. outline_local: a non-rectangular field (Nepal).
+        soft_edge: a mostly white cloth gets a soft grey hem fading inward all round, so that it still shows on a
+        white page at 20 px (a vignette inside the outline, never a line)."""
         out = self.design(elements, rigid_size=rigid_size, one_emblem=one_emblem, emblem_scale=emblem_scale,
                           emblem_region=emblem_region)
         shape = self.ring(outline_local) if outline_local else None
@@ -565,7 +567,12 @@ class Cloth:
             # a light cloth on a light page: the edge of the cloth seen from behind, a soft grey rim (offset copy)
             col, op, (dx, dy) = back
             out.insert(0, path(d_of([[(x + dx, y + dy) for x, y in (shape or self.outline())]]), col, op))
-        return out + self.shading(art, shape, strength)
+        out += self.shading(art, shape, strength)
+        if soft_edge:
+            d = d_of([shape or self.outline()])
+            out.append(path(d, art.rad([(0, '#5d6573', 0), (.8, '#5d6573', 0), (.93, '#5d6573', .16),
+                                        (1, '#5d6573', .3)], .5, .5, .54)))
+        return out
 
 
 FLAG = Cloth()          # the cloth of every country flag (that of 🇮🇹)

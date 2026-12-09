@@ -4,6 +4,7 @@
 import math
 
 from kit3d import *  # noqa: F401,F403
+from sets3d._hands_pose import skin_shade
 from sets3d import _hands_new as HN
 
 
@@ -18,7 +19,7 @@ def at_viewer(art, tone):
     index comes towards us so we see it very short, ending in a big round tip at the top left with its nail; the
     thumb lies under it pointing left, the three other fingers are curled in rows on the right. One solid."""
     m = skin_ramp(tone)
-    sh = HN.SHADOW if m is SKIN else deeper(m['deep'], .3)
+    sh = skin_shade(m)
     tip = [(44 + 21 * math.cos(math.radians(a)), 44 + 21 * math.sin(math.radians(a))) for a in (195, 225, 255, 285, 315, 345)]
     contour = tip + [(70, 40), (80, 37), (92, 38.5), (102, 45), (108.5, 56), (110, 68), (106, 80), (104, 94), (106, 110),
                      (108, 126), (78, 126), (72, 113), (63, 103), (52, 99.5), (40, 96), (30, 90), (25.5, 81.5), (29, 73.5),
@@ -59,7 +60,7 @@ def selfie(art, tone):
     the person: the heel of the hand wraps the left edge, the four fingers lie across the back of the phone one under
     the other, their tips with the nails at the right edge; the thumb is hidden on the screen side."""
     m = skin_ramp(tone)
-    sh = HN.SHADOW if m is SKIN else deeper(m['deep'], .3)
+    sh = skin_shade(m)
     out = [rect(38.5, 8.5, 56, 108, 12, '#1f2430', .35)]
     out.append(rect(36, 6, 56, 108, 12, art.ball(PHONE_M, .3, .2, .95)))
     out.append(rect(42, 12, 22, 31, 8, art.lin([(0, '#2c3240'), (1, '#1d212b')])))
@@ -74,16 +75,16 @@ def selfie(art, tone):
                (88, 71), (81, 72.2), (89, 73.2), (93.5, 78), (90.5, 83), (83, 84), (89, 85), (92, 89.5), (88.5, 94.5),
                (81, 95.4), (85, 97), (86, 101), (82, 105), (64, 106.4), (50, 108.5), (47, 126)]
     h = HN.Lean(art, contour, m, light=(.4, .3), r=.85)
-    out += h.body(drop=(1.4, 1.8, .2))
+    out += h.body()
     for y0, x1 in ((72, 82), (83.6, 84), (95, 82)):
-        out += h.groove([(42, y0 - 1), (60, y0), (x1, y0)], 3.4, .7, color=sh, taper=(.5, .05))
+        out += h.groove([(50, y0 - .6), (64, y0), (x1, y0)], 3.4, .7, color=sh, taper=(.7, .05))
     for y, tip in ((65.5, 90), (78, 92.5), (89.5, 91), (100.5, 85)):
         out += h.light_(62, y - 2, 18, 2.4, 0, .4)
         out += h.groove([(tip - 20, y - 3.4), (tip - 19.4, y), (tip - 20, y + 3.4)], 2, .5, color=sh, taper=(.3, .3))
         out += h.nail(tip - 5.5, y - .4, 3.6, 3, 0, .9, .4)
     out += h.light_(28, 90, 4, 16, 8, .4)
     out += h.groove([(34, 112), (42, 116)], 3, .3, color=sh)
-    out += h.glass(hl=.25, dots=.7, rim=.5, edge=.18)
+    out += h.glass(hl=.2, dots=0, rim=.22, edge=0)
     return [group(out, 'rotate(8 64 64)')]
 
 
@@ -102,8 +103,8 @@ def handshake(art, t1, t2=None):
     Two solids (one per hand, each in its own tone), a soft shade where they overlap."""
     t2 = t1 if t2 is None else t2
     ma, mb = skin_ramp(t1), skin_ramp(t2)
-    sa = HN.SHADOW if ma is SKIN else deeper(ma['deep'], .3)
-    sb = HN.SHADOW if mb is SKIN else deeper(mb['deep'], .3)
+    sa = skin_shade(ma)
+    sb = skin_shade(mb)
     out = [contact_shadow(art, 64, 112, 50, 3, .16)]
     # B: the right person's hand, behind
     cb = [(126, 44), (106, 44), (90, 49), (72, 57), (54, 64), (38, 70), (27, 77), (24.5, 84), (29, 90.5), (40, 93),

@@ -304,16 +304,14 @@ def open_hand_contour():
 
 def waving(art, m=M):
     contour = open_hand_contour()
-    parts = [path(smooth_d([(x + 1.6, y + 2.2) for x, y in contour]), GAP, .35),
+    parts = [path(smooth_d([(x + 1.1, y + 1.5) for x, y in contour]), GAP, .2),
              path(smooth_d(contour), art.ball(m, .4, .3, .85, rich=True)),
              ellipse(1, 26, 15, 13, art.fade(m['shade'], .45)),                       # the hollow of the palm
              ellipse(-15, 40, 9, 13, art.fade(m['hi'], .5), rot=20),                  # the light on the thumb's mound
-             hand_glass(art, contour, m, hl=.45, dots=.8)]
+             hand_glass(art, contour, m, hl=.45, dots=.8, edge=.2)]
     parts += thumb_details(art, WAVE_THUMB, m, nail=0, light_side=-1, t0=.18)
     parts += details(art, m, pads=[(-27, -40, 4, 3, -20), (-5.5, -51, 4, 3, 0), (17, -44, 3.6, 2.8, 15),
-                                   (33.5, -24, 3, 2.4, 30)],
-                     creases=[([(-27, -22), (-21, -24)], 1.2, .3), ([(-8, -30), (-2, -31)], 1.2, .3),
-                              ([(11, -26), (17, -24)], 1.2, .3), ([(26, -12), (31, -10)], 1.1, .3)])
+                                   (33.5, -24, 3, 2.4, 30)])
     out = [group(parts, 'translate(66 62) rotate(-16) scale(.95)')]
     for pts, w in (([(7, 46), (9, 32), (17, 20)], 5), ([(15, 52), (16, 41), (22, 32)], 4.4),
                    ([(104, 114), (114, 106), (119, 94)], 5), ([(99, 107), (106, 101), (111, 92)], 4.4)):

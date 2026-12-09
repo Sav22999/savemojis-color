@@ -50,7 +50,8 @@ def np_(art):
         moon = K.crescent(21, 37, 12, '#ffffff', .42, .82, -90) + K.star(21, 33.5, 6.4, '#ffffff', 8, .5)
         sun = K.sun(21, 84, 7.6, 12.6, '#ffffff', 12)
     d = [path(poly_d(outline), '#003893'), path(poly_d(inner), '#dc143c')] + moon + sun
-    cloth = Cloth(x0=27, W=76, H=100, w=82, h=106, waves=2.2)
+    # a gentler wave with no rise or taper: the pennant keeps its shape (it read as sheared, the fly edge tilted)
+    cloth = Cloth(x0=27, W=76, H=100, w=82, h=106, waves=2.2, amp=3.4, rise=0, taper=0)
     return cloth.flag(art, d, outline_local=outline, rigid_size=40)
 
 
@@ -88,7 +89,7 @@ def recolour(code, pairs, rigid_size=64):
 def al(art):
     """🇦🇱 red with the black double-headed eagle: two heads looking out, raised feathered wings, fanned tail
     (the flat eagle was a spiky blob)."""
-    return FLAG.flag(art, [rect(0, 0, W, H, 0, '#e41e20')] + E.eagle_al(54, 37, 1.1), rigid_size=90)
+    return FLAG.flag(art, [rect(0, 0, W, H, 0, '#e41e20')] + E.eagle_al(54, 38, 1.16), rigid_size=90)
 
 
 def mx(art):
@@ -179,7 +180,7 @@ def un(art):
 
 def jp(art):
     """🇯🇵 the disc at its real size (3/5 of the height), a touch larger and a clear crimson for contrast."""
-    return FLAG.flag(art, [rect(0, 0, W, H, 0, '#ffffff'), circle(54, 38, 24, '#c8102e')])
+    return FLAG.flag(art, [rect(0, 0, W, H, 0, '#ffffff'), circle(54, 38, 24, '#c8102e')], soft_edge=True)
 
 
 def kr(art):
@@ -187,8 +188,10 @@ def kr(art):
     (☰ ☵ ☲ ☷) H/4 long on the diagonals, bars a little thicker than the real H/24 so they read at 20 px."""
     cx, cy = 54, 38
     r = 19
-    top = (f'M{cx - r} {cy}A{r} {r} 0 0 1 {cx + r} {cy}A{r / 2} {r / 2} 0 0 1 {cx} {cy}'
-           f'A{r / 2} {r / 2} 0 0 0 {cx - r} {cy}Z')
+    # as on the official construction sheet (and Wikimedia's Flag_of_South_Korea.svg): red on top, blue below; the
+    # red head swells down next to the hoist end of the diagonal, the blue head up next to the fly end
+    top = (f'M{cx - r} {cy}A{r} {r} 0 0 1 {cx + r} {cy}A{r / 2} {r / 2} 0 0 0 {cx} {cy}'
+           f'A{r / 2} {r / 2} 0 0 1 {cx - r} {cy}Z')
     d = [rect(0, 0, W, H, 0, '#ffffff'),
          g([circle(cx, cy, r, '#0047a0'), path(top, '#cd2e3a')], f'rotate(35.1 {cx} {cy})')]
     bar, gap, L = 3.8, 2, 19
@@ -202,7 +205,7 @@ def kr(art):
             parts = [(-L / 2, L / 2)] if solid else [(-L / 2, -1.6), (1.6, L / 2)]
             for a, b in parts:
                 d += K.seg(mx + px * a, my + py * a, mx + px * b, my + py * b, bar, '#000000')
-    return FLAG.flag(art, d, rigid_size=40)
+    return FLAG.flag(art, d, rigid_size=40, soft_edge=True)
 
 
 def in_(art):
@@ -248,7 +251,106 @@ def ma(art):
     return FLAG.flag(art, d, one_emblem=True)
 
 
+def lk(art):
+    """🇱🇰 gold border, the green and saffron stripes at the hoist, the maroon panel with the four bo leaves and the
+    lion holding the sword, redrawn heavy and bold (the flat lion was a stick figure that read as a dog)."""
+    with square_corners():
+        d = K.bg('#ffbe29') + K.box(5, 5, 11, 66, '#00534e') + K.box(16, 5, 11, 66, '#eb7400') + K.box(31, 5, 72, 66, '#8d153a')
+        d += sum((K.leaf(x, y, 6, 4, '#ffbe29', a) for x, y, a in ((36, 10, 45), (98, 10, 135), (36, 66, -45),
+                                                                   (98, 66, -135))), [])
+    return FLAG.flag(art, d + E.lion_lk(), rigid_size=90, one_emblem=True)
+
+
+def im(art):
+    """🇮🇲 red with the triskelion, bigger: three armoured legs (silver-white plates, a grey line at each joint), gold
+    garters on the thighs and gold spurs at the heels, running clockwise, joined at a gold-studded hub."""
+    cx, cy, s = 54, 38, 1.32
+    wh, gold, joint = '#ffffff', '#f8c300', '#b9c0ca'
+    d = [rect(0, 0, W, H, 0, '#cf142b')]
+    with square_corners():
+        for a in (-80, 40, 160):
+            knee = K.polar(cx, cy, 16 * s, a)
+            sa = math.radians(a + 95)
+            ankle = (knee[0] + 13.4 * s * math.cos(sa), knee[1] + 13.4 * s * math.sin(sa))
+            hip_l, hip_r = K.polar(cx, cy, 5 * s, a - 90), K.polar(cx, cy, 5 * s, a + 90)
+            k_l, k_r = K.polar(*knee, 3.6 * s, a - 90), K.polar(*knee, 3.6 * s, a + 90)
+            d += K.shape([hip_l, k_l, k_r, hip_r], wh) + K.disc(*knee, 3.8 * s, wh)
+            d += K.seg(*knee, *ankle, 5.6 * s, wh)
+            # the foot, pointing on round the wheel, and the gold spur at the heel
+            fa = math.radians(a + 185)
+            toe = (ankle[0] + 7.4 * s * math.cos(fa), ankle[1] + 7.4 * s * math.sin(fa))
+            d += K.seg(*ankle, *toe, 4.4 * s, wh) + K.disc(*ankle, 3 * s, wh)
+            heel = (ankle[0] - 3.4 * s * math.cos(fa), ankle[1] - 3.4 * s * math.sin(fa))
+            d += K.seg(*ankle, *heel, 1.6 * s, gold) + K.disc(*heel, 1.3 * s, gold)
+            # the armour joints: knee and ankle lines, the gold garter on the thigh
+            mid = K.polar(cx, cy, 10 * s, a)
+            d += K.seg(*K.polar(*mid, 4.4 * s, a - 90), *K.polar(*mid, 4.4 * s, a + 90), 2 * s, gold)
+            sm = (knee[0] + (ankle[0] - knee[0]) * .5, knee[1] + (ankle[1] - knee[1]) * .5)
+            px, py = -math.sin(sa) * 2.6 * s, math.cos(sa) * 2.6 * s
+            d += K.seg(sm[0] - px, sm[1] - py, sm[0] + px, sm[1] + py, .9 * s, joint)
+            d += K.seg(*K.polar(*knee, 3.2 * s, a + 10), *K.polar(*knee, 3.2 * s, a + 170), .9 * s, joint)
+        d += K.disc(cx, cy, 6 * s, wh) + K.disc(cx, cy, 2.6 * s, gold)
+    return FLAG.flag(art, d, rigid_size=90, one_emblem=True)
+
+
+def _lion_cq(x, y, c, s=1.0):
+    """A gold lion passant facing the hoist: body, maned head, four legs, raised tail with a tuft."""
+    P = lambda pts: path(poly_d([(x + u * s, y + v * s) for u, v in pts]), c)
+    return [rect(x - 7 * s, y - 2.6 * s, 14 * s, 5.2 * s, 2.6 * s, c), circle(x - 7.6 * s, y - 3 * s, 3.6 * s, c),
+            P([(-11.6, -2.4), (-14.4, -1.2), (-11, .4)]),                        # the muzzle
+            rect(x - 6.6 * s, y, 2 * s, 6 * s, 1 * s, c), rect(x - 3.4 * s, y, 2 * s, 6 * s, 1 * s, c),
+            rect(x + 2.4 * s, y, 2 * s, 6 * s, 1 * s, c), rect(x + 5.4 * s, y - .6 * s, 2 * s, 6.6 * s, 1 * s, c)] \
+        + E._curve([(x + 6.6 * s, y - 1.4 * s), (x + 10 * s, y - 4 * s), (x + 9 * s, y - 7.6 * s)], 1.4 * s, 1 * s, c) \
+        + [circle(x + 8.6 * s, y - 8 * s, 1.7 * s, c)]
+
+
+def cq(art):
+    """🇨🇶 white with St George's cross and the red canton; the two gold lions bigger, with heads, manes, legs and
+    tails (they read as worms)."""
+    with square_corners():
+        d = K.bg('#f6f6f2') + K.cross('#da2a2a', 14) + K.box(0, 0, 47.4, 31.4, '#da2a2a')
+    d += _lion_cq(24.4, 9.2, '#f8c300', 1.06) + _lion_cq(24.4, 23.2, '#f8c300', 1.06)
+    return FLAG.flag(art, d, rigid_size=40)
+
+
+def wf(art):
+    """🇼🇫 red with the French tricolour canton; the saltire of four triangles pure white, a little broader and
+    longer (thin, they took the folds' grey and looked translucent)."""
+    with square_corners():
+        d = K.bg('#ed2939') + K.box(0, 0, 42, 29, '#f6f6f2') + K.vs('#002395', '#f6f6f2', '#ed2939', area=(0, 0, 39.5, 26.5))
+        tri = [[K.polar(73, 46, 1.4, a), K.polar(73, 46, 16, a - 18), K.polar(73, 46, 16, a + 18)]
+               for a in (45, 135, 225, 315)]
+        d += sum((K.shape(t, '#ffffff') for t in tri), [])
+        lift = sum((K.shape(t, '#ffffff', .5) for t in tri), [])
+    # they sit in the deepest fold: half of their white is laid again over the shading, so they stay white
+    return FLAG.flag(art, d, rigid_size=40) + FLAG.design(lift, rigid_size=40)
+
+
+def sz(art):
+    """🇸🇿 blue, yellow, crimson, yellow, blue; behind the Nguni shield the two spears (gold, with their blades at
+    the fly) and the staff with the blue tassels, as on the real flag (only the staff was drawn)."""
+    WH, BK, gold = '#f6f6f2', '#000000', '#ffd900'
+    cx, cy = 54, 38
+    with square_corners():
+        d = K.hs('#3e5eb9', gold, '#b10c0c', gold, '#3e5eb9', r=[3, 1, 6, 1, 3])
+        for dy in (-4.2, 4.2):            # the spears
+            d += K.seg(16, cy + dy, 88, cy + dy, 1.4, gold)
+            d += K.shape([(86, cy + dy - 2), (96, cy + dy), (86, cy + dy + 2)], gold)
+        d += K.seg(16, cy, 92, cy, 2.2, gold)          # the staff
+        d += sum((K.shape(K.ellipse_pts(x, cy - 4, 1.4, 3), '#3e5eb9') for x in (24, 30, 78, 84)), [])
+        d += K.shape(K.ellipse_pts(cx, cy, 20, 10), WH) \
+            + K.poly(K.rect_pts(30, 20, 24, 36), BK, [K.ellipse_pts(cx, cy, 20, 10)], edge=False)
+        d += sum((K.shape(K.ellipse_pts(x, y, 1.6, 1.2), BK if x > cx else WH) for x, y in
+                  ((44, 34), (44, 42), (64, 34), (64, 42), (40, 38), (68, 38))), [])
+    return FLAG.flag(art, d, rigid_size=40)
+
+
 DRAW = {
+    'IM': im,
+    'CQ': cq,
+    'WF': wf,
+    'SZ': sz,
+    'LK': lk,
     'MA': ma,
     'AI': ai,
     'PM': pm,

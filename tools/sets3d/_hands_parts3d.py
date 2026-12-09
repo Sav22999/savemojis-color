@@ -16,10 +16,12 @@ DARK = '#5a1420'
 
 # ---------------------------------------------------------------------------------------------------- 🦵
 
-LEG = [(10, 22), (11, 12), (20, 5), (36, 3), (52, 5.4), (64, 12), (77, 23), (89, 36), (98, 47), (101, 57),
-       (98, 66), (91, 75), (86.6, 86), (82.6, 97), (81, 102.6), (86, 105), (98, 107.4), (109, 110.6), (116.4, 113.4),
-       (119.4, 117.6), (117.4, 122), (110, 123.6), (90, 124), (68, 124), (55, 123.4), (49.4, 119), (49.6, 110),
-       (51.4, 101), (48, 93), (41.6, 83), (41.6, 72), (46, 65), (51, 61.6), (40, 50), (26, 37), (14, 30)]
+LEG = [(10, 22), (11, 12), (20, 5), (36, 3), (52, 5.4), (64, 12), (77, 23), (89, 35), (99, 45.6), (103, 55),
+       (99.6, 64.4), (91, 75), (86, 86), (82, 96), (79.6, 101.4),                       # the knee, the shin, the ankle
+       (86, 104.4), (98, 107), (110, 110), (118.4, 113.4), (121.4, 118),                # the top of the foot, the toes
+       (119, 122.6), (110, 124), (90, 124), (70, 124.2), (56, 124.4), (47.4, 123), (43, 118.4), (43.6, 112),
+       (47.6, 106), (52, 100.6),                                                       # the sole, the HEEL, the tendon
+       (50, 93), (41.6, 83), (41.6, 72), (46, 65), (51, 61.6), (40, 50), (26, 37), (14, 30)]
 
 
 def leg(art, tone='', mode='full'):
@@ -36,11 +38,12 @@ def leg(art, tone='', mode='full'):
     out += h.l(50, 80, 3.4, 10, 6, .4)                                          # the calf, rounded
     out += h.b(57, 92, 4.6, 12, 0, .2)
     out += h.l(84, 82, 2.4, 12, 22, .38)                                        # the shin bone
-    out += h.l(60, 108, 3.4, 3, 0, .45)                                         # the ankle bone
-    out += h.b(62, 113, 4, 3, 0, .2)
+    out += h.l(62, 106, 3.4, 3, 0, .5)                                          # the ankle bone
+    out += h.b(64, 111, 4, 3, 0, .24)
+    out += h.b(48, 116, 4, 5, 0, .22)                                           # the round of the heel
     out += h.b(84, 122, 18, 2.6, 0, .28)                                        # the arch, lifted
-    out += h.g([(106, 111), (108, 116.6), (107, 122)], 3, .45, taper=(.2, .2))  # the big toe
-    out += h.n(114.6, 116.4, 3.2, 2.4, -12, .9, .35)
+    out += h.g([(108, 111), (110, 116.6), (109, 122)], 3, .45, taper=(.2, .2))  # the big toe
+    out += h.n(116.4, 116.2, 3.4, 2.6, -12, .9, .35)
     out += h.l(92, 109.6, 10, 2.2, 8, .38)                                      # the top of the foot
     out += h.l(40, 16, 14, 5, 36, .4)                                           # the thigh, round on top
     out += h.b(30, 36, 6, 18, -48, .26)                                         # its underside, in shade
@@ -127,29 +130,36 @@ def mouth(art, tone='', mode='full'):
 
 
 def biting_lip(art, tone='', mode='full'):
-    """🫦 biting lip: the upper lip, and under it the upper front teeth biting into the lower lip, which is pressed
-    in where they rest (a soft dent, lighter round it) and pulled a little toward the teeth; the dark of the mouth
-    shows at the corners beside the teeth."""
+    """🫦 biting lip: the upper lip, and under it the two big upper front teeth (and the smaller ones beside them)
+    BITING DOWN on the lower lip: the full lower lip comes right up under the upper lip (the mouth closed at the
+    corners, only a thin dark line there), its top tucked in under the teeth, so the teeth's edges press into its
+    surface: a soft dent in shade just under them, the lip bulging lighter round them."""
     upper = [(12, 56), (24, 49), (38, 40), (50, 36.4), (58, 37.6), (64, 41), (70, 37.6), (78, 36.4), (90, 40),
              (104, 49), (116, 56), (102, 57.6), (86, 57.6), (72, 58.6), (64, 60.4), (56, 58.6), (42, 57.6), (26, 57.6)]
-    lower = [(14, 58), (30, 64), (46, 70), (64, 72), (82, 70), (98, 64), (114, 58), (108, 72), (96, 84), (80, 92),
-             (64, 94), (48, 92), (32, 84), (20, 72)]
-    out = [path(smooth_d([(14, 57), (40, 58), (64, 60), (88, 58), (114, 57), (96, 66), (64, 73), (32, 66)], k=.7),
-                DARK, .95)]
+    lower = [(13, 57.4), (30, 58.4), (46, 59), (64, 59.6), (82, 59), (98, 58.4), (115, 57.4), (110, 72), (98, 84),
+             (82, 92), (64, 94.4), (46, 92), (30, 84), (18, 72)]
+    out = [path(smooth_d([(14, 56.6), (40, 57.6), (64, 59.6), (88, 57.6), (114, 56.6), (96, 60.4), (64, 62.6),
+                          (32, 60.4)], k=.7), DARK, .9)]
 
     def dent(lo):
-        return lo.b(64, 78, 30, 5, 0, .5) + lo.l(64, 85, 18, 3, 0, .45)
+        out = lo.b(64, 74, 26, 5, 0, .45)                       # the dent under the teeth
+        out += lo.l(38, 66, 8, 3.4, 12, .45) + lo.l(90, 66, 8, 3.4, -12, .45)   # the lip bulging round them
+        out += lo.l(64, 84, 16, 3, 0, .4)
+        return out
     lo_out = lips(art, upper, lower, mode, dent)
-    # the teeth: one ivory solid (four teeth parted by soft grooves), over the lower lip, under the upper
-    teeth = [(36, 55), (92, 55), (91, 65), (88.6, 72), (81, 75.6), (73, 77.6), (64, 78.2), (55, 77.6), (47, 75.6),
-             (39.4, 72), (37, 65)]
+    # the upper teeth: one ivory solid (the two big centrals, a smaller one each side), their edges on the lip
+    teeth = [(42, 56), (86, 56), (85.6, 63), (84, 67.4), (79, 68.6), (74, 70.6), (68, 71.6), (64, 71), (60, 71.6),
+             (54, 70.6), (49, 68.6), (44, 67.4), (42.4, 63)]
     t = PH(art, teeth, ID, TOOTH, mode, light=(.4, .2), r=.9)
-    t_out = t.body()
-    for x in (50.4, 64, 77.6):
-        t_out += t.g([(x, 56), (x, 65), (x + (x - 64) * .05, 77)], 2.2, .9, color='#7d6d55', taper=(.05, .1))
-    for x in (43.6, 57.2, 70.8, 84.4):
-        t_out += t.l(x, 64, 2.8, 6, 0, .7)
-    t_out += t.b(64, 59, 26, 2.4, 0, .3)
+    t_out = lo_out[:0]
+    t_out += [path(smooth_d([(43, 66), (54, 73.4), (64, 74.4), (74, 73.4), (85, 66), (74, 75.6), (64, 77),
+                             (54, 75.6)], k=.8), LIP['deep'], .55)]   # the teeth's soft shadow on the lip
+    t_out += t.body()
+    for x in (52.6, 64, 75.4):
+        t_out += t.g([(x, 57), (x, 64), (x, 70)], 2.2, .9, color='#7d6d55', taper=(.05, .1))
+    for x in (47.4, 58.4, 69.6, 80.4):
+        t_out += t.l(x, 62.6, 2.6, 4.4, 0, .7)
+    t_out += t.b(64, 58.6, 22, 2.2, 0, .3)
     t_out += finish(t, [], hl=.1, dots=0, rim=.3)
     split = _split_index(art, lo_out)          # lips() gives the lower lip, then the upper: the teeth go between
     return out + lo_out[:split] + t_out + lo_out[split:]
@@ -199,7 +209,9 @@ def tooth(art, tone='', mode='full'):
            (64, 82), (61.6, 84), (59, 92), (57, 106), (54, 116.6), (48, 118), (43, 112), (39, 98), (36, 80), (33, 64),
            (28, 52), (26, 36)]
     t = PH(art, pts, ID, TOOTH, mode, light=(.38, .3), r=.86)
-    out = t.body()
+    # a soft rim a little deeper than the enamel all round (and a contact shade): white on white reads at 20 px
+    out = keep(mode, [path(t.d, '#b8a684', .55, transform='translate(64 64) scale(1.035) translate(-64 -64)')])
+    out += t.body()
     out += t.g([(54, 22), (64, 26), (74, 22)], 6, .35, taper=(.3, .3))          # between the cusps
     out += t.l(46, 20, 9, 5, -10, .6) + t.l(82, 20, 8, 4.6, 10, .45)
     out += t.b(94, 50, 6, 22, 0, .2)

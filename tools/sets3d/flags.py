@@ -44,11 +44,14 @@ SCALE = {
 }
 
 
+SOFT_EDGE = {'CY', 'IL'}    # mostly white cloths: a soft grey hem so that they show on a white page at 20 px
+
+
 def country(code):
     def draw(art):
         k = SCALE.get(code, 1.0)
         k, region = k if isinstance(k, tuple) else (k, None)
-        return FLAG.flag(art, flat_layers(code), emblem_scale=k, emblem_region=region)
+        return FLAG.flag(art, flat_layers(code), emblem_scale=k, emblem_region=region, soft_edge=code in SOFT_EDGE)
     return draw
 
 

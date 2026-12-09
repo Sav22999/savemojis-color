@@ -18,6 +18,7 @@ matrix). They are read, not copied: `render3d()` turns one placed `Hand` into th
 import math
 
 from kit3d import *  # noqa: F401,F403
+from sets3d._hands_pose import skin_shade
 from sets3d._hands_new import SHADOW
 import kit as FK
 from sets import _hands_engine as E
@@ -38,7 +39,7 @@ def tone_ramp(colors):
 
 def shade_of(m):
     """The colour of soft grooves and lines on a skin ramp (a deep warm shadow of that skin)."""
-    return SHADOW if m is SKIN else deeper(m['deep'], .3)
+    return skin_shade(m)
 
 
 def _center(c):

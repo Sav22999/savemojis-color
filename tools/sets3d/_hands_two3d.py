@@ -6,7 +6,7 @@ import math
 
 from kit3d import *  # noqa: F401,F403
 from sets3d import _hands_new as HN
-from sets3d._hands_pose import Place, PH, capsule_side, _off, union, thin, finger_poly, tone, shade_col, fpt, \
+from sets3d._hands_pose import deeper_skin, Place, PH, capsule_side, _off, union, thin, finger_poly, tone, shade_col, fpt, \
     HandShape, finger_carving, cuff_lite
 from sets3d._hands3d import Thumb
 from sets3d._hands_draw2 import open_hand, finish, keep, FLAT4, SIDE_THUMB, THUMB_OUT
@@ -64,7 +64,7 @@ def palms_up(art, tone_, mode='full'):
     th = dict(base=(-20, 30), joint=(-34, 14), tip=(-42, 0), wb=22, wj=13.6, wt=14.2, back=-1, bump=.5, dent=.3)
 
     def cup(h, shape):
-        out = h.b(2, 26, 22, 20, 0, .3)                  # the hollow of the cupped palm
+        out = h.b(2, 26, 21, 19, 0, .36, h.m['deep'])    # the hollow of the cupped palm: a deeper warm skin tone
         out += h.g([(-18, 4), (-2, 8), (14, 8), (26, 6)], 5, .45, taper=(.2, .2))   # the fingers bending up
         for k in 'imrl':
             x, y = fpt(shape.parts[k], .88)
@@ -86,7 +86,7 @@ def clapping(art, tone_, mode='full'):
     far_f = {'i': ('up', -3, 1.0), 'm': ('up', -1, 1.0), 'r': ('up', 1.5, 1.0), 'l': ('up', 4, 1.0)}
     shape = HandShape(far_f)
     Pf = Place(52, 72, .72, -14)
-    hf = PH(art, shape.outline(None), Pf, tone(tone(m, 1), .25), mode, light=(.36, .3))
+    hf = PH(art, shape.outline(None), Pf, deeper_skin(m, .26), mode, light=(.36, .3))
     out += hf.body() + finger_carving(hf, shape, 'palm', lights=.3) + hf.glass(hl=0, dots=0, rim=0, edge=0)
 
     def knuckles(h, shape):
@@ -111,8 +111,8 @@ def handshake(art, t1, t2=None, mode='full'):
     same = t2 is None or t2 == t1
     t2 = t1 if t2 is None else t2
     ma, mb = skin_ramp(t1), skin_ramp(t2)
-    if same:                                     # one tone: B a shade deeper, so the two hands part
-        mb = tone(mb, .18)
+    if same:                                     # one tone: B a step deeper, so the two hands part
+        mb = deeper_skin(mb, .2)
     out = []
     # A: forearm and the back of the hand, from the left cuff; its thumb (drawn last) over B
     ca = [(14, 54), (30, 51.4), (46, 50.6), (58, 52), (66, 57), (68, 68), (64, 80), (54, 86.4), (38, 87.6), (24, 87),
@@ -159,3 +159,56 @@ DRAW = {
     '1f932': palms_up,
     '1f44f': clapping,
 }
+
+
+# ----------------------------------------------------------------------------------------------- 🫶
+
+HEART_HAND = [
+    (65, 47.6),                                                                      # the fingertips touching
+    (64.4, 43.4), (62.6, 38.2), (59.4, 32.6), (54, 27.4), (50.6, 26.6), (47, 24.6), (40.4, 24.6), (34.6, 27), (28, 29.6),
+    (24.2, 35.6), (20, 42), (19, 50), (19.8, 58), (20, 66), (18.6, 80), (15.6, 94), (12.4, 106), (9.4, 118),
+    (8.6, 124.4),                                                                    # the lobe, the outer side
+    (20, 125.4), (31, 124.4),                                                        # the wrist
+    (32.4, 117.4), (35, 112.6), (39.4, 110.4), (46.4, 108.4), (54, 106.8), (60, 105), (63.6, 101.8),
+    (65, 97.4),                                                                      # the thumb; its tip touching
+    (64.2, 93.8), (62, 90.6), (59, 86), (53, 78.4), (47.4, 71), (43, 63.4), (40.8, 56.4), (41.2, 49.6),
+    (44.4, 43.6), (49.6, 40.8), (55.6, 41.6), (60.4, 45.6), (63.4, 50), (64.8, 50.2)]  # the edge of the hole
+
+
+def heart_hands(art, tone_, mode='full'):
+    """🫶 heart hands: two hands make a heart, each ONE solid (the right one the mirror of the left): the four curled
+    fingers of each hand arch over the top into one of the heart's rounded lobes (grooves between the fingers, the
+    fingertips meeting the other hand's at the notch in the middle), the palm curves down the side, the THUMB lies
+    along the bottom (a rounded tip with its nail) and meets the other thumb at the heart's point; the wrists go
+    down apart. A soft groove where the two hands meet; the heart's hole shows the background."""
+    m = skin_ramp(tone_)
+    out = []
+    for flip in (False, True):
+        P = Place(128, 0, 1, flip=True) if flip else Place(0, 0, 1)
+        h = PH(art, HEART_HAND, P, m, mode, light=(.42, .3), r=.86)
+        o = h.body()
+        o += h.b(63.4, 47.6, 2.6, 3.4, 0, .45)            # the soft shadow where the tips touch
+        o += h.b(63.4, 97.4, 2.6, 3.4, 0, .45)
+        # the curled fingers over the lobe: grooves from the hole's edge out to the outline, deepest at the outline
+        for pts in ([(44, 47.6), (34, 41.6), (24.4, 35.8)], [(48.6, 41.6), (41.6, 33.4), (34.8, 27.2)],
+                    [(55.6, 42), (53.6, 34), (50.8, 26.8)]):
+            o += h.g(pts, 4.2, .8, taper=(.5, .02))
+        for x, y, rx, ry, rot in ((25.6, 46, 3.4, 7, 30), (33.6, 33, 3.2, 6.4, 55), (44, 28, 3, 6, 80),
+                                  (56, 33, 2.8, 6, 110)):
+            o += h.l(x, y, rx, ry, rot, .42)                   # the lit back of each curled finger
+        for x, y, rot in ((60.6, 47.6, 40), (55, 43.6, 75), (48.4, 42.8, 100), (43.4, 47, 140)):
+            o += h.b(x, y, 2.4, 4, rot, .34)                   # the fingertips curling into the hole
+        # the palm down the side: lit on the outside, the inner side (toward the hole) in shade
+        o += h.l(26, 70, 5, 14, 4, .3)
+        o += h.g([(43.4, 58), (46.6, 68.6), (54, 78.6), (60, 86)], 5, .42, taper=(.3, .3))
+        # the thumb along the bottom: the groove over it, its roundness, its nail near the tip
+        o += h.g([(33, 108), (41, 100.6), (50, 97), (59.4, 95.4)], 4.6, .66, taper=(.1, .25))
+        o += h.gl([(40, 106.4), (50, 101.6), (58, 100.4)], 3.4, .34)
+        o += h.b(50, 106.6, 10, 2.2, -4, .3)
+        o += h.n(59.4, 97.8, 3.6, 2.2, -8, .72, .3)
+        o += h.b(22, 112, 6, 10, 4, .22)                       # the wrist turning away
+        out += finish(h, o)
+    return out
+
+
+DRAW['1faf6'] = heart_hands

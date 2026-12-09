@@ -403,7 +403,13 @@ def vol(art, anchors, m, tint=None, cx=.38, cy=.3, r=.82, edge=.4, hl=.35, k=1.0
 
 
 def strip(curve, width, ends=.7):
-    """A strip along a sampled curve, its width tapering to zero at both ends (sin^ends)."""
+    """A strip along a sampled curve, its width tapering to zero at both ends (sin^ends). A curve of a few points (a
+    straight rod given by its two ends) is resampled first, or the taper would leave it with no width at all."""
+    if len(curve) < 8:
+        dense = []
+        for (ax, ay), (bx, by) in zip(curve, curve[1:]):
+            dense += [(ax + (bx - ax) * t / 8, ay + (by - ay) * t / 8) for t in range(8)]
+        curve = dense + [curve[-1]]
     n = len(curve)
     left, right = [], []
     for i, (x, y) in enumerate(curve):
@@ -709,3 +715,151 @@ def regions_paths(regions, fill, op=None, k=1.0):
 
 def biggest(regions):
     return max(regions, key=lambda r: abs(area(list(r[0])))) if regions else None
+
+
+# ---------------------------------------------------------------- the line a hat draws on the head
+
+_EL = re.compile(r'<(/?)(g|path|circle|ellipse|rect|polygon)\b([^>]*?)(/?)>')
+_AT = re.compile(r'([\w-]+)="([^"]*)"')
+_TR = re.compile(r'(translate|scale|rotate|matrix)\(([^)]*)\)')
+_DTOK = re.compile(r'[MLHVCSQTZmlhvcsqtz]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?')
+
+
+def _mat(t):
+    """The matrix (a, b, c, d, e, f) of an SVG transform list."""
+    M = (1, 0, 0, 1, 0, 0)
+
+    def mul(m, n):
+        a, b, c, d, e, f = m
+        A, B, C, D, E, F = n
+        return (a * A + c * B, b * A + d * B, a * C + c * D, b * C + d * D, a * E + c * F + e, b * E + d * F + f)
+    for kind, args in _TR.findall(t or ''):
+        v = [float(x) for x in re.split(r'[ ,]+', args.strip()) if x]
+        if kind == 'translate':
+            n = (1, 0, 0, 1, v[0], v[1] if len(v) > 1 else 0)
+        elif kind == 'scale':
+            n = (v[0], 0, 0, v[1] if len(v) > 1 else v[0], 0, 0)
+        elif kind == 'rotate':
+            a = math.radians(v[0])
+            c, s = math.cos(a), math.sin(a)
+            cx, cy = (v[1], v[2]) if len(v) > 2 else (0, 0)
+            n = mul(mul((1, 0, 0, 1, cx, cy), (c, s, -s, c, 0, 0)), (1, 0, 0, 1, -cx, -cy))
+        else:
+            n = tuple(v)
+        M = mul(M, n)
+    return M
+
+
+def _d_pts(d):
+    """The points of a path (end and control points; enough for its extent)."""
+    toks = _DTOK.findall(d)
+    out, i, cmd, x, y, sx, sy = [], 0, 'M', 0.0, 0.0, 0.0, 0.0
+    npar = {'M': 2, 'L': 2, 'H': 1, 'V': 1, 'C': 6, 'S': 4, 'Q': 4, 'T': 2, 'Z': 0}
+    while i < len(toks):
+        t = toks[i]
+        if t.isalpha():
+            cmd = t
+            i += 1
+            if cmd in 'Zz':
+                x, y = sx, sy
+                continue
+        U = cmd.upper()
+        n = npar[U]
+        v = [float(q) for q in toks[i:i + n]]
+        i += n
+        if len(v) < n:
+            break
+        rel = cmd.islower()
+        if U == 'H':
+            x = v[0] + (x if rel else 0)
+        elif U == 'V':
+            y = v[0] + (y if rel else 0)
+        else:
+            for k in range(0, n, 2):
+                px, py = v[k] + (x if rel else 0), v[k + 1] + (y if rel else 0)
+                out.append((px, py))
+            x, y = out[-1]
+        if U == 'M':
+            sx, sy = x, y
+            cmd = 'l' if rel else 'L'
+        out.append((x, y))
+    return out
+
+
+def hat_profile(parts, scale=2):
+    """The top line of a hat (or helmet, crown…) worn on a head: f(x) = the highest y the hat reaches at x (head
+    frame), from the upper convex hull of its solid parts, so the gaps between a crown's points count as covered;
+    beyond the hat's sides the edge value holds. None when the parts do not cover the crown of the head (a halo, a
+    flower circlet, a tiara)."""
+    s = ''.join(flatten(parts))
+    W = 128 * scale
+    mask = np.zeros((W + 2 * 24 * scale, W), np.uint8)
+    stack = [(1, 0, 0, 1, 0, 0)]
+
+    def P(m, p):
+        a, b, c, d, e, f = m
+        return (int(round((a * p[0] + c * p[1] + e) * scale)), int(round((b * p[0] + d * p[1] + f + 24) * scale)))
+    for close, tag, attrs, selfc in _EL.findall(s):
+        if tag == 'g':
+            if close:
+                stack.pop()
+            elif not selfc:
+                stack.append(_mul_safe(stack[-1], _mat(dict(_AT.findall(attrs)).get('transform'))))
+            continue
+        a = dict(_AT.findall(attrs))
+        op = float(a.get('fill-opacity', a.get('opacity', 1)))
+        if op < .6 or a.get('fill', '') in ('none',):
+            continue
+        m = _mul_safe(stack[-1], _mat(a.get('transform')))
+        if tag == 'path':
+            pts = _d_pts(a['d'])
+        elif tag in ('circle', 'ellipse'):
+            cx, cy = float(a['cx']), float(a['cy'])
+            rx = float(a.get('r', a.get('rx', 0)))
+            ry = float(a.get('r', a.get('ry', 0)))
+            pts = ellipse_pts(cx, cy, rx, ry, 24)
+        elif tag == 'rect':
+            x0, y0, w, h = (float(a.get(k, 0)) for k in ('x', 'y', 'width', 'height'))
+            pts = [(x0, y0), (x0 + w, y0), (x0 + w, y0 + h), (x0, y0 + h)]
+        else:
+            v = [float(q) for q in re.split(r'[ ,]+', a.get('points', '').strip()) if q]
+            pts = list(zip(v[::2], v[1::2]))
+        if len(pts) >= 3:
+            cv2.fillPoly(mask, [np.array([P(m, p) for p in pts], np.int32)], 255)
+    ys, xs = np.nonzero(mask)
+    if len(xs) == 0:
+        return None
+    col = mask[:, 64 * scale]
+    run = np.nonzero(col)[0]
+    if len(run) == 0 or run.min() / scale - 24 > 16 or run.max() / scale - 24 < 24:
+        return None
+    for X in (44, 84):
+        r2 = np.nonzero(mask[:, X * scale])[0]
+        if len(r2) == 0 or r2.min() / scale - 24 > 22:
+            return None
+    hull = cv2.convexHull(np.stack([xs, ys], 1).astype(np.int32)).reshape(-1, 2)
+    x0, x1 = xs.min(), xs.max()
+    top = np.full(W, np.inf)
+    n = len(hull)
+    for i in range(n):
+        (ax, ay), (bx, by) = hull[i], hull[(i + 1) % n]
+        if ax == bx:
+            continue
+        for X in range(max(0, min(ax, bx)), min(W - 1, max(ax, bx)) + 1):
+            Y = ay + (by - ay) * (X - ax) / (bx - ax)
+            top[X] = min(top[X], Y)
+    left = top[x0] if np.isfinite(top[x0]) else ys.min()
+    right = top[x1] if np.isfinite(top[x1]) else ys.min()
+    top[:x0] = left
+    top[x1 + 1:] = right
+    top = top / scale - 24
+
+    def f(x):
+        return float(top[int(min(W - 1, max(0, round(x * scale))))])
+    return f
+
+
+def _mul_safe(m, n):
+    a, b, c, d, e, f = m
+    A, B, C, D, E, F = n
+    return (a * A + c * B, b * A + d * B, a * C + c * D, b * C + d * D, a * E + c * F + e, b * E + d * F + f)

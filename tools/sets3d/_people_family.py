@@ -184,29 +184,32 @@ def mitten(art, m, wr, tip, w, grooves=3):
 
 @reg('1fac2')
 def hugging(art, tone, g):
-    """🫂 people hugging: two people in silhouette holding each other close, the heads leaning together; the one in
-    front wraps an arm round the other's back (the hand flat on the back), the other's hand comes over the front
-    one's shoulder from behind."""
-    a = dict(SIL)
-    b = dict(hi='#ece6f8', light='#c8bce4', base='#a090cc', shade='#8070b0', deep='#5e5090', bounce='#9080c0')
-    out = []
-    left = (('ell', 47, 44, 18, 20, 14), ('cap', (50, 60), (52, 74), 8, 9),
-            ('spoly', ((6, 128), (8, 98), (18, 80), (40, 72), (62, 76), (72, 92), (74, 128))))
-    right = (('ell', 81, 48, 18, 20, -14), ('cap', (78, 64), (78, 78), 8, 9),
-             ('spoly', ((50, 128), (52, 100), (62, 84), (80, 78), (102, 82), (116, 100), (120, 128))))
-    reg_ = biggest(outline(left, 2.0, .5))
-    out += vol(art, list(reg_[0]), a, '#f0f4ff', .4, .3, .85, edge=.4, hl=.3, bs=True)
-    # the hand of the person behind, coming over the front one's shoulder (drawn after the front body)
-    reg_ = biggest(outline(right, 2.0, .5))
-    out += pcrease(art, [(60, 86), (58, 104), (60, 124)], 4, a['deep'], .35)          # shadow of the front body
-    out += vol(art, list(reg_[0]), b, '#f4f0ff', .4, .3, .85, edge=.4, hl=.3, bs=True)
-    out += mitten(art, a, (108, 74), (101, 94), 13)
-    # the front person's arm round the back of the other: from its shoulder across to the far side, the hand flat
-    arm = (('limb', ((64, 92), (46, 96), (28, 92)), (8.6, 7.4, 6.2), ((.8, .4), (.6, .3))),)
+    """🫂 people hugging: two people cheek to cheek, eyes closed in a happy smile, in clearly different clothes (a
+    blue top, a coral top) and different hair, so they read as two. The one in front wraps an arm round the other
+    (the hand flat on the back), the other's hand comes over the front one's shoulder from behind; the front one
+    casts a soft shadow on the other."""
+    from sets3d._people_hands import hand
+    from sets3d._people_engine import SHIRT
+    blue, coral = '#3a78d8', '#ff7a52'
+    wa = Who('', 'n', hair='person')
+    wb = Who('', 'w', hair='wb', color='black')
+    t_b = dict(dx=50, dy=26, s=.74, rot=-10, cx=64, cy=100)
+    t_a = dict(dx=-12, dy=28, s=.74, rot=10, cx=64, cy=100)
+    out = [tr(side_bust(art, wb, -.7, 'happy', coral), **t_b)]
+    # the soft shadow of the front person on the one behind
+    sil = [(x, min(y, 134)) for x, y in SHIRT] + [(64, 100)]
+    shade = [path(cd(sil), '#3a1a10', .16), ellipse(64, 52, 36, 42, '#3a1a10', .14)]
+    out.append(tr(shade, t_a['dx'] + 3, t_a['dy'] + 1, .74, rot=10, cx=64, cy=100))
+    out.append(tr(side_bust(art, wa, .7, 'happy', blue), **t_a))
+    # the front one's arm round the other's back: a blue sleeve across, the hand flat on the back
+    c = cloth_(blue)
+    arm = (('limb', ((70, 104), (88, 100), (104, 96)), (8.4, 7.2, 6.0), ((.7, .4), (.5, .3))),)
     reg_ = biggest(outline(arm, 1.4, .45))
-    out += pcrease(art, [(62, 101), (44, 104), (28, 100)], 3.4, a['deep'], .4)
-    out += vol(art, list(reg_[0]), b, '#f4f0ff', .4, .3, .85, edge=.35, hl=0, bs=True)
-    out += mitten(art, b, (30, 93), (13, 87), 12)
+    out += pcrease(art, [(74, 112), (90, 108), (104, 104)], 3.2, '#7a3018', .3)
+    out += vol(art, list(reg_[0]), c, lighter(blue, .4), .4, .25, .9, edge=.35, hl=.2, bs=True)
+    out += hand(art, wa.m, 'back', 103, 95, 118, .86, spread=.1)
+    # the other's hand over the front one's far shoulder, from behind
+    out += hand(art, wb.m, 'back', 16, 96, 158, .86, flip=True, spread=.1, deep=.06)
     return out
 
 

@@ -237,7 +237,7 @@ def merperson(art, tone, g):
     waves with its scales and its big forked fin; long flowing hair (a crown and a trident for the merman), a shell
     top for the mermaid."""
     g = g or 'n'
-    who = W(tone, g, 'wa', n='long_m', m='long_m')
+    who = W(tone, g, 'wa', n='long_m', m='man')
     tail_c = {'n': '#22b0a0', 'm': '#2a7ad8', 'w': '#22b0a0'}[g]
     m = who.m
     over = []
@@ -250,14 +250,38 @@ def merperson(art, tone, g):
     out = fish_tail(art, tail_c)
     out.append(tr(person, 2, 20, .74))
     if g == 'm':
-        out.append(path(pd(strip([(18, 128), (18, 34)], 3.6, .05)), art.tube(GOLD_M, 0, 0, 1, 0)))
-        for dx in (-8, 0, 8):
-            out.append(path(pd([(18 + dx - 2.4, 40), (18 + dx, 22), (18 + dx + 2.4, 40)]), art.lin([(0, '#ffe25a'), (1, '#e0960c')])))
-        out.append(path(pd(strip([(9, 40), (27, 40)], 3.4, .05)), '#e0960c'))
-    out.append(path(cd([(0, 112), (20, 108), (40, 113), (64, 109), (88, 113), (108, 108), (128, 112), (128, 128), (0, 128)], k=.8),
-                    art.lin([(0, '#6ad0f6', .95), (1, '#2a8ad6', .95)])))
+        out += trident(art, 15.5, 124, 16)
+    water = [path(cd([(0, 112), (20, 108), (40, 113), (64, 109), (88, 113), (108, 108), (128, 112), (128, 128), (0, 128)], k=.8),
+                  art.lin([(0, '#6ad0f6', .95), (1, '#2a8ad6', .95)]))]
+    if g == 'm':
+        # the arm: down from the shoulder into the water, the forearm rising out of it to the fist round the shaft
+        arm = (('limb', ((26, 100), (10, 116), (15, 96)), (6.4, 5.0, 4.4), ((.6, .4), (.6, .3))),)
+        reg_ = biggest(outline(arm, 1.2, .45))
+        out += vol(art, list(reg_[0]), m, lighter(m['light'], .3), .4, .25, .9, edge=.35, hl=0, bs=True)
+        out += hand(art, m, 'fist', 14.5, 95, 0, .86)
+    out += water
     out += pcrease(art, [(30, 118), (40, 116), (50, 118)], 1.6, '#ffffff', .6, soft=False)
     out += pcrease(art, [(84, 120), (96, 118), (108, 120)], 1.6, '#ffffff', .6, soft=False)
+    return out
+
+
+def trident(art, x, y0, y1):
+    """A bold gold trident held upright: a thick shaft from y0 up to the head at y1 + 26, a crossbar, three strong
+    prongs (the middle one taller), each with a barb; the head is ONE gold solid."""
+    out = [path(pd([(x - 2.7, y1 + 28), (x + 2.7, y1 + 28), (x + 2.7, y0), (x - 2.7, y0)]), art.tube(GOLD_M, 0, 0, 1, 0))]
+    yb = y1 + 26                     # the crossbar
+    w = 9.5
+    shapes = [('cap', (x - w, yb), (x + w, yb), 3.0, 3.0), ('cap', (x, yb + 6), (x, yb), 3.6, 3.0),
+              ('line', ((x - w, yb), (x - w - 1, yb - 10), (x - w, y1 + 4)), 2.6, 1.8),
+              ('line', ((x + w, yb), (x + w + 1, yb - 10), (x + w, y1 + 4)), 2.6, 1.8),
+              ('line', ((x, yb), (x, y1)), 2.8, 1.9)]
+    for px, top in ((x - w, y1 + 4), (x + w, y1 + 4), (x, y1)):
+        # an arrow-like tip with its two barbs
+        shapes.append(('poly', ((px, top - 4), (px + 4.6, top + 5), (px + 1.6, top + 3.6), (px, top + 6), (px - 1.6, top + 3.6),
+                                (px - 4.6, top + 5))))
+    reg_ = biggest(outline(tuple(shapes), .7, .35))
+    out += vol(art, list(reg_[0]), GOLD_M, '#fff6b0', .36, .25, .85, edge=.3, hl=.45, bs=True)
+    out += pcrease(art, [(x - w + 2, yb + 1.2), (x + w - 2, yb + 1.2)], 1.2, '#a8640a', .5, soft=False)
     return out
 
 

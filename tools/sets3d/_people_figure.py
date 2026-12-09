@@ -305,8 +305,10 @@ def figure(art, who, pose, top='#2fb59a', bottom='#4e77b8', shoes='#3a3f4c', sle
         pose.head = add(pose.neck, pose.ax, -33 * hs)
 
     # the head: back hair behind everything
+    who.hat = hat_profile(on_head) if on_head else None
     with lod(.5):
         back, hd = head(art, who, face, lean=lean, extra_face=head_extra, turn=pose.turn * .55)
+    who.hat = None
     hx, hy = pose.head
     turn = pose.turn
 

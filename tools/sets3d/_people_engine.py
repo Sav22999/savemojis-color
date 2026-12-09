@@ -321,7 +321,17 @@ def features(art, who, face='smile', dx=0, lean=False, look=(0, 0), skip=()):
 
 # ---------------------------------------------------------------- hair
 
+def under_hat(who, pts, m=2.5):
+    """Hair under a hat: nothing of it rises above the hat's top line (who.hat, from hat_profile); it shows only below
+    the brim, at the sides and at the back."""
+    f = getattr(who, 'hat', None)
+    if not f:
+        return list(pts)
+    return [(x, max(y, f(x) + m)) for x, y in pts]
+
+
 def hair_mass(art, who, anchors, light=(.4, .22), hl=.3, edge=.4, k=1.0, glass_on=True, holes=()):
+    anchors = under_hat(who, anchors)
     return vol(art, anchors, who.hm, lighter(who.hm['light'], .35), light[0], light[1], .85, edge=edge if glass_on else 0,
                hl=hl if glass_on else 0, k=k, holes=holes)
 
@@ -331,11 +341,17 @@ def locks(art, who, flows=(), lights=(), parting=None):
     out = []
     if parting:
         out += pcrease(art, parting, 2.6, hm['deep'], .7)
+    f = getattr(who, 'hat', None)
+
+    def hidden(pts):
+        return f is not None and any(y < f(x) + 3 for x, y in pts)
     for pts, w in flows:
-        out += pcrease(art, pts, w, hm['deep'], .5)
+        if not hidden(pts):
+            out += pcrease(art, pts, w, hm['deep'], .5)
     lc = '#e8b888' if who.color == 'brown' else lighter(hm['light'], .5)
     for pts, w in lights:
-        out += pcrease(art, pts, w, lc, .35, soft=False)
+        if not hidden(pts):
+            out += pcrease(art, pts, w, lc, .35, soft=False)
     return out
 
 
@@ -473,8 +489,15 @@ def hair(art, who, hat=None):
         # hair drawn back from a low hairline (a soft centre parting), a bun on the crown or a ponytail behind
         if st == 'pony':
             tail = [(86, 26), (98, 30), (106, 44), (108, 62), (104, 80), (98, 88), (97, 74), (98, 58), (94, 44), (86, 36)]
+            fl = [([(97, 36), (103, 52), (102, 72)], 1.6)]
+            li = [([(94, 32), (100, 42)], 1.6)]
+            if getattr(who, 'turned', 0) > .3:
+                # the face turned to the right: the ponytail falls behind, on the left
+                tail = [(128 - x, y) for x, y in tail]
+                fl = [([(128 - x, y) for x, y in p], w) for p, w in fl]
+                li = [([(128 - x, y) for x, y in p], w) for p, w in li]
             back = hair_mass(art, who, tail, light=(.3, .2), hl=.3, edge=.35)
-            back += locks(art, who, [([(97, 36), (103, 52), (102, 72)], 1.6)], [([(94, 32), (100, 42)], 1.6)])
+            back += locks(art, who, fl, li)
         else:
             bx, by, br = (64, 12, 12.5) if st == 'bun' else (64, 13, 12)
             bun = [(bx - br, by + 2), (bx - br * .7, by - br * .75), (bx, by - br), (bx + br * .75, by - br * .7),
@@ -700,6 +723,7 @@ def lapels(art, jacket, shirt='#ffffff', tie=None, bow=False, y=88, deep=110):
 def head(art, who, face='smile', hat_trim=False, lean=False, face_skip=(), extra_face=(), turn=0, neck_on=False):
     """(behind, front) of a head: the back hair behind the body; the ears, the face, the beard, the front hair.
     turn (-1..1): the face turned to the viewer's left (-) or right (+): the features shift, the far ear hides."""
+    who.turned = turn
     back, front = hair(art, who)
     if hat_trim:
         back = []
@@ -722,7 +746,9 @@ def bust(art, who, color=None, kind='crew', face='smile', behind=(), over_body=(
          hat_trim=False, body_parts=None, face_skip=(), extra_face=()):
     """A bust: things behind, the back hair, the body (or body_parts), over_body, the head, on_head, front."""
     color = color or GENDER_CLOTH[who.gender]
+    who.hat = hat_profile(on_head) if on_head else None
     back, hd = head(art, who, face, hat_trim, face_skip=face_skip, extra_face=extra_face)
+    who.hat = None
     out = list(behind) + back
     out += body_parts if body_parts is not None else body(art, who, color, kind)
     out += list(over_body)

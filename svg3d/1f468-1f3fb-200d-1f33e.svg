@@ -57,7 +57,7 @@
   <path d="M33 27q1-2 8-1t15 2t16 0t15-2t8 1t0 4t-8 3t-15 2t-16 0t-15-2t-8-3t0-4z" fill="url(#g1f468_1f3fb_200d_1f33e_10)"/>
   <path d="M30 38c-6.8 0-13.5 1-20-1c6.2 3.9 13.5 2.8 20 1z" fill="#b48a40" fill-opacity=".35"/>
   <path d="M98 38c6.5 1.8 13.8 2.9 20-1c-6.5 2-13.2 1-20 1z" fill="#b48a40" fill-opacity=".35"/>
-  <path d="M115.3 126.5l-4.8-19.5l-6.3-14.7l-.1 0l4.7 15.3l6.5 18.9z" fill="#c8a040"/>
+  <path d="M115.3 126.5l0-2.6l-.6-2.4l-.7-2.4l-.7-2.4l-.7-2.4l-.7-2.4l-.7-2.4l-.7-2.5l-.7-1.9l-.7-1.8l-.7-1.9l-.7-1.9l-.7-1.9l-.7-1.8l-.7-1.9l-1.4-1.6l-.1 0l0 2.1l.7 1.9l.6 1.9l.7 1.9l.7 1.9l.6 1.9l.7 1.9l.7 1.8l.7 2.4l.7 2.4l.7 2.4l.7 2.4l.8 2.4l.7 2.4l.7 2.3l1.5 2.2z" fill="#c8a040"/>
   <ellipse cx="101.1" cy="91.2" rx="2" ry="3.4" fill="url(#g1f468_1f3fb_200d_1f33e_5)" transform="rotate(-43 101.06 91.19)"/>
   <ellipse cx="106" cy="89.6" rx="2" ry="3.4" fill="url(#g1f468_1f3fb_200d_1f33e_5)" transform="rotate(7 106 89.59)"/>
   <ellipse cx="99.6" cy="86.8" rx="2" ry="3.4" fill="url(#g1f468_1f3fb_200d_1f33e_5)" transform="rotate(-43 99.63 86.82)"/>
@@ -69,7 +69,7 @@
   <ellipse cx="95.4" cy="73.7" rx="2" ry="3.4" fill="url(#g1f468_1f3fb_200d_1f33e_5)" transform="rotate(-43 95.37 73.7)"/>
   <ellipse cx="100.3" cy="72.1" rx="2" ry="3.4" fill="url(#g1f468_1f3fb_200d_1f33e_5)" transform="rotate(7 100.31 72.09)"/>
   <ellipse cx="96.4" cy="68.5" rx="1.8" ry="3.2" fill="url(#g1f468_1f3fb_200d_1f33e_5)" transform="rotate(-18 96.42 68.52)"/>
-  <path d="M106 128l1.5-20l-1.5-16l-.3 16l.3 20z" fill="#c8a040"/>
+  <path d="M106 128l.8-2.5l.2-2.5l.1-2.5l.1-2.5l.1-2.5l0-2.5l.1-2.5l.1-2.5l-.1-2l-.1-2l0-2l-.1-2l-.1-2l-.1-2l-.2-2l-.8-2l-.7 2l0 2l.1 2l0 2l.1 2l.1 2l0 2l.1 2l-.1 2.5l0 2.5l-.1 2.5l-.1 2.5l0 2.5l-.1 2.5l0 2.5l.7 2.5z" fill="#c8a040"/>
   <ellipse cx="103.4" cy="90" rx="2" ry="3.4" fill="url(#g1f468_1f3fb_200d_1f33e_5)" transform="rotate(-25 103.4 90)"/>
   <ellipse cx="108.6" cy="90" rx="2" ry="3.4" fill="url(#g1f468_1f3fb_200d_1f33e_5)" transform="rotate(25 108.6 90)"/>
   <ellipse cx="103.4" cy="85.4" rx="2" ry="3.4" fill="url(#g1f468_1f3fb_200d_1f33e_5)" transform="rotate(-25 103.4 85.4)"/>
@@ -81,7 +81,7 @@
   <ellipse cx="103.4" cy="71.6" rx="2" ry="3.4" fill="url(#g1f468_1f3fb_200d_1f33e_5)" transform="rotate(-25 103.4 71.6)"/>
   <ellipse cx="108.6" cy="71.6" rx="2" ry="3.4" fill="url(#g1f468_1f3fb_200d_1f33e_5)" transform="rotate(25 108.6 71.6)"/>
   <ellipse cx="106" cy="67" rx="1.8" ry="3.2" fill="url(#g1f468_1f3fb_200d_1f33e_5)"/>
-  <path d="M96.7 126.5l7.6-18.5l3.6-15.7l-.1 0l-5.2 15.1l-5.9 19.1z" fill="#c8a040"/>
+  <path d="M96.7 126.5l1.6-2.1l.9-2.3l.9-2.3l.8-2.4l.9-2.3l.8-2.4l.9-2.3l.8-2.4l.6-2l.5-1.9l.6-1.9l.5-2l.5-1.9l.5-1.9l.5-2l-.1-2.1l-.1 0l-1.2 1.7l-.6 1.9l-.6 1.9l-.6 2l-.5 1.9l-.6 1.9l-.5 1.9l-.6 1.9l-.8 2.3l-.8 2.4l-.9 2.4l-.8 2.3l-.8 2.4l-.9 2.3l-.7 2.4l-.2 2.6z" fill="#c8a040"/>
   <ellipse cx="106" cy="89.6" rx="2" ry="3.4" fill="url(#g1f468_1f3fb_200d_1f33e_5)" transform="rotate(-7 106 89.59)"/>
   <ellipse cx="110.9" cy="91.2" rx="2" ry="3.4" fill="url(#g1f468_1f3fb_200d_1f33e_5)" transform="rotate(43 110.94 91.19)"/>
   <ellipse cx="107.4" cy="85.2" rx="2" ry="3.4" fill="url(#g1f468_1f3fb_200d_1f33e_5)" transform="rotate(-7 107.42 85.21)"/>

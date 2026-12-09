@@ -313,7 +313,9 @@ def bicycle(art, frame='#e2343a', mtb=False):
 
 
 def rider_pose(dx=0):
-    return Pose(neck=(78 + dx, 38), pelvis=(54 + dx, 58), sw=10, ww=8, hw=9.4, turn=-1, near=1, tilt=-30,
+    # the body leans forward to the right (the way the bike goes); the head sits up on the neck, the face looking
+    # ahead along the road in a three-quarter view
+    return Pose(neck=(78 + dx, 38), pelvis=(54 + dx, 58), sw=10, ww=8, hw=9.4, turn=1, near=1, tilt=12, head=(84 + dx, 23),
                 arms=[(-1, (84 + dx, 52), (90 + dx, 58), 'fist'), (1, (90 + dx, 48), (92 + dx, 58), 'fist')],
                 legs=[(-1, (72 + dx, 76), (60 + dx, 96), (66 + dx, 100)), (1, (68 + dx, 70), (56 + dx, 90), (62 + dx, 94))])
 
@@ -327,7 +329,7 @@ def biking(art, tone, g):
     out += bicycle(art, '#e2343a')
     out += figure(art, who, rider_pose(-2), fit=False, top=TOPS[g], bottom='#22262f', shoes='#3a3f4c', sleeves='short', legs='shorts',
                   on_head=helmet(art, '#ffc21a', 36), face='focus')
-    return out
+    return fit_top(out, -2.2, base=119)
 
 
 @reg('1f6b5')
@@ -341,7 +343,7 @@ def mountain_biking(art, tone, g):
     out += bicycle(art, '#2fb57a', mtb=True)
     out += figure(art, who, rider_pose(-2), fit=False, top='#ff8a2b', bottom='#3a3f4c', shoes='#3a3f4c', sleeves='short', legs='shorts',
                   on_head=helmet(art, '#3a7ae0', 36, visor='#2a2d36'), face='focus')
-    return out
+    return fit_top(out, -2.2, base=119)
 
 
 @reg('1f938')

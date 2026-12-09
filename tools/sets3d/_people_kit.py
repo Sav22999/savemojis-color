@@ -293,9 +293,10 @@ def densify(pts):
 BD_INT = 12
 
 
-def bd(pts):
+def bd(pts, fine=False):
     """A closed smooth curve as a quadratic B-spline written with Q/T commands (two numbers per anchor: compact).
-    The control points are nudged out first so that the curve passes close to the anchors."""
+    The control points are nudged out first so that the curve passes close to the anchors. fine=True: always one
+    decimal (thin shapes such as fingerprint ridges, where whole units would wobble)."""
     n = len(pts)
     if n < 3:
         return pd(pts)
@@ -306,7 +307,7 @@ def bd(pts):
         q.append((2 * p[0] - c[0], 2 * p[1] - c[1]))
     mids = [((q[i][0] + q[(i + 1) % n][0]) / 2, (q[i][1] + q[(i + 1) % n][1]) / 2) for i in range(n)]
 
-    dec = 0 if n >= BD_INT else 1
+    dec = 0 if n >= BD_INT and not fine else 1
 
     def R(p):
         return (round(p[0], dec), round(p[1], dec)) if dec else (int(round(p[0])), int(round(p[1])))

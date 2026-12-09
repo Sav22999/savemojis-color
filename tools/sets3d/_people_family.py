@@ -5,10 +5,14 @@ bunny ears and wrestling.
 `group_or_none(art, name, units)` draws every sequence made of more than one person, each person with their own skin
 tone (taken from the sequence, never drawn by hand)."""
 
+import functools
 import math
 
+import cv2
+import numpy as np
+
 from sets3d._people_figure import *  # noqa: F401,F403
-from sets3d._people_kit import lod
+from sets3d._people_kit import lod, bd
 from sets3d._people_engine import Who, bust, body, head, GENDER_CLOTH, cloth as cloth_
 from sets3d import _people_activity as act
 from sets3d import _people_sport as sport
@@ -225,18 +229,21 @@ def mitten(art, m, wr, tip, w, grooves=3):
 
 @reg('1fac2')
 def hugging(art, tone, g):
-    """🫂 people hugging: two faceless silhouettes (the family of 👤 👥) holding each other close, the heads leaning
-    together, in two clearly different colours: a clear blue one behind, a warm coral one in front. The front one's
-    arm wraps round the other's back, one solid with its body, the hand flat on the back; the blue one's hand comes
-    over the coral one's shoulder from behind. The front figure casts a soft shadow on the one behind."""
+    """🫂 people hugging: two faceless silhouettes (the family of 👤 👥) holding each other close, in two clearly
+    different colours. The coral one is in front, seen from BEHIND (its back and shoulders), its head leaning in to
+    the blue head; the blue one is behind, facing us over the coral one's shoulder, the heads side by side. The
+    coral arm wraps round the blue one on the left, one solid with its body. The blue arm wraps round the coral
+    one: its forearm comes out from behind the coral one's right side, round the ribs, onto the back, and ends in a
+    flat hand between the shoulder blades (one tapered solid, cut by the coral silhouette's edge where it comes
+    out). The coral figure casts a soft shadow on the blue one, the blue arm a soft shadow on the coral back."""
     a = dict(hi='#d6e6fa', light='#8ab2ec', base='#3a7bd5', shade='#2c64b8', deep='#1c468a', bounce='#3470c8')
     b = dict(hi='#ffe6d4', light='#f9b48a', base='#f08a4b', shade='#d86e32', deep='#a24a1a', bounce='#e47c40')
     out = []
-    left = (('ell', 47, 44, 18, 20, 14), ('cap', (50, 60), (52, 74), 8, 9),
-            ('spoly', ((6, 128), (8, 98), (18, 80), (40, 72), (62, 76), (72, 92), (74, 128))))
+    left = (('ell', 46, 42, 17.5, 19.5, 10), ('cap', (49, 58), (51, 74), 8, 9),
+            ('spoly', ((4, 128), (6, 98), (16, 80), (38, 72), (60, 76), (70, 92), (72, 128))))
     reg_ = biggest(outline(left, 2.0, .5))
     out += vol(art, list(reg_[0]), a, '#f0f6ff', .38, .28, .85, edge=.4, hl=.3, bs=True)
-    # the coral figure: body, head, the arm round the blue one's back and its flat hand, ONE silhouette
+    # the coral figure: body (seen from behind), the head leaning in, the arm round the blue one and its flat hand
     d = (13 - 30, 87 - 93)
     L = math.hypot(*d)
     u = (d[0] / L, d[1] / L)
@@ -245,24 +252,21 @@ def hugging(art, tone, g):
     def P(p, q):
         return 30 + u[0] * p + n[0] * q, 93 + u[1] * p + n[1] * q
     hand_pts = (P(-3, -5.6), P(L * .5, -6.6), P(L * .9, -5), P(L, 0), P(L * .9, 5), P(L * .5, 6.6), P(-3, 5.6))
-    right = (('ell', 81, 48, 18, 20, -14), ('cap', (78, 64), (78, 78), 8, 9),
-             ('spoly', ((50, 128), (52, 100), (62, 84), (80, 78), (102, 82), (116, 100), (120, 128))),
-             ('limb', ((66, 92), (46, 96), (30, 93)), (8.6, 7.2, 6.2), ((.8, .4), (.6, .3))),
-             ('spoly', hand_pts))
-    # its soft shadow on the blue figure: along the body's edge and under the arm
+    body_b = (('ell', 79, 48, 17.5, 19.5, -18), ('cap', (77, 64), (78, 78), 8, 9),
+              ('spoly', ((48, 128), (50, 100), (60, 84), (80, 78), (102, 82), (118, 100), (122, 128))))
+    right = body_b + (('limb', ((66, 92), (46, 96), (30, 93)), (8.6, 7.2, 6.2), ((.8, .4), (.6, .3))), ('spoly', hand_pts))
     out += pcrease(art, [(60, 86), (58, 104), (60, 124)], 4.4, a['deep'], .38)
     out += pcrease(art, [(62, 102), (44, 105), (28, 101)], 3.6, a['deep'], .42)
-    # the blue one's upper arm, behind the coral head and neck (it comes out over the far shoulder below)
-    up = biggest(outline((('limb', ((80, 56), (92, 62), (100, 67)), (7, 6.8, 6.6), ((.5, .3), (.5, .3))),), 1.4, .5))
-    out += vol(art, list(up[0]), a, '#f0f6ff', .38, .28, .85, edge=.4, hl=0, bs=True)
     reg_ = biggest(outline(right, 1.6, .5))
     out += vol(art, list(reg_[0]), b, '#fff4ec', .38, .28, .85, edge=.4, hl=.3, bs=True)
     out += pcrease(art, [(64, 99), (50, 101), (36, 99)], 1.8, b['deep'], .35)
     for k in (-2.2, 0, 2.2):
         out += pcrease(art, [P(L * .5, k), P(L * .92, k * .9)], 1.1, b['deep'], .4, soft=False)
-    # the blue one's arm comes from behind the coral head over the far shoulder, the forearm and the rounded hand
-    # resting on the back: ONE solid (no loose mitten)
-    wr, tip = (108, 79), (103, 98)
+    # the back: a faint spine groove
+    out += pcrease(art, [(84, 92), (85, 108), (85, 124)], 1.6, b['deep'], .22)
+    # the blue arm round the coral one: out from behind its right side (the part outside the coral silhouette is
+    # cut away: the arm comes round the ribs from behind), across the back to the flat hand, fingers up and in
+    wr, tip = (95, 96), (80, 86)
     d = (tip[0] - wr[0], tip[1] - wr[1])
     L2 = math.hypot(*d)
     u2 = (d[0] / L2, d[1] / L2)
@@ -270,13 +274,14 @@ def hugging(art, tone, g):
 
     def Q(p, q):
         return round(wr[0] + u2[0] * p + n2[0] * q, 1), round(wr[1] + u2[1] * p + n2[1] * q, 1)
-    hand2 = (Q(-3, -5.4), Q(L2 * .5, -6.4), Q(L2 * .9, -4.8), Q(L2, 0), Q(L2 * .9, 4.8), Q(L2 * .5, 6.4), Q(-3, 5.4))
-    arm2 = (('limb', ((94, 64), (102, 68), wr), (6.6, 6.2, 5.6), ((.5, .3), (.5, .3))), ('spoly', hand2))
-    out += pcrease(art, [(96, 76), (110, 84), (110, 100)], 4, b['deep'], .38)
-    reg_ = biggest(outline(arm2, 1.4, .5))
-    out += vol(art, list(reg_[0]), a, '#f0f6ff', .38, .28, .85, edge=.4, hl=.25, bs=True)
-    for k in (-2, 0, 2):
-        out += pcrease(art, [Q(L2 * .5, k), Q(L2 * .92, k * .9)], 1.1, a['deep'], .4, soft=False)
+    hand2 = (Q(-4, -5.4), Q(L2 * .45, -6.8), Q(L2 * .88, -5.4), Q(L2, -1), Q(L2 * .95, 3.6), Q(L2 * .5, 6.4), Q(-4, 5.4))
+    arm2 = (('limb', ((132, 116), (114, 106), wr), (8.2, 7, 5.6), ((.5, .3), (.5, .3))), ('spoly', hand2))
+    reg2 = outline_ops(arm2, (), body_b, 1.4, .5)
+    out += pcrease(art, [(124, 113), (110, 106), (98, 101), (84, 95)], 4.2, b['deep'], .36)
+    for r_ in reg2:
+        out += vol(art, list(r_[0]), a, '#f0f6ff', .3, .28, .9, edge=.4, hl=.25, bs=True)
+    for k in (-2.2, 0, 2.2):
+        out += pcrease(art, [Q(L2 * .5, k), Q(L2 * .9, k * .9)], 1.1, a['deep'], .4, soft=False)
     return out
 
 
@@ -305,42 +310,132 @@ def footprints(art, tone, g):
     return [tr(out, -16, -15, 1.25)]
 
 
+FP_S = 4                      # raster pixels per unit of the fingerprint field
+
+
+def _fp_spline(pts, per=12):
+    """An open Catmull-Rom curve through the anchors, as dense points."""
+    P = [pts[0]] + list(pts) + [pts[-1]]
+    out = []
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        for k in range(per):
+            t = k / per
+            out.append(tuple(.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t
+                                   + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t ** 3) for j in (0, 1)))
+    out.append(pts[-1])
+    return out
+
+
+def fingertip(n=96, cx=64, cy=65, a=39, b=55):
+    """The outline of a fingertip: an upright oval, a little narrower at the top."""
+    return [(cx + a * math.sin(2 * math.pi * i / n) * (1 - .13 * math.cos(2 * math.pi * i / n)),
+             cy - b * math.cos(2 * math.pi * i / n)) for i in range(n)]
+
+
+@functools.lru_cache(maxsize=1)
+def fingerprint_mask(p=7.0, core=(62, 52), axis=((50, 58), (36, 64), (20, 70), (0, 77)), delta=(86, 94), C=(64, -60),
+                     dir3=(.45, 1), lowleft=(-20, 84), disl=(), cuts=(), t0=.2, fade=7.0, iters=6):
+    """The ridges of a LOOP fingerprint as a mask (FP_S px per unit).
+    The rough field: the loop ridges are the offsets of an axis that runs from the core out to the lower left (they
+    come up from the lower left, turn round the core and go back down the same side); under the loop, past the
+    delta, the ridges are gentle arcs (circles round C, far above). The seams of that rough field are then healed
+    by a few passes of oriented Gabor filters (the classic synthetic-fingerprint method): the orientation is the
+    rough one smoothed, so where the three ridge systems meet a natural delta forms. disl = (x, y, ±1): a ridge
+    splits in two there (a bifurcation); cuts = (x, y, r): a short gap (two ridge endings). Near the outline the
+    ridges thin out to nothing (no hard edge)."""
+    S = FP_S
+    N = 128 * S
+    yy, xx = np.mgrid[0:N, 0:N].astype(np.float32) / S
+
+    def dist_to(poly):
+        img = np.full((N, N), 255, np.uint8)
+        cv2.polylines(img, [np.int32(np.array(_fp_spline(poly)) * S)], False, 0, 1)
+        return cv2.distanceTransform(img, cv2.DIST_L2, cv2.DIST_MASK_PRECISE) / S
+    D = dist_to([core] + list(axis))
+    R = float(D[int(delta[1] * S), int(delta[0] * S)])
+    phb = R + np.hypot(xx - C[0], yy - C[1]) - math.hypot(delta[0] - C[0], delta[1] - C[1])
+    reg = np.zeros((N, N), np.uint8)
+    L = math.hypot(*dir3)
+    far = (delta[0] + dir3[0] / L * 200, delta[1] + dir3[1] / L * 200)
+    cv2.fillPoly(reg, [np.int32(np.array([lowleft, delta, far, (-50, 300)]) * S)], 1)
+    ph = np.where((reg > 0) & (D > R), phb, D).astype(np.float32)
+    ang = 2 * np.pi * ph / p
+    for bx, by, sg in disl:
+        ang = ang + sg * np.arctan2(yy - by, xx - bx)
+    img = np.cos(ang).astype(np.float32)
+    gx = cv2.Sobel(ph, cv2.CV_32F, 1, 0, ksize=3)
+    gy = cv2.Sobel(ph, cv2.CV_32F, 0, 1, ksize=3)
+    a2 = np.arctan2(gy, gx) * 2
+    k = int(5 * S * 3) | 1
+    c2 = cv2.GaussianBlur(np.cos(a2).astype(np.float32), (k, k), 5 * S)
+    s2 = cv2.GaussianBlur(np.sin(a2).astype(np.float32), (k, k), 5 * S)
+    th = np.mod(np.arctan2(s2, c2) / 2 + np.pi / 2, np.pi)
+    K = 18
+    idx = np.round(th / np.pi * K).astype(int) % K
+    sig = p * S * .42
+    ks = int(sig * 3) | 1
+    kernels = []
+    for kk in range(K):
+        g = cv2.getGaborKernel((ks, ks), sig, kk * np.pi / K + np.pi / 2, p * S, 1.0, 0).astype(np.float32)
+        kernels.append(g - g.mean())
+    for it in range(iters):
+        out = np.zeros_like(img)
+        for kk in range(K):
+            sel = idx == kk
+            if sel.any():
+                out[sel] = cv2.filter2D(img, -1, kernels[kk])[sel]
+        out /= np.percentile(np.abs(out), 97) + 1e-6
+        img = np.clip(out * (1.6 if it < iters - 1 else 1), -1, 1)
+    pad = np.zeros((N, N), np.uint8)
+    cv2.fillPoly(pad, [np.int32(np.array(fingertip()) * S)], 255)
+    de = cv2.distanceTransform(pad, cv2.DIST_L2, 5) / S
+    t = t0 + (1 - t0) * np.clip(1 - de / fade, 0, 1) ** 1.5
+    m = ((img > t) & (pad > 0)).astype(np.uint8) * 255
+    for cx, cy, r in cuts:
+        cv2.circle(m, (int(cx * S), int(cy * S)), int(r * S), 0, -1)
+    return m
+
+
+def _fp_paths(m, eps=.28, min_area=1.2):
+    """The outlines of a fingerprint mask as one path data (smooth, one decimal)."""
+    from sets3d._people_kit import RS, OFF, trace
+    big_ = np.zeros(((128 + 2 * OFF) * RS,) * 2, np.uint8)
+    o = OFF * RS
+    big_[o:o + m.shape[0], o:o + m.shape[1]] = m
+    d = ''
+    holes = False
+    for outer, hs in trace(big_, eps, min_area):
+        d += bd(list(outer), fine=True)
+        for h in hs:
+            d += bd(list(h), fine=True)
+            holes = True
+    return d, holes
+
+
+FP_ARGS = dict(core=(64, 54), axis=((52, 60), (40, 68), (26, 78), (8, 90)), delta=(82, 90), lowleft=(-20, 100), C=(64, -20),
+               dir3=(.8, 1), t0=0.0, iters=10,
+               disl=((44, 42, -1), (68, 30, -1), (50, 94, -1), (88, 62, 1), (34, 74, 1), (66, 104, 1)))
+
+
 @reg('1fac6')
 def fingerprint(art, tone, g):
-    """🫆 a fingerprint: a fingertip-shaped pad and its ridges in a loop pattern: a small core, open U-shaped ridges
-    round it, the outer ones broken here and there, strong and thick enough to read at 20 px."""
-    pad = [(64, 10), (88, 16), (102, 36), (104, 64), (98, 92), (84, 112), (64, 120), (44, 112), (30, 92), (24, 64), (26, 36), (40, 16)]
-    out = [contact_shadow(art, 64, 122, 34, 3.4, .18)]
-    out += vol(art, pad, ramp('#cbbcf2'), '#f4efff', .38, .28, .85, edge=.4, hl=.35, d=smooth_d(pad, True, 1.0))
-    col = '#4a2eb0'
-    cx, cy = 64, 58
-    # (rx, ry, leg length, gaps as (from, to) in 0..1 along the ridge)
-    ridges = [(5, 6, 9, ()), (10.5, 12, 14, ()), (16, 18, 20, ((.12, .2),)), (21.5, 24, 26, ((.7, .78),)),
-              (27, 30, 30, ((.3, .36), (.9, .95))), (32.5, 36, 31, ((.55, .61),))]
-    for rx, ry, leg, gaps in ridges:
-        line = [(cx - rx, cy + leg)]
-        for t in range(13):
-            a = math.pi + math.pi * t / 12
-            line.append((cx + rx * math.cos(a), cy + ry * .9 * math.sin(a)))
-        line.append((cx + rx, cy + leg * .85))
-        pts = smooth_pts(line, 6, closed=False)
-        n = len(pts)
-        cuts = [0] + [int(n * g) for gp in gaps for g in gp] + [n]
-        for i in range(0, len(cuts), 2):
-            seg = pts[cuts[i]:cuts[i + 1]]
-            if len(seg) > 3:
-                out.append(path(pd(strip(seg, 3.6, .25)), col, .92))
-    # the lower ridges arch across the pad under the loop
-    for y0, w, gap in ((98, 31, (.62, .7)), (106, 25, None), (113, 15, (.3, .4))):
-        pts = smooth_pts([(64 - w, y0 + 2), (64 - w * .5, y0 - 2.4), (64, y0 - 3.4), (64 + w * .5, y0 - 2.4), (64 + w, y0 + 2)], 6,
-                         closed=False)
-        n = len(pts)
-        segs = [pts] if not gap else [pts[:int(n * gap[0])], pts[int(n * gap[1]):]]
-        for seg in segs:
-            if len(seg) > 3:
-                out.append(path(pd(strip(seg, 3.4, .25)), col, .92))
-    # the core: a short hooked ridge in the middle
-    out.append(path(pd(strip(smooth_pts([(61, 66), (61, 58), (64, 55), (67, 58), (67, 63)], 6, closed=False), 3.4, .3)), col, .92))
+    """🫆 a fingerprint: the impression of one fingertip, a LOOP pattern (the commonest): fine evenly spaced ridges
+    come up from the lower left, turn round a core a little above the middle and go back down the same side; a delta
+    on the lower right; gentle arcs under the loop; a few ridge endings and bifurcations; the ridges thin out at the
+    fingertip outline. One deep indigo-violet ink, lighter at the top left, each ridge with a faint raised light."""
+    m = fingerprint_mask(**FP_ARGS)
+    out = [path(smooth_d(fingertip(32), True, 1.0), art.rad([(0, '#efeafc', .55), (.8, '#efeafc', .35), (1, '#efeafc', 0)],
+                                                            .45, .4, .6))]
+    d, eo = _fp_paths(m)
+    ink = art.rad([(0, '#7a5ae6'), (.45, '#4a2cb8'), (.85, '#2e1a8a'), (1, '#2e1a8a', .6)], .5, .5, .62, fx=.3, fy=.25)
+    out.append(path(d, ink, evenodd=eo))
+    # the raised light: each ridge's top-left edge, thin
+    e = cv2.erode(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    hi = cv2.bitwise_and(e, cv2.bitwise_not(np.roll(np.roll(e, 3, 0), 3, 1)))
+    d2, eo2 = _fp_paths(hi, .35, .6)
+    if d2:
+        out.append(path(d2, art.rad([(0, '#ffffff', .25), (1, '#ffffff', .05)], .5, .5, .62, fx=.3, fy=.25), evenodd=eo2))
     return out
 
 

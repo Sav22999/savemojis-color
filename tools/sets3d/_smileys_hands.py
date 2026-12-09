@@ -78,10 +78,10 @@ def offset_pts(pts, d):
 
 
 def hand_rim(pts, color, k=1.0):
-    """The rim under a hand: two soft layers of a darker warm tone just outside its silhouette (1.1 and 1.8 units)."""
+    """The rim under a hand: two soft layers of a darker warm tone just outside its silhouette (0.9 and 1.5 units, light)."""
     if not HAND_RIM:
         return []
-    return [path(poly_d(offset_pts(pts, 1.8 * k)), color, .3), path(poly_d(offset_pts(pts, 1.1 * k)), color, .7)]
+    return [path(poly_d(offset_pts(pts, 1.5 * k)), color, .18), path(poly_d(offset_pts(pts, .9 * k)), color, .42)]
 
 
 # the hands of the faces: the face's yellow a step warmer and deeper, so a hand in front of the face reads as a

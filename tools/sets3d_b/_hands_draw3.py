@@ -271,52 +271,62 @@ def finger_heart(art, tone, mode='full'):
 
 # ----------------------------------------------------------------------------------------------- 🫵
 
-AT_FIST = [(66, 40), (70, 28), (80, 21), (94, 19), (106, 23), (113, 33), (115, 47), (113, 62), (107, 73),
-           (98, 80), (86, 83), (74, 82), (64, 76), (60, 64), (61, 50)]
-
-
 def at_viewer(art, tone, mode='full'):
-    """🫵 index pointing at the viewer, in a 3/4 view (as the major vendors draw it): the fist up on the right,
-    seen mostly from the back and the side (the knuckles along its top, the curled middle, ring and little fingers
-    stacked down its front, the thumb tucked along its lower side), the wrist going back up to a cuff at the top
-    right; the index comes out of the fist toward the lower left and TOWARD the viewer, foreshortened to about 60 %
-    of its length but still a clear tapering tube that grows a little toward its end (nearer), the nail on top near
-    the tip and the big round pad, the nearest and brightest point, ending a little left of and below the centre.
-    One solid: fist, wrist, thumb and index are one outline; the carving says the rest."""
+    """🫵 index pointing at the viewer, 3/4 view from the thumb side: the wrist comes in from the right (its cuff at
+    the edge), the fist seen from the side, the three curled fingers (middle, ring, little) as distinct rounded bumps
+    stacked down its front with clean grooves between them, the thumb pressed over the middle finger with its nail;
+    the index comes out toward the lower left and toward the viewer: a thick, short tube of even width
+    (foreshortened to about 60 %), with a big clean nail on its top face near the tip, tilted toward us, and the
+    rounded pad under it. One solid; one smooth light; soft carved grooves. Drawn pointing left in its own frame,
+    then turned down by 30 degrees."""
     m = skin_ramp(tone)
-    ax = [(70, 60), (60, 69), (50, 78)]                          # the index: knuckle -> tip (toward the viewer)
-    index = capsule_side(ax, 30, 22)                             # it grows toward its end: nearer
-    tipc = ellipse_pts(42, 85, 17.4, 17, 20, 0)                  # the round near end, seen almost end-on
-    wrist = capsule_side([(98, 34), (110, 18), (118, 6)], 30, 32)
-    thumb = capsule_side([(104, 74), (88, 80), (72, 78)], 14, 16)
-    loc = thin(union(smooth_pts(AT_FIST, 4), wrist, index, tipc, thumb), .4)
-    h = PH(art, loc, ID, m, mode, light=(.4, .5), r=.8)
+    index = capsule_side([(72, 39), (48, 39), (31, 39)], 25, 25)          # even width, round end at x ~ 19
+    fist = [(60, 27), (76, 24), (92, 25), (104, 30), (112, 38), (128, 38), (128, 92), (112, 94), (104, 102),
+            (90, 108), (74, 108), (62, 104), (56, 96), (52, 84), (50, 70), (52, 50)]
+    bumps = [ellipse_pts(x, y, r, r, 14, 0) for x, y, r in ((44, 60, 9.4), (47, 77, 9), (52, 93, 8.2))]
+    thumb_ax = [(88, 74), (66, 63), (48, 57)]
+    thumb = capsule_side(thumb_ax, 14, 18)
+    loc = thin(union(smooth_pts(fist, 3), index, *bumps, thumb), .4)
+    s_, rot = .85, -40
+    P0 = Place(0, 0, s_, rot)
+    xs, ys = zip(*P0.ps(loc))
+    dx, dy = 64 - (min(xs) + max(xs)) / 2, 64 - (min(ys) + max(ys)) / 2     # the whole hand inside the tile
+    P = Place(dx, dy, s_, rot)
+    h = PH(art, loc, P, m, mode, light=(.42, .3), r=.86)
     out = h.body()
+    cuff = [group(cuff_lite(art, 112, 30, 126, 100, side='right'), f'translate({dx:.1f} {dy:.1f}) rotate({rot}) scale({s_})')]
     if mode != 'full':
-        return out + keep(mode, cuff_lite(art, 100, -2, 128, 12, side='top'))
-    # the fist: the knuckles along its top, the curled fingers stacked down its front (grooves between), its far
-    # side turning away (shade), the thumb's edge along the bottom
-    for x, y in ((76, 30), (90, 25), (104, 29)):
-        out += h.l(x, y, 5.4, 3.6, -12, .5)
-    for pts in ([(84, 33), (85, 48), (82, 62)], [(98, 33), (100, 48), (98, 64)]):
-        out += h.g(pts, 4.2, .6, taper=(.15, .3))
-    for x, y in ((76, 50), (91, 48), (105, 50)):
-        out += h.l(x, y, 3.4, 8, 0, .3)
-    out += h.b(110, 56, 5, 16, 0, .25)
-    out += h.g([(70, 74), (86, 75), (102, 70)], 4.6, .55, taper=(.2, .2))      # the thumb along the bottom
-    out += h.n(74.6, 76, 3.4, 3, 80, .9, .3)
-    # the index: the shade where it leaves the fist, its tube lit along the top, shaded underneath, one joint crease,
-    # the nail on top near the tip, the round pad: the brightest point
-    out += h.g([(62, 54), (66, 66), (72, 70)], 6, .55, taper=(.2, .2))
-    out += h.l(56, 62, 12, 3.6, -40, .5)
-    out += h.g(_off(ax, 11), 6, .5, taper=(.2, .3))
-    out += h.g([(54, 61), (60, 68), (66, 76)], 3.2, .4, taper=(.3, .3))       # the joint crease
-    rim = ellipse_pts(46.4, 74.8, 11.4, 8.6, 16, -36)
-    out += h.g(rim + rim[:1], 3, .55, taper=(0, 0))                            # the groove round the nail
-    out += h.n(46.4, 74.8, 10.4, 7.6, -36, 1, 0)                               # the nail on top of the end
-    out += h.l(39, 91, 10, 8.4, -30, .65)                                      # the pad: the nearest, brightest
-    out = finish(h, out, hl=.08)
-    return out + keep(mode, [group(cuff_lite(art, 96, 2, 132, 16, side='top'), 'rotate(36 114 9)')])
+        return out + keep(mode, cuff)
+    # the curled fingers: a clean groove between each bump and the next, and under each into the palm; one soft
+    # light on each bump
+    for pts in ([(38, 69), (48, 69), (60, 70)], [(42, 86), (52, 86), (62, 88)], [(48, 101), (58, 102), (68, 104)]):
+        out += h.g(pts, 4, .7, taper=(.05, .5))
+    for x, y in ((42, 77), (47, 93)):
+        out += h.l(x, y - 2, 4, 3.6, 0, .35)
+    # the knuckle row along the top of the fist
+    for x in (74, 90):
+        out += h.g([(x, 25), (x + 2, 33)], 3.6, .5, taper=(.1, .4))
+    # the index: shade along its underside and where it leaves the fist
+    out += h.g([(32, 50), (48, 51), (64, 51)], 5, .5, taper=(.3, .2))
+    # the thumb pressed over the middle finger: its shadow, the thumb in front, its nail
+    out += h.g(_off(thumb_ax, 7.6), 6, .65, taper=(.2, .05))
+    out += h.b(43, 56, 4, 5, 0, .5)
+    out += h.front(capsule_side(thumb_ax, 14, 17))
+    out += h.n(51, 54.6, 4.4, 3.4, -20, .95, 0)
+    # the nail of the index: big and clean on its top face near the tip, tilted toward us: a soft shade behind it
+    # (the cuticle), the nail plate, its light rim; the rounded pad under it
+    out += h.g([(42.6, 27.4), (43.2, 33), (42.6, 39)], 4, .5, taper=(.1, .1))  # the cuticle fold
+    out += h.g([(54, 28), (55, 39), (54, 50)], 3, .35, taper=(.2, .2))        # the middle joint
+    cx, cy, rx, ry = 30.4, 33.6, 10.6, 7.4
+    out += h.g(ellipse_pts(cx, cy, rx + 1.6, ry + 1.6, 16, 0) + ellipse_pts(cx, cy, rx + 1.6, ry + 1.6, 16, 0)[:1],
+               2.6, .5, taper=(0, 0))                                          # the groove round the nail
+    out += h.n(cx, cy, rx, ry, 0, 1, 0)                                         # the nail plate
+    rim = ellipse_pts(cx, cy, rx - 1.2, ry - 1.2, 16, 0)
+    out += h.gl(rim + rim[:1], 1.8, .85, taper=(0, 0))                          # its light rim
+    out += h.b(30, 50, 9, 2.6, 0, .3)                                           # under the pad
+    out += h.l(22, 45, 5.4, 4.4, 0, .55)                                        # the rounded pad of the tip
+    out = finish(h, out, hl=.06)
+    return out + keep(mode, cuff)
 
 
 # ----------------------------------------------------------------------------------------------- 🫹 🫺 (thumb signs)

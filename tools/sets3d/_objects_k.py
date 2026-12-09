@@ -68,10 +68,26 @@ def lit(art, m, p0, p1, k=0):
     return lg(art, [(0, m['light']), (.55, m['base']), (1, m['shade'])], p0, p1)
 
 
+def bez_pts(pts, k=1.0, per=6):
+    """The very curve smooth_d(pts, k=k) draws, sampled as a polyline: a coat or rim laid over a smooth_d outline
+    must follow it exactly, or it shows as a ghost edge beside it (smooth_pts ignores k)."""
+    n = len(pts)
+    out = []
+    for i in range(n):
+        p0, p1, p2, p3 = pts[i - 1], pts[i], pts[(i + 1) % n], pts[(i + 2) % n]
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6 * k, p1[1] + (p2[1] - p0[1]) / 6 * k)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6 * k, p2[1] - (p3[1] - p1[1]) / 6 * k)
+        for j in range(per):
+            t = j / per
+            u = 1 - t
+            out.append(tuple(u * u * u * p1[q] + 3 * u * u * t * c1[q] + 3 * u * t * t * c2[q] + t * t * t * p2[q] for q in (0, 1)))
+    return out
+
+
 def solid(art, pts, m, tint=None, hl=.5, dots=0, lc=(.38, .3), r=.8, edge=.5, k=1.0, rim=.8, hl_shift=(0, 0),
           hl_size=1.0, rich=False):
     """ONE continuous outline (hand-placed anchors, Catmull-Rom) shaded as one volume with the glass coat."""
-    sp = smooth_pts(pts, 6)
+    sp = bez_pts(pts, k)
     return [path(smooth_d(pts, k=k), art.ball(m, lc[0], lc[1], r)),
             glass(art, sp, tint or lighter(m['light'], .3), hl=hl, dots=dots, edge=edge, rim=rim, hl_shift=hl_shift,
                   hl_size=hl_size)]
@@ -216,7 +232,9 @@ def slash(art, op=1.0):
 
 
 def _offset(curve, d):
-    """The curve moved sideways by d towards the light (top left) at each point (negative d: away from it)."""
+    """The curve moved sideways by d towards the light (top left) at each point (negative d: away from it).
+    The shift follows how much each side faces the light, so where the tube turns through the diagonal the line
+    glides smoothly across it instead of jumping from one edge to the other (which showed as a kink)."""
     out = []
     n = len(curve)
     for i, (x, y) in enumerate(curve):
@@ -224,9 +242,9 @@ def _offset(curve, d):
         dx, dy = b[0] - a[0], b[1] - a[1]
         L = math.hypot(dx, dy) or 1
         nx, ny = -dy / L, dx / L
-        if nx + ny > 0:
-            nx, ny = -nx, -ny
-        out.append((x + nx * d, y + ny * d))
+        k = -(nx + ny) / math.sqrt(2)           # 1 where this side faces the light, -1 where it faces away
+        k = max(-1.0, min(1.0, k * 1.6))
+        out.append((x + nx * d * k, y + ny * d * k))
     return out
 
 

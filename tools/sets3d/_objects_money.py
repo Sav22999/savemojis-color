@@ -93,14 +93,18 @@ def pound_note(art):
 
 def money_wings(art):
     out = [shadow(art, 64, 112, 40, 5, .18)]
-    # a dollar bill flying away on two white feathered wings
+    # a dollar bill flying away on two feathered wings (white, with a cool grey-blue shade and edge so they read on
+    # a white page)
+    wm = dict(WHITEP, light='#f2f6fb', shade='#a8b8cc', deep='#6a7e98')
     for s in (-1, 1):
         x0 = 64 + s * 30
         wing = [(x0, 60), (x0 + s * 6, 40), (x0 + s * 20, 22), (x0 + s * 34, 12), (x0 + s * 34, 24), (x0 + s * 30, 34), (x0 + s * 34, 38),
                 (x0 + s * 26, 48), (x0 + s * 28, 54), (x0 + s * 16, 62)]
-        out += solid(art, wing, WHITEP, hl=.35, k=.7, edge=.25)
-        for k in range(2):
-            out += fold(art, [(x0 + s * 4, 58 - k * 6), (x0 + s * (24 + k * 4), 44 - k * 12)], 1.6, '#9aa3b0', .4)
+        out.append(path(smooth_d([(x + .9, y + .9) for x, y in wing], k=.7), '#6a7e98', .8))
+        out.append(path(smooth_d([(x - .7, y - .7) for x, y in wing], k=.7), '#8a9cb4', .6))
+        out += solid(art, wing, wm, hl=.35, k=.7, edge=.25)
+        for k in range(3):
+            out += fold(art, [(x0 + s * 4, 58 - k * 6), (x0 + s * (22 + k * 4), 46 - k * 11)], 1.8, '#6a7e98', .5)
     g = note(art, '$', 18, 50, w=92, h=46, rot=-10)
     out += g
     out += fold(art, [(40, 52), (46, 74), (42, 98)], 2.4, '#1e5a1e', .25)
@@ -236,6 +240,6 @@ def chart_yen(art):
 
 DRAW = {
     '1fa99': coin, '1f4b0': money_bag, '1fa8e': treasure_chest, '1f4b4': yen_note, '1f4b5': dollar_note,
-    '1f4b6': euro_note, '1f4b7': pound_note, '1f4b8': money_wings, '1f4b3': credit_card, '1f9fe': receipt,
+    '1f4b6': euro_note, '1f4b7': pound_note, '1f4b8': fitted(money_wings, 'translate(64 66) scale(.9) translate(-64 -64)'), '1f4b3': credit_card, '1f9fe': receipt,
     '1f4b9': chart_yen,
 }

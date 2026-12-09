@@ -51,14 +51,13 @@ def black_nib(art):
     g = []
     # the nib of a dip pen: shoulders at the top, the point at the bottom, the slit and the breather hole
     nib = [(0, 58), (6, 40), (16, 14), (20, -10), (22, -40), (12, -48), (-12, -48), (-22, -40), (-20, -10), (-16, 14), (-6, 40)]
-    g.append(path(smooth_d([(x + 2, y + 2) for x, y in nib], k=.6), '#000000', .25))
     g.append(path(smooth_d(nib, k=.6), tube_x(art, M('#4a505a', '#9aa2ae'), 22)))
     g.append(path(smooth_d([(-14, -6), (-10, 18), (-3, 44), (-6, 20), (-9, -4)], k=.6), WHITE, .3))
     g.append(path(poly_d(strip_pts([(0, 12), (0, 57)], 1.6)), '#f3efe6'))
     g.append(circle(0, 8, 4.6, '#f3efe6'))
     g.append(circle(0, 8, 4.6, art.rad([(.6, '#000000', 0), (1, '#000000', .5)])))
     g.append(rect(-22, -50, 44, 8, 3, tube_x(art, M('#3a3f48'), 22)))
-    g.append(glass(art, nib, '#9aa2ae', hl=.35, dots=1, edge=0))
+    g.append(glass(art, bez_pts(nib, .6), '#9aa2ae', hl=.35, dots=1, edge=0))
     return [tool_shadow(art), group(g, TILT + ' scale(.95)')]
 
 
@@ -206,7 +205,7 @@ def open_folder(art):
 def card_dividers(art):
     out = [shadow(art, 64, 118, 56, 5, .25)]
     # cards with coloured tabs standing in an open wooden tray
-    out.append(path(poly_d([(14, 54), (114, 54), (110, 62), (18, 62)]), '#5a3418'))
+    out.append(path(poly_d([(24, 54), (112, 54), (110, 62), (26, 62)]), '#5a3418'))
     for k, col in enumerate(('#ee3a4a', '#ffc21e', '#2fb04a', '#2f86e8')):
         y = 26 + k * 9
         out.append(path(poly_d(rrect_pts(18 + k * 4, y, 88, 50, 3)), lg(art, [(0, '#ffffff'), (1, '#e2dcd0')], (0, y), (0, y + 50))))
@@ -443,9 +442,13 @@ def triangular_ruler(art):
 def scissors(art):
     out = [shadow(art, 64, 116, 46, 5, .22)]
     # two steel blades opening towards the top right, the pivot screw, the two red handle loops
-    out.append(path(poly_d([(54, 66), (110, 6), (118, 12), (70, 74)]), lg(art, [(0, '#ffffff'), (.5, '#c9ced6'), (1, '#5e6672')], (54, 6), (118, 74))))
-    out.append(path(poly_d([(56, 56), (122, 36), (122, 46), (66, 72)]), lg(art, [(0, '#f2f4f7'), (.5, '#aab2be'), (1, '#4a525e')], (56, 36), (122, 72))))
-    out.append(path(poly_d([(56, 64), (110, 6), (112, 8), (60, 66)]), WHITE, .7))
+    # (each blade tapers to its point and runs on through the pivot into its handle; mid-grey steel)
+    out.append(path(smooth_d([(54, 60), (64, 54), (98, 42), (123, 39), (100, 51), (68, 72)], k=.35),
+                    lg(art, [(0, '#d4d9e0'), (.5, '#8a929e'), (1, '#3e4450')], (56, 36), (122, 72))))
+    out.append(path(smooth_d([(54, 72), (58, 58), (88, 28), (114, 6), (96, 34), (70, 74)], k=.35),
+                    lg(art, [(0, '#eef1f5'), (.5, '#a8b0bc'), (1, '#4a525e')], (54, 6), (118, 74))))
+    out.append(path(poly_d(strip_pts([(60, 60), (88, 31), (110, 10)], 2, .6)), WHITE, .75))
+    out.append(path(poly_d(strip_pts([(66, 70), (96, 37), (113, 8)], 1.4, .4)), '#2a2e35', .5))
     red = M('#e8303a', '#ffb0b0')
     for c, rot in (((34, 70), -10), ((50, 98), 20)):
         out.append(path(ring_d(c[0], c[1], 18, 9), lg(art, [(0, '#ff8a8a'), (.5, '#e8303a'), (1, '#8a0a14')], (c[0] - 17, c[1] - 17), (c[0] + 17, c[1] + 17))))

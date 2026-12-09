@@ -141,11 +141,14 @@ def toothbrush(art):
     g.append(path(smooth_d([(-7, 62), (7, 62), (8, 20), (5, -30), (5, -54), (-5, -54), (-5, -30), (-8, 20)], k=.4), tube_x(art, M('#2fb8a0', '#c8fff0'), 8)))
     g.append(rect(-7, 26, 14, 26, 6, tube_x(art, M('#ffffff'), 7)))
     g.append(rect(-6, -64, 12, 26, 4, tube_x(art, M('#2fb8a0'), 6)))
-    tufts = []
+    # one dense block of bristles standing on the head: rows of white and blue tufts packed together
+    tufts = [rect(1, -65, 17, 28, 3, '#3a8ad0')]
     for k in range(5):
-        y = -64 + k * 5.4
-        tufts.append(rect(2, y, 15, 4.4, 2, '#ffffff' if k % 2 else '#5ab8ff'))
-        tufts.append(rect(13, y + .6, 4, 3.2, 1.6, '#ffffff', .6))
+        y = -64 + k * 5.2
+        tufts.append(rect(2, y, 15.4, 5.6, 2.2, lg(art, [(0, '#ffffff'), (1, '#d8e2ec')], (2, 0), (17, 0)) if k % 2 else lg(art, [(0, '#8ad0ff'), (1, '#3a9ae8')], (2, 0), (17, 0))))
+    for y in (-60, -54, -48, -42):
+        tufts.append(rect(4, y, 13, .8, .4, '#5a7a9a', .35))
+    tufts.append(rect(15, -64, 2, 26, 1, '#ffffff', .6))
     g = tufts + [g[0], g[1], g[2]]
     out = [shadow(art, 64, 116, 30, 4, .2), group(g, 'translate(62 62) rotate(40) scale(1.05)')]
     return out
@@ -207,7 +210,7 @@ def shopping_cart(art):
 
 
 DRAW = {
-    '1f9f4': lotion_bottle, '1f9f7': safety_pin, '1f9f9': broom, '1f9fa': basket, '1f9fb': roll_of_paper,
+    '1f9f4': lotion_bottle, '1f9f7': safety_pin, '1f9f9': fitted(broom, 'translate(64 64) scale(0.88) translate(-64 -64)'), '1f9fa': basket, '1f9fb': roll_of_paper,
     '1faa3': bucket, '1f9fc': soap, '1fae7': bubbles, '1faa5': toothbrush, '1f9fd': sponge,
     '1f9ef': fire_extinguisher, '1f6d2': shopping_cart,
 }

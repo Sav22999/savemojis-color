@@ -159,12 +159,12 @@ def page_with_curl(art):
     out.append(path(poly_d(sheet), lg(art, [(0, '#ffffff'), (.7, '#f7f4ee'), (1, '#e2dccf')], (20, 8), (108, 96))))
     out += text_lines(32, 22, 64, 7, 7.6, '#a8a29a')
     out.append(path(poly_d([(20, 86), (108, 82), (108, 92), (20, 96)]), lg(art, [(0, '#6a5a3a', 0), (1, '#6a5a3a', .3)], (0, 82), (0, 94))))
-    a_, b_ = (26, 102), (106, 97)
+    a_, b_ = (31, 101), (97, 97)   # the roll is the page's own bottom edge: the same width as the page
     out.append(path(capsule_d((a_[0] + 1, a_[1] + 4), (b_[0] + 1, b_[1] + 4), 11), '#5a4a2a', .2))
     out.append(path(capsule_d(a_, b_, 11), lg(art, [(0, '#ffffff'), (.4, '#f2ece0'), (.8, '#c8bca2'), (1, '#a89a7e')], (0, 88), (0, 113))))
-    out.append(ellipse(a_[0] - 4, a_[1], 6, 10.5, lg(art, [(0, '#e8e0d0'), (1, '#b0a284')], (16, 92), (28, 112))))
-    out.append(path(ring_d(a_[0] - 3.4, a_[1], 3.4, 1.6, 1.7), '#8a7a5a', .7))
-    out.append(path(capsule_d((30, 94.5), (100, 90.5), 1.8), WHITE, .8))
+    out.append(ellipse(a_[0] - 5, a_[1], 5.4, 10.5, lg(art, [(0, '#e8e0d0'), (1, '#b0a284')], (16, 92), (28, 112))))
+    out.append(path(ring_d(a_[0] - 4.6, a_[1], 3.2, 1.5, 1.8), '#8a7a5a', .7))
+    out.append(path(capsule_d((32, 94), (96, 90.4), 1.8), WHITE, .8))
     return out
 
 
@@ -219,6 +219,7 @@ def rolled_newspaper(art):
     g.append(rect(-42, 14, 20, 2.2, 1.1, '#8a857c', .6))
     g.append(path(poly_d([(-48, L - 5), (50, L - 7), (50, L - 6), (-48, L - 4)]), '#9a8e78', .6))
     g.append(path(smooth_d([(-17, -L), (-11, -L), (-8, 0), (-11, L), (-17, L), (-14, 0)], k=.5), lg(art, [(0, '#ff7a6a'), (1, '#a8101e')], (0, -L), (0, L))))
+    g.append(path(poly_d(strip_pts(ellipse_pts(-48, 0, R - 1, L - 1, 12, a0=95, a1=265), 2)), '#9a8e78', .8))   # the far end's rim
     g.append(ellipse(50, 0, R, L, lg(art, [(0, '#ffffff'), (1, '#d8cebc')], (41, -L), (59, L))))
     for ro, ri in ((7, 6), (4.6, 3.6), (2.2, 1.2)):
         g.append(path(ring_d(50.5, 0, ro, ri, L / R), '#a89c84', .8))

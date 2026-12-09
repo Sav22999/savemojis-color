@@ -77,10 +77,7 @@ def megaphone(art):
     out = [shadow(art, 60, 116, 36, 4, .22)]
     out += solid(art, tf([(44, 76), (54, 76), (58, 100), (54, 114), (44, 114), (40, 100)], rot=-14, c=(48, 92)), BLACK, hl=.3, k=.6, edge=.2)
     out += cone(art, (28, 80), 9, (100, 40), 34, WHITEP, k=.3, rim_m=M('#e8303a'))
-    # the red band round the mouth (on the outside of the cone) and the mouthpiece
-    band = [(80, 30), (90, 22), (98, 74), (90, 80)]
-    seg = [(76, 26), (88, 18), (100, 76), (88, 84)]
-    out.append(path(poly_d([(83.6, 20.5), (92, 15), (101.6, 74), (93.4, 80.6)]), side_gradient(art, M('#e8303a'), (86, 48), (98, 44), 30)))
+    # (the red rim closes the mouth as one clean ellipse) and the mouthpiece
     out += solid(art, [(14, 82), (24, 74), (32, 80), (30, 90), (20, 94), (12, 90)], M('#3a3f48'), hl=.3, k=.6, edge=.2)
     return out
 
@@ -88,11 +85,14 @@ def megaphone(art):
 def postal_horn(art):
     out = [shadow(art, 64, 112, 44, 5, .2)]
     # a coiled brass horn: the round coil, the mouthpiece on the left, the bell flaring to the right, the red cord
-    out.append(path(poly_d(strip_pts(smooth_pts([(46, 70), (52, 92), (64, 104), (74, 112)], 6, closed=False), 3)), '#c81a2a'))
-    out.append(path(poly_d([(70, 108), (80, 108), (84, 122), (66, 122)]), lg(art, [(0, '#ff5a5a'), (1, '#a8101e')], (66, 0), (84, 0))))
+    # the cord: a loose loop hanging from the coil, a knot and a tassel at its lowest point
+    out.append(path(poly_d(strip_pts(smooth_pts([(34, 80), (40, 98), (56, 106), (72, 98), (78, 80)], 6, closed=False), 3)), '#c81a2a'))
     out += ring_pipe(art, 56, 62, 30, 28, 7, BRASS)
     out += ring_pipe(art, 56, 62, 20, 18, 5, BRASS, a0=200, a1=520)
-    out += pipe(art, [(26, 62), (14, 60), (8, 58)], 4, BRASS)
+    out.append(path(smooth_d([(53, 109), (59, 109), (63, 121), (49, 121)], k=.4), lg(art, [(0, '#ff5a5a'), (1, '#a8101e')], (49, 0), (63, 0))))
+    out.append(circle(56, 107, 3.6, art.ball(M('#e8303a'))))
+    # the inner end of the coil runs out over the outer turn into the mouthpiece pipe
+    out += pipe(art, [(37.5, 68), (28, 65), (16, 60.4), (8, 58)], 4, BRASS)
     out.append(ellipse(7, 58, 2.6, 4.6, art.ball(BRASS)))
     out += cone(art, (78, 50), 5, (112, 36), 18, BRASS, k=.32, inner=art.rad([(0, '#7a5210'), (1, '#e8b84a')], .5, .5, .6))
     return out
@@ -144,16 +144,19 @@ def musical_score(art):
 
 
 def _note_d(heads, stems, beam=None, flag=None):
+    """Heads, stems, beam and flag as subpaths of one path, all wound the same way, so that where they overlap
+    (stem into head, stem into beam or flag) the fill stays solid instead of cancelling out."""
+    cw = lambda pts: pts if area(pts) > 0 else pts[::-1]
     d = ''
     for x, y in heads:
-        d += path_ellipse(x, y, 15, 11, -24)
+        d += poly_d(cw(ellipse_pts(x, y, 15, 11, 24, -24)))
     for x, y0, y1 in stems:
         x += 1.2
-        d += f'M{num(x)} {num(y1)}L{num(x + 7)} {num(y1)}L{num(x + 7)} {num(y0)}L{num(x)} {num(y0)}Z'
+        d += poly_d(cw([(x, y1), (x + 7, y1), (x + 7, y0), (x, y0)]))
     if beam:
-        d += poly_d(beam)
+        d += poly_d(cw(beam))
     if flag:
-        d += smooth_d(flag, closed=True, k=.8)
+        d += smooth_d(cw(flag), closed=True, k=.8)
     return d
 
 
@@ -165,20 +168,20 @@ def path_ellipse(cx, cy, rx, ry, rot):
 def musical_note(art):
     m = M('#8a4ae8', '#e2d0ff')
     out = [shadow(art, 52, 118, 24, 4, .2)]
-    flag = [(68, 13), (78, 26), (98, 38), (107, 58), (100, 84), (99, 62), (90, 50), (68, 44)]
+    flag = [(66, 13), (72, 13), (80, 26), (98, 38), (106, 58), (100, 84), (98, 62), (88, 50), (66, 44)]
     d = _note_d([(56, 96)], [(62.5, 14, 96)], flag=flag)
     sm = soft(m)
     out.append(path(d, lg(art, [(0, sm['hi']), (.35, sm['light']), (.7, sm['base']), (1, sm['deep'])], (40, 14), (100, 108))))
     out.append(glass(art, [(44, 104), (44, 88), (62, 84), (62, 12), (80, 12), (104, 50), (96, 80), (70, 104)], '#d0b8ff', hl=.3, dots=0, edge=0))
     out.append(ellipse(49, 90, 5.4, 2.8, WHITE, .75, -24))
-    out.append(rect(63.6, 18, 1.6, 60, .8, WHITE, .45))
+    out.append(rect(64.4, 18, 1.6, 62, .8, WHITE, .4))
     return out
 
 
 def musical_notes(art):
     m = M('#2f7ae8', '#c8dcff')
     out = [shadow(art, 64, 118, 40, 4, .2)]
-    beam = [(37, 18), (105, 7), (105, 23), (37, 34)]
+    beam = [(37.7, 18), (109.7, 6.4), (109.7, 22.4), (37.7, 34)]
     d = _note_d([(30, 96), (96, 86)], [(36.5, 24, 96), (102.5, 14, 86)], beam=beam)
     sm = soft(m)
     out.append(path(d, lg(art, [(0, sm['hi']), (.35, sm['light']), (.7, sm['base']), (1, sm['deep'])], (18, 8), (110, 104))))

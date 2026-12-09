@@ -60,11 +60,12 @@ def purse(art):
     body = [(22, 50), (64, 46), (106, 50), (114, 80), (104, 106), (64, 110), (24, 106), (14, 80)]
     out += solid(art, body, m, hl=.4, lc=(.4, .25), r=.85, edge=.4)
     # the metal frame along the top and the kiss-lock clasp (two balls)
-    frame = smooth_pts([(18, 52), (40, 44), (64, 42), (88, 44), (110, 52)], 6, closed=False)
-    out.append(path(poly_d(strip_pts(frame, 6)), lg(art, [(0, '#fff6c0'), (.5, '#ffc21e'), (1, '#b07a10')], (0, 40), (0, 52))))
-    for x in (58, 70):
-        out.append(circle(x, 36, 6, art.ball(GOLD)))
-        out.append(circle(x - 2, 34, 1.6, WHITE, .85))
+    # (it follows the purse's top curve, inside its outline, the two balls meeting in the middle)
+    frame = smooth_pts([(24, 53), (44, 48.4), (64, 47.4), (84, 48.4), (104, 53)], 6, closed=False)
+    out.append(path(poly_d(strip_pts(frame, 5.4, 5.4)), lg(art, [(0, '#fff6c0'), (.5, '#ffc21e'), (1, '#b07a10')], (0, 44), (0, 52))))
+    for x in (59, 69):
+        out.append(circle(x, 42, 5.4, art.ball(GOLD)))
+        out.append(circle(x - 1.8, 40.2, 1.4, WHITE, .85))
     out += fold(art, [(30, 64), (40, 84), (36, 102)], 2.4, '#b03a6a', .25)
     out += fold(art, [(98, 64), (90, 84), (94, 102)], 2.4, '#b03a6a', .3)
     return out
@@ -240,7 +241,7 @@ def mans_shoe(art):
     g.append(_sole_band(art, top, bot, '#4a2e1c', '#1e120a'))
     for y in (-4.6, -9.2):
         g.append(_poly([(32, y), (56, y), (56, y + .9), (32, y + .9)], '#7a5a40', .45))
-    upper = [(-57, -10), (-58.5, -16), (-55, -23), (-45, -29), (-28, -36), (-14, -42.5), (2, -48), (16, -49.5), (24, -46), (36, -44.5), (50, -42), (56.5, -37),
+    upper = [(-57, -10), (-58.5, -16), (-55, -23), (-45, -29), (-28, -36), (-14, -42.5), (2, -48), (16, -49.5), (24, -47.5), (36, -48), (50, -46), (56.5, -40),
              (58, -26), (57, -14)] + top[::-1][1:-1]
     g.append(path(smooth_d(upper, k=.3), lg(art, [(0, '#d08a4a'), (.45, '#a8602e'), (1, '#6a3414')], (0, -45), (0, -8))))
     seam, st = '#4a240c', '#e8b880'
@@ -252,8 +253,9 @@ def mans_shoe(art):
     g.append(_line([(-56, -10.5), (-34, -7), (-10, -7), (12, -9), (30, -14), (57, -15)], 1.6, '#e0b080', .6))   # welt
     g.append(_stitch([(-54, -8.6), (-34, -5.6), (-10, -5.6), (12, -7.6), (28, -12)], '#e8c8a0', .5))
     # the opening set back on the top: the dark lining, the insole; the throat with tongue and laces in front
-    g.append(ellipse(33, -44, 19, 3.6, '#2a1408'))
-    g.append(ellipse(35, -43.4, 14, 1.8, '#d8b48a'))
+    g.append(path(smooth_d([(16, -45), (24, -47.2), (36, -47.6), (50, -45.6), (53, -43), (36, -42.6), (20, -43.4)], k=.5), '#2a1408'))
+    g.append(path(smooth_d([(26, -45), (38, -45.4), (49, -44), (38, -43.6)], k=.5), '#c89a6a'))
+    g.append(_line([(18, -43), (36, -42.2), (53, -43)], 1.4, '#e0a060', .7))
     g.append(_poly([(-15, -41.5), (14, -48), (14, -43.5), (-15, -37)], '#7a3e18'))
     g += _laces((-14, -42.6), (13, -48.8), (-15, -37.4), (12, -43.6), 4, '#fff2dc', '#1e0e04', 2, 1.1)
     g.append(_line([(-57, -17), (-52, -24), (-42, -29)], 1.8, '#ffffff', .65))
@@ -281,8 +283,9 @@ def running_shoe(art):
     g.append(ellipse(38, -53.5, 14, 3.2, '#0e1a34'))
     g.append(ellipse(40, -53, 10, 1.6, '#c8d0dc'))
     g.append(path(smooth_d([(22, -54), (34, -57), (48, -57), (56, -53), (54, -51), (40, -51), (24, -51)], k=.4), '#1e3a7a'))   # padded collar
-    g.append(_poly([(-12, -45), (16, -54), (16, -50), (-12, -41)], '#5aa0f8'))
-    g += _laces((-10, -46.4), (14, -55.6), (-12, -41.4), (12, -50.6), 4, '#ffffff', '#1e3a7a', 1.9, 1.3)
+    g.append(path(smooth_d([(8, -50), (11, -62), (18, -63), (22, -52)], k=.5), '#1e3a7a'))          # the tongue rising above
+    g.append(_poly([(-13, -46), (17, -55.5), (17, -49.5), (-13, -40)], '#1e3a7a'))
+    g += _laces((-11, -46.6), (15, -55.6), (-12, -40.8), (13, -49.8), 4, '#ffffff', '#e8eef6', 2.4, 1.3)
     return [group(g, FAM)]
 
 
@@ -307,8 +310,8 @@ def hiking_boot(art):
         g.append(_line([(12, y + 2), (30, y), (52, y + 1)], 1.6, '#6a3e16', .35))
     g.append(path(smooth_d([(-2, -82), (8, -90), (28, -91), (46, -88), (54, -82), (48, -80), (28, -84), (6, -83)], k=.4), '#4a2a10'))   # collar
     g.append(ellipse(26, -87, 18, 3.4, '#1e0e04'))
-    g.append(path(smooth_d([(-8, -47), (-2, -66), (0, -86), (6, -93), (12, -88), (8, -66), (2, -45)], k=.4), '#c08448'))          # tongue
-    g += _laces((1, -49), (9, -80), (-6, -46.5), (2, -78), 5, '#e8343a', '#c9ced6', 1.9, 1.4)
+    g.append(path(smooth_d([(-22, -38), (-8, -48), (-2, -66), (0, -86), (6, -93), (12, -88), (8, -66), (-2, -42), (-14, -34)], k=.4), '#c08448'))   # tongue
+    g += _laces((-10, -40), (9, -80), (-18, -38), (2, -78), 7, '#e8343a', '#c9ced6', 1.9, 1.3)
     for x, y in ((4, -85), (11, -86)):
         g.append(path(band_d(x, y, 2.2, 1.2, 180, 360), '#9aa2ae'))
     return [group(g, FAM)]
@@ -359,24 +362,24 @@ def womans_sandal(art):
     g = [_ground(art, -56, -14), ellipse(50, 1, 6, 2.4, art.rad([(0, '#3a2a1a', .4), (1, '#3a2a1a', 0)]))]
     gold = lg(art, [(0, '#fff2b0'), (.5, '#e8b030'), (1, '#9a6a10')], (0, -80), (0, 0))
     edge = '#8a5a0a'
-    g.append(path(poly_d(ell_band(42, -62, 13, 4.5, 3.6, 180, 360)), edge))
-    far = [(-58, -12), (-40, -12), (-22, -12), (-6, -16), (10, -26), (26, -38), (42, -46), (56, -48)]
-    near = [(-56, -5), (-40, -4.5), (-22, -4.5), (-8, -9), (8, -19), (24, -31), (40, -40), (56, -42)]
-    under = [(-56, -1), (-40, 0), (-22, 0), (-8, -4.5), (8, -14.5), (24, -26.5), (41, -35)]
-    heel = [(56, -42), (55.5, -34), (54, -20), (53, -6), (53, 0), (48.5, 0), (47.5, -8), (45.5, -22), (42, -35)]
-    g.append(path(smooth_d([far[0]] + near + heel[1:] + under[::-1], k=.25), lg(art, [(0, '#d8a060'), (1, '#8a5a24')], (0, -60), (0, 2))))
+    g.append(path(poly_d(ell_band(42, -62, 13, 4.5, 5.4, 180, 360)), edge))
+    far = [(-58, -16), (-40, -17), (-22, -17), (-6, -21), (10, -30), (26, -41), (42, -48), (57, -50)]
+    near = [(-57, -7), (-40, -6.5), (-22, -6.5), (-8, -11), (8, -21), (24, -32), (40, -40), (57, -42)]
+    under = [(-56, -.5), (-40, 0), (-22, 0), (-8, -4), (8, -13.5), (24, -25), (40, -32)]
+    heel = [(57, -42), (56.5, -34), (55, -20), (54, -6), (54, 0), (47.5, 0), (46.5, -8), (44.5, -22), (40, -32)]
+    g.append(path(smooth_d([far[0]] + near + heel[1:] + under[::-1], k=.25), lg(art, [(0, '#c08040'), (1, '#6a4018')], (0, -60), (0, 2))))
     g.append(path(smooth_d(far + near[::-1], k=.3), lg(art, [(0, '#fff6e4'), (1, '#e8c898')], (0, -62), (0, -4))))
-    g.append(rect(48, -3.2, 6, 3.4, 1.2, '#3a2a1a'))
-    band = [(-50, -5), (-51.5, -12), (-48, -19), (-40, -22.5), (-32, -21.5), (-27.5, -16), (-28, -9), (-30, -4.5)]
+    g.append(rect(47.5, -3.4, 6.5, 3.6, 1.2, '#3a2a1a'))
+    band = [(-53, -7), (-55, -16), (-50, -26), (-38, -30), (-25, -28), (-19, -20), (-19, -11), (-22, -6)]
     g.append(path(smooth_d([(x + .8, y + 1.6) for x, y in band], k=.4), edge))
     g.append(path(smooth_d(band, k=.4), gold))
-    g.append(path(smooth_d([(-47, -6), (-46, -12), (-40, -16), (-33, -15), (-32, -6)], k=.4), '#7a4a06', .35))
-    g.append(_line([(-49, -15), (-42, -20.5), (-34, -20)], 1.8, '#ffffff', .6))
-    g.append(_line([(55, -43), (56, -54), (53, -62)], 4.4, edge))
-    g.append(_line([(54, -43), (55, -54), (52, -62)], 3.6, gold))
-    g.append(path(poly_d(ell_band(42, -62, 13, 4.5, 4.4, 0, 180)), gold))
-    g.append(rect(26, -64, 8, 8.4, 1.8, art.ball(STEEL)))
-    g.append(rect(28.6, -62, 2.8, 4.4, .8, '#9a6a10'))
+    g.append(path(smooth_d([(-48, -8), (-47, -17), (-38, -22), (-28, -20), (-26, -8)], k=.4), '#7a4a06', .3))
+    g.append(_line([(-51, -19), (-42, -27), (-30, -26)], 2.4, '#ffffff', .6))
+    g.append(_line([(56, -43), (57, -54), (53, -62)], 6.4, edge))
+    g.append(_line([(55, -43), (56, -54), (52, -62)], 5.4, gold))
+    g.append(path(poly_d(ell_band(42, -62, 13, 4.5, 6, 0, 180)), gold))
+    g.append(rect(25, -65, 9, 10, 2, art.ball(STEEL)))
+    g.append(rect(27.8, -62.6, 3.4, 5.2, .9, '#6a4a10'))
     return [group(g, FAM)]
 
 
@@ -427,19 +430,19 @@ def hair_pick(art):
     out = [shadow(art, 64, 120, 30, 4, .2)]
     g = []
     # an afro pick, slightly turned: seven long, thick black tines with rounded tips and clear gaps (the part
-    # that makes it a pick), a black bar joining them, and a short red grip with an oval hole
+    # that makes it a pick) set into ONE red piece: the bar and the grip below it, with a centred oval hole
     for i in range(7):
         x = -30 + i * 10
         top = -58 + abs(i - 3) * 2
         g.append(path(capsule_d((x, 0), (x * 1.06, top), 3.6, 2.6), side_gradient(art, BLACK, (x, 0), (x * 1.06, top), 3.6)))
         g.append(rect(x - 2, top + 4, 1.6, -top - 8, .8, '#8a929e', .6))
-    g += solid(art, [(-38, -8), (0, -11), (38, -8), (39, 4), (0, 6), (-39, 4)], BLACK, hl=.35, k=.5, edge=.2)
-    grip = [(-22, 2), (22, 2), (26, 26), (16, 50), (0, 54), (-16, 50), (-26, 26)]
-    hole = tf(ellipse_pts(0, 26, 10, 13, 16), 0, 0)[::-1]
-    g.append(path(smooth_d([(x + 1.5, y + 2.5) for x, y in grip], k=.6) + smooth_d(hole, k=.6), '#5a0810', .3))
-    g.append(path(smooth_d(grip, k=.6) + smooth_d(hole, k=.6), art.ball(M('#e8303a', '#ffb0a8'), .38, .25, .85)))
-    g.append(spec(art, -16, 18, 4, 9, 8, .6))
-    g.append(path(smooth_d(ellipse_pts(0, 26, 10, 13, 16, a0=200, a1=340) + ellipse_pts(0, 30, 9, 10, 10, a0=340, a1=200), k=.5), '#5a0810', .45))
+    rm = M('#e8303a', '#ffb0a8')
+    body = [(-38, -9), (0, -12), (38, -9), (39, 3), (24, 7), (25, 28), (16, 50), (0, 55), (-16, 50), (-25, 28), (-24, 7), (-39, 3)]
+    hole = ellipse_pts(0, 29, 9, 12, 16)[::-1]
+    g.append(path(smooth_d(body, k=.5) + smooth_d(hole, k=.6), art.ball(rm, .38, .25, .85)))
+    g.append(path(smooth_d([(-36, -7.5), (0, -10.5), (36, -7.5), (35, -5), (0, -8), (-35, -5)], k=.5), WHITE, .45))
+    g.append(spec(art, -16, 22, 3.6, 9, 8, .55))
+    g.append(path(smooth_d(ellipse_pts(0, 29, 9, 12, 16, a0=190, a1=350) + ellipse_pts(0, 31.5, 8.6, 10, 10, a0=350, a1=190), k=.5), '#9a1222'))
     out.append(group(g, 'translate(64 66) rotate(-14) scale(1.02)'))
     return out
 
@@ -490,7 +493,7 @@ def top_hat(art):
     blk = BLACK
     # the curled brim, the tall slightly flaring crown, a red band
     out.append(ellipse(64, 92, 56, 15, lg(art, [(0, '#5a606a'), (.5, '#2a2e35'), (1, '#0c0d10')], (8, 77), (120, 107))))
-    out.append(path(smooth_d([(8, 92), (14, 98), (64, 106), (114, 98), (120, 92), (114, 102), (64, 110), (14, 102)], k=.6), '#0c0d10', .6))
+    out.insert(1, ellipse(64, 95, 56, 15, '#0c0d10'))
     body = [(30, 18)] + [(34, 90)] + ellipse_pts(64, 90, 30, 9, 20, a0=180, a1=0)[1:-1][::-1] + [(94, 90), (98, 18)]
     body = [(30, 20), (34, 90)] + ellipse_pts(64, 90, 30, 9, 20, a0=180, a1=0)[1:-1] + [(94, 90), (98, 20)]
     out.append(path(poly_d(body), art.tube(blk, 30, 0, 98, 0, user=True)))
@@ -528,7 +531,7 @@ def billed_cap(art):
     out = [shadow(art, 64, 108, 54, 6, .22)]
     # the bill, pointing to the front left (we see its top and its thick edge)
     bill = [(8, 86), (20, 74), (52, 70), (62, 82), (48, 94), (20, 96)]
-    out.append(path(smooth_d([(x + 1, y + 4) for x, y in bill], k=.6), '#173a8a'))
+    out.append(path(''.join(smooth_d([(x + .6 * t, y + t) for x, y in bill], k=.6) for t in (1, 2, 3, 4)), '#173a8a'))
     out += solid(art, bill, M('#2a62d0'), hl=.35, lc=(.3, .3), r=.85, edge=.3, k=.6)
     # the crown of six panels: one dome, the seams carved by soft creases, the button on top, the eyelets
     dome = [(30, 84), (32, 56), (48, 36), (74, 28), (100, 36), (116, 58), (118, 84), (96, 92), (64, 92), (40, 90)]
@@ -539,7 +542,7 @@ def billed_cap(art):
     out.append(ellipse(74, 29, 6, 3.4, art.ball(m)))
     out.append(circle(56, 52, 1.8, sm['deep'], .7))
     out.append(circle(98, 54, 1.8, sm['deep'], .7))
-    out.append(path(smooth_d([(30, 84), (64, 92), (118, 84), (118, 88), (64, 96), (30, 88)], k=.6), sm['deep'], .5))
+    out += fold(art, [(32, 84), (64, 90), (116, 84)], 2.4, sm['deep'], .4)
     return out
 
 
@@ -561,13 +564,14 @@ def military_helmet(art):
 def rescue_helmet(art):
     out = [shadow(art, 64, 106, 56, 6, .22)]
     dome = [(10, 90), (16, 82), (22, 52), (40, 30), (64, 24), (88, 30), (106, 52), (112, 82), (118, 90), (100, 96), (64, 98), (28, 96)]
-    out += solid(art, dome, WHITEP, hl=.5, dots=1, lc=(.38, .25), r=.85)
+    out.append(path(smooth_d([(x - .8, y - .8) for x, y in dome]), '#8a96a8', .6))
+    out += solid(art, dome, dict(WHITEP, shade='#b4c0d0', deep='#7a8aa0'), hl=.5, dots=1, lc=(.38, .25), r=.85)
     out += fold(art, [(64, 26), (64, 54), (64, 86)], 3, '#9aa3b0', .25)
     # the red cross, slightly curved to the dome
     cr = [(56, 44), (72, 44), (72, 56), (84, 56), (84, 70), (72, 70), (72, 84), (56, 84), (56, 70), (44, 70), (44, 56), (56, 56)]
     out.append(path(poly_d(cr), lg(art, [(0, '#ff5a5a'), (1, '#c81a2a')], (44, 44), (84, 84))))
     out.append(path(smooth_d([(10, 90), (30, 88), (64, 90), (98, 88), (118, 90), (100, 97), (64, 99), (28, 97)], k=.6),
-                    lg(art, [(0, '#ffffff'), (1, '#9aa3b0')], (0, 86), (0, 99))))
+                    lg(art, [(0, '#e8eef6'), (1, '#7a8aa0')], (0, 86), (0, 99))))
     return out
 
 
@@ -582,7 +586,12 @@ def prayer_beads(art):
         x, y = 64 + 38 * math.cos(math.radians(a)), 50 + 38 * math.sin(math.radians(a))
         out.append(circle(x + .8, y + 1.4, 6.2, '#3a1a08', .2))
         out.append(circle(x, y, 6.2, art.ball(wood, .35, .3, .8)))
-    # the guru bead and the tassel
+    # the two ends of the strand come down together into the guru bead, the tassel hangs from it
+    for a in (120, 60):
+        x0, y0 = 64 + 38 * math.cos(math.radians(a)), 50 + 38 * math.sin(math.radians(a))
+        x, y = lerp((x0, y0), (64, 96), .48)
+        out.append(circle(x + .8, y + 1.4, 6.2, '#3a1a08', .2))
+        out.append(circle(x, y, 6.2, art.ball(wood, .35, .3, .8)))
     out.append(circle(64, 96, 7.5, art.ball(M('#8a4a22'), .35, .3, .8)))
     tas = [(58, 102), (70, 102), (76, 122), (52, 122)]
     out.append(path(smooth_d(tas, k=.3), lg(art, [(0, '#ff6a5a'), (1, '#b81a2a')], (52, 0), (76, 0))))

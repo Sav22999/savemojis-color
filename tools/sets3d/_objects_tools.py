@@ -21,8 +21,7 @@ def hammer_parts(art):
         g.append(rect(-6, y, 12, 1.4, .7, '#5e3416', .35))
     head = [(-8, -54), (8, -54), (22, -52), (22, -34), (8, -32), (-8, -32), (-18, -34), (-30, -30), (-40, -22), (-38, -32), (-28, -44),
             (-16, -52)]
-    hg = [path(smooth_d([(x + 1.5, y + 2) for x, y in head], k=.45), '#000000', .25)]
-    hg.append(path(smooth_d(head, k=.45), lg(art, [(0, '#ffffff'), (.35, '#c9ced6'), (1, '#3a414c')], (0, -56), (0, -30))))
+    hg = [path(smooth_d(head, k=.45), lg(art, [(0, '#ffffff'), (.35, '#c9ced6'), (1, '#3a414c')], (0, -56), (0, -30)))]
     hg.append(rect(20, -56, 9, 26, 3, lg(art, [(0, '#eef1f5'), (1, '#5e6672')], (20, 0), (29, 0))))
     hg.append(path(poly_d(strip_pts([(-30, -40), (-16, -48), (16, -50)], 1.6)), WHITE, .55))
     hg.append(rect(-8, -54, 16, 22, 2, '#3a414c', .3))
@@ -48,7 +47,6 @@ def axe(art):
 def pick_parts(art):
     g = [handle(art, -40, 58, 11, 9)]
     head = [(-52, -24), (-30, -40), (-8, -48), (0, -50), (8, -48), (30, -40), (52, -24), (30, -34), (8, -38), (0, -38), (-8, -38), (-30, -34)]
-    g.append(path(smooth_d([(x + 1.5, y + 2) for x, y in head], k=.6), '#000000', .25))
     g.append(path(smooth_d(head, k=.6), lg(art, [(0, '#ffffff'), (.35, '#c9ced6'), (1, '#4a5260')], (0, -52), (0, -32))))
     g.append(rect(-8, -50, 16, 16, 3, lg(art, [(0, '#c9ced6'), (1, '#4a5260')], (-8, 0), (8, 0))))
     return g
@@ -123,8 +121,19 @@ def boomerang(art):
     out = [shadow(art, 64, 112, 50, 5, .22)]
     pts = [(10, 34), (20, 26), (64, 72), (108, 26), (118, 34), (72, 96), (64, 100), (56, 96)]
     out += solid(art, pts, M('#d8904a', '#ffd8a8'), hl=.4, lc=(.4, .3), r=.85, k=.55)
-    for (a, b) in (((22, 34), (30, 42)), ((38, 50), (46, 58)), ((106, 34), (98, 42)), ((90, 50), (82, 58))):
-        out.append(path(poly_d(strip_pts([(a[0] - 4, a[1] + 4), (b[0] + 4 * (1 if a[0] < 64 else -1), b[1] - 4)], 3.4)), '#ee3a3a', .9))
+    # painted bands wrapping right across each arm
+    for sg in (-1, 1):
+        arm = [(64 + sg * x, y) for x, y in ((54, 34), (44, 26), (-2, 74), (6, 94))]
+        if area(arm) < 0:
+            arm = arm[::-1]
+        for t in (.22, .42):
+            c = lerp((64 + sg * 49, 30), (64 + sg * 4, 86), t)
+            n = (.78 * -sg, -.627)
+            band = [(c[0] - n[0] * 12 - 2.4 * .627 * -sg, c[1] - n[1] * 12 - 2.4 * .78), (c[0] + n[0] * 12 - 2.4 * .627 * -sg, c[1] + n[1] * 12 - 2.4 * .78),
+                    (c[0] + n[0] * 12 + 2.4 * .627 * -sg, c[1] + n[1] * 12 + 2.4 * .78), (c[0] - n[0] * 12 + 2.4 * .627 * -sg, c[1] - n[1] * 12 + 2.4 * .78)]
+            cl = clip(band, arm)
+            if cl:
+                out.append(path(poly_d(cl), '#e8303a', .92))
     out.append(circle(64, 88, 4, '#ffffff', .9))
     return out
 
@@ -209,7 +218,7 @@ def screwdriver(art):
 
 
 DRAW = {
-    '1f528': hammer, '1fa93': axe, '26cf': pick, '2692': hammer_and_pick, '1f6e0': hammer_and_wrench,
+    '1f528': fitted(hammer, 'translate(60 64) scale(0.9) translate(-64 -64)'), '1fa93': axe, '26cf': pick, '2692': hammer_and_pick, '1f6e0': hammer_and_wrench,
     '1f5e1': dagger, '2694': crossed_swords, '1f4a3': bomb, '1fa83': boomerang, '1f3f9': bow_and_arrow,
     '1f6e1': shield, '1fa9a': saw, '1f527': wrench, '1fa9b': screwdriver,
 }

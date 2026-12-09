@@ -17,14 +17,17 @@ def nut_and_bolt(art):
     for y in range(-24, 52, 6):
         g.append(path(poly_d([(-9, y), (9, y - 3), (9, y - 1.6), (-9, y + 1.4)]), '#4a5260', .45))
     head = [(-24, -46), (-12, -52), (12, -52), (24, -46), (24, -30), (12, -24), (-12, -24), (-24, -30)]
-    g.append(path(poly_d(head), lg(art, [(0, '#ffffff'), (1, '#6e7684')], (-24, 0), (24, 0))))
-    g.append(path(poly_d([(-12, -52), (12, -52), (12, -24), (-12, -24)]), lg(art, [(0, '#ffffff'), (1, '#c9ced6')], (-12, 0), (12, 0))))
-    g.append(path(poly_d([(12, -52), (24, -46), (24, -30), (12, -24)]), lg(art, [(0, '#8a929e'), (1, '#4a5260')], (12, 0), (24, 0))))
-    g.append(path(poly_d([(-24, -46), (-12, -52), (12, -52), (24, -46), (12, -42), (-12, -42)]), '#ffffff', .45))
+    # (mid-grey steel: every face of the hex reads on white, the lit one included)
+    g.append(path(poly_d(head), '#3e4450'))
+    g.append(path(poly_d([(-23, -45.4), (-12, -51), (-12, -25), (-23, -30.6)]), lg(art, [(0, '#c4cad3'), (1, '#9aa3b0')], (-24, 0), (-12, 0))))
+    g.append(path(poly_d([(-12, -51), (12, -51), (12, -25), (-12, -25)]), lg(art, [(0, '#e4e8ed'), (1, '#a8b0bc')], (-12, 0), (12, 0))))
+    g.append(path(poly_d([(12, -51), (23, -45.4), (23, -30.6), (12, -25)]), lg(art, [(0, '#7e8896'), (1, '#4a5260')], (12, 0), (24, 0))))
+    g.append(path(poly_d([(-23, -45.4), (-12, -51), (12, -51), (23, -45.4), (12, -43), (-12, -43)]), '#ffffff', .35))
     nut = [(-22, 14), (-11, 8), (11, 8), (22, 14), (22, 28), (11, 34), (-11, 34), (-22, 28)]
-    g.append(path(poly_d(nut), lg(art, [(0, '#eef1f5'), (1, '#5e6672')], (-22, 0), (22, 0))))
-    g.append(path(poly_d([(-11, 8), (11, 8), (11, 34), (-11, 34)]), lg(art, [(0, '#ffffff'), (1, '#b8bec8')], (-11, 0), (11, 0))))
-    g.append(path(poly_d([(11, 8), (22, 14), (22, 28), (11, 34)]), lg(art, [(0, '#7e8896'), (1, '#3e4450')], (11, 0), (22, 0))))
+    g.append(path(poly_d(nut), '#3e4450'))
+    g.append(path(poly_d([(-21, 14.6), (-11, 9), (-11, 33), (-21, 27.4)]), lg(art, [(0, '#c4cad3'), (1, '#9aa3b0')], (-22, 0), (-11, 0))))
+    g.append(path(poly_d([(-11, 9), (11, 9), (11, 33), (-11, 33)]), lg(art, [(0, '#e4e8ed'), (1, '#a8b0bc')], (-11, 0), (11, 0))))
+    g.append(path(poly_d([(11, 9), (21, 14.6), (21, 27.4), (11, 33)]), lg(art, [(0, '#7e8896'), (1, '#3e4450')], (11, 0), (22, 0))))
     out.append(group(g, 'translate(64 64) rotate(-35) scale(1.18)'))
     return out
 
@@ -54,7 +57,7 @@ def clamp(art):
     blue = M('#2f6fe0', '#b8d0ff')
     # the cast C frame, the threaded screw through its lower arm with a T handle, the swivel pad
     c = [(30, 14), (90, 14), (96, 20), (96, 34), (52, 34), (52, 94), (96, 94), (96, 108), (90, 114), (30, 114), (22, 106), (22, 22)]
-    out += solid(art, c, blue, hl=.4, dots=1, k=.4, lc=(.35, .3), r=.85)
+    out += solid(art, c, blue, hl=.4, dots=1, k=.4, lc=(.35, .3), r=.85, rim=.25)
     out.append(rect(78, 34, 10, 52, 2, tube_x(art, STEELB, 5) if False else lg(art, [(0, '#ffffff'), (.5, '#c9ced6'), (1, '#5e6672')], (78, 0), (88, 0))))
     for y in range(40, 84, 5):
         out.append(rect(78, y, 10, 1.4, 0, '#4a5260', .45))
@@ -163,8 +166,9 @@ def hook(art):
     out = [shadow(art, 60, 118, 30, 4, .2)]
     # the eye at the top, the shank, the J bend with its pointed barb
     out.append(path(ring_d(66, 18, 12.5, 6), lg(art, [(0, '#ffffff'), (1, '#5e6672')], (55, 7), (77, 29))))
-    out += pipe(art, [(66, 28), (66, 80), (62, 100), (48, 108), (34, 100), (30, 86)], 12, STEELB, w1=8, hi=.6)
-    out.append(path(poly_d([(23, 90), (32, 70), (37, 90)]), lg(art, [(0, '#ffffff'), (1, '#6e7684')], (25, 74), (35, 88))))
+    # (the wire itself tapers to the point; a small barb turns inward just below it)
+    out.append(path(poly_d([(31.5, 76), (40, 86), (34, 86.5)]), lg(art, [(0, '#e4e8ed'), (1, '#6e7684')], (31, 76), (40, 86))))
+    out += pipe(art, [(66, 28), (66, 80), (62, 100), (48, 108), (34, 100), (30, 86), (30.5, 70)], 12, STEELB, w1=1.5, hi=.6)
     return out
 
 
@@ -275,7 +279,7 @@ def shovel(art):
 
 
 DRAW = {
-    '1f529': nut_and_bolt, '2699': gear, '1f5dc': clamp, '2696': fitted(balance_scale, 'translate(64 64) scale(.86) translate(-64 -64)'), '1f9af': white_cane, '1f517': link,
+    '1f529': nut_and_bolt, '2699': gear, '1f5dc': clamp, '2696': fitted(balance_scale, 'translate(64 64) scale(.86) translate(-64 -64)'), '1f9af': fitted(white_cane, 'translate(64 66) scale(0.92) translate(-64 -64)'), '1f517': link,
     '26d3-200d-1f4a5': broken_chain, '26d3': chains, '1fa9d': hook, '1f9f0': toolbox, '1f9f2': magnet, '1fa9c': ladder,
     '1fa8f': shovel,
 }

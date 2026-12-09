@@ -132,12 +132,20 @@ def toilet(art):
     # the tank against the wall, the lid up a little, the round bowl on its pedestal (white porcelain, a chrome flush)
     out += slab(art, rrect_pts(24, 10, 60, 40, 6), (2, 3), PORCELAIN, hl=.35, dots=1)
     out.append(rect(22, 8, 64, 8, 4, lg(art, [(0, '#ffffff'), (1, '#c8d0dc')], (0, 8), (0, 16))))
-    out.append(rect(30, 22, 10, 4, 2, art.ball(CHROME)))
+    out.append(rect(28, 13, 10, 4, 2, art.ball(CHROME)))
+    # the lid raised against the tank
+    lid = [(22, 62), (23, 38), (38, 24), (64, 20), (90, 24), (105, 38), (106, 62)]
+    out.append(path(smooth_d(lid, k=.6), lg(art, [(0, '#f4f7fb'), (.6, '#d4dce6'), (1, '#9aa6b6')], (22, 20), (106, 62))))
+    out.append(path(smooth_d([(30, 58), (31, 40), (42, 30), (64, 27), (86, 30), (97, 40), (98, 58)], k=.6), '#ffffff', .35))
     out += solid(art, [(44, 92), (82, 92), (80, 116), (46, 116)], PORCELAIN, hl=.3, k=.4, edge=.2)
     bowl = [(14, 62), (64, 54), (114, 62), (104, 86), (64, 98), (24, 86)]
     out += solid(art, bowl, PORCELAIN, hl=.4, dots=1, k=.7, lc=(.38, .25), r=.85)
     out.append(ellipse(64, 62, 48, 10, lg(art, [(0, '#ffffff'), (1, '#c8d0dc')], (16, 52), (112, 72))))
-    out.append(ellipse(64, 63, 36, 6.4, lg(art, [(0, '#8ab8d8'), (1, '#d8ecf8')], (28, 56), (100, 70))))
+    # the seat ring on the rim, the water in the opening
+    out.append(ellipse(64, 61.4, 45, 9, '#9aa6b6'))
+    out.append(ellipse(64, 61, 44, 8.4, lg(art, [(0, '#ffffff'), (1, '#dde4ec')], (20, 52), (108, 70))))
+    out.append(ellipse(64, 62.4, 32, 5.6, '#8a96a8'))
+    out.append(ellipse(64, 63, 31, 5, lg(art, [(0, '#8ab8d8'), (1, '#d8ecf8')], (33, 58), (95, 68))))
     return out
 
 
@@ -220,6 +228,6 @@ def razor(art):
 
 DRAW = {
     '1f6aa': door, '1f6d7': elevator, '1fa9e': mirror, '1fa9f': window, '1f6cf': bed, '1f6cb': couch_and_lamp,
-    '1fa91': chair, '1f6bd': toilet, '1faa0': plunger, '1f6bf': shower, '1f6c1': bathtub, '1faa4': mouse_trap,
+    '1fa91': chair, '1f6bd': toilet, '1faa0': plunger, '1f6bf': shower, '1f6c1': fitted(bathtub, 'translate(64 64) scale(0.92) translate(-64 -64)'), '1faa4': mouse_trap,
     '1fa92': razor,
 }

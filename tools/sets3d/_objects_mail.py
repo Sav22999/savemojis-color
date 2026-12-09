@@ -217,7 +217,7 @@ def ballot_box(art):
 
 
 DRAW = {
-    '2709': envelope_plain, '1f4e7': email, '1f4e8': incoming_envelope, '1f4e9': envelope_arrow, '1f4e4': outbox,
-    '1f4e5': inbox, '1f4e6': package, '1f4eb': mailbox_closed_up, '1f4ea': mailbox_closed_down,
-    '1f4ec': mailbox_open_up, '1f4ed': mailbox_open_down, '1f4ee': postbox, '1f5f3': ballot_box,
+    '2709': envelope_plain, '1f4e7': email, '1f4e8': fitted(incoming_envelope, 'translate(60 64) scale(0.94) translate(-64 -64)'), '1f4e9': envelope_arrow, '1f4e4': outbox,
+    '1f4e5': inbox, '1f4e6': package, '1f4eb': mailbox_closed_up, '1f4ea': fitted(mailbox_closed_down, 'translate(-6 0)'),
+    '1f4ec': mailbox_open_up, '1f4ed': fitted(mailbox_open_down, 'translate(-6 0)'), '1f4ee': postbox, '1f5f3': ballot_box,
 }

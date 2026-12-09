@@ -27,7 +27,6 @@ def saxophone(art):
     for x, y, r in ((55, 38, 3.4), (56.4, 50, 3.8), (57.6, 62, 4), (59, 74, 4.2), (61, 86, 4.2)):
         out.append(circle(x + 4, y, r, art.ball(M('#f6ece0'), .35, .3, .8)))
         out.append(circle(x + 4, y + .6, r + 1.2, '#7a5210', .3))
-    out.append(rect(48, 38, 3, 52, 1.5, '#b07e22', .6))
     return out
 
 
@@ -48,13 +47,14 @@ def trumpet(art):
 def trombone(art):
     out = [shadow(art, 64, 104, 56, 5, .22)]
     # the long slide (two parallel tubes joined by a crook), the bell section above with its braces, the bell
-    out += pipe(art, [(88, 74), (20, 74), (12, 80), (20, 86), (88, 86)], 5, BRASS)
-    out += pipe(art, [(96, 50), (50, 50), (42, 56), (50, 62), (96, 62)], 5, BRASS)
-    for x in (60, 84):
-        out.append(bar(art, (x, 62), (x, 74), 3, BRASS))
+    # (as played: the bell and the slide both point forward, to the right; the slide's crook is at the front
+    # under the bell, the bell section bends back behind, and the mouthpiece is at the back, facing the player)
+    out += pipe(art, [(22, 74), (100, 74), (108, 80), (100, 86), (22, 86)], 5, BRASS)
+    out += pipe(art, [(96, 50), (38, 50), (30, 57), (37, 63.5), (43, 68), (44, 74)], 5, BRASS)
+    out.append(bar(art, (82, 50), (82, 74), 3, BRASS))
     out += cone(art, (94, 50), 4, (122, 40), 22, BRASS, k=.3, inner=art.rad([(0, '#6a4208'), (1, '#e8b84a')], .5, .5, .6))
-    out.append(path(capsule_d((88, 86), (100, 86), 3, 2.2), side_gradient(art, CHROME, (88, 86), (100, 86), 3)))
-    out.append(rect(30, 72, 6, 16, 2, art.tube(CHROME, 30, 0, 36, 0, user=True)))
+    out.append(path(capsule_d((10, 86), (23, 86), 3.4, 2.2), side_gradient(art, CHROME, (10, 86), (23, 86), 3.4)))
+    out.append(rect(54, 72, 6, 16, 2, art.tube(CHROME, 54, 0, 60, 0, user=True)))
     return out
 
 
@@ -154,7 +154,9 @@ def violin(art):
     g = [path(smooth_d([(x + 2, y + 3) for x, y in body]), '#3a1404')]
     g += solid(art, body, RED_VARNISH, hl=.45, dots=1, lc=(.35, .3), r=.85)
     for s_ in (-1, 1):
-        g.append(path(smooth_d([(s_ * 11, 4), (s_ * 14, 10), (s_ * 12, 28), (s_ * 15, 36), (s_ * 11, 33), (s_ * 8.5, 20), (s_ * 10, 9)], k=.6), '#1e0a02'))
+        g.append(path(smooth_d([(s_ * 10, 6), (s_ * 14, 10), (s_ * 12.4, 28), (s_ * 16, 36), (s_ * 10.6, 33), (s_ * 7.6, 20), (s_ * 9, 9)], k=.6), '#1e0a02'))
+        g.append(circle(s_ * 11.4, 6, 2.6, '#1e0a02'))
+        g.append(circle(s_ * 13.6, 35.4, 2.6, '#1e0a02'))
     g.append(rect(-9, 32, 18, 4, 1.5, '#f0dcb0'))
     g.append(path(smooth_d([(-7, 42), (7, 42), (5, 60), (-5, 60)], k=.4), art.tube(EBONY, -7, 0, 7, 0, user=True)))
     g.append(path(smooth_d([(-5.5, -78), (5.5, -78), (7, 22), (-7, 22)], k=.2), art.tube(EBONY, -7, 0, 7, 0, user=True)))

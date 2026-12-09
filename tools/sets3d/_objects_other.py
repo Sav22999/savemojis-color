@@ -125,9 +125,10 @@ def moai(art):
     out += solid(art, face, st, hl=.3, dots=0, k=.35, lc=(.35, .25), r=.9, edge=.2)
     out.append(path(poly_d([(22, 32), (86, 30), (88, 38), (22, 40)]), lg(art, [(0, sm['light']), (1, sm['base'])], (0, 30), (0, 40))))
     out.append(path(poly_d([(22, 40), (88, 38), (86, 54), (22, 54)]), lg(art, [(0, '#2a2018'), (1, '#6a5a4a', .6)], (0, 38), (0, 56))))
-    nose = [(48, 40), (62, 40), (70, 78), (62, 84), (42, 82), (40, 76)]
+    # (the nose grows out of the brow ledge as one mass: its bridge starts in the ledge itself)
+    nose = [(44, 33), (66, 32), (62, 42), (70, 78), (62, 84), (42, 82), (40, 76), (48, 42)]
     out.append(path(poly_d(nose), lg(art, [(0, sm['light']), (.6, sm['base']), (1, sm['shade'])], (40, 0), (66, 0))))
-    out.append(path(poly_d([(58, 40), (62, 40), (70, 78), (62, 84), (60, 78)]), sm['deep'], .8))
+    out.append(path(poly_d([(60, 36), (64, 34), (62, 42), (70, 78), (62, 84), (60, 78)]), sm['deep'], .8))
     out.append(path(poly_d([(40, 76), (62, 78), (62, 84), (42, 82)]), '#3a2e24', .7))
     out.append(path(poly_d([(34, 92), (74, 90), (74, 98), (34, 99)]), lg(art, [(0, sm['light']), (1, sm['shade'])], (0, 90), (0, 99))))
     out.append(rect(36, 98, 38, 3.4, 1.7, '#2a2018', .75))

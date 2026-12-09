@@ -292,6 +292,6 @@ def diya(art):
 
 DRAW = {
     '1f3a5': movie_camera, '1f39e': film_frames, '1f4fd': projector, '1f3ac': clapper, '1f4fa': television,
-    '1f4f7': camera, '1f4f8': camera_flash, '1f4f9': video_camera, '1f4fc': videocassette, '1f50d': magnifier_left,
-    '1f50e': magnifier_right, '1f56f': candle, '1f526': flashlight, '1f3ee': lantern, '1fa94': diya,
+    '1f4f7': camera, '1f4f8': fitted(camera_flash, 'translate(64 66) scale(0.9) translate(-64 -64)'), '1f4f9': video_camera, '1f4fc': videocassette, '1f50d': magnifier_left,
+    '1f50e': magnifier_right, '1f56f': candle, '1f526': flashlight, '1f3ee': lantern, '1fa94': fitted(diya, 'translate(56 66) scale(.86) translate(-64 -64)'),
 }

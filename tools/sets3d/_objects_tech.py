@@ -185,7 +185,8 @@ def desktop(art):
 def printer(art):
     out = [shadow(art, 64, 118, 58, 6, .25)]
     # the paper standing in the back tray, the dark printer body, the printed sheet coming out of the front
-    out.append(path(poly_d([(34, 6), (94, 6), (96, 40), (32, 40)]), lg(art, [(0, '#ffffff'), (1, '#e2dcd0')], (0, 6), (0, 40))))
+    out.append(path(poly_d([(32.8, 13), (95.2, 13), (97.2, 40), (30.8, 40)]), '#a8a090'))
+    out.append(path(poly_d([(34, 14.2), (94, 14.2), (96, 40), (32, 40)]), lg(art, [(0, '#ffffff'), (1, '#e2dcd0')], (0, 14), (0, 40))))
     body = rrect_pts(6, 34, 116, 52, 10)
     out += slab(art, body, (2, 5), DARK, face=lg(art, [(0, '#6a707c'), (.5, '#3a3f48'), (1, '#262a31')], (0, 34), (0, 86)), hl=.35, dots=1)
     out.append(rect(10, 38, 108, 8, 4, lg(art, [(0, '#8a909a'), (1, '#4a505a')], (0, 38), (0, 46))))
@@ -328,15 +329,15 @@ def abacus(art):
         out.append(rect(16, y - 1.2, 96, 2.4, 1.2, '#b8bec8'))
         for k in range(4):
             x = 26 + k * 13 + (0 if r % 2 else 4)
-            if k == 3:
-                x += 36 + (r * 7) % 12
+            if k == 3:                          # one bead pushed across the divider, fully on its rod
+                x = 90 + (r * 5) % 14
             out.append(ellipse(x, y, 6, 6, art.ball(M(cols[r]), .38, .3, .8)))
     out.append(rect(78, 18, 4, 92, 2, art.tube(DWOOD, 78, 0, 82, 0, user=True)))
     frame = rrect_pts(6, 10, 116, 106, 8)
     inner = rrect_pts(15, 18, 98, 90, 3)[::-1]
     out.append(path(poly_d(frame) + poly_d(inner), lg(art, [(0, '#e2a86a'), (.5, '#b8743a'), (1, '#7a4a20')], (6, 10), (122, 116))))
     out.append(path(poly_d([(x + 2, y + 3) for x, y in inner[::-1]]) + poly_d(inner), '#3a2008', .0))
-    out.append(glass(art, frame, '#ffd8a0', hl=.3, dots=1, edge=.2))
+    out.append(glass(art, frame, '#ffd8a0', hl=.3, dots=0, edge=.2))
     return out
 
 

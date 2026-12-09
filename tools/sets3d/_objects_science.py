@@ -22,7 +22,7 @@ def alembic(art):
         out.append(path(poly_d(strip_pts([(x0, 86), (x1, 106)], 3)), '#3a3f48'))
     out.append(path(poly_d(strip_pts([(24, 88), (80, 88)], 3)), '#3a3f48'))
     beak = [(56, 22), (80, 22), (102, 40), (116, 66)]
-    out += pipe(art, beak, 6, M('#d8eef8', '#ffffff'), w1=4, hi=.6, lo=.25)
+    out += pipe(art, beak, 6, M('#7abce0', '#e8f6ff'), w1=4, hi=.6, lo=.45)
     body = circle_pts(52, 70, 30, 48)
     neck = [(44, 44), (44, 20), (60, 20), (60, 44)]
     liquid = clip(circle_pts(52, 70, 29, 48), [(0, 66), (128, 66), (128, 128), (0, 128)])
@@ -256,6 +256,6 @@ def xray(art):
 
 DRAW = {
     '2697': alembic, '1f9ea': test_tube, '1f9eb': petri_dish, '1f9ec': dna, '1f52c': microscope, '1f52d': telescope,
-    '1f4e1': satellite_antenna, '1f489': syringe, '1fa78': blood_drop, '1f48a': pill, '1fa79': bandage,
+    '1f4e1': satellite_antenna, '1f489': fitted(syringe, 'translate(64 68) scale(0.92) translate(-64 -64)'), '1fa78': blood_drop, '1f48a': pill, '1fa79': bandage,
     '1fa7c': crutch, '1fa7a': stethoscope, '1fa7b': xray,
 }

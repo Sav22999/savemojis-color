@@ -18,6 +18,8 @@ def padlock(art, open_=False, x=64, y=0, s=1.0):
         sh = [(x - 22 * s, y + 66 * s), (x - 22 * s, y + 40 * s), (x - 18 * s, y + 24 * s), (x, y + 16 * s), (x + 18 * s, y + 24 * s),
               (x + 22 * s, y + 40 * s), (x + 22 * s, y + 66 * s)]
     out += pipe(art, sh, 13 * s, CHROME, hi=.6, lo=.45)
+    if open_:                                   # the free end of the lifted shackle: its round cut face
+        out.append(ellipse(x + 24 * s, y + 32 * s, 6.5 * s, 2.4 * s, lg(art, [(0, '#f4f6f9'), (1, '#8a929e')], (x + 18 * s, 0), (x + 30 * s, 0))))
     body = rrect_pts(x - 38 * s, y + 52 * s, 76 * s, 62 * s, 12 * s)
     out += slab(art, body, (2 * s, 5 * s), LOCK_GOLD, face=lg(art, [(0, '#ffe27a'), (.5, '#f6b928'), (1, '#d8900e')], (x - 38 * s, y + 52 * s), (x + 38 * s, y + 114 * s)),
                 hl=.45, dots=1)
@@ -89,20 +91,24 @@ def old_key(art):
 
 def net(art):
     out = [shadow(art, 60, 116, 44, 4, .2)]
-    # a fishing net: the wooden handle, the steel hoop and the mesh bag hanging in it
+    # a fishing net: the wooden handle, the hoop and the mesh bag sagging below it (dark cord, so it reads)
     out.append(path(capsule_d((70, 70), (114, 116), 5, 6), side_gradient(art, WOOD, (70, 70), (114, 116), 6)))
-    c, rx, ry = (44, 42), 32, 30
-    bag = [(14, 44), (24, 66), (44, 80), (64, 72), (74, 46)]
-    out.append(path(smooth_d([(13, 42), (20, 70), (40, 88), (60, 84), (76, 46), (60, 70), (40, 74), (24, 62)], k=.7), '#ffffff', .25))
-    for k in range(-3, 4):
-        x0 = c[0] + k * 8
-        out.append(path(poly_d(strip_pts(smooth_pts([(x0, c[1] - 26 + abs(k) * 3), (x0 + k * 1.2, c[1] + 10), (x0 * .8 + 44 * .2, 82 - abs(k) * 2)], 4, closed=False), 1.4)), '#f0e6d6', .9))
-    for k in range(-3, 4):
-        y0 = c[1] + k * 8
-        half = math.sqrt(max(0, 1 - (k * 8 / ry) ** 2)) * rx
-        out.append(path(poly_d(strip_pts([(c[0] - half, y0), (c[0], y0 + 3), (c[0] + half, y0)], 1.4)), '#f0e6d6', .9))
+    c, rx, ry = (44, 40), 32, 26
+    tip = (40, 100)
+    bag = [(12, 40), (16, 64), (28, 88), (40, 100), (54, 90), (68, 66), (76, 40)]
+    out.append(path(smooth_d(bag, k=.7), '#d8c4a0', .35))
+    cord = '#6a4a26'
+    for a in range(0, 360, 30):
+        p0 = (c[0] + rx * math.cos(math.radians(a)), c[1] + ry * math.sin(math.radians(a)))
+        mid = lerp(p0, tip, .5)
+        mid = (mid[0] + (mid[0] - 44) * .25, mid[1])
+        out.append(path(poly_d(strip_pts(smooth_pts([p0, mid, tip], 5, closed=False), 1.3, .8)), cord, .8))
+    for t in (.28, .52, .74):
+        cx, cy = lerp(c, tip, t)
+        k = 1 - t * .9
+        out.append(path(ring_d(cx, cy, rx * k, rx * k - 1.3, ry / rx), cord, .8))
     out += ring_pipe(art, c[0], c[1], rx, ry, 5, M('#ff8a2a'))
-    out.append(path(capsule_d((66, 64), (76, 74), 5.5), side_gradient(art, CHROME, (66, 64), (76, 74), 5.5)))
+    out.append(path(capsule_d((66, 62), (76, 74), 5.5), side_gradient(art, CHROME, (66, 62), (76, 74), 5.5)))
     return out
 
 

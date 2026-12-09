@@ -29,7 +29,7 @@ def castle(art):
     """🏰 a castle: the stone curtain wall with its battlements and the arched gate, two round towers with red
     conical roofs and flags, the taller keep behind."""
     red = dict(hi='#ffb0a0', light='#ff6a54', base='#e0402e', shade='#a82a1c', deep='#6e180e', bounce='#c03a28')
-    out = lawn(art, 64, 116, 62, 10)
+    out = slab(art, 12, 112, 114, .45, m=(4, 2, .55, .2))
     stone_f = art.lin([(0, STONE['hi']), (.5, STONE['light']), (1, STONE['base'])], 0, 0, 1, 1)
     tube = lambda x0, x1: art.tube(STONE, x0, 0, x1, 0, user=True)
     # the keep behind
@@ -58,7 +58,7 @@ def castle(art):
 def jp_castle(art):
     """🏯 a Japanese castle: the sloping stone base, three white tiers stepping up, each under a dark curved roof
     with upturned eaves, the gold ornaments on the ridge."""
-    out = lawn(art, 64, 118, 60, 9)
+    out = slab(art, 20, 104, 115, .45, m=(4, 4, .5, .2), t=3.5)
     roof = dict(hi='#8aa0b8', light='#5a7088', base='#3a4c62', shade='#26364a', deep='#14202e', bounce='#2e4258')
     base = [(18, 116), (28, 82), (100, 82), (110, 116)]
     out.append(path(poly_d(base), art.lin([(0, '#c8c0b0'), (.5, '#9a9282'), (1, '#6a6252')], 0, 0, 1, 0)))
@@ -87,7 +87,7 @@ def jp_castle(art):
 def wedding(art):
     """💒 a wedding chapel: white walls, a pink roof, a little bell tower with a red heart on top."""
     pink = dict(hi='#ffd0e0', light='#ff9ac0', base='#f06a9a', shade='#c8487a', deep='#8a2a50', bounce='#d8508a')
-    out = lawn(art, 66, 114, 60, 12)
+    out = slab(art, 20, 88, 114, 1.0, m=(8, 4, 0.52, .12), walk=(44, 62))
     parts = house_p(art, pink, ('#ffffff', '#f2eef0', '#dcd4d8', '#b8aeb4'), chimney=False, door_c='#c8487a')
     out += parts
     # bell tower on the ridge
@@ -105,7 +105,7 @@ def tokyo_tower(art):
     """🗼 Tokyo Tower: a steel lattice tower painted in bands of international orange and white. Four legs spread
     wide at the foot with a big open arch between them; above it the lattice tapers in bays braced with crosses,
     the two-storey main deck a third of the way up, the small top deck, the striped antenna."""
-    out = paving(art, 64, 120, 48, 6)
+    out = slab(art, 22, 100, 117, .45, STONE_GROUND, m=(4, 4, .45, .2), t=3.5)
 
     def hw(y):                                   # half width of the tower at height y
         if y <= 34:
@@ -235,7 +235,7 @@ def church(art):
     """⛪ a church: the white nave with a dark red roof, the bell tower at the front with its spire and a gold
     cross, the arched door and a round window."""
     roof = dict(hi='#d0a090', light='#b85a4a', base='#9a3a2e', shade='#6e2418', deep='#4a140c', bounce='#802a20')
-    out = lawn(art, 66, 116, 62, 10)
+    out = slab(art, 24, 80, 114, 1.33, m=(10, 3, 0.52, .06), walk=(44, 58))
     out += house_p(art, roof, chimney=False, win=False)[:0]
     # the nave (the sample house's body, longer) behind
     A, Bp, C, D_, E = (24, 70), (52, 46), (80, 70), (80, 114), (24, 114)
@@ -264,7 +264,7 @@ def church(art):
 def mosque(art):
     """🕌 a mosque: the great onion dome in green with a gold crescent finial on a white drum, the arched entrance,
     two slender minarets with their balconies and pointed caps."""
-    out = paving(art, 64, 118, 60, 8)
+    out = slab(art, 12, 108, 115, .45, STONE_GROUND, m=(4, 4, .5, .2), t=3.5)
     green = dict(hi='#b8f0c8', light='#5ad08a', base='#22a860', shade='#167a44', deep='#0c4e2a', bounce='#1a8a4e')
     white = dict(hi='#ffffff', light='#ffffff', base='#f2eee6', shade='#cfc8ba', deep='#a49c8c', bounce='#bab2a2')
     for x in (16, 112):
@@ -296,7 +296,7 @@ def crescent_small(cx, cy, r):
 def hindu_temple(art):
     """🛕 a Hindu temple: the tall curving shikhara tower in tiers of warm orange stone, the amalaka disc and the
     finial with a flag on top, the porch with its pillars."""
-    out = paving(art, 64, 118, 58, 8)
+    out = slab(art, 16, 104, 115, .45, STONE_GROUND, m=(4, 4, .5, .2), t=3.5)
     m = dict(hi='#ffe0b0', light='#ffb870', base='#f08a3a', shade='#c8601e', deep='#8a3a0e', bounce='#d06a26')
     # porch
     out.append(path(poly_d(rrect_pts(14, 74, 100, 8, 2)), art.lin([(0, m['hi']), (1, m['base'])])))
@@ -331,7 +331,7 @@ def star_of_david(cx, cy, r):
 def synagogue(art):
     """🕍 a synagogue: a stone building with two towers crowned by small domes, the big arched window holding the
     Star of David over the door."""
-    out = paving(art, 64, 118, 60, 8)
+    out = slab(art, 12, 106, 115, .45, STONE_GROUND, m=(4, 4, .5, .2), t=3.5)
     gold = dict(hi='#fff4c8', light='#ffd86a', base='#e8b02a', shade='#c08a14', deep='#8a5a06', bounce='#d09a20')
     stone_f = art.lin([(0, '#fbf4e4'), (.6, '#efe2c8'), (1, '#d8c8a8')], 0, 0, 1, 1)
     out.append(rect(28, 50, 72, 66, 0, stone_f))
@@ -355,7 +355,7 @@ def torii(art):
     """⛩️ a Shinto shrine gate (torii): two red pillars, the black-capped top beam curving up at its ends, the
     straight tie beam below it with the small central post."""
     red = dict(hi='#ffb0a0', light='#ff6a4a', base='#e83a22', shade='#b02414', deep='#701408', bounce='#c4301c')
-    out = paving(art, 64, 120, 54, 6)
+    out = slab(art, 20, 100, 115, .5, STONE_GROUND, m=(4, 4, .5, .2), t=3.5)
     for x in (34, 94):
         out.append(path(poly_d([(x - 5, 34), (x + 5, 34), (x + 7, 116), (x - 7, 116)]), art.tube(red, x - 7, 0, x + 7, 0, user=True)))
         out.append(path(poly_d(rrect_pts(x - 9, 110, 18, 8, 2)), art.lin([(0, '#4a505a'), (1, '#16181c')])))
@@ -372,7 +372,7 @@ def torii(art):
 def kaaba(art):
     """🕋 the Kaaba: a black cube in three-quarter view draped in its cloth, the gold band of calligraphy near the
     top running round it, the golden door."""
-    out = paving(art, 64, 118, 60, 8)
+    out = slab(art, 18, 78, 112, 1.25, STONE_GROUND, m=(8, 4, 0.52, .1))
     x0, x1, yt, yb, dep = 18, 78, 34, 112, 1.25
     f, s, t = box_pts(x0, x1, yt, yb, dep)
     out.append(path(poly_d(f), art.lin([(0, '#4a4e58'), (.5, '#26282e'), (1, '#14161a')], 0, 0, 1, 1)))
@@ -425,7 +425,7 @@ def fountain(art):
 def tent(art):
     """⛺ a tent: an orange ridge tent in three-quarter view, the front triangle with its door flaps open on the
     dark inside, the long side going back, the guy ropes and pegs."""
-    out = lawn(art, 64, 114, 62, 11)
+    out = slab(art, 8, 80, 108, 1.4, m=(4, 0, .55, .08))
     o = dict(hi='#ffe0a8', light='#ffb24a', base='#ff8a1e', shade='#e0660e', deep='#a8440a', bounce='#e8701a')
     apex, back = (44, 20), (96, 8)
     fl, fr = (8, 108), (80, 108)
@@ -445,7 +445,7 @@ def tent(art):
 def circus_tent(art):
     """🎪 a circus tent: the big top with red and white stripes rising to the pole and its pennant, the scalloped
     valance, the open entrance."""
-    out = lawn(art, 64, 116, 60, 9)
+    out = slab(art, 14, 104, 113, .45, m=(4, 4, .55, .2))
     out.append(path(capsule_d((64, 4), (64, 22), 1.4), '#8a929e'))
     out.append(path(poly_d([(64, 4), (78, 8), (64, 12)]), art.lin([(0, '#ffd23a'), (1, '#e8a01a')])))
     # walls (drum), stripes
@@ -518,7 +518,7 @@ def carousel_horse(art):
 def playground_slide(art):
     """🛝 a playground slide: the ladder with its rails climbing to the little platform, the yellow slide curving
     down to the ground."""
-    out = lawn(art, 64, 116, 60, 9)
+    out = slab(art, 10, 102, 114, .5, m=(4, 4, .55, .2))
     blue = m_of('#2f7fe6')
     for x in (16, 32):
         out.append(path(capsule_d((x, 22), (x - 4, 114), 2.6), art.tube(blue, 0, 0, 1, 0)))
@@ -537,7 +537,7 @@ def playground_slide(art):
 
 def ferris_wheel(art):
     """🎡 a ferris wheel: the big rim with its spokes on an A-shaped stand, coloured gondolas hanging around it."""
-    out = paving(art, 64, 120, 46, 6)
+    out = slab(art, 28, 94, 117, .45, STONE_GROUND, m=(4, 4, .45, .2), t=3.5)
     cx, cy, R = 64, 54, 44
     for s in (-1, 1):
         out.append(path(capsule_d((cx, cy), (cx + s * 32, 118), 4.2), art.tube(dict(CHROME, base='#9aa4b4', shade='#4e5a6e'), 0, 0, 1, 0)))
@@ -559,7 +559,7 @@ def ferris_wheel(art):
 
 def roller_coaster(art):
     """🎢 a roller coaster: the red track dipping and looping on its white supports, a train of cars rushing down."""
-    out = paving(art, 64, 120, 60, 6)
+    out = slab(art, 8, 100, 117, .45, STONE_GROUND, m=(4, 4, .45, .2), t=3.5)
     track = [(0, 40), (20, 30), (38, 36), (56, 84), (72, 100), (88, 92), (98, 70), (92, 50), (78, 48), (74, 62), (86, 76), (110, 82), (128, 70)]
     curve = smooth_pts(track, 8, closed=False)
     for x, y in curve[::7]:

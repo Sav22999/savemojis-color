@@ -425,3 +425,37 @@ def solid_d(*polys):
             pts = pts[::-1]
         d += poly_d(pts)
     return d
+
+
+GRASS = dict(top=('#a8e46e', '#74c64a', '#4ea838'), side=('#7a5a34', '#4e3418'), shade='#1e3a10')
+STONE_GROUND = dict(top=('#f6f4ef', '#e2ded6', '#c9c3b8'), side=('#a8a196', '#7a7468'), shade='#3a3020')
+DRY = dict(top=('#d4cc84', '#aea85a', '#8a8640'), side=('#7a6440', '#4e3c20'), shade='#2a2a10')
+
+
+def slab(art, x0, x1, yb, depth=1.0, kind=GRASS, m=(6, 4, .3, .14), t=4.0, r=5.0, walk=None, shadow=True, d=D):
+    """The ground the building stands ON, in the building's own oblique projection: the top face follows the
+    footprint (x0..x1 along the front wall at height yb, `depth` along D) and runs a little beyond it on all sides
+    (m = left, right, front, back margins; front/back in units of D), with rounded corners; the top is grass (or
+    paving) lit from the top left; under the front and right edges its thickness shows as a darker band; a soft
+    shadow of the building falls on it away from the light. walk = (xa, xb): a path from the door to the front edge."""
+    ml, mr, mf, mb = m
+    dx, dy = d
+
+    def P(u, v):                       # u along the front wall, v along the depth (0 = front wall, 1 = back wall)
+        return u + dx * v, yb + dy * v
+    corners = [P(x0 - ml, -mf), P(x1 + mr, -mf), P(x1 + mr, depth + mb), P(x0 - ml, depth + mb)]
+    top = rounded_pts(corners, r, 4)
+    c0, c1, c2 = kind['top']
+    out = [path(poly_d([(x, y + t) for x, y in top]), art.lin([(0, kind['side'][0]), (1, kind['side'][1])], 0, yb - 10, 0, yb + 14, user=True))]
+    xs, ys = [p[0] for p in top], [p[1] for p in top]
+    out.append(path(poly_d(top), art.lin([(0, c0), (.55, c1), (1, c2)], min(xs), min(ys), max(xs), max(ys), user=True)))
+    if walk:
+        xa, xb = walk
+        out.append(path(poly_d([P(xa, 0), P(xb, 0), P(xb + 2, -mf + .02), P(xa - 2, -mf + .02)]), art.lin([(0, '#f0e4cc'), (1, '#cdbb9a')], 0, yb, 0, yb + 8, user=True)))
+    if shadow:
+        sc = kind['shade']
+        cx, cy = (x0 + x1) / 2 + dx * depth * .5, yb + dy * depth * .5
+        out.append(ellipse(cx + 9, cy + 3, (x1 - x0) / 2 + dx * depth * .45 + 6, 7 + 6 * depth,
+                           art.rad([(0, sc, .32), (.6, sc, .18), (1, sc, 0)]), rot=math.degrees(math.atan2(dy, dx))))
+        out.append(path(poly_d(strip_pts([P(x0, 0), P(x1, 0), P(x1, depth)], 2.6)), sc, .22))
+    return out

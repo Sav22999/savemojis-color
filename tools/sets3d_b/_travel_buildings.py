@@ -128,15 +128,18 @@ def houses(art):
     blue = dict(hi='#a8c8ff', light='#6a9aec', base='#4a78d0', shade='#3458a8', deep='#1e3870', bounce='#3a62b8')
     back = house_p(art, blue, ('#f4f8ff', '#dfe8f4', '#c4d0e0', '#9aa8bc'), chimney=False)
     front = house_p(art, ROOF_RED, chimney=True)
-    out = lawn(art, 64, 116, 62, 11)
-    out.append(group(back, 'translate(52 16) scale(.6)'))
-    out.append(group(front, 'translate(-2 30) scale(.72)'))
+    # both on one plot of grass: the second house to the right and a little further back
+    out = slab(art, 6, 89, 112, 1.05, m=(4, 2, 0.52, .04), shadow=False)
+    out += slab(art, 67 - 15, 89, 106 + 6, .5 + .55, m=(0, 0, 0.52, 0), t=0, r=0, kind=dict(GRASS, top=('#000000',) * 3), shadow=True)[2:]
+    out += slab(art, 6, 48, 112, .62, m=(0, 0, 0.52, 0), t=0, r=0, kind=GRASS, shadow=True)[2:]
+    out.append(group(back, 'translate(56 43.3) scale(.55)'))
+    out.append(group(front, 'translate(-6.4 41.3) scale(.62)'))
     return out
 
 
 def house_garden(art):
     """🏡 a house with a garden: the sample house a little smaller, a round tree beside it, flowers and a fence."""
-    out = lawn(art, 64, 114, 62, 12)
+    out = slab(art, 6, 88.4, 111.2, .8, m=(4, 4, 0.52, .16), walk=(53.2, 67.6))
     out.append(group(house_p(art), 'translate(18 20) scale(.8)'))
     # the tree (one leafy crown, its trunk)
     out.append(path(poly_d(rounded_pts([(14, 76), (20, 76), (21, 112), (13, 112)], 2, 3)), art.lin([(0, '#a86e3a'), (1, '#5a3418')], 0, 0, 1, 0)))
@@ -159,8 +162,7 @@ def derelict_house(art):
     roof = dict(hi='#b8a898', light='#98806a', base='#7a6250', shade='#5a4636', deep='#3a2a1e', bounce='#6a5242')
     wall = ('#e8e0d4', '#c8bca8', '#b0a28c', '#8a7c66')
     parts = house_p(art, roof, wall, chimney=True, door_c='#6a5a48', win=False)
-    out = [ellipse(66, 114, 60, 12, art.rad([(0, '#b8b070'), (.7, '#8a8a4a'), (1, '#6a6a3a', 0)])),
-           contact_shadow(art, 72, 112, 50, 7, .3, '#2a2a10')]
+    out = slab(art, 20, 88, 114, 1.0, DRY, m=(8, 4, 0.52, .12))
     out.append(group(parts, 'rotate(-3 60 114)'))
     # holes in the roof with rafters
     hole = [(78, 30), (92, 26), (104, 38), (96, 44), (84, 40)]
@@ -183,7 +185,7 @@ def derelict_house(art):
 
 def hut(art):
     """🛖 a hut: round mud walls, a tall conical thatched roof with a soft fringe, the dark doorway."""
-    out = lawn(art, 64, 114, 58, 11)
+    out = slab(art, 22, 106, 112, .55, m=(8, 6, 0.52, .2))
     wall = art.tube(dict(hi='#f0d8b0', light='#e0c090', base='#c8a070', shade='#9a7448', deep='#6a4a28', bounce='#a07c50'), 20, 0, 108, 0, user=True)
     w = [(22, 70)] + [(64 - 42 * math.cos(math.radians(a)), 112 + 8 * math.sin(math.radians(a))) for a in range(0, 181, 15)] + [(106, 70)]
     w = [(22, 70), (22, 110)] + [(64 - 42 * math.cos(math.radians(a)), 110 + 8 * math.sin(math.radians(a))) for a in range(0, 181, 15)] + [(106, 110), (106, 70)]
@@ -203,7 +205,7 @@ def hut(art):
 
 def office(art):
     """🏢 an office building: a tall tower with a blue glass curtain wall in bands, the floor slabs as light lines."""
-    out = paving(art, 66, 116, 50, 9)
+    out = slab(art, 32, 82, 114, .85, STONE_GROUND, m=(8, 6, 0.52, .2))
     x0, x1, yt, yb, dep = 32, 82, 12, 114, .85
     f, s, t = box_pts(x0, x1, yt, yb, dep)
     out.append(path(poly_d(f), art.lin([(0, '#cfeeff'), (.45, '#6ab0ec'), (1, '#2a6ab8')], 0, 0, 1, 1)))
@@ -225,7 +227,7 @@ def office(art):
 def civic(art, base, emblem, roof='#e8402a', cols=4, rows=2, x0=16, x1=86, yt=48, yb=112, depth=1.0, band=None):
     """A civic building (post office, hospital, bank...): a block with a coloured cornice, two rows of windows, the
     glass entrance in the middle, an emblem on the front."""
-    out = paving(art, 66, 116, 60, 10)
+    out = slab(art, x0, x1, yb, depth, STONE_GROUND, m=(7, 4, 0.52, .12))
     out += tower_block(art, x0, x1, yt, yb, base, depth)
     # cornice band along the top of the front and side
     out.append(path(poly_d([(x0 - 1, yt), (x1 + 1, yt), (x1 + 1, yt + 6), (x0 - 1, yt + 6)]), art.lin([(0, lighter(roof, .3)), (1, roof)])))
@@ -273,7 +275,7 @@ def hospital(art):
 
 def bank(art):
     """🏦 a bank: a stone building with a pediment and four columns on its front, a golden coin in the pediment."""
-    out = paving(art, 66, 116, 60, 10)
+    out = slab(art, 10, 92, 114, 1.0, STONE_GROUND, m=(4, 2, 0.52, .1))
     x0, x1, yt, yb = 16, 86, 46, 108
     base = '#efe6d4'
     out += tower_block(art, x0, x1, yt, yb, base, 1.0)
@@ -301,7 +303,7 @@ def bank(art):
 def hotel(art, love=False):
     """🏨 a hotel: a tall block with many windows and a big sign with an H on its top. 🏩 a love hotel: the same
     block in pink with a heart on the sign."""
-    out = paving(art, 66, 116, 54, 10)
+    out = slab(art, 24, 80, 114, .9, STONE_GROUND, m=(8, 6, 0.52, .16))
     base = '#ffd0e0' if love else '#e8f0f8'
     x0, x1, yt, yb = 24, 80, 30, 114
     out += tower_block(art, x0, x1, yt, yb, base, .9)
@@ -337,7 +339,7 @@ def heart_shape(art, cx, cy, s, color='#ffffff'):
 def store(art):
     """🏪 a convenience store: a low wide shop with a big glass front and door, the long coloured sign band over
     it, a striped awning."""
-    out = paving(art, 66, 116, 62, 10)
+    out = slab(art, 10, 88, 112, 1.0, STONE_GROUND, m=(5, 3, 0.52, .1))
     x0, x1, yt, yb = 10, 88, 54, 112
     out += tower_block(art, x0, x1, yt, yb, '#f4f6f8', 1.0)
     for y, h, c in ((yt + 1, 8, '#1fa856'), (yt + 9, 5, '#ff8a1e'), (yt + 14, 6, '#e8303a')):
@@ -358,7 +360,7 @@ def store(art):
 def school(art):
     """🏫 a school: a long red-brick building, the clock tower rising from the middle of its roof with a little
     pitched roof and a bell, rows of white-framed windows, the front door."""
-    out = paving(art, 66, 116, 62, 10)
+    out = slab(art, 10, 92, 112, .9, STONE_GROUND, m=(5, 3, 0.52, .1))
     x0, x1, yt, yb = 10, 92, 58, 112
     brick = '#d8603a'
     out += tower_block(art, x0, x1, yt, yb, brick, .9, roof='#a8a49c')
@@ -379,7 +381,7 @@ def school(art):
 def department_store(art):
     """🏬 a department store: a big block with tall display windows under coloured awnings at street level, rows of
     windows above, a banner and flags on the roof."""
-    out = paving(art, 66, 116, 62, 10)
+    out = slab(art, 12, 86, 112, 1.0, STONE_GROUND, m=(6, 4, 0.52, .1))
     x0, x1, yt, yb = 12, 86, 34, 112
     out += tower_block(art, x0, x1, yt, yb, '#f2e6d4', 1.0)
     out += grid(art, x0 + 4, x1 - 4, yt + 6, yb - 38, 5, 3, gap=.4)
@@ -401,7 +403,7 @@ def department_store(art):
 def factory(art):
     """🏭 a factory: a long hall with a saw-tooth roof of north lights, two tall chimneys with white smoke, big
     doors."""
-    out = paving(art, 64, 116, 62, 10)
+    out = slab(art, 8, 84, 112, 1.0, STONE_GROUND, m=(4, 4, 0.52, .1))
     x0, x1, yt, yb = 8, 84, 66, 112
     base = '#c8ccd2'
     # chimneys at the back with smoke
@@ -431,7 +433,7 @@ def factory(art):
 def construction_site(art):
     """🏗️ building construction: the steel frame of a building going up in orange girders, the tall tower crane
     with its jib and hook over it."""
-    out = paving(art, 64, 116, 60, 10)
+    out = slab(art, 16, 70, 112, .8, STONE_GROUND, m=(10, 8, 0.52, .5))
     girder = art.lin([(0, '#ffb84a'), (1, '#e8780a')], 0, 0, 1, 1)
     girder_s = art.lin([(0, '#d8780a'), (1, '#a85006')], 0, 0, 1, 1)
     # the frame: columns and floors (front) and their side
@@ -464,7 +466,7 @@ def classical(art):
     """🏛️ a classical building: a marble temple front on its steps, six fluted columns under the entablature and the
     triangular pediment, the roof running back."""
     marble = dict(hi='#ffffff', light='#ffffff', base='#eeeae2', shade='#c8c0b2', deep='#9a9282', bounce='#b0a898')
-    out = paving(art, 66, 116, 62, 10)
+    out = slab(art, 10, 92, 106, .9, STONE_GROUND, m=(5, 3, 0.52, .1))
     x0, x1, yt, yb = 10, 92, 50, 104
     # side wall and roof going back
     out.append(path(poly_d(side_quad(x1, 0, .9, yt + 6, yb)), side_wall(art, '#e8e2d6')))

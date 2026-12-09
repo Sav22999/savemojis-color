@@ -290,7 +290,7 @@ def night_stars(art):
 def cityscape(art):
     """🏙️ a cityscape: a cluster of tall city buildings in daylight, glass towers and blocks of different heights
     standing together."""
-    out = paving(art, 64, 118, 62, 8)
+    out = slab(art, 8, 118, 116, .7, STONE_GROUND, m=(2, 0, 0.52, .05))
     out += tower_block(art, 70, 96, 30, 114, '#c8d8ec', .7)
     out += grid(art, 73, 93, 36, 108, 2, 6, gap=.45)
     out += tower_block(art, 8, 34, 44, 114, '#f2e2c8', .7)

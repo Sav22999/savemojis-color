@@ -27,7 +27,7 @@ def makers():
     # the approved sample drawings, unchanged
     out['1f697'] = _things3d.DRAW['1f697']
     out['1f680'] = rocket_flame
-    out['1f3e0'] = _things3d.DRAW['1f3e0']
+    out['1f3e0'] = house_on_slab
     out['1f308'] = _symbols3d.DRAW['1f308']
     out['2600'] = _symbols3d.DRAW['2600']
     out['2b50'] = star_glow
@@ -44,6 +44,15 @@ def rocket_flame(art):
              path(smooth_d([(-15, 32), (15, 32), (12, 54), (0, 86), (-12, 54)], k=.8), art.lin([(0, '#ff5a1a'), (.7, '#ff3a1c', .7), (1, '#ff3a1c', 0)], 0, 32, 0, 86, user=True)),
              path(smooth_d([(-10, 32), (10, 32), (8, 50), (0, 72), (-8, 50)], k=.8), art.lin([(0, '#ffe066'), (.6, '#ffa21a'), (1, '#ff7a1a', 0)], 0, 32, 0, 72, user=True))]
     return [group(flame, 'translate(66 62) rotate(45) scale(1.02)')] + _things3d.DRAW['1f680'](art)
+
+
+def house_on_slab(art):
+    """🏠 the sample house standing on a ground slab in its own oblique view (its flat lawn ellipse and the round
+    shadow under it are left out; everything else is the sample as approved)."""
+    from sets3d_b._travel_k import slab
+    parts = _things3d.DRAW['1f3e0'](art)
+    rest = [p for i, p in enumerate(parts) if not (i < 2 and isinstance(p, str) and p.startswith('<ellipse'))]
+    return slab(art, 20, 88, 114, 1.0, m=(8, 4, 0.52, .1), walk=(44, 62)) + rest
 
 
 def star_glow(art):

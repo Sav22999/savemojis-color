@@ -93,7 +93,7 @@ def santa(art, tone, g):
     coat with a fur collar."""
     who = Who(tone, 'm', 'older', hair='person', color='white', beard='long')
     over = santa_coat(art)
-    return bust(art, who, '#e2343a', kind='none', over_body=over, on_head=santa_hat(art, 34), face='happy')
+    return fit_top(bust(art, who, '#e2343a', kind='none', over_body=over, on_head=santa_hat(art, 34), face='happy'), -4)
 
 
 def santa_coat(art):
@@ -112,14 +112,14 @@ def mrs_claus(art, tone, g):
     collar."""
     who = Who(tone, 'w', 'older', hair='old_w', color='white', glasses=True)
     hat = santa_hat(art, 30)
-    return bust(art, who, '#e2343a', kind='none', over_body=santa_coat(art), on_head=[tr(hat, 0, 0, 1)], face='smile')
+    return fit_top(bust(art, who, '#e2343a', kind='none', over_body=santa_coat(art), on_head=hat, face='smile'), -8)
 
 
 @reg('1f384')
 def mx_claus(art, tone, g):
     """🧑‍🎄 Mx Claus: the Santa hat, short white hair, the red coat; no beard."""
     who = Who(tone, 'n', hair='person', color='white')
-    return bust(art, who, '#e2343a', kind='none', over_body=santa_coat(art), on_head=santa_hat(art, 34), face='happy')
+    return fit_top(bust(art, who, '#e2343a', kind='none', over_body=santa_coat(art), on_head=santa_hat(art, 34), face='happy'), -4)
 
 
 @reg('1f9b8')
@@ -157,7 +157,8 @@ def mage(art, tone, g):
     staff.append(glow(art, 110, 62, 13, '#8fd4ff', .6))
     staff.append(circle(110, 63, 6, art.ball(ramp('#4ab8ff'), .35, .3, .8)))
     staff.append(circle(108, 61, 1.6, WHITE, .9))
-    return bust(art, who, '#6a4ad0', kind='v', on_head=[big(wizard_hat(art, '#5a3ab8', 30), 1.15, 64, 32)], front=staff)
+    # the tall hat must fit the tile: the whole bust a little smaller, the cone a little shorter
+    return fit_top(bust(art, who, '#6a4ad0', kind='v', on_head=wizard_hat(art, '#5a3ab8', 30), front=staff), -24)
 
 
 @reg('1f9da')

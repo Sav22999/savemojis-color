@@ -139,7 +139,7 @@ def hair_swatch(art, code):
     if kind == 'curly':
         who = Who('', 'n', hair='curly_w')
         b, f = curly_hair(art, who, 'woman')
-        return [tr(b + f, -6, -10, 1.12)]
+        return [tr(b + f, -6, 3, 1.12)]
     color = 'red' if kind == 'red' else 'white'
     who = Who('', 'w', hair='wb', color=color)
     b, f = hair(art, who)

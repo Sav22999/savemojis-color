@@ -39,11 +39,11 @@
   <path d="M66 14c30 10.3 26.7 49.9 29 76c.1-26 3.1-66.8-29-76z" fill="#0c0909" fill-opacity=".5"/>
   <path d="M54 15c-10.8 2.9-16.4 12.7-18 23c4.3-9.1 9.1-17.9 18-23z" fill="#a3a0a4" fill-opacity=".35"/>
   <path d="M75 15c2.7 3.2 6.1 5.5 10 7c-2.7-3.2-6.1-5.5-10-7z" fill="#a3a0a4" fill-opacity=".35"/>
-  <ellipse cx="38" cy="29.2" rx="4.4" ry="2.4" fill="url(#g1f9dd_1f3ff_3)" transform="rotate(30 38 29.2)"/>
-  <ellipse cx="46" cy="26.5" rx="4.4" ry="2.4" fill="url(#g1f9dd_1f3ff_3)" transform="rotate(-30 46 26.5)"/>
-  <ellipse cx="54" cy="24.8" rx="4.4" ry="2.4" fill="url(#g1f9dd_1f3ff_3)" transform="rotate(30 54 24.8)"/>
-  <ellipse cx="62" cy="24" rx="4.4" ry="2.4" fill="url(#g1f9dd_1f3ff_3)" transform="rotate(-30 62 24)"/>
-  <ellipse cx="70" cy="24.3" rx="4.4" ry="2.4" fill="url(#g1f9dd_1f3ff_3)" transform="rotate(30 70 24.3)"/>
+  <ellipse cx="38" cy="29.2" rx="4.4" ry="2.4" fill="url(#g1f9dd_1f3ff_3)" transform="rotate(30 38 29.17)"/>
+  <ellipse cx="46" cy="26.5" rx="4.4" ry="2.4" fill="url(#g1f9dd_1f3ff_3)" transform="rotate(-30 46 26.48)"/>
+  <ellipse cx="54" cy="24.8" rx="4.4" ry="2.4" fill="url(#g1f9dd_1f3ff_3)" transform="rotate(30 54 24.77)"/>
+  <ellipse cx="62" cy="24" rx="4.4" ry="2.4" fill="url(#g1f9dd_1f3ff_3)" transform="rotate(-30 62 24.03)"/>
+  <ellipse cx="70" cy="24.3" rx="4.4" ry="2.4" fill="url(#g1f9dd_1f3ff_3)" transform="rotate(30 70 24.28)"/>
   <ellipse cx="78" cy="25.5" rx="4.4" ry="2.4" fill="url(#g1f9dd_1f3ff_3)" transform="rotate(-30 78 25.5)"/>
   <ellipse cx="86" cy="27.7" rx="4.4" ry="2.4" fill="url(#g1f9dd_1f3ff_3)" transform="rotate(30 86 27.7)"/>
 </svg>

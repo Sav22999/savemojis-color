@@ -148,7 +148,7 @@ def horse_racing(art, tone, g):
     out += figure(art, who, pose, fit=False, top='#e2343a', bottom='#f4f6f9', shoes='#22262f', on_head=helmet(art, '#ffc21a', 36),
                   head_s=.46)
     out += pcrease(art, [(30, 51), (22, 50), (16, 52)], 1.4, '#3a2010', .9, soft=False)
-    return out
+    return fit_top(out, -2.5, base=118)
 
 
 @reg('26f7')
@@ -183,7 +183,7 @@ def snowboarder(art, tone, g):
         out.append(circle(x, y, r, '#ffffff', .95))
     out += vol(art, [(30, 104), (100, 100), (106, 104), (100, 109), (30, 112), (24, 108)], ramp('#7a4ad0'), '#d8c0ff', .4, .3, .9, edge=.3, hl=.4)
     hat = beanie(art, '#ff8a2b', 36) + goggles(art, 56, '#2a8ad6')
-    return out + figure(art, who, pose, fit=False, top='#2fb57a', bottom='#3a3f4c', shoes='#22262f', on_head=hat, face='small')
+    return fit_top(out + figure(art, who, pose, fit=False, top='#2fb57a', bottom='#3a3f4c', shoes='#22262f', on_head=hat, face='small'), -2, base=112)
 
 
 @reg('1f3cc')
@@ -220,7 +220,7 @@ def surfing(art, tone, g):
                edge=.3, hl=.4)
     out += figure(art, who, pose, fit=False, top=TOPS[g], bottom='#2a8ad6', shoes=None, sleeves='short', legs='shorts')
     out += water(art, 106, .8)[:1]
-    return out
+    return fit_top(out, -4.5, base=128)
 
 
 @reg('1f6a3')
@@ -232,13 +232,13 @@ def rowing(art, tone, g):
                 arms=[(-1, (58, 60), (48, 66), 'fist'), (1, (78, 62), (56, 70), 'fist')],
                 legs=[(-1, (52, 70), (42, 86), (36, 88)), (1, (54, 72), (44, 88), (38, 90))])
     out = figure(art, who, pose, fit=False, top=TOPS[g], bottom=JEANS_, shoes=None, sleeves='short')
-    oar = [path(pd(strip([(50, 66), (110, 108)], 2.2, .02)), art.tube(WOOD, 0, 0, 1, 0)),
-           path(cd([(104, 102), (124, 112), (122, 118), (102, 110)], k=.7), art.ball(WOOD, .35, .3, .8))]
-    boat = vol(art, [(4, 82), (124, 82), (114, 100), (96, 106), (30, 106), (14, 100)], ramp('#b8743a'), '#ffd8a0', .4, .25, .9,
+    oar = [path(pd(strip([(50, 66), (106, 105)], 2.2, .02)), art.tube(WOOD, 0, 0, 1, 0)),
+           path(cd([(102, 101), (120, 110), (118, 116), (100, 109)], k=.7), art.ball(WOOD, .35, .3, .8))]
+    boat = vol(art, [(9, 82), (119, 82), (110, 100), (94, 106), (32, 106), (17, 100)], ramp('#b8743a'), '#ffd8a0', .4, .25, .9,
                edge=.3, hl=.3)
-    boat += vol(art, [(4, 82), (124, 82), (122, 87), (6, 87)], ramp('#e8b060'), '#fff0c0', .4, .3, .9, edge=.25, hl=.2)
+    boat += vol(art, [(9, 82), (119, 82), (117, 87), (11, 87)], ramp('#e8b060'), '#fff0c0', .4, .3, .9, edge=.25, hl=.2)
     boat += pcrease(art, [(16, 95), (64, 97), (112, 95)], 1.6, '#7a4418', .4, soft=False)
-    return out + boat + oar + water(art, 104, .9)
+    return fit_top(out + boat + oar + water(art, 104, .9), -1.5, base=104)
 
 
 JEANS_ = '#3b5a8c'
@@ -254,7 +254,7 @@ def swimming(art, tone, g):
     back, hd = head(art, who, 'small', turn=-1)
     cap = cap_swim(art, {'n': '#2fb59a', 'm': '#3a7ae0', 'w': '#e8577a'}[g]) + goggles(art, 56)
     m = who.m
-    arm = (('cap', (86, 74), (72, 34), 6.2, 5), ('cap', (72, 34), (36, 30), 5, 4.2), ('ell', 30, 32, 6.4, 4.6, -10))
+    arm = (('limb', ((86, 74), (72, 34), (36, 30)), (6.6, 4.6, 3.8), ((.8, .4), (.6, .3))), ('ell', 30, 32, 6.4, 4.6, -10))
     reg_ = biggest(outline(arm, 1.1, .5))
     out += vol(art, list(reg_[0]), m, lighter(m['light'], .3), .4, .25, .9, edge=.35, hl=0, bs=True)
     out = [group(back + hd + cap, 'translate(58 66) rotate(-8) scale(.5) translate(-64 -56)')] + out
@@ -277,7 +277,7 @@ def bouncing_ball(art, tone, g):
     out += figure(art, who, pose, fit=False, top='#ff8a2b', bottom='#ff8a2b', shoes='#f4f6f9', sleeves='none', legs='shorts')
     out += ball(art, 30, 96, 13, '#ff8a2b')
     out.append(ellipse(32, 117, 8, 2, '#000000', .15))
-    return out
+    return fit_top(out, -5, base=119)
 
 
 @reg('1f3cb')
@@ -294,7 +294,7 @@ def lifting(art, tone, g):
     out.append(path(pd(strip([(6, 17), (122, 17)], 2.6, .02)), art.tube(METAL, 0, 0, 1, 0)))
     for x in (14, 114):
         out += vol(art, [(x - 7, 0), (x + 7, 0), (x + 7, 34), (x - 7, 34)], ramp('#2a2d36'), '#6a7080', .4, .3, .9, edge=.3, hl=.3, k=.6)
-    return out
+    return fit_top(out, -2.5, base=119)
 
 
 def bicycle(art, frame='#e2343a', mtb=False):
@@ -382,7 +382,7 @@ def water_polo(art, tone, g):
     m = who.m
     arm = [(['cap', (82, 100), (96, 62), 6, 5], ['cap', (96, 62), (100, 36), 5, 4.2])]
     out = []
-    shapes = (('cap', (84, 102), (98, 64), 6.4, 5), ('cap', (98, 64), (100, 40), 5, 4.2), ('ell', 100, 36, 5.6, 6, 0))
+    shapes = (('limb', ((84, 102), (98, 64), (100, 40)), (6.8, 4.8, 4), ((.8, .4), (.6, .3))), ('ell', 100, 36, 5.6, 6, 0))
     reg_ = biggest(outline(shapes, 1.1, .5))
     out += vol(art, list(reg_[0]), m, lighter(m['light'], .3), .4, .25, .9, edge=.35, hl=0, bs=True)
     out += ball(art, 102, 20, 13, '#ffd23a', '#2a5ad0', 'polo')
@@ -405,7 +405,7 @@ def handball(art, tone, g):
     out = [ground_shadow(art, 66, 120, 24, 2.4, .15)]
     out += figure(art, who, pose, fit=False, top='#3a7ae0', bottom='#22262f', shoes='#f4f6f9', sleeves='short', legs='shorts', face='focus')
     out += ball(art, 98, 15, 11, '#ffd23a', '#e2343a', 'polo')
-    return out
+    return fit_top(out, -2.5, base=120)
 
 
 @reg('1f939')
@@ -456,7 +456,7 @@ def lotus(art, tone, g):
     # the shins in front of the thighs, the hands back on top of the knees
     out += shins
     out += hand_shape(art, m, (30, 92), (44, 66), 'open', 1.0) + hand_shape(art, m, (98, 92), (84, 66), 'open', 1.0)
-    return out
+    return fit_top(out, -2.5, base=124)
 
 
 @reg('1f6c0')
@@ -522,4 +522,4 @@ def in_bed(art, tone, g):
     out.append(path(pd(strip([(116, 114), (116, 122)], 4, .02)), '#7a4418'))
     for x, y, sz in ((62, 40, 8), (76, 26, 6.4), (88, 14, 5)):
         out.append(path(pd(strip([(x, y), (x + sz, y), (x, y + sz), (x + sz, y + sz)], 1.6, .02)), '#7a8aa0'))
-    return out
+    return [tr(out, 5.1, 9, .92)]

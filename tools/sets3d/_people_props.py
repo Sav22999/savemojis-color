@@ -192,11 +192,12 @@ def wheat(art, x, y, s=1.0, n=3):
     return out
 
 
-def frying_pan(art, x, y, s=1.0):
+def frying_pan(art, x, y, s=1.0, handle=(34, -6)):
     """A frying pan seen a little from above, with a fried egg in it, a dark handle."""
     def P(a, b):
         return x + a * s, y + b * s
-    out = [path(pd(strip([P(14, 0), P(34, -6)], 4.4 * s, .1)), art.tube(DARK, 0, 0, 0, 1))]
+    hx, hy = handle
+    out = [path(pd(strip([P(14, hy * 14 / hx), P(hx, hy)], 4.4 * s, .1)), art.tube(DARK, 0, 0, 0, 1))]
     out.append(ellipse(x, y + 1.5 * s, 18 * s, 9.5 * s, '#1c1e24'))
     out.append(ellipse(x, y, 18 * s, 9 * s, art.lin([(0, '#6a707c'), (1, '#2a2e36')])))
     out.append(ellipse(x, y + .8 * s, 15 * s, 7 * s, art.rad([(0, '#3e434e'), (1, '#20232a')], .45, .4, .6)))

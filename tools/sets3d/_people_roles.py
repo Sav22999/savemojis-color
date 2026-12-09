@@ -104,7 +104,8 @@ def cook(art, tone, g):
     over = [path(cd([(52, 90), (64, 102), (76, 90), (72, 98), (64, 106), (56, 98)], k=.7), art.ball(ramp('#e2383a'), .4, .3, .9))]
     over += pcrease(art, [(64, 104), (80, 116), (84, 134)], 1.6, '#b8c0cc', .45)
     over += buttons(art, [58, 72], [114, 126], 2.2, ramp('#c9ced6'))
-    return bust(art, who, '#f6f7fa', kind='none', over_body=over, on_head=[big(toque(art, 34), 1.1, 64, 34)], front=frying_pan(art, 100, 114, 1.2))
+    return fit_top(bust(art, who, '#f6f7fa', kind='none', over_body=over, on_head=[big(toque(art, 34), 1.1, 64, 34)],
+                        front=frying_pan(art, 96, 112, 1.2, handle=(24, 9))), -4.5)
 
 
 @reg('1f527')
@@ -112,11 +113,11 @@ def mechanic(art, tone, g):
     """🧑‍🔧 a mechanic: a navy work overall with a collar and a chest pocket, a spanner in the fist."""
     who = W(tone, g, 'pony')
     m = who.m
-    arms = [([(104, 112), (122, 134), (104, 116)], 9.5, 7.4)]
+    arms = [([(104, 112), (118, 134), (104, 116)], 9.5, 7.4)]
     body_ = arm_body(art, who, '#3a5a8c', arms, kind='none')
     over = collar(art, '#3a5a8c', y=88) + [path(pd([(42, 104), (54, 104), (54, 112), (42, 112)]), '#2a4470', .55)]
     over += pcrease(art, [(64, 98), (64, 134)], 1.6, '#22385c', .4)
-    hold = wrench(art, 94, 86, -30, 1.35) + hand(art, m, 'fist', 104, 116, 0, 1.05)
+    hold = wrench(art, 91, 87, -30, 1.35) + hand(art, m, 'fist', 104, 116, 0, 1.05)
     return bust(art, who, body_parts=body_, over_body=over, front=hold)
 
 
@@ -326,7 +327,7 @@ def person_crown(art, tone, g):
     over = ermine(art, [(28, 96), (44, 89), (64, 100), (84, 89), (100, 96), (96, 106), (64, 112), (32, 106)])
     for x, y in ((40, 99), (52, 104), (64, 107), (76, 104), (88, 99)):
         over.append(path(cd([(x, y - 2), (x + 1.4, y + 1), (x, y + 2.6), (x - 1.4, y + 1)], k=.7), '#22262f'))
-    return bust(art, who, '#b0243a', kind='none', over_body=over, on_head=crown(art, 20, 32, 23))
+    return fit_top(bust(art, who, '#b0243a', kind='none', over_body=over, on_head=crown(art, 20, 32, 23)), -6.5)
 
 
 @reg('1f934')
@@ -361,7 +362,7 @@ def turbaned(art, tone, g):
     g = g or 'n'
     who = Who(tone, g, hair='none', beard='full' if g == 'm' else False)
     color = {'n': '#f08a24', 'm': '#f4f2ee', 'w': '#d84a8a'}[g]
-    return bust(art, who, {'n': '#2f8a7a', 'm': '#4a7ad0', 'w': '#7a5ad0'}[g], on_head=turban(art, color, 36))
+    return fit_top(bust(art, who, {'n': '#2f8a7a', 'm': '#4a7ad0', 'w': '#7a5ad0'}[g], on_head=turban(art, color, 36)), -5)
 
 
 @reg('1f472')
@@ -447,7 +448,8 @@ def pregnant_figure(art, who, top):
     arm_a = [(32, 88), (26, 116), (42, 138), (68, 144)]
     arm_b = [(86, 88), (94, 104), (100, 104)]
     for pts in (arm_a, arm_b):
-        reg_ = biggest(outline((('line', tuple(pts), 8, 6.6),), 1.4, .45))
+        n = len(pts)
+        reg_ = biggest(outline((('limb', tuple(pts), tuple(8.8 - 2.6 * (i / (n - 1)) ** .8 for i in range(n)), ((.8, .4),) + ((.5, .3),) * (n - 2)),), 1.4, .45))
         sl += limb_shadow(art, pts[-2], pts[-1], 6.4, c['deep'], .3)
         sl += vol(art, list(reg_[0]), c, lighter(c['base'], .4), .38, .2, .9, edge=.35, hl=0, bs=True)
     hands = hand(art, m, 'back', 78, 143, -84, .8, spread=.2) + hand(art, m, 'back', 106, 101, -62, .8, spread=.2)

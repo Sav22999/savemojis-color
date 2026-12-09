@@ -57,17 +57,20 @@ def _shapes(spec, P):
     return tuple(out)
 
 
-def draw_hand(art, m, spec, P, grooves=(), nails=(), lights=(), shades=(), deep=0.0, hl=.5, blur=.7):
+def draw_hand(art, m, spec, P, grooves=(), nails=(), lights=(), shades=(), deep=0.0, hl=.5, blur=.7, extra=()):
     """A hand: spec = strokes in its own frame; grooves = soft shadow lines [(points, width, opacity)];
     nails = [(x, y, rx, ry, rot)]; lights / shades = soft spots [(x, y, rx, ry, rot, opacity)]."""
     mm = tone_step(m, deep) if deep else m
-    regs = outline(_shapes(spec, P), blur, .4)
+    regs = outline(_shapes(spec, P) + tuple(extra), blur, .4)
     out = []
     shade_c = deeper(mm['deep'], .15)
     for reg in regs:
         pts = list(reg[0])
         out += vol(art, pts, mm, lighter(mm['light'], .3), .4, .3, .85, edge=.3, hl=0, bs=True, rich=True,
                    holes=[list(h) for h in reg[1]])
+    # the glass coat of the hand itself (with a forearm the solid is longer, but the highlight stays on the hand)
+    for reg in (outline(_shapes(spec, P), blur, .4) if extra else regs):
+        pts = list(reg[0])
         out += pglass(art, pts, lighter(mm['light'], .3), hl=hl * 1.4, edge=0, rim=0, hl_size=.9, d=bd(pts))
     for pts, w, op in grooves:
         out += pcrease(art, [P(p) for p in pts], P.r(w), shade_c, op)
@@ -150,9 +153,18 @@ def fist(hold=True):
     return spec, grooves, [(1, -2, 5, 4, 0, .16)], lights, [(3.6, -12.6, 1.4, 1.1, -10)]
 
 
-def hand(art, m, kind, x, y, rot=0, s=1.0, flip=False, deep=0.0, spread=1.0, hl=.5):
+def hand(art, m, kind, x, y, rot=0, s=1.0, flip=False, deep=0.0, spread=1.0, hl=.5, arm=None):
+    """A people hand placed with its wrist at (x, y). arm = (points from the elbow (or the cuff) to the wrist, radius at
+    the first point, radius at the wrist): the bare forearm becomes part of the hand's own solid, so the hand flows
+    out of the wrist with no ring or step."""
     P = Place(x, y, rot, s, flip)
     builders = {'open': lambda: open_palm(spread), 'back': lambda: back_palm(spread), 'up': palm_up, 'point': pointing,
                 'fist': fist}
     spec, grooves, shades, lights, nails = builders[kind]()
-    return draw_hand(art, m, spec, P, grooves, nails, lights, shades, deep=deep, hl=hl)
+    extra = ()
+    if arm:
+        pts, r0, r1 = arm
+        pts = list(pts) + [P((0, -1.5))]
+        ws = [r0 + (r1 - r0) * i / (len(pts) - 1) for i in range(len(pts))]
+        extra = (('limb', tuple(pts), tuple(ws), ((.7, .3),) * (len(pts) - 1)),)
+    return draw_hand(art, m, spec, P, grooves, nails, lights, shades, deep=deep, hl=hl, extra=extra)

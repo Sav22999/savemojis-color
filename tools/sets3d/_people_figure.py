@@ -87,34 +87,94 @@ class Pose:
         return [R(q) for q in pts]
 
 
-# limb radii (units)
-UPPER, FORE, WRIST = 4.7, 4.0, 3.2
-THIGH, KNEE, ANKLE = 6.8, 5.0, 3.8
+# limb radii (units): kept for the props that size themselves on them
+UPPER, FORE, WRIST = 5.2, 4.0, 2.8
+THIGH, KNEE, ANKLE = 7.4, 4.6, 3.3
+# organic limbs (`_people_kit.limb_samples`): the radius at the joints and the swell of each segment
+ARM_W = (5.2, 3.7, 2.8)                   # shoulder (the rounded deltoid cap), elbow, wrist
+ARM_B = ((.7, .4), (.65, .3))             # the upper arm, the forearm (fuller near the elbow)
+LEG_W = (7.4, 4.6, 3.3)                   # hip, knee, ankle
+LEG_B = ((.5, .4), (.95, .32))            # the thigh, the calf
+
+
+def _scaled(ws, r):
+    return tuple(round(w * r, 2) for w in ws)
 
 
 def arm_shapes(pose, arm, r=1.0):
     s, el, wr = arm[0], arm[1], arm[2]
     sh = pose.shoulder(s)
-    return [('cap', R(sh), R(el), UPPER * r, FORE * r), ('cap', R(el), R(wr), FORE * r, WRIST * r)]
+    return [('limb', (R(sh), R(el), R(wr)), _scaled(ARM_W, r), ARM_B)]
+
+
+def sleeve_shapes(pose, arm, r=1.06, k=.8):
+    """A long sleeve: the arm in the shirt's fabric down to just above the wrist (a little fuller than the arm)."""
+    s, el, wr = arm[0], arm[1], arm[2]
+    sh = pose.shoulder(s)
+    end = lerp(el, wr, k)
+    w_end = ARM_W[1] + (ARM_W[2] - ARM_W[1]) * k
+    return [('limb', (R(sh), R(el), R(end)), _scaled((ARM_W[0], ARM_W[1], w_end + .25), r), ARM_B)]
 
 
 def upper_arm_shapes(pose, arm, r=1.0, k=.55):
     s, el, wr = arm[0], arm[1], arm[2]
     sh = pose.shoulder(s)
-    mid = lerp(el, wr, 0) if k >= 1 else lerp(sh, el, k + .45)
-    return [('cap', R(sh), R(mid), UPPER * r * 1.08, FORE * r * 1.1)]
+    mid = lerp(sh, el, min(1.0, k + .45))
+    return [('limb', (R(sh), R(mid)), _scaled((ARM_W[0] * 1.08, ARM_W[1] * 1.2 + .3), r), ((.6, .45),))]
 
 
 def leg_shapes(pose, leg, r=1.0):
     s, kn, an = leg[0], leg[1], leg[2]
     hp = pose.hip(s)
-    return [('cap', R(hp), R(kn), THIGH * r, KNEE * r), ('cap', R(kn), R(an), KNEE * r, ANKLE * r)]
+    return [('limb', (R(hp), R(kn), R(an)), _scaled(LEG_W, r), LEG_B)]
 
 
 def thigh_shapes(pose, leg, r=1.0, k=.85):
     s, kn = leg[0], leg[1]
     hp = pose.hip(s)
-    return [('cap', R(hp), R(lerp(hp, kn, k)), THIGH * r * 1.06, KNEE * r * 1.12)]
+    return [('limb', (R(hp), R(lerp(hp, kn, k))), _scaled((LEG_W[0] * 1.06, LEG_W[1] * 1.25), r), ((.5, .4),))]
+
+
+def arm_marks(art, joints, widths, bulges, torso_pts, color, op=.42, w=1.7, elbow=True, t0=.22, t1=None):
+    """The carved shading that makes an arm read against the body it lies on, without an outline: a soft fold along
+    the arm's inner edge wherever it touches the torso (from the armpit down), and a small fold inside the elbow's
+    bend."""
+    samp = limb_samples(joints, widths, bulges, with_t=True)
+    poly = np.array(torso_pts, np.float32).reshape(-1, 1, 2)
+    cx = sum(p[0] for p in torso_pts) / len(torso_pts)
+    cy = sum(p[1] for p in torso_pts) / len(torso_pts)
+    t1 = len(joints) - 1.15 if t1 is None else t1
+    out, run = [], []
+    for k in range(1, len(samp) - 1):
+        (x, y), r, t = samp[k]
+        (xa, ya), (xb, yb) = samp[k - 1][0], samp[k + 1][0]
+        dx, dy = xb - xa, yb - ya
+        L = math.hypot(dx, dy) or 1
+        nx, ny = -dy / L, dx / L
+        if (cx - x) * nx + (cy - y) * ny < 0:
+            nx, ny = -nx, -ny
+        touch = cv2.pointPolygonTest(poly, (float(x + nx * (r + 1.8)), float(y + ny * (r + 1.8))), True) > -1.2
+        if t0 <= t <= t1 and touch:
+            run.append((x + nx * (r - .7), y + ny * (r - .7)))
+        elif run:
+            if len(run) > 6:
+                out += pcrease(art, run[::max(1, len(run) // 6)] + [run[-1]], w, color, op)
+            run = []
+    if len(run) > 6:
+        out += pcrease(art, run[::max(1, len(run) // 6)] + [run[-1]], w, color, op)
+    if elbow and len(joints) == 3:
+        a, b, c = joints
+        cr = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
+        u1, u2 = unit(V(a, b)), unit(V(b, c))
+        bend = math.degrees(math.acos(max(-1, min(1, u1[0] * u2[0] + u1[1] * u2[1]))))
+        if 18 < bend < 120:
+            # the concave side of the bend: where the two segments' directions turn to
+            nb = unit((u2[0] - u1[0], u2[1] - u1[1]))
+            r = widths[1]
+            k = 1.1 if bend < 70 else .75
+            pts = [add(add(b, u1, -r * k), nb, r * .4), add(b, nb, r * (.55 if bend < 70 else .5)), add(add(b, u2, r * k), nb, r * .4)]
+            out += pcrease(art, pts, w * .9, color, op * .9)
+    return out
 
 
 def _carve(art, shape_regions, inside_mask_shapes, color, op=.32, w=2.6, off=1.0):
@@ -164,9 +224,9 @@ def _carve(art, shape_regions, inside_mask_shapes, color, op=.32, w=2.6, off=1.0
     return out
 
 
-def hand_shape(art, m, wr, el, kind='open', size=1.0, rich=False):
-    """A small hand at the end of a forearm (figure scale): one soft organic mitten (fingers together, the thumb a
-    small bump) or a fist; one gradient."""
+def hand_pts(wr, el, kind='open', size=1.0):
+    """The outline of a small figure hand at the end of a forearm: a soft mitten (fingers together, the thumb a small
+    bump) or a fist, flowing out of the wrist."""
     d = unit(V(el, wr))
     n = perp(d)
     L = 8.4 * size
@@ -175,12 +235,27 @@ def hand_shape(art, m, wr, el, kind='open', size=1.0, rich=False):
     def P(a, b):
         return wr[0] + d[0] * a + n[0] * b, wr[1] + d[1] * a + n[1] * b
     if kind == 'fist':
-        pts = [P(-.6, -W * .95), P(L * .35, -W * 1.15), P(L * .72, -W * .9), P(L * .82, 0), P(L * .7, W * 1.0),
-               P(L * .3, W * 1.15), P(-.6, W * .95)]
+        pts = [P(-2.5, -W * .7), P(L * .3, -W * 1.12), P(L * .72, -W * .9), P(L * .84, 0), P(L * .7, W * 1.0),
+               P(L * .3, W * 1.12), P(-2.5, W * .7)]
     else:
-        pts = [P(-.6, -W * .9), P(L * .45, -W * 1.05), P(L * .9, -W * .65), P(L * 1.02, 0), P(L * .9, W * .6),
-               P(L * .55, W * .9), P(L * .4, W * 1.45), P(L * .18, W * 1.25), P(-.6, W * .9)]
-    return vol(art, pts, m, lighter(m['light'], .3), .38, .3, .85, edge=.35, hl=0)
+        pts = [P(-2.5, -W * .7), P(L * .45, -W * 1.02), P(L * .9, -W * .62), P(L * 1.04, 0), P(L * .9, W * .58),
+               P(L * .55, W * .86), P(L * .42, W * 1.42), P(L * .16, W * 1.18), P(-2.5, W * .7)]
+    return [R(p) for p in pts], P, L, W
+
+
+def hand_detail(art, m, wr, el, kind='open', size=1.0):
+    """The small marks that make a merged hand read: the thumb's cleft, the knuckles of a fist."""
+    _, P, L, W = hand_pts(wr, el, kind, size)
+    c = m['deep']
+    if kind == 'fist':
+        return pcrease(art, [P(L * .5, -W * .8), P(L * .62, 0), P(L * .52, W * .7)], .9 * size, c, .4, soft=False)
+    return pcrease(art, [P(L * .14, W * .62), P(L * .4, W * .66), P(L * .58, W * .5)], .9 * size, c, .4, soft=False)
+
+
+def hand_shape(art, m, wr, el, kind='open', size=1.0, rich=False):
+    """A small separate hand (figure scale) where it cannot join an arm (a hand resting on a knee): one solid."""
+    pts = hand_pts(wr, el, kind, size)[0]
+    return vol(art, pts, m, lighter(m['light'], .3), .38, .3, .85, edge=.35, hl=0) + hand_detail(art, m, wr, el, kind, size)
 
 
 def shoe_shape(art, an, toe, color='#3a3f4c', size=1.0, sole='#2a2d36'):
@@ -202,6 +277,9 @@ def shoe_shape(art, an, toe, color='#3a3f4c', size=1.0, sole='#2a2d36'):
     return out
 
 
+HEAD_TOP = 60     # the hair's top above the head frame's (64, 56), in head units
+
+
 def figure(art, who, pose, top='#2fb59a', bottom='#4e77b8', shoes='#3a3f4c', sleeves='long', legs='long',
            face='smile', hands=None, behind=(), front=(), skirt=None, head_extra=(), on_head=(), lean=True,
            top_extra=(), bottom_extra=(), hide_far_hand=False, collar=None, belt=None, head_s=None, fit=True):
@@ -212,8 +290,13 @@ def figure(art, who, pose, top='#2fb59a', bottom='#4e77b8', shoes='#3a3f4c', sle
     torso = ('spoly', tuple(pose.torso_anchors()))
     arm_s = [arm_shapes(pose, a) for a in pose.arms]
     leg_s = [leg_shapes(pose, l_) for l_ in pose.legs]
-    all_shapes = tuple([torso] + [s for a in arm_s for s in a] + [s for l_ in leg_s for s in l_])
-    sil = outline(all_shapes, 1.1, EPS)
+    hide = lambda a: hide_far_hand and a[0] != pose.near
+    hand_k = [(a, a[3] if len(a) > 3 else 'open') for a in pose.arms]
+    hand_s = {id(a): ('spoly', tuple(hand_pts(a[2], a[1], k)[0])) for a, k in hand_k if k != 'none' and not hide(a)}
+    near_arms = [a for a in pose.arms if a[0] == pose.near or len(a) > 4 and a[4] == 'front' or abs(pose.turn) < .3]
+    near_hands = tuple(hand_s[id(a)] for a in near_arms if id(a) in hand_s)
+    limbs = tuple([torso] + [s_ for a in arm_s for s_ in a] + [s_ for l_ in leg_s for s_ in l_])
+    all_shapes = limbs + tuple(hand_s.values())
     tm = cloth(top)
     bm = cloth(bottom)
     hs = head_s or HEAD_S
@@ -237,26 +320,23 @@ def figure(art, who, pose, top='#2fb59a', bottom='#4e77b8', shoes='#3a3f4c', sle
         return [group(parts, t)]
     out += place(back)
 
-    # the skin: the whole silhouette (what clothes do not cover shows); with long trousers the silhouette is drawn
-    # in the trousers' fabric directly (the top covers the rest)
-    pel = ('spoly', tuple(R(p) for p in _pelvis_anchors(pose)))
-    base_m = bm if legs == 'long' else m
+    # the skin: ONE silhouette of the torso, the organic limbs and the hands (a hand flows out of its wrist); the
+    # clothes are regions of that same silhouette laid over it
+    sil = outline(all_shapes, 1.1, EPS)
     for reg in sil:
-        if legs == 'long':
-            out += vol(art, list(reg[0]), bm, lighter(bm['base'], .4), .38, .2, .95, edge=.3, hl=.2,
-                       holes=[list(h) for h in reg[1]], bs=True)
-        else:
-            out += vol(art, list(reg[0]), m, lighter(m['light'], .3), .4, .25, .9, edge=.35, hl=0,
-                       holes=[list(h) for h in reg[1]], bs=True)
-    if legs != 'long':
-        if legs == 'shorts':
-            bshapes = [pel] + [s for l_ in pose.legs for s in thigh_shapes(pose, l_, k=.55)]
-        else:
-            bshapes = [pel]
-        breg = outline_ops(tuple(bshapes), (), all_shapes, 1.1, EPS, grow=1.0)
-        for reg in breg:
-            out += vol(art, list(reg[0]), bm, lighter(bm['base'], .4), .38, .2, .95, edge=.3, hl=.2,
-                       holes=[list(h) for h in reg[1]], bs=True)
+        out += vol(art, list(reg[0]), m, lighter(m['light'], .3), .4, .25, .9, edge=.35, hl=0,
+                   holes=[list(h) for h in reg[1]], bs=True)
+    pel = ('spoly', tuple(R(p) for p in _pelvis_anchors(pose)))
+    if legs == 'long':
+        bshapes = [pel] + [s_ for l_ in leg_s for s_ in l_]
+    elif legs == 'shorts':
+        bshapes = [pel] + [s_ for l_ in pose.legs for s_ in thigh_shapes(pose, l_, k=.55)]
+    else:
+        bshapes = [pel]
+    breg = outline_ops(tuple(bshapes), near_hands, limbs, 1.1, EPS, grow=1.0)
+    for reg in breg:
+        out += vol(art, list(reg[0]), bm, lighter(bm['base'], .4), .38, .2, .95, edge=.3, hl=.2,
+                   holes=[list(h) for h in reg[1]], bs=True)
     # carving between the legs: the near leg's edge casts a soft shadow on the far one
     nl = [l_ for l_ in pose.legs if l_[0] == pose.near]
     fl = [l_ for l_ in pose.legs if l_[0] != pose.near]
@@ -270,41 +350,49 @@ def figure(art, who, pose, top='#2fb59a', bottom='#4e77b8', shoes='#3a3f4c', sle
         out += skirt_shape(art, pose, skirt)
     # the neck, under the collar
     out += place(neck(art, who))
-    # top: torso + sleeves
+    # top: torso + sleeves, the same fabric from the shoulder cap to the cuff
     if sleeves == 'long':
-        tshapes = [torso] + [s for a in arm_s for s in a]
+        tshapes = [torso] + [s_ for a in pose.arms for s_ in sleeve_shapes(pose, a)]
     elif sleeves == 'short':
-        tshapes = [torso] + [s for a in pose.arms for s in upper_arm_shapes(pose, a)]
+        tshapes = [torso] + [s_ for a in pose.arms for s_ in upper_arm_shapes(pose, a)]
     else:
         tshapes = [torso]
-    treg = outline_ops(tuple(tshapes), (), all_shapes, 1.1, EPS, grow=1.0)
+    treg = outline_ops(tuple(tshapes), near_hands, limbs, 1.1, EPS, grow=1.0)
     for reg in treg:
         out += vol(art, list(reg[0]), tm, lighter(tm['base'], .4), .36, .15, .95, edge=.35, hl=.3,
                    holes=[list(h) for h in reg[1]], bs=True)
-    # carving: a near arm in front of the torso
-    na = [a for a in pose.arms if a[0] == pose.near or len(a) > 4 and a[4] == 'front' or abs(pose.turn) < .3]
-    for a in na:
-        a_reg = outline(tuple(arm_shapes(pose, a)), 1.1, EPS)
-        col = tm['deep'] if sleeves == 'long' else m['deep']
+    # carving: a near arm (and its hand) in front of the torso casts a soft shadow on it
+    for a in near_arms:
+        if abs(pose.turn) < .3 and not (len(a) > 4 and a[4] == 'front'):
+            continue               # seen from the front an arm lies beside the torso: arm_marks below
+        a_shapes = tuple(arm_shapes(pose, a)) + ((hand_s[id(a)],) if id(a) in hand_s else ())
+        a_reg = outline(a_shapes, 1.1, EPS)
         out += _carve(art, a_reg, (torso,), deeper(tm['base'], .45), .3, 2.6)
-    # the far arm a tone deeper where it shows beside the torso
-    fa = [a for a in pose.arms if a[0] != pose.near and not (len(a) > 4 and a[4] == 'front')]
+    # the far arm's sleeve a tone deeper where it shows beside the torso
+    fa = [a for a in pose.arms if a not in near_arms]
     for a in fa:
-        far = outline_ops(tuple(arm_shapes(pose, a)), (torso,), (), 1.1, EPS, 0)
-        out += regions_paths(far, deeper(tm['base'] if sleeves == 'long' else m['base'], .35), .22)
+        sl = tuple(sleeve_shapes(pose, a) if sleeves == 'long' else upper_arm_shapes(pose, a) if sleeves == 'short' else ())
+        if sl:
+            far = outline_ops(sl, (torso,), limbs, 1.1, EPS, 0)
+            out += regions_paths(far, deeper(tm['base'], .35), .22)
+    # every arm reads against the body: a soft fold along its inner edge where it touches the torso, one in the elbow
+    t_pts = smooth_pts(list(torso[1]), 4)
+    for a in pose.arms:
+        if hide(a) and len(a) > 3 and a[3] == 'none':
+            continue
+        sh = pose.shoulder(a[0])
+        col = deeper(tm['base'], .5) if sleeves != 'none' else m['deep']
+        out += arm_marks(art, (R(sh), R(a[1]), R(a[2])), ARM_W, ARM_B, t_pts, col, .4, 1.6,
+                         t1=1.6 if sleeves == 'long' else .9)
     if belt:
         out += belt_shape(art, pose, belt)
     out += list(top_extra)
     if collar:
         out += collar_shape(art, pose, collar)
-    # hands and shoes
-    hands = hands or {}
-    for a in pose.arms:
-        if hide_far_hand and a[0] != pose.near:
-            continue
-        kind = a[3] if len(a) > 3 else 'open'
-        if kind != 'none':
-            out += hand_shape(art, m, a[2], a[1], kind)
+    # the hands' marks (the thumb's cleft, a fist's knuckles) and the shoes
+    for a, k in hand_k:
+        if id(a) in hand_s:
+            out += hand_detail(art, m, a[2], a[1], k)
     for l_ in pose.legs:
         if shoes and len(l_) > 3 and l_[3]:
             out += shoe_shape(art, l_[2], l_[3], shoes)
@@ -313,12 +401,12 @@ def figure(art, who, pose, top='#2fb59a', bottom='#4e77b8', shoes='#3a3f4c', sle
     out += list(front)
     if fit:
         # with the emoji's big head the figure may reach over the top: scale it down about its feet (on the ground)
-        tops = [pose.head[1] - 46 * hs] + [a[2][1] - 6 for a in pose.arms]
+        tops = [pose.head[1] - HEAD_TOP * hs] + [a[2][1] - 8 for a in pose.arms]
         feet = [l_[2] for l_ in pose.legs] + [l_[3] for l_ in pose.legs if len(l_) > 3 and l_[3]]
         G = max(p[1] for p in feet) + 3
         top = min(tops)
-        if top < 2 and G > top + 20:
-            k = (G - 2) / (G - top)
+        if top < 2.5 and G > top + 20:
+            k = (G - 2.5) / (G - top)
             fx = sum(p[0] for p in feet) / len(feet)
             out = [group(out, f'translate({num(round(fx * (1 - k), 2))} {num(round(G * (1 - k), 2))}) scale({num(round(k, 3))})')]
     return out

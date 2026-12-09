@@ -94,7 +94,19 @@ def _attr(m):
     return m.group(1) + '="' + _NUM.sub(_r1, m.group(2)) + '"'
 
 
-_GEOM = re.compile(r'\b(d|cx|cy|rx|ry|r|x|y|width|height|transform)="([^"]*)"')
+_GEOM = re.compile(r'\b(d|cx|cy|rx|ry|r|x|y|width|height)="([^"]*)"')
+_TRANSFORM = re.compile(r'\btransform="([^"]*)"')
+
+
+def _r2(m):
+    s = f'{round(float(m.group(0)), 2):.2f}'.rstrip('0').rstrip('.')
+    s = '0' if s in ('-0', '') else s
+    return s[1:] if s.startswith('0.') else ('-' + s[2:] if s.startswith('-0.') else s)
+
+
+def _tattr(m):
+    """Transforms keep two decimals: a figure scaled to 0.94 must not become 0.9."""
+    return 'transform="' + _NUM.sub(_r2, m.group(1)) + '"'
 _OP0 = re.compile(r'(fill-opacity|stop-opacity|offset)="0\.')
 
 
@@ -220,6 +232,7 @@ def compact(el):
     if el.startswith('<defs'):
         return _LEAD0.sub(r'=".\1"', el).replace('<stop offset="0" ', '<stop ')
     el = _GEOM.sub(_attr, el)
+    el = _TRANSFORM.sub(_tattr, el)
     el = _DATTR.sub(lambda m: ' d="' + rel_d(m.group(1)) + '"', el)
     return _OP0.sub(r'\1=".', el)
 
@@ -307,6 +320,16 @@ def tr(parts, dx=0, dy=0, s=1, rot=0, cx=None, cy=None, sx=None):
     if not t:
         return parts
     return group(parts, ' '.join(t))
+
+
+def fit_top(parts, top, margin=2.5, cx=64, base=128):
+    """A drawing whose top (a hat, a raised hand) reaches `top`: scaled about (cx, base) so it ends `margin` below the
+    tile's top edge."""
+    if top >= margin:
+        return parts
+    k = (base - margin) / (base - top)
+    k = round(k, 3)
+    return group(parts, f'translate({cx * (1 - k):.2f} {base * (1 - k):.2f}) scale({k})')
 
 
 def mirror_parts(parts):
@@ -526,6 +549,9 @@ def _draw(mask, shape, val=255):
         segs = len(pts) - 1
         for i in range(segs):
             _draw(mask, ('cap', pts[i], pts[i + 1], r0 + (r1 - r0) * i / segs, r0 + (r1 - r0) * (i + 1) / segs), val)
+    elif kind == 'limb':                        # an organic limb: ('limb', joints, widths, bulges[, bend])
+        for (x, y), r in limb_samples(*shape[1:]):
+            cv2.circle(mask, tuple(_px((x, y))), int(round(r * RS)), val, -1, lineType=cv2.LINE_8)
     elif kind == 'ell':                         # ('ell', cx, cy, rx, ry, rot)
         _, cx, cy, rx, ry, rot = shape
         pts = np.array([_px(p) for p in ellipse_pts(cx, cy, rx, ry, 48, rot)], np.int32)
@@ -534,6 +560,53 @@ def _draw(mask, shape, val=255):
         _draw(mask, shape[1], 0)
     else:
         raise ValueError(kind)
+
+
+def limb_samples(joints, widths, bulges=(), bend=.4, step=.5, with_t=False):
+    """The centre line of an organic limb with its radius at every sample: the joints (shoulder, elbow, wrist… or
+    hip, knee, ankle) are joined by a line whose bends are rounded (a soft elbow, never a sharp corner); the radius
+    goes from joint to joint with an eased taper, and each segment can swell (a biceps, a forearm, a thigh, a calf:
+    bulges = [(amount, where 0..1)] per segment)."""
+    pts = [tuple(p) for p in joints]
+    n = len(pts)
+    W = list(widths)
+
+    def width(t):
+        i = min(int(t), n - 2)
+        u = t - i
+        e = u * u * (3 - 2 * u)
+        r = W[i] + (W[i + 1] - W[i]) * e
+        if i < len(bulges) and bulges[i]:
+            a, where = bulges[i] if isinstance(bulges[i], tuple) else (bulges[i], .45)
+            v = u ** (math.log(.5) / math.log(where)) if 0 < u < 1 else 0
+            r += a * math.sin(math.pi * v)
+        return r
+
+    def lerp2(a, b, k):
+        return a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k
+    out = []
+    # pieces: straight runs and, at every inner joint, a quadratic curve
+    for i in range(n - 1):
+        a, b = pts[i], pts[i + 1]
+        k0 = bend if i > 0 else 0.0
+        k1 = bend if i < n - 2 else 0.0
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        m = max(1, int(L * (1 - k0 - k1) / step))
+        for j in range(m + 1):
+            u = k0 + (1 - k0 - k1) * j / m
+            out.append((lerp2(a, b, u), width(i + u), i + u) if with_t else (lerp2(a, b, u), width(i + u)))
+        if i < n - 2:
+            c = pts[i + 2]
+            p0, p2 = lerp2(a, b, 1 - bend), lerp2(b, c, bend)
+            L2 = math.hypot(p2[0] - p0[0], p2[1] - p0[1]) + 1
+            m = max(2, int(L2 / step))
+            for j in range(1, m):
+                t = j / m
+                q = ((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * b[0] + t * t * p2[0],
+                     (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * b[1] + t * t * p2[1])
+                tt = i + 1 - bend + 2 * bend * t
+                out.append((q, width(tt), tt) if with_t else (q, width(tt)))
+    return out
 
 
 def raster(shapes, blur=1.2):

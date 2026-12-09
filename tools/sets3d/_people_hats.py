@@ -267,12 +267,12 @@ def wizard_hat(art, color='#6a4ad0', y=34, stars=True):
     out = shade_on_head(art, y + 8, 34, .4)
     brim = [(10, y + 6), (20, y - 1), (64, y - 4), (108, y - 1), (118, y + 6), (104, y + 11), (64, y + 13), (24, y + 11)]
     out += vol(art, brim, c, lighter(c['base'], .4), .4, .2, .9, edge=.3, hl=.25)
-    cone = [(36, y + 1), (44, y - 22), (54, y - 44), (64, y - 60), (76, y - 70), (88, y - 72), (82, y - 64), (76, y - 48), (84, y - 22),
+    cone = [(36, y + 1), (44, y - 20), (54, y - 38), (64, y - 50), (76, y - 57), (88, y - 58), (82, y - 52), (76, y - 40), (84, y - 20),
             (92, y + 1), (64, y + 3)]
     out += vol(art, cone, c, lighter(c['base'], .45), .36, .22, .85, edge=.35, hl=.35)
-    out += pcrease(art, [(64, y - 54), (70, y - 30), (76, y - 2)], 2, deeper(c['base'], .4), .3)
+    out += pcrease(art, [(64, y - 44), (70, y - 26), (76, y - 2)], 2, deeper(c['base'], .4), .3)
     if stars:
-        for x, yy, r in ((54, y - 18, 4.4), (72, y - 36, 3.4), (76, y - 10, 3)):
+        for x, yy, r in ((54, y - 17, 4.4), (70, y - 32, 3.4), (76, y - 9, 3)):
             pts = []
             for i in range(10):
                 a = math.radians(-90 + i * 36)

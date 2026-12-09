@@ -47,8 +47,8 @@ def standing(art, tone, g):
     """🧍 standing straight, seen from the front, the arms relaxed at the sides."""
     g = g or 'n'
     who = who_of(tone, g, 'wb')
-    pose = Pose(neck=(64, 37), pelvis=(64, 71), sw=12.5, ww=9, hw=10.5, turn=0, near=1,
-                arms=[(-1, (47.5, 56), (46, 72), 'open'), (1, (80.5, 56), (82, 72), 'open')],
+    pose = Pose(neck=(64, 37), pelvis=(64, 71), sw=12, ww=9, hw=10.5, turn=0, near=1,
+                arms=[(-1, (46, 57), (45, 76), 'open'), (1, (82, 57), (83, 76), 'open')],
                 legs=[(-1, (58, 93), (58.5, 112), (54, 116)), (1, (70, 93), (69.5, 112), (74, 116))])
     return [ground_shadow(art, 64, 117, 24, 3)] + figure(art, who, pose, top=TOPS[g], bottom=JEANS)
 
@@ -129,7 +129,7 @@ def motor_wheelchair(art, tone, g):
     out += vol(art, [(44, 76), (58, 76), (60, 80), (44, 80)], frame, '#9ac0ff', .4, .3, .9, edge=.3, hl=.2, k=.5)
     out += wheel(art, 40, 110, 7, rim=ramp('#5d6573'), spokes=0)
     out += wheel(art, 84, 102, 16, rim=ramp('#5d6573'), spokes=0)
-    return out
+    return fit_top(out, -3.5, base=119)
 
 
 @reg('1f9bd')
@@ -149,7 +149,7 @@ def manual_wheelchair(art, tone, g):
     out.append(path(pd(strip([(40, 104), (52, 82)], 2.6, .02)), '#9aa2ae'))
     out.append(path(pd(strip([(34, 104), (46, 104)], 2.8, .02)), '#5d6573'))
     out += wheel(art, 44, 112, 6, rim=METAL, spokes=0)
-    return out
+    return fit_top(out, -3.5, base=119)
 
 
 @reg('1fa70')

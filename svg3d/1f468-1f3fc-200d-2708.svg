@@ -54,5 +54,5 @@
   <circle cx="64.4" cy="28.6" r="7.6" fill="#7a5206" fill-opacity=".35"/>
   <circle cx="64" cy="28" r="7" fill="url(#g1f468_1f3fc_200d_2708_14)"/>
   <path d="M64 23l1.2 3.3l3.6.1l-2.8 2.2l1 3.5l-3-2l-3 2l1-3.5l-2.8-2.2l3.6-.1z" fill="#e08a10"/>
-  <ellipse cx="61.9" cy="25.6" rx="2.8" ry="2.1" fill="url(#g1f468_1f3fc_200d_2708_15)" transform="rotate(-30 61.9 25.6)"/>
+  <ellipse cx="61.9" cy="25.6" rx="2.8" ry="2.1" fill="url(#g1f468_1f3fc_200d_2708_15)" transform="rotate(-30 61.9 25.55)"/>
 </svg>

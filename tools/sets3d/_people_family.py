@@ -56,7 +56,7 @@ def holding_hands(art, p1, p2):
     for (g, tone), cx, side in ((p1, 38, -1), (p2, 90, 1)):
         who = Who(tone, g, hair=HAIR[(g, 'adult')])
         out += figure(art, who, hand_pose(cx, side, g), fit=False, top=TOP[g], bottom='#3b5a8c')
-    return out
+    return fit_top(out, -3.5, base=119)
 
 
 # ---------------------------------------------------------------- kiss, couple with heart
@@ -84,7 +84,7 @@ def couple(art, p1, p2):
     (g1, t1), (g2, t2) = p1, p2
     b = bust(art, Who(t2, g2, hair=HAIR[(g2, 'adult')]), TOP[g2], face='happy')
     a = bust(art, Who(t1, g1, hair=HAIR[(g1, 'adult')]), TOP[g1], face='happy')
-    out += heart_shape(art, 64, 22, 22)
+    out += heart_shape(art, 64, 25, 21)
     out.append(tr(b, 54, 40, .68, rot=-4, cx=64, cy=100))
     out.append(tr(a, -18, 40, .68, rot=4, cx=64, cy=100))
     return out
@@ -202,7 +202,7 @@ def hugging(art, tone, g):
     out += vol(art, list(reg_[0]), b, '#f4f0ff', .4, .3, .85, edge=.4, hl=.3, bs=True)
     out += mitten(art, a, (108, 74), (101, 94), 13)
     # the front person's arm round the back of the other: from its shoulder across to the far side, the hand flat
-    arm = (('line', ((64, 92), (46, 96), (28, 92)), 8, 6.6),)
+    arm = (('limb', ((64, 92), (46, 96), (28, 92)), (8.6, 7.4, 6.2), ((.8, .4), (.6, .3))),)
     reg_ = biggest(outline(arm, 1.4, .45))
     out += pcrease(art, [(62, 101), (44, 104), (28, 100)], 3.4, a['deep'], .4)
     out += vol(art, list(reg_[0]), b, '#f4f0ff', .4, .3, .85, edge=.35, hl=0, bs=True)

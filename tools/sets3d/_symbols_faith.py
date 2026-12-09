@@ -62,10 +62,14 @@ def dharma(art):
 
 
 def yin_yang(art):
-    """☯️: a raised white disc, the dark half with its two dots."""
-    dark = 'M64 22A40 40 0 0 1 64 102A20 20 0 0 1 64 62A20 20 0 0 0 64 22Z'
-    return on_button(art, P, dot_d((64, 62), 40), overlay=lambda art: [path(dark, art.lin([(0, '#5a2a96'), (1, '#3a1868')])), circle(64, 82, 6.5, art.lin([(0, '#5a2a96'), (1, '#3a1868')])),
-            circle(64, 42, 6.5, WHITE)])
+    """☯️: a raised white disc, the dark half; each small dot has the colour of the OPPOSITE half (a dark dot in the
+    head of the white half, a white dot in the head of the dark half)."""
+    dark = 'M64 22A40 40 0 0 1 64 102A20 20 0 0 1 64 62A20 20 0 0 0 64 22Z'      # its head is the lower bulge
+
+    def halves(art):
+        ink = art.lin([(0, '#5a2a96'), (1, '#3a1868')])
+        return [path(dark, ink), circle(64, 42, 7.5, ink), circle(64, 82, 7.5, art.lin([(0, '#ffffff'), (1, '#efe6fb')]))]
+    return on_button(art, P, dot_d((64, 62), 40), overlay=halves)
 
 
 def latin_cross(art):
@@ -90,19 +94,23 @@ def peace(art):
 
 
 def menorah(art):
-    """🕎: the nine-branched menorah, its flames lit."""
+    """🕎: the nine-branched menorah: a short candle on every arm and a taller one on the middle (the shamash), a
+    flame on each candle. No specular dot: among the flames it would read as one more spark."""
     items = [('L', 64, 34, 64, 92)]
     for r in (11, 21, 31, 41):
         items.append(('A', 64, 46, r, 0, 180))
         items += [('L', 64 - r, 46, 64 - r, 40), ('L', 64 + r, 46, 64 + r, 40)]
     d = strokes_d(items, 6) + rrect_d(46, 90, 36, 11, 5.5)
+    xs = (-41, -31, -21, -11, 0, 11, 21, 31, 41)
+    top = lambda dx: 22 if dx == 0 else 29          # noqa: E731  the top of each candle
+    for dx in xs:
+        d += rrect_d(64 + dx - 2.6, top(dx), 5.2, (34 if dx == 0 else 40) - top(dx) + 2, 1.6)
+    fl = ''.join(drop_flame(64 + dx, top(dx) - 4.6, 3.6) for dx in xs)
 
     def flames(art):
         flame = art.rad([(0, '#fff6b0'), (.5, '#ffd64a'), (1, '#ff9a1e')], .5, .7, .6)
-        return [path(''.join(drop_flame(64 + dx, 29 if dx else 22) for dx in (-41, -31, -21, -11, 0, 11, 21, 31, 41)),
-                     flame)]
-    full = d + ''.join(drop_flame(64 + dx, 29 if dx else 22) for dx in (-41, 0, 41))
-    return button(art, P) + fitted(emboss(art, d, P) + flames(art), full)
+        return [path(fl, flame)]
+    return button(art, P, dots=0) + fitted(emboss(art, d, P) + flames(art), d + fl, 84, 86)
 
 
 def drop_flame(x, y, s=4.6):
@@ -117,17 +125,49 @@ def dotted_star(art):
     return on_button(art, P, d, overlay=lambda art: [circle(64, 63, 6, art.lin([(0, '#ffffff'), (1, '#eadcff')]))])
 
 
+def taper_d(pts, w0, w1):
+    """A curved blade: a band along pts whose half-width goes from w0 to w1, a pointed end."""
+    n = len(pts)
+    left, right = [], []
+    for i, p in enumerate(pts):
+        a, b = pts[max(0, i - 1)], pts[min(n - 1, i + 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        ln = math.hypot(dx, dy) or 1
+        w = w0 + (w1 - w0) * (i / (n - 1)) ** 1.4
+        left.append((p[0] - dy / ln * w, p[1] + dx / ln * w))
+        right.append((p[0] + dy / ln * w, p[1] - dx / ln * w))
+    return poly_cw(left + right[::-1])
+
+
+def kirpan_d(guard, grip_to, c2, tip):
+    """A kirpan (curved single-edged sword): the blade curving up from the guard to the tip, a crossguard across it,
+    the grip going on in line with the blade's base, a round pommel."""
+    gx, gy = grip_to[0] - guard[0], grip_to[1] - guard[1]
+    gl = math.hypot(gx, gy)
+    ux, uy = gx / gl, gy / gl
+    c1 = (guard[0] - ux * 26, guard[1] - uy * 26)
+    blade = taper_d(cubic_pts(guard, c1, c2, tip, 20), 5.6, 1)
+    cross = capsule_d((guard[0] - uy * 8.5, guard[1] + ux * 8.5), (guard[0] + uy * 8.5, guard[1] - ux * 8.5), 3)
+    grip = capsule_d((guard[0] + ux * 2, guard[1] + uy * 2), grip_to, 3.2) + dot_d(grip_to, 4.4)
+    return blade + cross + grip
+
+
 def khanda(art):
-    """🪯: the khanda: the double-edged sword (khanda) upright in the middle, the ring (chakkar) round it, the two
-    curved swords (kirpans) crossing below. Few, thick parts; the sword is raised over the ring with its own shadow,
-    so the three read apart even at 20 px."""
-    ring = ring_d((64, 64), 25, 6)
-    swords = strokes_d([('C', 76, 108, 30, 104, 12, 76, 24, 36), ('C', 52, 108, 98, 104, 116, 76, 104, 36)], 8)
-    hilts = capsule_d((48, 104), (80, 104), 4.5)
-    blade = rpoly_d([(64, 10), (73, 28), (73, 92), (55, 92), (55, 28)], 3) + rrect_d(50, 90, 28, 9, 4.5)
-    back = ring + swords + hilts
-    parts = emboss(art, back, P) + emboss(art, blade, P, dx=2.5, dy=4)
-    return button(art, P) + fitted(parts, back + blade, 92, 88)
+    """🪯: the khanda: the double-edged sword (khanda) upright in the middle with its crossguard, grip and pommel; the
+    ring (chakkar) round its blade; the two curved swords (kirpans) round them, their hilts (crossguard, grip,
+    pommel) crossing under the chakkar. The sword is raised over the rest with its own shadow, so the parts read
+    apart even at 20 px."""
+    ring = ring_d((64, 50), 23, 5.5)
+    left = kirpan_d((54, 94), (80, 110), (8, 66), (24, 24))
+    right = kirpan_d((74, 94), (48, 110), (120, 66), (104, 24))
+    blade = rpoly_d([(64, 6), (71.5, 22), (70, 78), (58, 78), (56.5, 22)], 2.5)
+    hilt = rrect_d(47, 77, 34, 7, 3.5) + rrect_d(60.5, 83, 7, 13, 2.5) + dot_d((64, 98), 4.8)
+    back = ring + left + right
+    sword = blade + hilt
+    parts = emboss(art, back, P) + emboss(art, sword, P, dx=2.5, dy=4)
+    ridge = capsule_d((64, 18), (64, 74), 1.1)
+    parts.append(path(ridge, art.lin([(0, P['shade'], .28), (1, P['shade'], .12)])))
+    return keyed(art, P, parts, back + sword, 92, 88)
 
 
 # ---------------------------------------------------------------- zodiac (the flat set's glyphs)
@@ -151,8 +191,9 @@ ZODIAC = {
              ('C', 7.9, 9, 7, 10.2, 5.4, 10, 4.6, 9.2)],
     '2652': [('L', .3, 4, 2.7, 2.2, 5, 4, 7.3, 2.2, 9.7, 4), ('L', .3, 7.8, 2.7, 6, 5, 7.8, 7.3, 6, 9.7, 7.8)],
     '2653': [('A', -3.4, 5, 5.6, -50, 50), ('A', 13.4, 5, 5.6, 230, 130), ('L', 2.2, 5, 7.8, 5)],
-    '26ce': [('A', 5, 4.2, 3.4, 180, 360), ('L', 1.6, 4.2, 1.6, 6.6), ('L', 8.4, 4.2, 8.4, 6.6),
-             ('C', .2, 9.4, 3.2, 6.6, 6.8, 10.8, 9.8, 8.2)],
+    # Ophiuchus: the arch on two long legs, the serpent's wave crossing both legs about a third up
+    '26ce': [('A', 5, 3.4, 3.4, 180, 360), ('L', 1.6, 3.4, 1.6, 10), ('L', 8.4, 3.4, 8.4, 10),
+             ('C', -.4, 8.4, 2.8, 4.6, 7.2, 9.8, 10.4, 6)],
 }
 
 

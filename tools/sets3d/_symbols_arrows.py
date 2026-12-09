@@ -71,11 +71,12 @@ def word_arrow(word, kind):
     """🔙 🔚 🔛 🔜 🔝: the word over its arrow (TOP: the arrow up over the word)."""
     def draw(art):
         if kind == 'top':
-            d = arrow_d((64, 58), (64, 18), 10, 17, 18) + text_d(word, 64, 84, 28, 8, 86)
+            d = arrow_d((64, 58), (64, 18), 10, 17, 18) + text_d(word, 64, 84, 28, pen(28), 86)
+            return on_button(art, I, d, fit=(86, 80))
         else:
             a = {'left': ((98, 84), (28, 84)), 'right': ((30, 84), (100, 84)), 'both': ((26, 84), (102, 84))}[kind]
-            d = text_d(word, 64, 44, 30, 8, 90) + arrow_d(*a, 10, 17, 18, both=kind == 'both')
-        return on_button(art, I, d)
+            d = text_d(word, 64, 44, 30, pen(30), 90) + arrow_d(*a, 10, 17, 18, both=kind == 'both')
+        return on_button(art, I, d, fit=(86, 80))
     return draw
 
 
@@ -141,7 +142,7 @@ def repeat(single=False):
         bot = densify([(98, 52), (98, 68)]) + arc_pts(83, 68, 15, 0, 90, 10)[1:] + densify([(83, 83), (30, 83)])[1:]
         d = curve_arrow_d(top, 11, 16, 18) + curve_arrow_d(bot, 11, 16, 18)
         if single:
-            d += text_d('1', 64, 62, 24, 7)
+            d += text_d('1', 64, 62, 28, pen(28, .2))
         return on_button(art, I, d)
     return draw
 

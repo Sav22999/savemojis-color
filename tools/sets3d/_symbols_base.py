@@ -59,6 +59,14 @@ DARK_M = dict(light='#4d5468', base='#2f3443', shade='#1f2330', side=('#1a1d27',
 FACE = (9, 8, 110, 108, 26)          # x, y, w, h, r of the square face
 SIDE = 5                              # the thickness of a key
 CX, CY = 64, 62                       # the centre of the face
+SAFE = 2                              # the shared safe margin round every glyph fitted on a key (each side)
+LATIN = .14                           # the pen of Latin letters, digits and signs: weight / visual cap height
+
+
+def pen(size, k=LATIN):
+    """The weight of the pen for letters and digits of visual cap height `size`: light enough that every counter
+    (A B R O 8 #) stays open, bold enough to read at 20 px."""
+    return size * k
 
 
 def face_fill(art, p):
@@ -69,12 +77,13 @@ def side_fill(art, p):
     return art.lin([(0, p['side'][0]), (1, p['side'][1])])
 
 
-def button(art, key, x=9, y=8, w=110, h=108, r=26, side=SIDE, hl=.6):
-    """The square key of ✅ in another colour (x, y, w, h: the face; smaller keys for ◼ ◾ ▪)."""
+def button(art, key, x=9, y=8, w=110, h=108, r=26, side=SIDE, hl=.6, dots=1.0):
+    """The square key of ✅ in another colour (x, y, w, h: the face; smaller keys for ◼ ◾ ▪; dots=0: no specular
+    dot)."""
     p = PAL[key] if isinstance(key, str) else key
     return [rect(x, y + side, w, h + side * .4, r, side_fill(art, p)),
             rect(x, y, w, h, r, face_fill(art, p)),
-            glass(art, rounded_pts([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], r), p['tint'], hl=hl,
+            glass(art, rounded_pts([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], r), p['tint'], hl=hl, dots=dots,
                   element=lambda f: rect(x, y, w, h, r, f))]
 
 
@@ -400,7 +409,7 @@ GLYPHS = {
     'L': (5, [('L', 0, 0, 0, 10, 5, 10)]),
     'M': (8, [('L', 0, 10, 0, 0, 4, 6.4, 8, 0, 8, 10)]),
     'N': (6, [('L', 0, 10, 0, 0, 6, 10, 6, 0)]),
-    'O': (6, _stadium()),
+    'O': (7, _stadium(w=7)),
     'P': (6, [('L', 0, 10, 0, 0, 3, 0), ('A', 3, 3, 3, -90, 90), ('L', 3, 6, 0, 6)]),
     'R': (6, [('L', 0, 10, 0, 0, 3, 0), ('A', 3, 3, 3, -90, 90), ('L', 3, 6, 0, 6), ('L', 2.8, 6, 6, 10)]),
     'S': (6, [('A', 3, 2.5, 2.5, 330, 90), ('A', 3, 7.5, 2.5, 270, 510)]),
@@ -475,8 +484,9 @@ GLYPHS = {
 }
 
 
-def text_d(text, cx, cy, size, t, max_w=None, gap=None, glyphs=None):
-    """A word centred on (cx, cy): `size` = visual cap height (stroke included), weight t, shrunk to max_w if needed."""
+def text_d(text, cx, cy, size, t, max_w=None, gap=None, glyphs=None, weight=None):
+    """A word centred on (cx, cy): `size` = visual cap height (stroke included), weight t, shrunk to max_w if needed.
+    weight: draw the same layout (letters at the same places) with another pen (the pillow of a solid word)."""
     g = glyphs or GLYPHS
     chars = text if isinstance(text, (list, tuple)) else list(text)
     gap = t * .8 if gap is None else gap
@@ -491,9 +501,16 @@ def text_d(text, cx, cy, size, t, max_w=None, gap=None, glyphs=None):
     oy = cy - 5 * s
     out = ''
     for c, w in zip(chars, ws):
-        out += strokes_d(g[c][1], t, x + t / 2, oy, s)
+        out += strokes_d(g[c][1], t if weight is None else weight, x + t / 2, oy, s)
         x += w * s + t + gap
     return out
+
+
+def text_solid(art, text, cx, cy, size, t, m, depth=6, max_w=None, glyphs=None, sheen=.34):
+    """A free-standing word or sign (™ $ €): solid() of the pen strokes, its pillow the SAME letters drawn with a
+    thinner pen (never shifted copies, which read as a ghost layer)."""
+    d = text_d(text, cx, cy, size, t, max_w, glyphs=glyphs)
+    return solid(art, d, m, depth, lambda k: text_d(text, cx, cy, size, t, max_w, glyphs=glyphs, weight=t * k), sheen)
 
 
 def box_d(items, t, size=64, cx=CX, cy=CY):
@@ -523,23 +540,32 @@ def arrow_d(p0, p1, t=14, hw=None, hl=None, rr=4, both=False):
     return out
 
 
+def along_back(pts, dist):
+    """The point at arc length `dist` back from the end of a sampled curve, and the index of the sample before it."""
+    acc = 0
+    for i in range(len(pts) - 1, 0, -1):
+        seg = math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])
+        if acc + seg >= dist:
+            u = (dist - acc) / (seg or 1)
+            return (pts[i][0] + (pts[i - 1][0] - pts[i][0]) * u, pts[i][1] + (pts[i - 1][1] - pts[i][1]) * u), i - 1
+        acc += seg
+    return pts[0], 0
+
+
 def curve_arrow_d(pts, t=12, hw=None, hl=None, rr=4):
-    """An arrow along a sampled curve; the head at the end."""
+    """An arrow along a sampled curve; the head at the end: a symmetric head whose base is centred ON the curve (its
+    axis the chord from there to the tip), the body running into the middle of the base, so the head never looks
+    skewed or notched on a bend."""
     hw = hw or t * 1.6
     hl = hl or t * 1.9
     tip = pts[-1]
-    acc, cut = 0, len(pts) - 1
-    for i in range(len(pts) - 1, 0, -1):
-        acc += math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])
-        cut = i - 1
-        if acc >= hl * .7:
-            break
-    body = pts[:cut + 1]
-    ref = pts[max(0, cut)]
-    dx, dy = tip[0] - ref[0], tip[1] - ref[1]
+    base, _ = along_back(pts, hl)
+    dx, dy = tip[0] - base[0], tip[1] - base[1]
     ln = math.hypot(dx, dy) or 1
+    end, j = along_back(pts, hl * .75)
+    body = pts[:j + 1] + [end]
     out = band_d(body, t / 2) if len(body) > 1 else ''
-    return out + rpoly_d(head_pts(tip, dx / ln, dy / ln, hw, hl), rr)
+    return out + rpoly_d(head_pts(tip, dx / ln, dy / ln, hw, ln), rr)
 
 
 def star_pts(cx, cy, ro, ri, n=5, start=-90):
@@ -596,6 +622,119 @@ def _arc_pts(x0, y0, rx, ry, phi, large, sweep, x1, y1, n=12):
     return out
 
 
+def d_polys(d):
+    """The sub-paths of a path (absolute M L H V C Q A Z, as this module writes them) as closed polylines."""
+    toks = re.findall(r'[MLHVCQAZ]|-?\d*\.?\d+(?:e-?\d+)?', d)
+    polys, cur_poly, i, cmd, cur = [], [], 0, None, (0, 0)
+    while i < len(toks):
+        t = toks[i]
+        if t.isalpha():
+            cmd = t
+            i += 1
+            if cmd == 'Z' and cur_poly:
+                polys.append(cur_poly)
+                cur = cur_poly[0]
+                cur_poly = []
+            continue
+        v = lambda k: float(toks[i + k])  # noqa: E731
+        if cmd == 'M':
+            if cur_poly:
+                polys.append(cur_poly)
+            cur = (v(0), v(1)); cur_poly = [cur]; i += 2
+            cmd = 'L'
+        elif cmd == 'L':
+            cur = (v(0), v(1)); cur_poly.append(cur); i += 2
+        elif cmd == 'H':
+            cur = (v(0), cur[1]); cur_poly.append(cur); i += 1
+        elif cmd == 'V':
+            cur = (cur[0], v(0)); cur_poly.append(cur); i += 1
+        elif cmd == 'C':
+            cur_poly += cubic_pts(cur, (v(0), v(1)), (v(2), v(3)), (v(4), v(5)), 8)[1:]
+            cur = (v(4), v(5)); i += 6
+        elif cmd == 'Q':
+            p0, p1, p2 = cur, (v(0), v(1)), (v(2), v(3))
+            cur_poly += [((1 - u) ** 2 * p0[0] + 2 * (1 - u) * u * p1[0] + u * u * p2[0],
+                          (1 - u) ** 2 * p0[1] + 2 * (1 - u) * u * p1[1] + u * u * p2[1]) for u in (k / 8 for k in range(1, 9))]
+            cur = p2; i += 4
+        elif cmd == 'A':
+            cur_poly += _arc_pts(cur[0], cur[1], v(0), v(1), v(2), int(v(3)), int(v(4)), v(5), v(6))
+            cur = (v(5), v(6)); i += 7
+        else:
+            i += 1
+    if cur_poly:
+        polys.append(cur_poly)
+    return [q for q in polys if len(q) > 2]
+
+
+def glyph_gap(polys, p, evenodd=False):
+    """How far the point p is from the filled region of the polylines: the distance to the nearest edge, negative
+    when p lies inside the fill (nonzero winding, or even-odd)."""
+    best, wind = 1e9, 0
+    for q in polys:
+        n = len(q)
+        for j in range(n):
+            (ax, ay), (bx, by) = q[j], q[(j + 1) % n]
+            dx, dy = bx - ax, by - ay
+            ll = dx * dx + dy * dy
+            u = 0 if ll == 0 else max(0, min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / ll))
+            best = min(best, math.hypot(ax + u * dx - p[0], ay + u * dy - p[1]))
+            if ay <= p[1] < by and (bx - ax) * (p[1] - ay) - (p[0] - ax) * (by - ay) > 0:
+                wind += 1
+            elif by <= p[1] < ay and (bx - ax) * (p[1] - ay) - (p[0] - ax) * (by - ay) < 0:
+                wind -= 1
+    inside = (wind % 2) if evenodd else wind != 0
+    return -best if inside else best
+
+
+DOT = re.compile(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" fill="#ffffff" fill-opacity="0.9"/>')
+
+
+def dot_clear(parts, d, matrix=None, gap=7, face=(9, 8, 110, 108, 26), evenodd=False):
+    """The specular dot of a key kept off its glyph: when the glyph d (drawn with the transform `matrix`, a
+    'matrix(k 0 0 k x y)' string) comes within `gap` of the dot, the dot moves to the nearest clear spot near the top
+    left of the face, on the highlight and above the glyph's top; when there is none it is left out. A dot next to
+    a letter reads as part of it (an Ü, a stud on a cross, a bump on a B, a full stop before a word)."""
+    flat = _flat(parts)
+    hit = [(i, m) for i, p in enumerate(flat) for m in [DOT.fullmatch(p)] if m]
+    if not hit:
+        return flat
+    i, m = hit[0]
+    x, y, r = float(m.group(1)), float(m.group(2)), float(m.group(3))
+    k, ox, oy = 1, 0, 0
+    if matrix:
+        a = [float(v) for v in re.findall(r'-?[\d.]+', matrix)]
+        k, ox, oy = a[0], a[4], a[5]
+    polys = [[(ox + px * k, oy + py * k) for px, py in q] for q in d_polys(d)]
+    need = gap + r
+    if glyph_gap(polys, (x, y), evenodd) >= need:
+        return flat
+    fx, fy, fw, fh, fr = face
+    by0 = min(py for q in polys for _, py in q)
+    best = None
+    for dist in range(2, 26, 2):
+        for ang in range(0, 360, 15):
+            q = (x + dist * math.cos(math.radians(ang)), y + dist * math.sin(math.radians(ang)))
+            # on the lit top-left part of the face, well inside its rounded outline
+            if q[0] - fx < r + 7 or q[1] - fy < r + 7 or q[0] > fx + fw * .55 or q[1] > fy + fh * .5:
+                continue
+            cx_, cy_ = min(max(q[0], fx + fr), fx + fw - fr), min(max(q[1], fy + fr), fy + fh - fr)
+            if math.hypot(q[0] - cx_, q[1] - cy_) > fr - r - 6:
+                continue
+            # above the glyph's top: in a counter, between strokes or beside a word it reads as one more mark
+            if q[1] > by0 - r - 3:
+                continue
+            if glyph_gap(polys, q, evenodd) >= need:
+                best = q
+                break
+        if best:
+            break
+    if best:
+        flat[i] = circle(best[0], best[1], r, WHITE, .9)
+    else:
+        flat.pop(i)
+    return flat
+
+
 def d_bbox(d):
     """The bounding box of a path made of absolute M L H V C Q A Z commands (as this module writes them)."""
     toks = re.findall(r'[MLHVCQAZ]|-?\d*\.?\d+(?:e-?\d+)?', d)
@@ -643,9 +782,10 @@ def fit_matrix(d, w=90, h=86, cx=CX, cy=CY, kmax=1.7, kmin=.5, extra=0):
     return f'matrix({num(k)} 0 0 {num(k)} {num(cx - gx * k)} {num(cy - gy * k)})', k
 
 
-def fitted(parts, d, w=90, h=86, cx=CX, cy=CY, kmax=1.7, extra=0):
-    """parts (drawn around the glyph d) scaled and centred so the glyph fills its key boldly."""
-    t, k = fit_matrix(d, w, h, cx, cy, kmax, extra=extra)
+def fitted(parts, d, w=90, h=86, cx=CX, cy=CY, kmax=1.7, extra=0, safe=SAFE):
+    """parts (drawn around the glyph d) scaled and centred so the glyph fills its key boldly; `safe`: the shared
+    margin kept inside the box on every side (0 for the free-standing solids, which fill the square)."""
+    t, k = fit_matrix(d, w - 2 * safe, h - 2 * safe, cx, cy, kmax, extra=extra)
     if abs(k - 1) < .01 and 'matrix(1 0 0 1 0 0)' == t:
         return parts
     body = ''.join(p for p in _flat(parts) if p)
@@ -668,9 +808,17 @@ def on_button(art, key, d, color=WHITE, evenodd=False, fit=(90, 86), overlay=Non
     parts = emboss(art, d, key, color, evenodd=evenodd, **kw)
     if overlay:
         parts += overlay(art)
+    t = None
     if fit:
+        t, _ = fit_matrix(d, fit[0] - 2 * SAFE, fit[1] - 2 * SAFE, CX, CY, 1.7)
         parts = fitted(parts, d, *fit)
-    return button(art, key) + parts
+    return dot_clear(button(art, key), d, t, evenodd=evenodd) + parts
+
+
+def keyed(art, key, parts, d, w=90, h=86, cx=CX, cy=CY, kmax=1.7, evenodd=False, **kw):
+    """A key (button()) with the parts drawn round the glyph d fitted on it, its specular dot kept off the glyph."""
+    t, _ = fit_matrix(d, w - 2 * SAFE, h - 2 * SAFE, cx, cy, kmax)
+    return dot_clear(button(art, key, **kw), d, t, evenodd=evenodd) + fitted(parts, d, w, h, cx, cy, kmax)
 
 
 def auto_fit(parts, w=116, h=114, cy=62, kmax=1.5):
@@ -680,12 +828,12 @@ def auto_fit(parts, w=116, h=114, cy=62, kmax=1.5):
     ds = [m.group(1) for p in flat if p.startswith('<path') and 'transform=' not in p
           for m in [re.search(r' d="([^"]+)"', p)] if m]
     depth = max([float(m.group(1)) for p in flat for m in [re.search(r'translate\(0 ([\d.]+)\)', p)] if m] or [0])
-    return fitted(flat, ''.join(ds), w, h, 64, cy, kmax, extra=depth)
+    return fitted(flat, ''.join(ds), w, h, 64, cy, kmax, extra=depth, safe=0)
 
 
 def solid_fit(parts, d, depth=6, w=116, h=114, cy=62):
     """A free-standing solid scaled up to fill the emoji square (its thickness counted)."""
-    return fitted(parts, d, w, h, 64, cy, 1.5, extra=depth)
+    return fitted(parts, d, w, h, 64, cy, 1.5, extra=depth, safe=0)
 
 
 # ---------------------------------------------------------------- shapes from a distance field (real holes)

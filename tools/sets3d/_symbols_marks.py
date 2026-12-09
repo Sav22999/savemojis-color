@@ -29,11 +29,42 @@ def female(art):
     return solid_strokes(art, items, 17, PINK_M)
 
 
+def poly_sdf(X, Y, pts):
+    """The signed distance to a convex polygon (numpy arrays), negative inside."""
+    import numpy as np
+    dist = np.full(X.shape, 1e9)
+    inside = np.ones(X.shape, bool)
+    a = parea(pts) > 0
+    for (ax, ay), (bx, by) in zip(pts, pts[1:] + pts[:1]):
+        dx, dy = bx - ax, by - ay
+        u = np.clip(((X - ax) * dx + (Y - ay) * dy) / (dx * dx + dy * dy), 0, 1)
+        dist = np.minimum(dist, np.hypot(X - ax - u * dx, Y - ay - u * dy))
+        cr = dx * (Y - ay) - dy * (X - ax)
+        inside &= (cr > 0) if a else (cr < 0)
+    return np.where(inside, -dist, dist)
+
+
 def male(art):
-    d = ring_d((50, 76), 25, 8.5) + capsule_d((67, 59), (94, 32), 8.5)
+    """♂️: the ring, the shaft and the arrowhead as ONE outline (a distance field, smooth joins), so no seam shows
+    where the shaft meets the ring and the head has clean barbs; the pillow is the same skeleton thinner."""
+    import numpy as np
     head = [(110, 16), (110, 50), (76, 16)]
-    d += rpoly_d(head, 4)
-    return solid(art, d, BLUE_M, 6, lambda k: ring_d((50, 76), 25, 8.5 * k) + capsule_d((67, 59), (96, 30), 8.5 * k))
+    ic, rin = (110 - 9.96, 16 + 9.96), 9.96                    # the head's incircle
+    inset = [(ic[0] + (x - ic[0]) * (rin - 3) / rin, ic[1] + (y - ic[1]) * (rin - 3) / rin) for x, y in head]
+
+    def field(hw, with_head=True):
+        def sdf(X, Y):
+            ring = np.abs(np.hypot(X - 50, Y - 76) - 25) - hw
+            ax, ay, bx, by = 67, 59, 96, 30
+            u = np.clip(((X - ax) * (bx - ax) + (Y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1)
+            shaft = np.hypot(X - ax - u * (bx - ax), Y - ay - u * (by - ay)) - hw
+            out = np.minimum(ring, shaft)
+            if with_head:      # the right-angled head, its corners rounded 3 units
+                out = np.minimum(out, poly_sdf(X, Y, inset) - 3)
+            return out
+        return sdf
+    d = trace_d(field(8.5), 10, 8, 118, 116, .3, .12)
+    return solid(art, d, BLUE_M, 6, lambda k: trace_d(field(8.5 * k, False), 10, 8, 118, 116, .5, .2), evenodd=True)
 
 
 def transgender(art):
@@ -103,12 +134,25 @@ def question_pillow(cx, k=1.0, t=20, top=12, dot_y=104):
     return lambda w: strokes_d(question_items(cx, k, top), t * w) + dot_d((cx, dot_y), t * .6 * w)
 
 
+def rim(d, m, w=1.3):
+    """A soft grey outline round a white solid (copies of its shape just outside it, under the face), so its top
+    and sides still read on a white page."""
+    if m is not PALE_M:
+        return []
+    return [path(d, '#a9b3c6', transform=f'translate({num(x)} {num(y)})') for x, y in ((-w, 0), (w, 0), (0, -w))]
+
+
+def with_rim(parts, d, m):
+    return parts[:1] + rim(d, m) + parts[1:]
+
+
 def exclamation(m):
-    return lambda art: solid(art, bang_d(64, w=19), m, 7, bang_pillow(64, w=19))
+    return lambda art: with_rim(solid(art, bang_d(64, w=19), m, 7, bang_pillow(64, w=19)), bang_d(64, w=19), m)
 
 
 def question(m):
-    return lambda art: solid(art, question_d(64, 1.05, 27), m, 7, question_pillow(64, 1.05, 27))
+    return lambda art: with_rim(solid(art, question_d(64, 1.05, 27), m, 7, question_pillow(64, 1.05, 27)),
+                                question_d(64, 1.05, 27), m)
 
 
 def double_bang(art):
@@ -132,22 +176,18 @@ def wavy(art):
 
 DOLLAR = (6, [('A', 3, 3, 2.3, 320, 90), ('A', 3, 7.6, 2.3, 270, 500), ('L', 3, -.8, 3, 10.8)])
 EURO = (6.4, [('A', 4.2, 3.4, 3.4, 300, 180), ('L', .8, 3.4, .8, 6.6), ('A', 4.2, 6.6, 3.4, 180, 60),
-              ('L', -.8, 4.2, 4, 4.2), ('L', -.8, 6.2, 3.6, 6.2)])
+              ('L', -.7, 3.6, 4, 3.6), ('L', -.7, 6.4, 3.6, 6.4)])
 
 
 def dollar(art):
-    g = {'$': DOLLAR}
-    return solid(art, text_d('$', 64, 62, 98, 18, glyphs=g), GREEN_M, 7,
-                 lambda k: text_d('$', 64, 62, 80 + 18 * k, 18 * k, glyphs=g))
+    return text_solid(art, '$', 64, 62, 98, pen(98), GREEN_M, 7, glyphs={'$': DOLLAR})
 
 
 def exchange(art):
     """💱: a green dollar and a blue euro side by side, a two-way arrow under them (the sign of a bureau de change)."""
     g = {'$': DOLLAR, '€': EURO}
-    out = solid(art, text_d('$', 36, 46, 70, 13, glyphs=g), GREEN_M, 6,
-                lambda k: text_d('$', 36, 46, 57 + 13 * k, 13 * k, glyphs=g))
-    out += solid(art, text_d('€', 92, 46, 66, 13, glyphs=g), BLUE_M, 6,
-                 lambda k: text_d('€', 92, 46, 53 + 13 * k, 13 * k, glyphs=g))
+    out = text_solid(art, '$', 36, 46, 70, pen(70), GREEN_M, 4, glyphs=g)
+    out += text_solid(art, '€', 92, 46, 66, pen(66), BLUE_M, 4, glyphs=g)      # thinner: its bars stay two bars
     out += solid(art, arrow_d((18, 104), (110, 104), 10, 14, 16, both=True), ORANGE_M, 4,
                  lambda k: capsule_d((30, 104), (98, 104), 5 * k))
     return out
@@ -204,10 +244,10 @@ def recycling(art):
     d, pd = '', []
     for i in range(3):
         a, b, c = v[i - 1], v[i], v[(i + 1) % 3]
-        start = lerp(a, b, .56)
+        start = lerp(a, b, .6)
         ci, co = lerp(a, b, .88), lerp(b, c, .12)
-        tip = lerp(b, c, .5)
-        d += strokes_d([('L', *start, *ci, *co)], 15) + arrow_d(co, tip, 15, 17, 19)
+        tip = lerp(b, c, .47)              # a clear gap between each head and the next arrow's tail
+        d += strokes_d([('L', *start, *ci, *co)], 15) + arrow_d(co, tip, 15, 17, 18, rr=3)
         pd.append([('L', *start, *ci, *co)])
     return solid(art, d, GREEN_M, 6, lambda k: ''.join(strokes_d(it, 15 * k) for it in pd))
 
@@ -218,7 +258,12 @@ def fleur(art):
     right = 'M70 79C91 83 114 70 114 47C114 32 101 24 88 31C98 36 100 50 88 56C77 61 70 67 70 79Z'
     foot = 'M55 88H73L71 104Q64 115 57 104Z'
     tails = strokes_d([('C', 48, 88, 44, 100, 34, 105, 27, 100), ('C', 80, 88, 84, 100, 94, 105, 101, 100)], 9)
-    out = solid(art, petal + left + right + foot + tails, GOLD_M, 6, (64, 54, .84))
+    out = solid(art, petal + left + right + foot + tails, GOLD_M, 6, None)
+    hi = lighter(GOLD_M['light'], .35)
+    for k, dx, dy, op in PILLOW:          # the soft pillow of light on the middle petal only
+        ks = 1 - .3 * (1 - k) / .48 - .08
+        out.append(path(petal, art.lin([(0, hi, op), (.55, hi, op * .55), (1, hi, 0)], 0, 0, .3, 1),
+                        transform=f'matrix({num(ks)} 0 0 {num(ks)} {num(64 * (1 - ks) + dx)} {num(44 * (1 - ks) + dy)})'))
     band = rrect_d(30, 74, 68, 15, 7.5)
     out += solid(art, band, pal('#ffd060', '#f5a822', '#de8810', '#c8780e', '#8a4e06', '#6e3e04', '#ffe3a0'), 4,
                  lambda k: capsule_d((37.5, 81.5), (90.5, 81.5), 7.5 * k))
@@ -241,8 +286,8 @@ def name_badge(art):
          'C110 22 114 36 114 52L114 84Q114 118 64 118Q14 118 14 84Z')
     m = pal('#ff8a8e', '#f2445a', '#d22a44', '#bb2440', '#7e1428', '#661020', '#ffb8c0')
     out = solid(art, d, m, 6, (64, 70, .8), sheen=.3)
-    for x0, x1 in ((46, 43), (82, 85)):
-        out.append(path(capsule_d((x0, 37), (x1, 54), 2.2), art.lin([(0, m['side'][0], .55), (1, m['side'][0], 0)])))
+    for x0, x1 in ((46, 43), (82, 85)):     # the folds below the notches: soft tone steps, no hairline
+        out.append(path(capsule_d((x0, 38), (x1, 56), 4.5), art.lin([(0, m['shade'], .4), (1, m['shade'], 0)])))
     out += emboss(art, rrect_d(28, 60, 72, 38, 10), m, dx=1.5, dy=3, op=.4)
     return out
 
@@ -331,14 +376,16 @@ def sparkle(art):
 
 def circled(letter):
     def draw(art):
-        d = ring_d((64, 62), 50, 7.5) + text_d(letter, 64, 62, 56, 13)
-        pd = lambda k: ring_d((64, 62), 50, 7.5 * k) + text_d(letter, 64, 62, 43 + 13 * k, 13 * k)  # noqa: E731
+        t = pen(56, .15)
+        d = ring_d((64, 62), 50, 7.5) + text_d(letter, 64, 62, 56, t)
+        pd = lambda k: ring_d((64, 62), 50, 7.5 * k) + text_d(letter, 64, 62, 56, t, weight=t * k)  # noqa: E731
         return solid(art, d, SLATE_M, 6, pd)
     return draw
 
 
 def trade_mark(art):
-    return solid(art, text_d('TM', 64, 60, 52, 13, 112), SLATE_M, 6, lambda k: text_d('TM', 64, 60, 39 + 13 * k, 13 * k, 112))
+    """™️: T and M as one clean solid word, its pillow the same letters (no shifted ghost copy)."""
+    return text_solid(art, 'TM', 64, 60, 52, pen(52, .17), SLATE_M, 6, max_w=112)
 
 
 def splatter(art):

@@ -45,11 +45,11 @@ def walker_d(cx, cy, k, t=8):
     return d
 
 
-def faucet_d(cx, cy, k):
-    P = X(cx, cy, k)
-    d = rrect_d(*P(-32, -30), 46 * k, 14 * k, 7 * k) + rrect_d(*P(0, -30), 14 * k, 30 * k, 7 * k)
-    d += rrect_d(*P(-21, -40), 12 * k, 12 * k, 3 * k) + rrect_d(*P(-29, -46), 28 * k, 8 * k, 4 * k)
-    return d
+def faucet_d(cx, cy, k, flip=False):
+    """A tap, its spout down on the right (flip: on the left)."""
+    def box(x, y, w, h, r):
+        return rrect_d(cx + (-(x + w) if flip else x) * k, cy + y * k, w * k, h * k, r * k)
+    return box(-32, -30, 46, 14, 7) + box(0, -30, 14, 30, 7) + box(-21, -40, 12, 12, 3) + box(-29, -46, 28, 8, 4)
 
 
 def drop_d(cx, cy, s):
@@ -90,11 +90,10 @@ def phone_d(cx=64, cy=62, w=40, h=70):
 # ---------------------------------------------------------------- transport signs (blue keys)
 
 def atm(art):
-    """🏧: 'ATM' over a bank card going into the slot."""
-    d = text_d('ATM', 64, 36, 30, 8, 80)
-    card = rrect_d(30, 60, 68, 42, 7) + rrect_hole_d(30, 68, 68, 8, 0) + rrect_hole_d(38, 84, 14, 10, 2.5)
-    out = on_button(art, BLUE, d + card)
-    return out
+    """🏧: 'ATM' over a bank card, the two centred on the key with an even margin."""
+    d = text_d('ATM', 64, 35, 28, pen(28), 80)
+    card = rrect_d(33, 58, 62, 38, 6.5) + rrect_hole_d(33, 65.5, 62, 7.5, 0) + rrect_hole_d(40, 80, 13, 9, 2.5)
+    return on_button(art, BLUE, d + card, fit=(82, 78))
 
 
 def litter(art):
@@ -144,7 +143,10 @@ def restroom(art):
 
 def baby(art):
     """🚼: a baby's face with a curl, ears, a dummy in the mouth."""
-    d = dot_d((64, 66), 30) + dot_d((36, 64), 7) + dot_d((92, 64), 7) + band_d(arc_pts(66, 30, 6, 90, 400, 20), 2.6)
+    # the curl: an open lock lying on the top of the head, rising from it and rolling over to the left
+    curl = [(62 + (7.5 - 4.2 * u) * math.cos(math.radians(a)), 31 + (7.5 - 4.2 * u) * math.sin(math.radians(a)))
+            for u, a in ((i / 16, 100 - 290 * i / 16) for i in range(17))]
+    d = dot_d((64, 66), 30) + dot_d((36, 64), 7) + dot_d((92, 64), 7) + band_d(curl, 2.8)
 
     def face(art):
         return [ellipse(53, 61, 3.8, 4.8, PRINT), ellipse(75, 61, 3.8, 4.8, PRINT),
@@ -154,7 +156,7 @@ def baby(art):
 
 
 def wc(art):
-    return on_button(art, BLUE, text_d('WC', 64, 62, 48, 10, 84))
+    return on_button(art, BLUE, text_d('WC', 64, 62, 48, pen(48, .16), 84))
 
 
 def passport(art):
@@ -255,29 +257,32 @@ def no_sign(draw_d, extra=None, box=64):
 
 
 def filter_tip(art):
-    return [rect(86, 61, 18, 14, 3, art.lin([(0, '#f7a24a'), (1, '#d9781e')]))]
+    return [rect(80, 61, 18, 14, 3, art.lin([(0, '#f7a24a'), (1, '#d9781e')]))]
 
 
 def no_smoking_d():
-    smoke = strokes_d([('C', 40, 54, 32, 46, 48, 40, 40, 30), ('C', 56, 54, 48, 46, 64, 40, 56, 30)], 4.6)
-    return smoke + rrect_d(24, 61, 64, 14, 3) + rrect_d(86, 61, 18, 14, 3)
+    """A short cigarette, two big wisps of smoke rising from its lit end."""
+    smoke = strokes_d([('C', 34, 54, 24, 45, 42, 37, 31, 24), ('C', 47, 54, 37, 45, 55, 37, 44, 24)], 5.6)
+    return smoke + rrect_d(28, 61, 54, 14, 3) + rrect_d(80, 61, 18, 14, 3)
 
 
 def no_litter_d():
-    """A person dropping a scrap of paper on the ground beside a bin."""
-    P = X(64, 62, 1)
+    """A person dropping a scrap of paper into a bin: the person on the right, so the bar of the sign (top left to
+    bottom right) crosses only the legs and the head stays clear; the bin and the scrap on the left."""
+    P = lambda x, y: (64 - x, 62 + y)  # noqa: E731
     d = dot_d(P(-14, -31), 8.5) + capsule_d(P(-16, -17), P(-16, 3), 6.8)
     seg = lambda *pts: ''.join(capsule_d(P(*a), P(*b), 4.4) for a, b in zip(pts, pts[1:]))  # noqa: E731
     d += seg((-16, 3), (-10, 17), (-10, 32)) + seg((-16, 3), (-23, 17), (-27, 31))
     d += seg((-14, -14), (-2, -10), (8, -16)) + seg((-18, -13), (-24, -1))
-    d += rpoly_d([P(16, 0), P(40, 0), P(37, 32), P(19, 32)], 3) + rrect_d(*P(13, -7), 30, 5, 2.5)
+    d += rpoly_d([P(16, 0), P(40, 0), P(37, 32), P(19, 32)], 3) + rrect_d(*P(43, -7), 30, 5, 2.5)
     d += rpoly_d([P(12, -26), P(20, -29), P(23, -21), P(15, -18)], 2)
     return d
 
 
 def no_water_d():
-    """A tap with a drop falling into a glass."""
-    return faucet_d(70, 52, 1) + drop_d(77, 70, 4.5) + glass_d(66, 94, 1)
+    """A tap with a drop falling into a glass, the spout turned to the left so the bar crosses the tap's body and
+    leaves the drop and the glass clear."""
+    return faucet_d(58, 52, 1, flip=True) + drop_d(51, 72, 5.5) + glass_d(62, 94, 1)
 
 
 def no_phone_d():
@@ -285,50 +290,59 @@ def no_phone_d():
 
 
 def under18_d():
-    return text_d('18', 64, 61, 44, 10)
+    return text_d('18', 64, 61, 44, pen(44, .16))
 
 
 def radioactive(art):
     """☢️: the black trefoil on a yellow key, filling it."""
-    d = ''
+    d, r0, r1 = '', 12, 45
     for a in (90, 210, 330):
-        p0, p1 = polar(64, 62, 13, a - 30), polar(64, 62, 50, a - 30)
-        q0, q1 = polar(64, 62, 13, a + 30), polar(64, 62, 50, a + 30)
-        d += f'M{pt(p0)}L{pt(p1)}A50 50 0 0 1 {pt(q1)}L{pt(q0)}A13 13 0 0 0 {pt(p0)}Z'
-    d += dot_d((64, 62), 8.5)
-    return button(art, YELLOW) + emboss(art, d, YELLOW, color=DARK, dx=1.5, dy=3, op=.3)
+        p0, p1 = polar(64, 62, r0, a - 30), polar(64, 62, r1, a - 30)
+        q0, q1 = polar(64, 62, r0, a + 30), polar(64, 62, r1, a + 30)
+        d += f'M{pt(p0)}L{pt(p1)}A{r1} {r1} 0 0 1 {pt(q1)}L{pt(q0)}A{r0} {r0} 0 0 0 {pt(p0)}Z'
+    d += dot_d((64, 62), 7.8)
+    return dot_clear(button(art, YELLOW), d) + emboss(art, d, YELLOW, color=DARK, dx=1.5, dy=3, op=.3)
 
 
 def biohazard_d(cx=64, cy=63, k=1.0):
-    """The biohazard symbol as one outline with real holes: three circles (the crescents) minus the three inner
-    circles, which cut every crescent they reach, a ring round the middle, a small hole in the centre and three thin
-    gaps from it."""
+    """The biohazard symbol as one outline with real holes, built as the standard drawing (unit u = k): three
+    circles of radius 15u at 11u from the centre (the crescents) minus three inner circles of radius 10.5u at 15u,
+    a small hole of 3u in the middle, thin gaps from it to each inner circle and a notch opening each crescent's
+    tip; and the RING (radius 11.75u, 3.5u thick) seen inside the three inner circles, a thin gap all round it."""
     import numpy as np
     dirs = [math.radians(a) for a in (-90, 30, 150)]
-    R1, D1, R2, D2, RR, RH, R0 = 25 * k, 21.5 * k, 17 * k, 30.5 * k, 19 * k, 3.6 * k, 6 * k
 
     def sdf(Xa, Ya):
-        Xr, Yr = Xa - cx, Ya - cy
+        Xr, Yr = (Xa - cx) / k, (Ya - cy) / k
         dist = np.hypot(Xr, Yr)
-        out = np.abs(dist - RR) - RH
+        out = np.full(Xr.shape, 1e9)
         for a in dirs:
-            out = np.minimum(out, np.hypot(Xr - D1 * math.cos(a), Yr - D1 * math.sin(a)) - R1)
+            out = np.minimum(out, np.hypot(Xr - 11 * math.cos(a), Yr - 11 * math.sin(a)) - 15)
+        inner = []
         for a in dirs:
-            out = np.maximum(out, -(np.hypot(Xr - D2 * math.cos(a), Yr - D2 * math.sin(a)) - R2))
-        out = np.maximum(out, -(dist - R0))
-        for a in dirs:                       # the gaps run from the centre out towards each inner circle
+            ci = np.hypot(Xr - 15 * math.cos(a), Yr - 15 * math.sin(a))
+            inner.append(ci)
+            out = np.maximum(out, -(ci - 10.5))
+        out = np.maximum(out, -(dist - 3))
+        for a in dirs:
             ux, uy = math.cos(a), math.sin(a)
-            t = np.clip(Xr * ux + Yr * uy, 0, D2)
-            gap = np.hypot(Xr - t * ux, Yr - t * uy) - 1.8 * k
+            along, across = Xr * ux + Yr * uy, np.abs(-Xr * uy + Yr * ux)
+            gap = np.maximum(np.maximum(across - .6, 1.5 - along), along - 6.5)      # centre gaps, 1.2u wide
             out = np.maximum(out, -gap)
-        return out
-    return trace_d(sdf, cx - 52 * k, cy - 52 * k, cx + 52 * k, cy + 52 * k, .3, .15)
+            notch = np.maximum(np.maximum(across - 2, 23 - along), along - 28)       # the opening at the tip
+            out = np.maximum(out, -notch)
+        ring = np.abs(dist - 11.75) - 1.75
+        inside_hole = np.minimum.reduce([ci - 9.2 for ci in inner])                  # 1.3u gap to the hole's edge
+        out = np.minimum(out, np.maximum(ring, inside_hole))
+        return out * k
+    return trace_d(sdf, cx - 27 * k, cy - 28 * k, cx + 27 * k, cy + 24 * k, .3, .15)
 
 
 def biohazard(art):
     """☣️: the biohazard symbol in black on a yellow key, its holes real."""
-    d = biohazard_d(64, 64, 1.1)
-    return button(art, YELLOW) + emboss(art, d, YELLOW, color=DARK, dx=1.5, dy=3, op=.3, evenodd=True)
+    d = biohazard_d(64, 64.5, 1.72)        # 26u up, 20.5u down: centred on the key with an even margin
+    return dot_clear(button(art, YELLOW), d, evenodd=True) + emboss(art, d, YELLOW, color=DARK, dx=1.5, dy=3, op=.3,
+                                                                    evenodd=True)
 
 
 DRAW = {
@@ -352,7 +366,7 @@ DRAW = {
     '1f6b3': no_sign(bicycle_d),
     '1f6ad': no_sign(no_smoking_d, filter_tip),
     '1f6af': no_sign(no_litter_d),
-    '1f6b1': no_sign(no_water_d, box=58),
+    '1f6b1': no_sign(no_water_d, box=68),
     '1f6b7': no_sign(lambda: walker_d(62, 62, 1.12)),
     '1f4f5': no_sign(no_phone_d),
     '1f51e': no_sign(under18_d),

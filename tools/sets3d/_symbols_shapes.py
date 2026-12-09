@@ -39,7 +39,9 @@ def tile(key, size=110):
         if key == 'white' and size < 70:     # the small white keys: a cooler grey so they read on white
             m = pal('#fbfcfe', '#dfe4ec', '#b3bccc', '#8a95ac', '#58637d', '#4f5a72', '#ffffff')
         out = button(art, m, x, y, size, size * 108 / 110, r, side)
-        if key == 'white':      # a white key needs its shade to read on white
+        if key == 'white':      # a white key needs its shade and a soft grey rim to read on white
+            e = 1.2
+            out.insert(1, rect(x - e, y - e, size + 2 * e, size * 108 / 110 + 2 * e, r + e, '#aab3c5'))
             out.insert(2, rect(x, y, size, size * 108 / 110, r, art.rad([(0, '#ffffff', 0), (.6, '#ffffff', 0),
                                                                            (1, '#6e7891', .58)], .42, .38, .72)))
         return out

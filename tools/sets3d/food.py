@@ -8,12 +8,26 @@ emoji, each drawn from the real food or object), which share the helpers of _foo
 import importlib
 import sys
 
-from kit3d import Art
+from kit3d import Art, group
 from sets3d import _things3d
 from sets3d._food_k import compact
 
 MODULES = ('_food_fruit', '_food_veg', '_food_bread', '_food_dishes', '_food_asian', '_food_sweets', '_food_drinks',
            '_food_dishware', '_food_events', '_food_awards', '_food_sports', '_food_games', '_food_arts')
+
+# drawings that ran past the tile, brought inside with about 2 units of margin (checked with tools/clip3d.py)
+FIT = {
+    '1fa86': 'translate(10.2 0) scale(.957)',
+    '1f96c': 'translate(6.6 0) scale(.901)',
+    '1f397': 'translate(0 6.3) scale(.939)',
+    '1f37b': 'translate(7.8 0) scale(.882)',
+    '1f38d': 'translate(0 -6)',
+    '1faa2': 'translate(7.4 0) scale(.891)',
+    '1f35b': 'translate(5.7 0) scale(.914)',
+    '1f942': 'translate(0 8.2) scale(.946)',
+    '1f3bf': 'translate(0 5.4) scale(.953)',
+    '1f52e': 'translate(0 -4)',
+}
 
 SAMPLE = ('1f34e', '1f355', '1f354', '2615', '1f382', '26bd', '1f381')
 
@@ -43,7 +57,10 @@ def drawings():
     for name, fn in makers().items():
         art = Art(name)
         try:
-            parts = art.done(fn(art))
+            raw = fn(art)
+            if name in FIT:
+                raw = [group(raw, FIT[name])]
+            parts = art.done(raw)
         except Exception as e:
             print(f'food: {name} failed: {e!r}', file=sys.stderr)
             continue

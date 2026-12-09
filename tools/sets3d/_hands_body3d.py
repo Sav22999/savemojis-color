@@ -443,7 +443,7 @@ def biceps(art, tone='', metal=False):
     else:
         out += h.glass(hl=.25, dots=.6, rim=.5, edge=.18)
     from sets3d._hands3d import sleeve_side
-    out += sleeve_side(art, 0, 82, 14, 127)
+    out += sleeve_side(art, 3, 83, 16, 124)                        # inside the tile, 2 units of margin
     return out
 
 

@@ -50,12 +50,12 @@ def _spectacles(art, lens_fill, frame_m, lens_extra, cy=66, r=24, t=5.5, gap=10)
 
 
 def glasses(art):
-    lens = art.rad([(0, '#ffffff', .55), (.7, '#dff1ff', .6), (1, '#a8d4f4', .8)], .4, .35, .7)
+    lens = art.rad([(0, '#ffffff', .6), (.6, '#cfe8ff', .75), (1, '#6aaee8', .9)], .4, .35, .7)
 
     def extra(cx, cy, r):
-        return [path(poly_d(clip([(cx - r, cy + 2), (cx + 2, cy - r), (cx + 10, cy - r), (cx - r, cy + 12)],
-                                 circle_pts(cx, cy, r, 32))), WHITE, .7)]
-    return _spectacles(art, lens, M('#2f6fd6'), extra)
+        return [path(poly_d(clip([(cx - r, cy + 2), (cx + 2, cy - r), (cx + 11, cy - r), (cx - r, cy + 13)],
+                                 circle_pts(cx, cy, r, 32))), WHITE, .85)]
+    return _spectacles(art, lens, M('#2a62d0'), extra, r=26, t=8, gap=7)
 
 
 def sunglasses(art):
@@ -122,7 +122,8 @@ def lab_coat(art):
     out = [shadow(art, 64, 120, 42, 4, .18)]
     body = [(64, 22), (50, 12), (36, 16), (20, 26), (10, 60), (8, 108), (22, 110), (26, 70), (28, 118), (64, 120), (100, 118),
             (102, 70), (106, 110), (120, 108), (118, 60), (108, 26), (92, 16), (78, 12)]
-    out += cloth(art, body, m, k=.55, lc=(.4, .3))
+    out.append(path(smooth_d([(x + 1.5, y + 2.5) for x, y in body], k=.55), '#4a5a70', .3))
+    out += cloth(art, body, dict(m, shade='#c2cad6', deep='#8a96a8'), k=.55, lc=(.4, .3))
     # the shirt and tie seen at the neck, the lapels folded over
     out.append(path(poly_d([(54, 14), (74, 14), (64, 52)]), lg(art, [(0, '#bfe6ff'), (1, '#6cb8ec')], (54, 14), (74, 40))))
     out.append(path(poly_d([(62, 22), (66, 22), (68, 46), (64, 52), (60, 46)]), lg(art, [(0, '#5a9af0'), (1, '#1e5ab8')], (60, 22), (68, 52))))
@@ -171,14 +172,14 @@ def necktie(art):
     out += fold(art, [(46, 37), (54, 26), (60, 22)], 1.6, '#7a8698', .3)
     out += fold(art, [(82, 37), (74, 26), (68, 22)], 1.6, '#7a8698', .35)
     # one tie: the knot, the blade widening to its point
-    tie = [(56, 14), (72, 14), (70, 28), (66, 31), (76, 98), (64, 122), (52, 98), (62, 31), (58, 28)]
-    out.append(path(smooth_d(tie, k=.35), art.tube(m, 50, 0, 78, 0, user=True)))
+    tie = [(55, 13), (73, 13), (71, 28), (67, 31), (83, 96), (64, 122), (45, 96), (61, 31), (57, 28)]
+    out.append(path(smooth_d(tie, k=.35), art.tube(m, 44, 0, 84, 0, user=True)))
     out.append(path(smooth_d([(57, 14), (71, 14), (69.5, 27), (64, 31), (58.5, 27)], k=.5), art.ball(m, .35, .3, .9)))
     out += fold(art, [(60, 31), (64, 34), (68, 31)], 2.4, '#6a0a14', .5)
     # diagonal stripes (woven, so a tone step only)
     blade = smooth_pts(tie, 4)
     for y in (46, 64, 82, 100):
-        st = clip([(40, y + 8), (90, y - 8), (90, y - 3), (40, y + 13)], [(52, 30), (76, 30), (76, 122), (52, 122)])
+        st = clip([(36, y + 10), (92, y - 8), (92, y - 2), (36, y + 16)], [(64, 30), (83, 96), (64, 122), (45, 96)])
         if st:
             out.append(path(poly_d(st), '#ffd23a', .85))
     out.append(glass(art, blade, '#ff8a90', hl=.35, dots=0, edge=.3))

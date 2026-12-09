@@ -56,8 +56,8 @@ def petri_dish(art):
     cx, cy = 64, 70
     out.append(ellipse(cx, cy + 6, 56, 22, lg(art, [(0, '#e8f6ff'), (1, '#9fc8e0')], (8, 54), (120, 98))))
     out.append(ellipse(cx, cy, 54, 20, lg(art, [(0, '#fff6c8'), (1, '#f0d070')], (10, 50), (118, 90))))
-    for x, y, r, col in ((44, 66, 6, '#ff7a6a'), (70, 62, 5, '#4cc85a'), (84, 74, 7, '#ffb43a'), (56, 78, 4, '#a85ae8'), (32, 74, 3.4, '#3aa6f0'),
-                         (96, 64, 3.6, '#4cc85a')):
+    for x, y, r, col in ((42, 66, 8.5, '#ff5a4a'), (70, 61, 7, '#3cbc4a'), (86, 74, 9.5, '#ff9a1a'), (58, 79, 6, '#9a4ae8'), (28, 74, 5, '#2a96e8'),
+                         (100, 63, 5, '#3cbc4a')):
         out.append(ellipse(x, y, r, r * .55, art.ball(M(col), .4, .3, .8)))
     out.append(path(ring_d(cx, cy, 56, 52, .38), lg(art, [(0, '#ffffff'), (1, '#9fd2f0')], (8, 48), (120, 92)), .9))
     out.append(path(poly_d(clip([(16, 66), (60, 50), (76, 50), (24, 76)], ellipse_pts(cx, cy, 54, 20, 40))), WHITE, .45))
@@ -158,7 +158,7 @@ def satellite_antenna(art):
 def syringe(art):
     g = []
     # the needle, the clear barrel with red liquid and its scale, the finger flange and the plunger
-    g.append(path(poly_d([(-1.2, 30), (1.2, 30), (0, 66)]), lg(art, [(0, '#ffffff'), (1, '#6e7684')], (-2, 0), (2, 0))))
+    g.append(path(poly_d([(-2.4, 30), (2.4, 30), (.6, 64), (0, 72), (-.6, 64)]), lg(art, [(0, '#ffffff'), (.5, '#b8c0cc'), (1, '#4a525e')], (-2.4, 0), (2.4, 0))))
     g.append(path(smooth_d([(-6, 22), (6, 22), (3, 32), (-3, 32)], k=.3), tube_x(art, STEELB, 6)))
     w = 12
     g.append(rect(-w + 1.5, -12, (w - 1.5) * 2, 34, 2, tube_x(art, M('#ee3a4a', '#ffb0b0'), w)))
@@ -210,9 +210,9 @@ def crutch(art):
     g = []
     al = STEELB
     # an aluminium underarm crutch: the padded top, the two side rails meeting below the hand grip, the leg and tip
-    g.append(path(poly_d(strip_pts([(-14, -50), (-4, 10)], 5)), tube_x(art, al, 14)))
-    g.append(path(poly_d(strip_pts([(14, -50), (4, 10)], 5)), tube_x(art, al, 14)))
-    g.append(rect(-4.5, 6, 9, 52, 3, tube_x(art, al, 4.5)))
+    g.append(path(poly_d(strip_pts([(-14, -50), (-4, 10)], 7)), tube_x(art, al, 14)))
+    g.append(path(poly_d(strip_pts([(14, -50), (4, 10)], 7)), tube_x(art, al, 14)))
+    g.append(rect(-5.5, 6, 11, 52, 3, tube_x(art, al, 5.5)))
     for y in (18, 26, 34, 42):
         g.append(circle(0, y, 1.4, '#4a5260'))
     g.append(rect(-24, -62, 48, 14, 7, tube_x(art, M('#5a606a'), 24)))

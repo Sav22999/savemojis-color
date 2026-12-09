@@ -39,9 +39,13 @@ def headstone(art):
     out = [shadow(art, 64, 118, 56, 5, .28)]
     stone = [(22, 116), (22, 44), (30, 22), (48, 10), (80, 10), (98, 22), (106, 44), (106, 116)]
     out += slab(art, stone, (5, 0), STONE, hl=.35, dots=1)
-    for y, w in ((44, 44), (58, 52), (72, 36)):
-        out.append(rect(64 - w / 2, y, w, 5, 2.5, '#5e6672', .55))
-        out.append(rect(64 - w / 2, y + 4, w, 1.4, .7, '#ffffff', .4))
+    # a big cross carved into the stone (dark recess, its lower right edge catching the light), one line below
+    for x, y, w, h in ((59, 26, 12, 58), (44, 40, 42, 12)):
+        out.append(rect(x + 1.2, y + 1.5, w, h, 2, '#ffffff', .55))
+    for x, y, w, h in ((59, 26, 12, 58), (44, 40, 42, 12)):
+        out.append(rect(x, y, w, h, 2, lg(art, [(0, '#3e4450'), (1, '#6e7684')], (x, y), (x + w, y + h))))
+    out.append(rect(44, 92, 40, 5, 2.5, '#5e6672', .6))
+    out.append(rect(44, 96, 40, 1.4, .7, '#ffffff', .4))
     grass = [(4, 118)]
     for k in range(14):
         x = 4 + k * 9
@@ -95,20 +99,26 @@ def hamsa(art):
 
 
 def moai(art):
-    out = [shadow(art, 64, 122, 46, 4, .3)]
-    st = M('#8a7a6a', '#d8ccbc')
-    # a stone head in profile three quarters: heavy brow, long nose, tight lips, long ears, a chin block
-    head = [(30, 122), (26, 70), (26, 24), (36, 8), (72, 4), (94, 12), (100, 40), (102, 84), (98, 122)]
-    out += solid(art, head, st, hl=.3, dots=0, k=.4, lc=(.38, .28), r=.85)
-    out.append(path(poly_d([(30, 30), (96, 28), (96, 40), (30, 42)]), lg(art, [(0, '#a8988a'), (1, '#4a3e34')], (0, 28), (0, 44))))
-    out.append(path(poly_d([(34, 42), (52, 42), (52, 50), (34, 48)]), '#3a2e24', .6))
-    out.append(path(poly_d([(72, 42), (92, 42), (92, 48), (72, 50)]), '#3a2e24', .6))
-    nose = [(56, 40), (68, 40), (72, 76), (64, 80), (52, 76)]
-    out += solid(art, nose, st, hl=.25, dots=0, k=.4, edge=.2)
-    out.append(path(poly_d([(52, 76), (72, 76), (64, 82)]), '#3a2e24', .5))
-    out.append(rect(46, 90, 34, 5, 2.5, '#3a2e24', .65))
-    out.append(path(poly_d([(28, 46), (34, 46), (34, 86), (28, 86)]), '#5a4a3e', .5))
-    out.append(path(poly_d([(94, 46), (100, 46), (100, 86), (94, 86)]), '#5a4a3e', .5))
+    out = [shadow(art, 66, 122, 48, 4, .3)]
+    st = M('#8a7a6a', '#e0d4c4')
+    sm = soft(st)
+    # a stone head turned a little to our left, carved in big planes: the lit front face and the shaded
+    # right side with its long ear; a heavy brow ledge casting deep shadow over the eye sockets; a long nose
+    # standing out with a lit and a dark side; pursed lips on a jutting chin
+    side = [(84, 6), (100, 14), (106, 44), (106, 90), (100, 122), (78, 122)]
+    out.append(path(poly_d(side), lg(art, [(0, sm['shade']), (1, sm['deep'])], (84, 0), (106, 0))))
+    out.append(path(smooth_d([(92, 42), (100, 40), (102, 70), (98, 92), (92, 90)], k=.5), lg(art, [(0, sm['deep']), (1, '#3a2e24')], (92, 0), (102, 0))))
+    face = [(26, 122), (22, 70), (22, 26), (30, 10), (58, 4), (84, 6), (88, 40), (86, 80), (80, 122)]
+    out += solid(art, face, st, hl=.3, dots=0, k=.35, lc=(.35, .25), r=.9, edge=.2)
+    out.append(path(poly_d([(22, 32), (86, 30), (88, 38), (22, 40)]), lg(art, [(0, sm['light']), (1, sm['base'])], (0, 30), (0, 40))))
+    out.append(path(poly_d([(22, 40), (88, 38), (86, 54), (22, 54)]), lg(art, [(0, '#2a2018'), (1, '#6a5a4a', .6)], (0, 38), (0, 56))))
+    nose = [(48, 40), (62, 40), (70, 78), (62, 84), (42, 82), (40, 76)]
+    out.append(path(poly_d(nose), lg(art, [(0, sm['light']), (.6, sm['base']), (1, sm['shade'])], (40, 0), (66, 0))))
+    out.append(path(poly_d([(58, 40), (62, 40), (70, 78), (62, 84), (60, 78)]), sm['deep'], .8))
+    out.append(path(poly_d([(40, 76), (62, 78), (62, 84), (42, 82)]), '#3a2e24', .7))
+    out.append(path(poly_d([(34, 92), (74, 90), (74, 98), (34, 99)]), lg(art, [(0, sm['light']), (1, sm['shade'])], (0, 90), (0, 99))))
+    out.append(rect(36, 98, 38, 3.4, 1.7, '#2a2018', .75))
+    out.append(path(poly_d([(30, 104), (78, 102), (80, 122), (28, 122)]), lg(art, [(0, sm['light'], .6), (1, sm['base'], 0)], (0, 102), (0, 122))))
     return out
 
 

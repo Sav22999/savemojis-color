@@ -148,10 +148,10 @@ def _camera(art, flash=False):
     out.append(rect(16, 56, 14, 8, 2, lg(art, [(0, '#a8e0ff'), (1, '#2a5a8a')], (16, 56), (30, 64))))
     out += lens(art, 64, 76, 28)
     if flash:
-        st = [polar(104, 18, 16 if i % 2 == 0 else 6, i * 30 - 90) for i in range(12)]
-        out.append(circle(104, 18, 20, art.fade('#fff2a0', .7)))
+        st = [polar(104, 18, 20 if i % 2 == 0 else 7, i * 30 - 90) for i in range(12)]
+        out.append(circle(104, 18, 26, art.fade('#fff2a0', .85)))
         out.append(path(poly_d(st), lg(art, [(0, '#fffbe0'), (1, '#ffc21e')], (88, 2), (120, 34))))
-        out.append(circle(104, 18, 5, WHITE))
+        out.append(circle(104, 18, 6.5, WHITE))
     return out
 
 
@@ -244,8 +244,10 @@ def candle(art):
 def flashlight(art):
     out = [shadow(art, 70, 116, 40, 4, .22)]
     # the beam from the head, the red body tilted up to the left, the chrome head, the switch
-    out.append(path(poly_d([(44, 52), (4, 4), (4, 4), (48, 0), (66, 32)]), lg(art, [(0, '#fff6c0', .9), (1, '#fff6c0', 0)], (56, 40), (20, 6))))
-    out.append(path(poly_d([(30, 26), (2, 30), (2, 2), (38, 2), (56, 40)]), lg(art, [(0, '#fff6c0', .7), (1, '#fff6c0', 0)], (50, 36), (8, 10))))
+    # the beam: a bright cone of light widening from the lens towards the top left
+    out.append(path(poly_d([(36, 60), (0, 44), (0, 0), (44, 0), (60, 36)]), lg(art, [(0, '#ffe45a', .95), (.5, '#ffe866', .55), (1, '#fff2a0', .1)], (48, 48), (6, 6))))
+    out.append(path(poly_d([(42, 54), (10, 30), (10, 10), (30, 10), (54, 42)]), lg(art, [(0, '#ffffff', .95), (1, '#fffbe0', 0)], (48, 48), (14, 14))))
+    out.append(circle(47, 47, 22, art.fade('#fff2a0', .9)))
     a, b = (70, 70), (112, 112)
     out.append(path(capsule_d(a, b, 13, 12), side_gradient(art, RED, a, b, 13)))
     out.append(path(poly_d(strip_pts([(96, 96), (100, 100)], 25)), '#7a0a14', .35))

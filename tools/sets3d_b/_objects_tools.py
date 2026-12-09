@@ -21,11 +21,13 @@ def hammer_parts(art):
         g.append(rect(-6, y, 12, 1.4, .7, '#5e3416', .35))
     head = [(-8, -54), (8, -54), (22, -52), (22, -34), (8, -32), (-8, -32), (-18, -34), (-30, -30), (-40, -22), (-38, -32), (-28, -44),
             (-16, -52)]
-    g.append(path(smooth_d([(x + 1.5, y + 2) for x, y in head], k=.45), '#000000', .25))
-    g.append(path(smooth_d(head, k=.45), lg(art, [(0, '#ffffff'), (.35, '#c9ced6'), (1, '#4a5260')], (0, -56), (0, -30))))
-    g.append(rect(20, -56, 9, 26, 3, lg(art, [(0, '#eef1f5'), (1, '#6e7684')], (20, 0), (29, 0))))
-    g.append(path(poly_d(strip_pts([(-30, -40), (-16, -48), (16, -50)], 1.6)), WHITE, .45))
-    g.append(rect(-8, -54, 16, 22, 2, '#4a5260', .25))
+    hg = [path(smooth_d([(x + 1.5, y + 2) for x, y in head], k=.45), '#000000', .25)]
+    hg.append(path(smooth_d(head, k=.45), lg(art, [(0, '#ffffff'), (.35, '#c9ced6'), (1, '#3a414c')], (0, -56), (0, -30))))
+    hg.append(rect(20, -56, 9, 26, 3, lg(art, [(0, '#eef1f5'), (1, '#5e6672')], (20, 0), (29, 0))))
+    hg.append(path(poly_d(strip_pts([(-30, -40), (-16, -48), (16, -50)], 1.6)), WHITE, .55))
+    hg.append(rect(-8, -54, 16, 22, 2, '#3a414c', .3))
+    # the head is the hammer: drawn a size larger than life
+    g.append(group(hg, 'translate(0 -43) scale(1.28) translate(0 43)'))
     return g
 
 

@@ -242,17 +242,24 @@ def hiking_boot(art):
 
 def flat_shoe(art):
     m = M('#2f4aa8', '#b8c8ff')
-    out = [shadow(art, 64, 100, 58, 6, .25)]
-    out.append(_sole(art, [(6, 86), (20, 86), (112, 86), (122, 90), (120, 96), (20, 97), (8, 93)], '#2a2a30'))
-    upper = [(6, 86), (8, 76), (24, 68), (48, 64), (60, 70), (110, 68), (122, 74), (122, 88), (20, 90)]
-    out += solid(art, upper, m, hl=.45, dots=1, lc=(.3, .3), r=.85)
-    # the wide opening shows the pale insole, a small bow on the vamp
-    out.append(path(smooth_d([(48, 66), (80, 64), (116, 68), (112, 74), (80, 74), (56, 72)], k=.6),
-                    lg(art, [(0, '#f6e8d8'), (1, '#c8b8a0')], (0, 64), (0, 74))))
-    for s in (-1, 1):
-        out.append(path(smooth_d([(40, 68), (40 + s * 9, 63), (40 + s * 10, 72)], k=.6), art.ball(M('#ff8aaa'))))
-    out.append(circle(40, 68, 2.6, art.ball(M('#ff6a90'))))
-    out.append(spec(art, 18, 76, 6, 2.6, -15, .5))
+    sm = soft(m)
+    out = [shadow(art, 66, 108, 56, 7, .25)]
+    # a ballet flat in three-quarter view from above, toe to the lower left: the thin dark sole showing
+    # round the edge, the rounded toe box, the wide opening with the pale insole and the shaded inside of the
+    # far wall, the low heel counter at the back, a small bow at the front of the opening
+    sole = [(8, 98), (12, 86), (30, 76), (56, 68), (84, 58), (106, 48), (120, 50), (124, 62), (118, 74), (96, 84), (70, 96), (44, 106), (20, 110)]
+    out.append(path(smooth_d([(x + 1, y + 5) for x, y in sole], k=.5), lg(art, [(0, '#4a4a52'), (1, '#16161a')], (0, 50), (0, 114))))
+    out += solid(art, sole, m, hl=.45, dots=1, lc=(.3, .35), r=.85, k=.5)
+    op = ellipse_pts(0, 0, 32, 13, 28)
+    op = tf(op, 88, 62, 1, -22, c=(0, 0))
+    out.append(path(smooth_d(op, k=.5), lg(art, [(0, '#1e2a5a'), (.3, '#6a5a48'), (.55, '#e8d6bc'), (1, '#fff4e4')], (84, 48), (92, 76))))
+    out.append(path(smooth_d(tf(ellipse_pts(0, 0, 32, 13, 28, a0=200, a1=340), 88, 62, 1, -22, c=(0, 0)) +
+                             tf(ellipse_pts(0, -6, 28, 8, 20, a0=340, a1=200), 88, 62, 1, -22, c=(0, 0)), k=.5), sm['deep'], .55))
+    out.append(path(poly_d(strip_pts(smooth_pts(op + op[:1], 1, closed=False), 1.6)), sm['light'], .7))
+    for sx in (-1, 1):
+        out.append(path(smooth_d([(54, 76), (54 + sx * 10, 70), (54 + sx * 11, 80)], k=.6), art.ball(M('#ff8aaa'))))
+    out.append(circle(54, 76, 3, art.ball(M('#ff6a90'))))
+    out.append(spec(art, 22, 92, 8, 2.6, -24, .55))
     return out
 
 
@@ -274,20 +281,31 @@ def high_heel(art):
     return out
 
 
+def ell_band(cx, cy, rx, ry, t, a0, a1):
+    """A strap following part of an ellipse (seen at an angle), t thick."""
+    return ellipse_pts(cx, cy, rx + t / 2, ry + t / 2, 14, a0=a0, a1=a1) + ellipse_pts(cx, cy, rx - t / 2, max(ry - t / 2, .5), 14, a0=a1, a1=a0)
+
+
 def womans_sandal(art):
-    out = [shadow(art, 64, 108, 52, 5, .25)]
+    out = [shadow(art, 64, 110, 54, 5, .25)]
     tan = M('#e8b878', '#fff0d0')
+    gold = lg(art, [(0, '#fff2b0'), (.5, '#e8b030'), (1, '#9a6a10')], (0, 34), (0, 100))
+    # side view, toe on the left: the heel, the arched sole; the wide strap over the toes; the heel counter
+    # rising from the back of the sole to the ankle strap, which wraps round the ankle (its far half behind,
+    # its near half in front) and fastens with a buckle; a slim strap joins it to the sole at the instep
     heel = [(98, 72), (112, 70), (110, 106), (102, 106)]
     out.append(path(smooth_d(heel, k=.4), lg(art, [(0, '#c8904a'), (1, '#7a5020')], (98, 0), (112, 0))))
     out.append(rect(101.5, 104, 9, 3, 1, '#3a2a1a'))
+    out.append(path(poly_d(ell_band(98, 44, 15, 5, 3.6, 180, 360)), '#9a6a10'))
     sole = [(6, 96), (30, 94), (60, 88), (84, 68), (102, 58), (120, 56), (120, 64), (104, 68), (86, 78), (62, 98), (30, 101), (8, 100)]
     out += solid(art, sole, tan, hl=.3, lc=(.35, .3), r=.9, edge=.3)
-    # the straps: across the toes, over the instep and round the ankle, with a gold buckle
-    gold = lg(art, [(0, '#fff2b0'), (.5, '#e8b030'), (1, '#9a6a10')], (0, 40), (0, 100))
-    out.append(path(smooth_d([(10, 94), (18, 80), (34, 76), (40, 90), (30, 94)], k=.6), gold))
-    out.append(path(smooth_d([(58, 88), (66, 66), (74, 60), (78, 70), (68, 86)], k=.6), gold))
-    out.append(path(band_d(104, 46, 12, 5, 110, 420), gold))
-    out.append(rect(110, 38, 7, 8, 2, art.ball(STEEL)))
+    out.append(path(smooth_d([(102, 60), (120, 56), (115, 44), (108, 41), (105, 48)], k=.5), gold))
+    out.append(path(smooth_d([(66, 88), (74, 70), (80, 50), (86, 49), (82, 70), (72, 90)], k=.5), gold))
+    out.append(path(smooth_d([(8, 96), (14, 80), (30, 72), (46, 76), (48, 92), (30, 95)], k=.6), gold))
+    out.append(path(poly_d(ell_band(98, 44, 15, 5, 4.4, 0, 180)), gold))
+    out.append(rect(80, 43, 8, 9, 2, art.ball(STEEL)))
+    out.append(rect(82.4, 45.4, 3.2, 4.2, 1, '#9a6a10'))
+    out.append(spec(art, 22, 82, 7, 2.2, -20, .55))
     return out
 
 
@@ -328,20 +346,25 @@ def womans_boot(art):
 
 
 def hair_pick(art):
-    out = [shadow(art, 64, 120, 24, 4, .2)]
-    # an afro pick: six long black teeth on a black bar, a red grip below with a raised-fist badge
-    for i in range(6):
-        x = 39 + i * 10
-        out.append(path(capsule_d((x, 64), (x, 10), 3.2, 2.2), side_gradient(art, BLACK, (x, 64), (x, 10), 3.2)))
-    out += solid(art, [(32, 58), (64, 56), (96, 58), (97, 66), (64, 68), (31, 66)], BLACK, hl=.3, k=.5, edge=.2)
-    grip = [(42, 66), (64, 64), (86, 66), (90, 82), (88, 104), (80, 116), (64, 119), (48, 116), (40, 104), (38, 82)]
-    out += solid(art, grip, M('#e8303a', '#ffb0a8'), hl=.45, dots=1, lc=(.38, .25), r=.85)
-    for y in (84, 96, 108):
-        out += fold(art, [(44, y), (64, y + 2), (84, y)], 2, '#7a0a14', .3)
+    out = [shadow(art, 64, 120, 30, 4, .2)]
+    g = []
+    # an afro pick, slightly turned: seven long, thick black tines with rounded tips and clear gaps (the part
+    # that makes it a pick), a black bar joining them, and a short red grip with an oval hole
+    for i in range(7):
+        x = -30 + i * 10
+        top = -58 + abs(i - 3) * 2
+        g.append(path(capsule_d((x, 0), (x * 1.06, top), 3.6, 2.6), side_gradient(art, BLACK, (x, 0), (x * 1.06, top), 3.6)))
+        g.append(rect(x - 2, top + 4, 1.6, -top - 8, .8, '#8a929e', .6))
+    g += solid(art, [(-38, -8), (0, -11), (38, -8), (39, 4), (0, 6), (-39, 4)], BLACK, hl=.35, k=.5, edge=.2)
+    grip = [(-22, 2), (22, 2), (26, 26), (16, 50), (0, 54), (-16, 50), (-26, 26)]
+    hole = tf(ellipse_pts(0, 26, 10, 13, 16), 0, 0)[::-1]
+    g.append(path(smooth_d([(x + 1.5, y + 2.5) for x, y in grip], k=.6) + smooth_d(hole, k=.6), '#5a0810', .3))
+    g.append(path(smooth_d(grip, k=.6) + smooth_d(hole, k=.6), art.ball(M('#e8303a', '#ffb0a8'), .38, .25, .85)))
+    g.append(spec(art, -16, 18, 4, 9, 8, .6))
+    g.append(path(smooth_d(ellipse_pts(0, 26, 10, 13, 16, a0=200, a1=340) + ellipse_pts(0, 30, 9, 10, 10, a0=340, a1=200), k=.5), '#5a0810', .45))
+    out.append(group(g, 'translate(64 66) rotate(-14) scale(1.02)'))
     return out
 
-
-# ---------------------------------------------------------------- hats
 
 def crown(art):
     out = [shadow(art, 64, 112, 50, 6, .25)]
@@ -355,12 +378,14 @@ def crown(art):
     # the band across the bottom (a rounded rim), its jewels, and balls on the points
     band = smooth_pts([(13, 82), (64, 90), (115, 82)], 6, closed=False) + smooth_pts([(114, 98), (64, 107), (14, 98)], 6, closed=False)
     out.append(path(poly_d(band), lg(art, [(0, '#fff6c0'), (.4, '#ffd23a'), (1, '#c87a06')], (0, 80), (0, 107))))
-    for x, y, c in ((40, 95, '#2f7ae8'), (64, 98.5, '#e8203a'), (88, 95, '#2fbf5a')):
-        out += gem_dot(art, x, y, 5, c)
+    for x, y, c in ((34, 94, '#2f7ae8'), (64, 98.5, '#e8203a'), (94, 94, '#2fbf5a')):
+        out.append(circle(x + 1, y + 1.5, 7.6, '#8a5206', .4))
+        out += gem_dot(art, x, y, 7, c)
     for x, y in ((12, 38), (50, 28), (78, 28), (116, 38)):
-        out.append(circle(x, y, 5, art.ball(gold)))
-        out.append(circle(x - 1.6, y - 1.8, 1.4, WHITE, .9))
-    out += gem_dot(art, 64, 70, 5.5, '#e8203a')
+        out.append(circle(x, y, 6, art.ball(gold)))
+        out.append(circle(x - 1.8, y - 2, 1.6, WHITE, .9))
+    out.append(circle(65, 72, 9, '#8a5206', .4))
+    out += gem_dot(art, 64, 70, 8.5, '#e8203a')
     return out
 
 

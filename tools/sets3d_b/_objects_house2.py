@@ -24,8 +24,8 @@ def safety_pin(art):
     g = []
     st = STEELB
     # the clasp head at the top, the two wires, the coil spring at the bottom; the pin closed in the clasp
-    g += pipe(art, [(0, -52), (0, 40)], 4, st, smooth=False)
-    g += pipe(art, [(14, -46), (14, 30), (12, 42), (4, 50), (-6, 46), (-6, 38), (2, 34), (8, 42)], 4, st)
+    g += pipe(art, [(0, -52), (0, 40)], 5.6, st, smooth=False)
+    g += pipe(art, [(14, -46), (14, 30), (12, 42), (4, 50), (-6, 46), (-6, 38), (2, 34), (8, 42)], 5.6, st)
     g.append(path(poly_d(rrect_pts(-6, -62, 26, 20, 6)), lg(art, [(0, '#fff2b0'), (.5, '#ffc21e'), (1, '#a86a06')], (-6, -62), (20, -42))))
     g.append(rect(-2, -56, 18, 4, 2, '#a86a06', .45))
     return [shadow(art, 64, 116, 30, 4, .2), group(g, 'translate(60 62) rotate(35) scale(1.15)')]
@@ -121,7 +121,7 @@ def soap(art):
 
 
 def bubble(art, x, y, r):
-    return [circle(x, y, r, art.rad([(0, '#ffffff', .05), (.7, '#e8f6ff', .2), (.88, '#b8e4ff', .55), (1, '#7ac8f4', .8)], .5, .5, .5)),
+    return [circle(x, y, r, art.rad([(0, '#ffffff', .08), (.65, '#d8f0ff', .3), (.86, '#8ad0ff', .7), (1, '#3a9ae8', .9)], .5, .5, .5)),
             path(band_d(x, y, r * .82, r * .1, 200, 250), '#ff9ad8', .5),
             path(band_d(x, y, r * .82, r * .1, 20, 70), '#9affd8', .5),
             ellipse(x - r * .38, y - r * .42, r * .22, r * .13, WHITE, .9, -35),
@@ -141,11 +141,12 @@ def toothbrush(art):
     g.append(path(smooth_d([(-7, 62), (7, 62), (8, 20), (5, -30), (5, -54), (-5, -54), (-5, -30), (-8, 20)], k=.4), tube_x(art, M('#2fb8a0', '#c8fff0'), 8)))
     g.append(rect(-7, 26, 14, 26, 6, tube_x(art, M('#ffffff'), 7)))
     g.append(rect(-6, -64, 12, 26, 4, tube_x(art, M('#2fb8a0'), 6)))
-    for k in range(4):
-        for s in (-1, 1):
-            y = -62 + k * 6
-            g.append(rect(-14 if s < 0 else -2, y, 12, 4.6, 2, '#ffffff' if k % 2 else '#7ac8ff'))
-    g = [g[0], g[1]] + g[3:] + [g[2]]
+    tufts = []
+    for k in range(5):
+        y = -64 + k * 5.4
+        tufts.append(rect(2, y, 15, 4.4, 2, '#ffffff' if k % 2 else '#5ab8ff'))
+        tufts.append(rect(13, y + .6, 4, 3.2, 1.6, '#ffffff', .6))
+    g = tufts + [g[0], g[1], g[2]]
     out = [shadow(art, 64, 116, 30, 4, .2), group(g, 'translate(62 62) rotate(40) scale(1.05)')]
     return out
 
@@ -172,8 +173,9 @@ def fire_extinguisher(art):
     out = [shadow(art, 64, 120, 30, 4, .28)]
     red = M('#e8303a', '#ffb0b0')
     # the black hose and nozzle, the valve head with its lever, the red cylinder with a label
-    out += pipe(art, [(72, 26), (90, 30), (98, 48), (96, 70)], 6, BLACK)
-    out.append(path(poly_d([(92, 68), (100, 68), (104, 82), (88, 82)]), lg(art, [(0, '#5a606a'), (1, '#14171c')], (88, 0), (104, 0))))
+    out += pipe(art, [(72, 24), (94, 28), (106, 50), (104, 76)], 9, BLACK, hi=.35)
+    out.append(path(poly_d([(98, 72), (110, 72), (116, 94), (92, 94)]), lg(art, [(0, '#6a707c'), (1, '#14171c')], (92, 0), (116, 0))))
+    out.append(ellipse(104, 94, 12, 3.4, '#0a0b0d'))
     out.append(path(poly_d([(44, 14), (78, 8), (80, 12), (46, 20)]), lg(art, [(0, '#ffffff'), (1, '#6e7684')], (0, 8), (0, 20))))
     out.append(rect(54, 16, 20, 18, 3, tube_x(art, STEELB, 10) if False else lg(art, [(0, '#ffffff'), (1, '#6e7684')], (54, 0), (74, 0))))
     body = [(40, 40), (52, 32), (76, 32), (88, 40), (90, 112), (64, 118), (38, 112)]

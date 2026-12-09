@@ -2,7 +2,7 @@
 
 from sets3d_b._objects_k import *  # noqa: F401,F403
 
-ENV = dict(hi='#ffffff', light='#ffffff', base='#f2f4f8', shade='#d6dce6', deep='#a8b2c2', bounce='#c4ccd8')
+ENV = dict(hi='#ffffff', light='#ffffff', base='#eef1f6', shade='#ccd3de', deep='#97a2b4', bounce='#bcc5d2')
 GREEN = M('#2fb04a', '#c0f0c0')
 
 
@@ -14,10 +14,10 @@ def envelope(art, x, y, w, h, rot=0, open_=False):
     # the folds: two side flaps and the bottom flap meeting under the closed top flap
     mid = (x + w / 2, y + h * .58)
     out.append(path(poly_d(T([(x + 2, y + h - 2), mid, (x + w - 2, y + h - 2)])), lg(art, [(0, '#e8ecf2'), (1, '#c8d0dc')], T([(x, y)])[0], T([(x + w, y + h)])[0])))
-    out += fold(art, T([(x + 3, y + h - 3), mid]), 1.4, '#7a8698', .3)
-    out += fold(art, T([(x + w - 3, y + h - 3), mid]), 1.4, '#7a8698', .35)
+    out += fold(art, T([(x + 3, y + h - 3), mid]), 1.8, '#6a7688', .5)
+    out += fold(art, T([(x + w - 3, y + h - 3), mid]), 1.8, '#6a7688', .55)
     flap = T([(x + 1, y + 2), (x + w / 2, y + h * .62), (x + w - 1, y + 2)])
-    out.append(path(poly_d([(px + 1, py + 2.5) for px, py in flap]), '#5a6680', .18))
+    out.append(path(poly_d([(px + 1, py + 3) for px, py in flap]), '#4a5670', .3))
     out.append(path(poly_d(flap), lg(art, [(0, '#ffffff'), (1, '#e2e7ee')], flap[0], flap[1])))
     return out
 
@@ -105,9 +105,12 @@ def package(art):
     out.append(path(poly_d(top), lg(art, [(0, '#f6d6a0'), (1, '#e0aa6a')], L, R)))
     # the flaps' seam and the tape along it and down the front
     mid0, mid1 = lerp(L, T, .5), lerp(B, R, .5)
-    out.append(path(poly_d(strip_pts([mid0, mid1], 10)), lg(art, [(0, '#e8c890', .95), (1, '#c8a060', .95)], mid0, mid1)))
-    out += fold(art, [mid0, mid1], 1.2, '#7a4a20', .45)
-    out.append(path(poly_d([lerp(B, R, .45), lerp(B, R, .55), (lerp(B, R, .55)[0], lerp(B, R, .55)[1] + 18), (lerp(B, R, .45)[0], lerp(B, R, .45)[1] + 18)]), '#e8c890', .85))
+    tape = lg(art, [(0, '#c88a40'), (1, '#9a6020')], mid0, mid1)
+    out.append(path(poly_d(strip_pts([mid0, mid1], 15)), tape))
+    out.append(path(poly_d(strip_pts([(mid0[0] + 1, mid0[1] - 4), (mid1[0] + 1, mid1[1] - 4)], 2.4)), '#ffe0a8', .7))
+    out += fold(art, [mid0, mid1], 1.2, '#5a3410', .5)
+    p0, p1 = lerp(B, R, .42), lerp(B, R, .58)
+    out.append(path(poly_d([p0, p1, (p1[0], p1[1] + 30), (p0[0], p0[1] + 30)]), lg(art, [(0, '#a86a28'), (1, '#7a4a18')], p0, (p1[0], p1[1] + 30))))
     out.append(path(poly_d([(22, 70), (40, 77), (40, 88), (22, 81)]), '#ffffff', .8))
     out.append(path(poly_d([(25, 74), (37, 79), (37, 81), (25, 76)]), '#8a7a6a', .7))
     out.append(path(poly_d([L, B, (B[0], B[1] + 1.4), (L[0], L[1] + 1.4)]), WHITE, .4))

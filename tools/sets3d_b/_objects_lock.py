@@ -12,12 +12,12 @@ def padlock(art, open_=False, x=64, y=0, s=1.0):
     out = []
     # the shackle: a steel U (when open it is lifted and turned out on the right)
     if open_:
-        sh = [(x - 22 * s, y + 66 * s), (x - 22 * s, y + 34 * s), (x - 18 * s, y + 18 * s), (x - 2 * s, y + 8 * s), (x + 14 * s, y + 14 * s),
-              (x + 20 * s, y + 28 * s), (x + 20 * s, y + 40 * s)]
+        sh = [(x - 22 * s, y + 66 * s), (x - 22 * s, y + 24 * s), (x - 17 * s, y + 6 * s), (x + 1 * s, y - 2 * s), (x + 19 * s, y + 6 * s),
+              (x + 24 * s, y + 22 * s), (x + 24 * s, y + 32 * s)]
     else:
         sh = [(x - 22 * s, y + 66 * s), (x - 22 * s, y + 40 * s), (x - 18 * s, y + 24 * s), (x, y + 16 * s), (x + 18 * s, y + 24 * s),
               (x + 22 * s, y + 40 * s), (x + 22 * s, y + 66 * s)]
-    out += pipe(art, sh, 11 * s, CHROME, hi=.6, lo=.45)
+    out += pipe(art, sh, 13 * s, CHROME, hi=.6, lo=.45)
     body = rrect_pts(x - 38 * s, y + 52 * s, 76 * s, 62 * s, 12 * s)
     out += slab(art, body, (2 * s, 5 * s), LOCK_GOLD, face=lg(art, [(0, '#ffe27a'), (.5, '#f6b928'), (1, '#d8900e')], (x - 38 * s, y + 52 * s), (x + 38 * s, y + 114 * s)),
                 hl=.45, dots=1)
@@ -43,9 +43,10 @@ def key_parts(art, m=None):
     m = m or LOCK_GOLD
     sm = soft(m)
     g = []
-    blade = [(-6, -18), (6, -18), (6, 58), (0, 66), (-6, 60), (-6, 52), (-12, 48), (-12, 40), (-6, 36), (-6, 30), (-12, 26), (-12, 16), (-6, 12)]
+    blade = [(-6, -18), (6, -18), (6, 58), (0, 66), (-6, 60), (-6, 57), (-18, 53), (-18, 45), (-6, 41), (-6, 36), (-18, 31), (-18, 22), (-6, 18),
+             (-6, 12)]
     g.append(path(poly_d([(px + 1.5, py + 1.5) for px, py in blade]), sm['deep'], .5))
-    g.append(path(poly_d(blade), lg(art, [(0, sm['light']), (.5, sm['base']), (1, sm['shade'])], (-12, 0), (6, 0))))
+    g.append(path(poly_d(blade), lg(art, [(0, sm['light']), (.5, sm['base']), (1, sm['shade'])], (-18, 0), (6, 0))))
     g.append(rect(-1.4, -14, 2.8, 66, 1.4, sm['deep'], .45))
     g.append(path(ring_d(0, -34, 22, 8), lg(art, [(0, sm['hi']), (.4, sm['light']), (1, sm['deep'])], (-22, -56), (22, -12))))
     g.append(path(band_d(0, -34, 18, 3, 190, 260), WHITE, .5))

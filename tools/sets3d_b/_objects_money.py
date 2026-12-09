@@ -53,9 +53,9 @@ def note(art, sym, x, y, w=96, h=50, rot=0, top=True):
     if top:
         g = []
         g.append(path(poly_d(rrect_pts(x + 5, y + 5, w - 10, h - 10, 3)) + poly_d(rrect_pts(x + 8, y + 8, w - 16, h - 16, 2)[::-1]), ink, .45))
-        g.append(ellipse(x + w / 2, y + h / 2, 15, 15, '#ffffff', .85))
-        g.append(ellipse(x + w / 2, y + h / 2, 15, 15, art.rad([(.75, ink, 0), (1, ink, .45)])))
-        g += glyph(sym, x + w / 2, y + h / 2, 22, ink)
+        g.append(ellipse(x + w / 2, y + h / 2, 18, 18, '#ffffff', .92))
+        g.append(ellipse(x + w / 2, y + h / 2, 18, 18, art.rad([(.75, ink, 0), (1, ink, .5)])))
+        g += glyph(sym, x + w / 2, y + h / 2, 28, deeper(ink, .15))
         for cx_ in (x + 16, x + w - 16):
             g.append(circle(cx_, y + h / 2, 5, ink, .3))
         out.append(group(g, f'rotate({num(rot)} {num(x + w / 2)} {num(y + h / 2)})'))
@@ -135,34 +135,44 @@ def money_bag(art):
     out += fold(art, [(54, 38), (50, 50), (40, 64)], 2.4, '#7a4a20', .3)
     out += fold(art, [(74, 38), (80, 52), (92, 66)], 2.4, '#7a4a20', .3)
     out.append(path(smooth_d([(44, 30), (64, 34), (84, 30), (84, 38), (64, 42), (44, 38)], k=.5), lg(art, [(0, '#8a4a20'), (1, '#4a2208')], (0, 30), (0, 42))))
-    out += glyph('$', 64, 82, 40, '#6a3a12', .85)
+    out.append(circle(64, 82, 25, '#fff0c8', .55))
+    out += glyph('$', 65, 84, 50, '#3a1e08', .35)
+    out += glyph('$', 64, 82, 50, '#2f9a3a')
     return out
 
 
 def treasure_chest(art):
     out = [shadow(art, 64, 118, 56, 6, .28)]
-    wood = WOOD
-    # the box (front and side), the rounded lid, iron bands, the lock, gold glinting out under the lid
-    front = [(10, 62), (96, 62), (96, 112), (10, 112)]
-    side = [(96, 62), (118, 52), (118, 100), (96, 112)]
-    out.append(path(poly_d(side), lg(art, [(0, '#8a4e22'), (1, '#5a2e10')], (96, 52), (118, 112))))
-    out.append(path(poly_d(front), lg(art, [(0, '#d8945a'), (.6, '#b8743a'), (1, '#8a4e22')], (10, 62), (96, 112))))
-    for y in (78, 94):
-        out.append(rect(10, y, 86, 1.2, 0, '#5a2e10', .5))
-    out.append(path(smooth_d([(14, 60), (40, 54), (96, 54), (116, 50), (96, 62), (12, 62)], k=.4), '#ffd23a'))
-    for x in (30, 52, 70):
-        out.append(circle(x, 56, 6, art.ball(GOLD)))
-    lid = [(8, 58), (8, 40), (20, 22), (90, 22), (100, 36), (100, 58)]
-    out.append(path(poly_d([(98, 58), (98, 34), (110, 18), (120, 32), (120, 50)]), lg(art, [(0, '#8a4e22'), (1, '#5a2e10')], (98, 18), (120, 58))))
-    out += solid(art, lid, wood, hl=.4, lc=(.38, .25), r=.85, k=.5)
-    band = lg(art, [(0, '#c8ccd4'), (.5, '#7a828e'), (1, '#3e4450')], (0, 0), (0, 120))
-    for x in (22, 80):
-        out.append(path(poly_d([(x, 26), (x + 8, 24), (x + 8, 112), (x, 112)]), band))
-    out.append(path(poly_d([(8, 56), (100, 56), (100, 62), (8, 62)]), band))
-    out.append(path(poly_d(rrect_pts(46, 54, 16, 22, 4)), art.ball(GOLD)))
-    out.append(circle(54, 63, 2.6, '#5a3a08'))
-    out.append(rect(53, 64, 2, 6, 1, '#5a3a08'))
-    out.append(sparkle(104, 16, 8))
+    band = lg(art, [(0, '#d8dce2'), (.5, '#7a828e'), (1, '#3e4450')], (0, 10), (0, 116))
+    # three-quarter view: the lid thrown open behind (its dark inside facing us, iron-edged), the heap of gold
+    # coins and a gem bulging out of the box, the wooden box (front and right side) with iron bands and the lock
+    lid = [(34, 58), (116, 56), (120, 30), (110, 12), (46, 14), (34, 30)]
+    out.append(path(smooth_d(lid, k=.35), lg(art, [(0, '#b8743a'), (1, '#6a3a16')], (34, 12), (120, 58))))
+    inner = [(40, 56), (110, 54), (113, 32), (105, 20), (50, 21), (40, 34)]
+    out.append(path(smooth_d(inner, k=.35), lg(art, [(0, '#3a1c08'), (1, '#7a4a20')], (40, 20), (40, 56))))
+    out.append(path(poly_d(strip_pts(smooth_pts([(36, 32), (46, 16), (110, 14), (118, 30)], 4, closed=False), 4)), band))
+    gold = [(12, 68), (18, 54), (34, 44), (56, 40), (82, 40), (104, 46), (116, 58), (92, 68)]
+    out.append(path(smooth_d(gold, k=.5), lg(art, [(0, '#fff6c0'), (.4, '#ffd23a'), (1, '#c88a06')], (30, 38), (90, 70))))
+    for x, y, r in ((28, 54, 7), (46, 46, 7.5), (66, 44, 7), (86, 46, 7), (102, 52, 6), (38, 60, 6.5), (58, 56, 7), (78, 56, 6.5)):
+        out.append(ellipse(x, y, r, r * .8, art.ball(GOLD, .38, .3, .8)))
+        out.append(ellipse(x, y, r * .6, r * .45, '#c88a06', .35))
+    out.append(path(poly_d([(62, 34), (72, 34), (76, 40), (67, 50), (58, 40)]), lg(art, [(0, '#ff9ab8'), (1, '#c8104a')], (58, 34), (76, 50))))
+    out.append(path(poly_d([(62, 34), (72, 34), (70, 40), (64, 40)]), '#ffd8e4'))
+    front = [(10, 66), (94, 66), (94, 114), (10, 114)]
+    side = [(94, 66), (118, 56), (118, 104), (94, 114)]
+    out.append(path(poly_d(side), lg(art, [(0, '#8a4e22'), (1, '#5a2e10')], (94, 56), (118, 114))))
+    out.append(path(poly_d(front), lg(art, [(0, '#e0a060'), (.6, '#b8743a'), (1, '#8a4e22')], (10, 66), (94, 114))))
+    for y in (82, 98):
+        out.append(rect(10, y, 84, 1.2, 0, '#5a2e10', .5))
+    for x in (22, 76):
+        out.append(rect(x, 66, 8, 48, 0, band))
+    out.append(path(poly_d([(10, 64), (94, 64), (118, 54), (118, 60), (94, 70), (10, 70)]), band))
+    out.append(path(poly_d([(108, 58), (113, 56), (113, 106), (108, 108)]), band))
+    out.append(path(poly_d(rrect_pts(44, 64, 18, 24, 4)), art.ball(GOLD)))
+    out.append(circle(53, 74, 3, '#5a3a08'))
+    out.append(rect(51.8, 75, 2.4, 7, 1, '#5a3a08'))
+    out.append(sparkle(26, 34, 8))
+    out.append(sparkle(100, 32, 6))
     return out
 
 

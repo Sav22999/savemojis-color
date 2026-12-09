@@ -11,8 +11,8 @@ RED_VARNISH = dict(hi='#ffb890', light='#d8643a', base='#b0401c', shade='#84280e
 EBONY = dict(hi='#6a5a50', light='#3a302a', base='#24201c', shade='#16120e', deep='#080605', bounce='#1e1a16')
 
 
-def _strings(xs, y0, y1, op=.75):
-    return [rect(x - .45, y0, .9, y1 - y0, 0, '#fff6dc', op) for x in xs]
+def _strings(xs, y0, y1, op=.75, w=.9):
+    return [rect(x - w / 2, y0, w, y1 - y0, 0, '#fff6dc', op) for x in xs]
 
 
 def saxophone(art):
@@ -59,32 +59,34 @@ def trombone(art):
 
 
 def accordion(art):
-    out = [shadow(art, 64, 116, 56, 5, .25)]
-    # the bellows: pleats alternating lit and shaded faces between the two end boxes
-    n = 8
+    out = [shadow(art, 64, 118, 58, 5, .25)]
+    # the bellows open in a gentle fan: six pleats, each a lit face and a shaded face, edged with the
+    # white binding at top and bottom; the two red end boxes, piano keys on the left, buttons on the right
+    n = 6
+    xl, xr = 34, 94
     for i in range(n):
-        x0, x1 = 34 + i * 60 / n, 34 + (i + 1) * 60 / n
-        lit_ = i % 2 == 0
-        top = 30 if lit_ else 26
-        pts = [(x0, 28 + (0 if lit_ else 2)), (x1, 28 + (2 if lit_ else 0)), (x1, 104 - (2 if lit_ else 0)), (x0, 104 - (0 if lit_ else 2))]
-        out.append(path(poly_d(pts), lg(art, [(0, '#3a3f48' if lit_ else '#1a1d22'), (1, '#262a31' if lit_ else '#0c0d10')],
-                                        (x0, 0), (x1, 0))))
-        out.append(rect(x0, 28, x1 - x0, 3, 0, '#e8e2d8', .8))
-        out.append(rect(x0, 101, x1 - x0, 3, 0, '#e8e2d8', .8))
+        x0, x1 = xl + i * (xr - xl) / n, xl + (i + 1) * (xr - xl) / n
+        xm = (x0 + x1) / 2
+        dy = 4 * math.sin(math.pi * (i + .5) / n)
+        t0, b0 = 24 - dy, 108 + dy
+        out.append(path(poly_d([(x0, t0 + 2), (xm, t0 - 1), (xm, b0 + 1), (x0, b0 - 2)]), lg(art, [(0, '#6a707c'), (1, '#4a505a')], (x0, 0), (xm, 0))))
+        out.append(path(poly_d([(xm, t0 - 1), (x1, t0 + 2), (x1, b0 - 2), (xm, b0 + 1)]), lg(art, [(0, '#2a2e35'), (1, '#1a1d22')], (xm, 0), (x1, 0))))
+        out.append(path(poly_d([(x0, t0 + 2), (xm, t0 - 1), (x1, t0 + 2), (x1, t0 + 6), (xm, t0 + 3), (x0, t0 + 6)]), '#f2ede4'))
+        out.append(path(poly_d([(x0, b0 - 2), (xm, b0 + 1), (x1, b0 - 2), (x1, b0 - 6), (xm, b0 - 3), (x0, b0 - 6)]), '#d8d2c6'))
+        out.append(rect(xm - .6, t0 + 3, 1.2, b0 - t0 - 6, 0, '#ffffff', .25))
     red = M('#e8303a', '#ffb0b0')
-    # the left box with the piano keys, the right box with the bass buttons
-    out += slab(art, rrect_pts(8, 20, 28, 92, 6), (2, 4), red, hl=.4, dots=1)
-    out += slab(art, rrect_pts(92, 20, 28, 92, 6), (2, 4), red, hl=.4, dots=1)
-    out.append(rect(13, 28, 18, 76, 3, '#1a1d22'))
-    for k in range(9):
-        out.append(rect(14, 29.5 + k * 8.2, 16, 7, 1.2, lg(art, [(0, '#ffffff'), (1, '#d8dce2')], (14, 0), (30, 0))))
-    for k in range(8):
-        out.append(rect(22, 34.5 + k * 8.2, 8, 4.4, 1, '#1a1d22'))
+    out += slab(art, rrect_pts(6, 18, 30, 96, 7), (2, 4), red, hl=.4, dots=1)
+    out += slab(art, rrect_pts(92, 18, 30, 96, 7), (2, 4), red, hl=.4, dots=1)
+    out.append(rect(12, 26, 19, 80, 3, '#1a1d22'))
+    for k in range(7):
+        out.append(rect(13, 27.5 + k * 11, 17, 10, 1.6, lg(art, [(0, '#ffffff'), (1, '#d8dce2')], (13, 0), (30, 0))))
+    for k in range(6):
+        out.append(rect(21, 34 + k * 11, 9, 6, 1.2, '#1a1d22'))
     for r in range(4):
         for c in range(2):
-            x, y = 101 + c * 10, 36 + r * 16 + c * 8
-            out.append(circle(x, y + .8, 3.6, '#5a0810', .35))
-            out.append(circle(x, y, 3.4, art.ball(M('#f6ece0'))))
+            x, y = 102 + c * 10, 34 + r * 18 + c * 9
+            out.append(circle(x, y + .8, 3.8, '#5a0810', .35))
+            out.append(circle(x, y, 3.6, art.ball(M('#f6ece0'))))
     return out
 
 
@@ -144,54 +146,55 @@ def musical_keyboard(art):
 
 
 def violin(art):
-    # built standing (centre x=0), turned -38° (neck to the upper left), the bow across it
-    body = [(0, -30), (12, -32), (20, -24), (20, -10), (13, -2), (12, 6), (14, 12), (24, 22), (26, 40), (16, 54), (0, 58),
-            (-16, 54), (-26, 40), (-24, 22), (-14, 12), (-12, 6), (-13, -2), (-20, -10), (-20, -24), (-12, -32)]
-    p = [shadow(art, 64, 118, 36, 4, .22)]
+    # built standing (centre x=0), turned -36° (scroll to the upper left); a full, wide body with deep waists,
+    # dark f-holes and fingerboard, three visible strings; the bow lies across below it
+    body = [(0, -32), (14, -34), (24, -26), (25, -10), (16, 0), (15, 10), (28, 22), (31, 42), (20, 58), (0, 62),
+            (-20, 58), (-31, 42), (-28, 22), (-15, 10), (-16, 0), (-25, -10), (-24, -26), (-14, -34)]
+    p = [shadow(art, 66, 118, 40, 4, .22)]
     g = [path(smooth_d([(x + 2, y + 3) for x, y in body]), '#3a1404')]
     g += solid(art, body, RED_VARNISH, hl=.45, dots=1, lc=(.35, .3), r=.85)
-    for s in (-1, 1):
-        g.append(path(smooth_d([(s * 9, 4), (s * 11, 10), (s * 9, 26), (s * 11, 34), (s * 8, 30), (s * 6, 18), (s * 8, 8)], k=.6), '#1e0a02'))
-    g.append(rect(-7, 32, 14, 3, 1, '#e8d0a0'))
-    g.append(path(smooth_d([(-6, 40), (6, 40), (4, 56), (-4, 56)], k=.4), art.tube(EBONY, -6, 0, 6, 0, user=True)))
-    g.append(path(smooth_d([(-4.5, -82), (4.5, -82), (5.5, 20), (-5.5, 20)], k=.2), art.tube(EBONY, -5, 0, 5, 0, user=True)))
-    g.append(path(smooth_d([(-4, -82), (4, -82), (5, -96), (2, -104), (-4, -102), (-6, -94)], k=.7), art.tube(RED_VARNISH, -6, 0, 6, 0, user=True)))
-    g.append(circle(-1, -100, 4, art.ball(RED_VARNISH)))
-    for y in (-86, -92):
-        for s in (-1, 1):
-            g.append(rect(s * 4 - (4 if s < 0 else 0), y - 1.2, 4, 2.4, 1, '#2a1408'))
-    g += _strings((-2.1, -.7, .7, 2.1), -82, 33, .7)
-    p.append(group(g, 'translate(64 70) rotate(-38) scale(.8)'))
-    # the bow: a thin dark stick with its pale hair
-    a, b = (16, 104), (116, 20)
-    p.append(path(poly_d(strip_pts([(a[0] + 3, a[1] + 2), (b[0] + 3, b[1] + 2)], 2.2)), '#f6efe0'))
-    p.append(bar(art, a, b, 3.4, DWOOD))
-    p.append(rect(14, 100, 8, 6, 1.5, '#1e1a16', rot=(-40, 18, 103)))
+    for s_ in (-1, 1):
+        g.append(path(smooth_d([(s_ * 11, 4), (s_ * 14, 10), (s_ * 12, 28), (s_ * 15, 36), (s_ * 11, 33), (s_ * 8.5, 20), (s_ * 10, 9)], k=.6), '#1e0a02'))
+    g.append(rect(-9, 32, 18, 4, 1.5, '#f0dcb0'))
+    g.append(path(smooth_d([(-7, 42), (7, 42), (5, 60), (-5, 60)], k=.4), art.tube(EBONY, -7, 0, 7, 0, user=True)))
+    g.append(path(smooth_d([(-5.5, -78), (5.5, -78), (7, 22), (-7, 22)], k=.2), art.tube(EBONY, -7, 0, 7, 0, user=True)))
+    g.append(path(smooth_d([(-5, -78), (5, -78), (6, -92), (2, -102), (-5, -100), (-7, -90)], k=.7), art.tube(RED_VARNISH, -7, 0, 7, 0, user=True)))
+    g.append(circle(-1, -98, 5, art.ball(RED_VARNISH)))
+    for y in (-82, -90):
+        for s_ in (-1, 1):
+            g.append(rect(s_ * 5 - (5 if s_ < 0 else 0), y - 1.6, 5, 3.2, 1.4, '#2a1408'))
+    g += _strings((-2.6, 0, 2.6), -78, 34, .8, 1.3)
+    p.append(group(g, 'translate(70 74) rotate(-36) scale(.78)'))
+    a, b = (14, 110), (112, 52)
+    p.append(path(poly_d(strip_pts([(a[0] + 3, a[1] + 3), (b[0] + 3, b[1] + 3)], 3)), '#f6efe0'))
+    p.append(bar(art, a, b, 4.6, DWOOD))
+    p.append(rect(10, 106, 10, 8, 2, '#1e1a16', rot=(-31, 15, 110)))
     return p
 
 
 def banjo(art):
-    p = [shadow(art, 58, 118, 36, 4, .22)]
+    p = [shadow(art, 58, 118, 40, 4, .22)]
     g = []
-    # the round pot: a metal rim with brackets, the pale drum head, the bridge and tailpiece
-    g.append(rect(-5, -96, 10, 104, 2, art.tube(DWOOD, -5, 0, 5, 0, user=True)))
-    g.append(circle(1.5, 32, 32, '#3a3f48', .35))
-    g += [path(ring_d_(0, 30, 32, 26), art.lin([(0, '#ffffff'), (.4, '#c9ced6'), (1, '#5e6672')], 0, 0, 1, 1))]
-    g.append(circle(0, 30, 26, art.ball(M('#f6eedc'), .38, .32, .8)))
-    for k in range(16):
-        x, y = polar(0, 30, 29, k * 22.5)
-        g.append(circle(x, y, 1.6, '#4a525e'))
-    g.append(rect(-10, 34, 20, 3, 1, '#7a4a20'))
-    g.append(path(smooth_d([(-6, 46), (6, 46), (3, 58), (-3, 58)], k=.4), art.tube(CHROME, -6, 0, 6, 0, user=True)))
-    for k in range(6):
-        g.append(rect(-5, -88 + k * 11, 10, 1.1, 0, '#c8ccd2', .8))
-    g.append(path(smooth_d([(-7, -94), (7, -94), (9, -112), (0, -118), (-9, -112)], k=.4), art.tube(DWOOD, -9, 0, 9, 0, user=True)))
-    for y in (-100, -110):
-        for s in (-1, 1):
-            g.append(circle(s * 11, y, 2.6, art.ball(CHROME)))
-    g += _strings((-2.4, -.8, .8, 2.4), -94, 48, .8)
-    g.append(glass(art, circle_pts(0, 30, 32), '#ffffff', element=lambda f: circle(0, 30, 32, f), hl=.35, dots=1, edge=0))
-    p.append(group(g, 'translate(52 72) rotate(38) scale(.74)'))
+    # a big round pot (chrome rim, a few brackets, pale drum head with the bridge), the long dark neck with
+    # three visible strings and a small headstock
+    g.append(rect(-6, -92, 12, 100, 2.5, art.tube(DWOOD, -6, 0, 6, 0, user=True)))
+    g.append(circle(2, 33, 36, '#3a3f48', .35))
+    g += [path(ring_d_(0, 30, 36, 29), art.lin([(0, '#ffffff'), (.4, '#c9ced6'), (1, '#5e6672')], 0, 0, 1, 1))]
+    g.append(circle(0, 30, 29, art.ball(M('#f6eedc'), .38, .32, .8)))
+    for k in range(10):
+        x, y = polar(0, 30, 32.5, k * 36 + 18)
+        g.append(circle(x, y, 2.4, art.ball(CHROME)))
+    g.append(rect(-11, 34, 22, 4, 1.5, '#7a4a20'))
+    g.append(path(smooth_d([(-7, 48), (7, 48), (4, 62), (-4, 62)], k=.4), art.tube(CHROME, -7, 0, 7, 0, user=True)))
+    for k in range(5):
+        g.append(rect(-6, -82 + k * 13, 12, 1.6, 0, '#c8ccd2', .85))
+    g.append(path(smooth_d([(-8, -90), (8, -90), (10, -108), (0, -114), (-10, -108)], k=.4), art.tube(DWOOD, -10, 0, 10, 0, user=True)))
+    for y in (-97, -107):
+        for s_ in (-1, 1):
+            g.append(circle(s_ * 12, y, 3.2, art.ball(CHROME)))
+    g += _strings((-2.8, 0, 2.8), -90, 50, .85, 1.3)
+    g.append(glass(art, circle_pts(0, 30, 36), '#ffffff', element=lambda f: circle(0, 30, 36, f), hl=.35, dots=1, edge=0))
+    p.append(group(g, 'translate(58 76) rotate(36) scale(.74)'))
     return p
 
 

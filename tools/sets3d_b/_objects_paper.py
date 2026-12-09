@@ -140,24 +140,31 @@ def books(art):
 
 def page_facing_up(art):
     out = [shadow(art, 66, 120, 40, 4, .2)]
-    sheet = [(20, 8), (86, 8), (108, 30), (108, 116), (20, 116)]
+    # a sheet with its top right corner folded down: a big dog-ear, the fold's back face in shade
+    sheet = [(20, 8), (78, 8), (108, 38), (108, 116), (20, 116)]
     out += slab(art, sheet, (2, 3), PAPER, hl=.3, edge=.2)
-    out.append(path(poly_d([(86, 8), (86, 30), (108, 30)]), lg(art, [(0, '#ffffff'), (1, '#d8d0c0')], (86, 30), (100, 16))))
-    out.append(path(poly_d([(86, 30), (108, 30), (106, 33), (88, 33)]), '#8a7a5a', .15))
-    out += text_lines(32, 42, 64, 9, 7.6, '#a8a29a')
+    out.append(path(poly_d([(78, 38), (108, 38), (104, 43), (80, 43)]), '#6a5a3a', .22))
+    out.append(path(poly_d([(78, 8), (78, 38), (108, 38)]), lg(art, [(0, '#ffffff'), (.5, '#e8e0d0'), (1, '#c0b49c')], (78, 38), (96, 20))))
+    out += text_lines(32, 50, 60, 8, 7.6, '#a8a29a')
+    out += text_lines(32, 20, 36, 3, 7.6, '#a8a29a', last=.8)
     return out
 
 
 def page_with_curl(art):
-    out = [shadow(art, 66, 120, 40, 4, .2)]
-    # the sheet whose bottom edge curls up and over towards us
-    sheet = [(20, 8), (108, 8), (108, 92), (100, 104), (40, 110), (20, 104)]
-    out.append(path(poly_d([(22, 10), (110, 10), (110, 94), (102, 106), (42, 112), (22, 106)]), '#bdb4a2', .5))
-    out.append(path(smooth_d(sheet, k=.3), lg(art, [(0, '#ffffff'), (.7, '#f7f4ee'), (1, '#e2dccf')], (20, 8), (108, 110))))
-    out += text_lines(32, 22, 64, 8, 7.6, '#a8a29a')
-    curl = [(20, 104), (40, 96), (100, 92), (108, 92), (110, 104), (100, 116), (40, 120), (24, 116)]
-    out.append(path(smooth_d(curl, k=.6), lg(art, [(0, '#d8d0c0'), (.45, '#ffffff'), (1, '#c8bca8')], (0, 92), (0, 120))))
-    out += fold(art, [(24, 108), (64, 104), (106, 100)], 2, '#8a7a5a', .25)
+    out = [shadow(art, 66, 120, 42, 4, .22)]
+    # the sheet whose bottom edge rolls up and over towards us in a big curl: its back side shows, shaded,
+    # and the roll casts a shadow on the page
+    sheet = [(20, 8), (108, 8), (108, 92), (20, 96)]
+    out.append(path(poly_d([(22, 10), (110, 10), (110, 94), (22, 98)]), '#bdb4a2', .5))
+    out.append(path(poly_d(sheet), lg(art, [(0, '#ffffff'), (.7, '#f7f4ee'), (1, '#e2dccf')], (20, 8), (108, 96))))
+    out += text_lines(32, 22, 64, 7, 7.6, '#a8a29a')
+    out.append(path(poly_d([(20, 86), (108, 82), (108, 92), (20, 96)]), lg(art, [(0, '#6a5a3a', 0), (1, '#6a5a3a', .3)], (0, 82), (0, 94))))
+    a_, b_ = (26, 102), (106, 97)
+    out.append(path(capsule_d((a_[0] + 1, a_[1] + 4), (b_[0] + 1, b_[1] + 4), 11), '#5a4a2a', .2))
+    out.append(path(capsule_d(a_, b_, 11), lg(art, [(0, '#ffffff'), (.4, '#f2ece0'), (.8, '#c8bca2'), (1, '#a89a7e')], (0, 88), (0, 113))))
+    out.append(ellipse(a_[0] - 4, a_[1], 6, 10.5, lg(art, [(0, '#e8e0d0'), (1, '#b0a284')], (16, 92), (28, 112))))
+    out.append(path(ring_d(a_[0] - 3.4, a_[1], 3.4, 1.6, 1.7), '#8a7a5a', .7))
+    out.append(path(capsule_d((30, 94.5), (100, 90.5), 1.8), WHITE, .8))
     return out
 
 
@@ -193,18 +200,30 @@ def newspaper(art):
 
 
 def rolled_newspaper(art):
-    out = [shadow(art, 64, 112, 50, 5, .22)]
-    a, b = (22, 92), (104, 34)
-    out.append(path(capsule_d(a, b, 20), side_gradient(art, PAPER, a, b, 20)))
-    # the rolled end showing the spiral, lines of print, a rubber band
-    for t in (.25, .4, .55, .7):
-        p0 = lerp(a, b, t)
-        out.append(path(poly_d(strip_pts([(p0[0] - 12, p0[1] - 17), (p0[0] + 10, p0[1] + 14)], 2)), '#a8a29a', .5))
-    out.append(ellipse(b[0], b[1], 13, 20, lg(art, [(0, '#ffffff'), (1, '#c8bca8')], (90, 14), (118, 54)), rot=36))
-    for r in (14, 9, 4):
-        out.append(path(band_d(b[0], b[1], r * .8, 1.2, 0, 300), '#a8a29a', .7) if False else ellipse(b[0], b[1], r * .6, r, '#a8a29a', .35, 36))
-    p0 = lerp(a, b, .5)
-    out.append(path(poly_d(strip_pts([(p0[0] - 13, p0[1] - 18), (p0[0] + 12, p0[1] + 17)], 7)), lg(art, [(0, '#ff6a5a'), (1, '#b81a2a')], (40, 40), (80, 80))))
+    out = [shadow(art, 64, 114, 52, 5, .22)]
+    # built lying along x and turned: the paper tube shaded round its length (light on top), the front page
+    # showing a bold headline, a photo and columns of print, the red rubber band, the open end with its spiral
+    g = []
+    L, R = 22, 9
+    g.append(path(poly_d([(-48, -L + 2.5), (50, -L + 2.5), (50, L + 2.5)] + ellipse_pts(-48, 2.5, R, L, 12, a0=90, a1=270)), '#3a3020', .25))
+    body = [(-48, -L), (50, -L), (50, L)] + ellipse_pts(-48, 0, R, L, 12, a0=90, a1=270)
+    g.append(path(poly_d(body), lg(art, [(0, '#ffffff'), (.35, '#f6f2ea'), (.75, '#ddd4c4'), (1, '#b8ad98')], (0, -L), (0, L))))
+    g.append(rect(-42, -15, 46, 7, 1.5, '#2a2e35', .9))
+    g.append(rect(12, -15, 30, 19, 2, lg(art, [(0, '#8ab4e0'), (1, '#4a72a8')], (12, -15), (42, 4))))
+    g.append(path(smooth_d([(12, 4), (20, -4), (28, 0), (36, -6), (42, -2), (42, 4)], k=.5), '#5a8a4a', .9))
+    for y in (-3, 3, 9):
+        g.append(rect(-42, y, 20, 2.4, 1.2, '#8a857c', .85))
+        g.append(rect(-18, y, 22, 2.4, 1.2, '#8a857c', .85))
+    for y in (9, 14):
+        g.append(rect(12, y, 30, 2.2, 1.1, '#8a857c', .7))
+    g.append(rect(-42, 14, 20, 2.2, 1.1, '#8a857c', .6))
+    g.append(path(poly_d([(-48, L - 5), (50, L - 7), (50, L - 6), (-48, L - 4)]), '#9a8e78', .6))
+    g.append(path(smooth_d([(-17, -L), (-11, -L), (-8, 0), (-11, L), (-17, L), (-14, 0)], k=.5), lg(art, [(0, '#ff7a6a'), (1, '#a8101e')], (0, -L), (0, L))))
+    g.append(ellipse(50, 0, R, L, lg(art, [(0, '#ffffff'), (1, '#d8cebc')], (41, -L), (59, L))))
+    for ro, ri in ((7, 6), (4.6, 3.6), (2.2, 1.2)):
+        g.append(path(ring_d(50.5, 0, ro, ri, L / R), '#a89c84', .8))
+    g.append(rect(-44, -L + 3, 90, 2.4, 1.2, WHITE, .7))
+    out.append(group(g, 'translate(62 64) rotate(-35) scale(1.05)'))
     return out
 
 

@@ -36,12 +36,12 @@ def _speaker(art, waves=0, mute=False):
     out += cone(art, (34, 64), 16, (62, 64), 40, GREY, k=.26)
     out.append(ellipse(63, 64, 5, 12, art.rad([(0, '#b8c0cc'), (1, '#4a525e')], .4, .35, .7)))
     if mute:
-        for a, b in (((80, 46), (114, 82)), ((114, 46), (80, 82))):
-            out.append(path(capsule_d((a[0] + 1, a[1] + 3), (b[0] + 1, b[1] + 3), 6), '#5a0a0a', .2))
-            out.append(path(capsule_d(a, b, 6), side_gradient(art, ramp('#ee3040'), a, b, 6)))
+        for a, b in (((78, 44), (116, 84)), ((116, 44), (78, 84))):
+            out.append(path(capsule_d((a[0] + 1, a[1] + 3), (b[0] + 1, b[1] + 3), 8), '#5a0a0a', .2))
+            out.append(path(capsule_d(a, b, 8), side_gradient(art, ramp('#ee3040'), a, b, 8)))
     for i in range(waves):
-        r = 24 + i * 15
-        out.append(path(band_d(64, 64, r, 7, -44, 44), lg(art, [(0, WAVE['light']), (1, WAVE['shade'])], (64, 30), (64 + r, 100))))
+        r = 25 + i * 16
+        out.append(path(band_d(64, 64, r, 10, -44, 44), lg(art, [(0, WAVE['light']), (1, WAVE['shade'])], (64, 30), (64 + r, 100))))
         out.append(path(band_d(64, 64, r - 1.2, 2.2, -36, -6), WHITE, .45))
     return out
 
@@ -108,7 +108,9 @@ def _bell(art):
     # the lip: a bright rolled edge, the dark inside and the clapper
     out.append(ellipse(64, 104, 50, 9, lg(art, [(0, '#fff6c0'), (.5, '#ffc21e'), (1, '#b06a06')], (14, 95), (114, 113))))
     out.append(ellipse(64, 104, 44, 6, art.rad([(0, '#3a2408'), (.7, '#7a4a0a'), (1, '#c08a20')], .5, .3, .7)))
-    out.append(circle(64, 110, 7.5, art.ball(M('#c88a20'))))
+    out.append(path(poly_d(strip_pts([(64, 100), (64, 108)], 3)), '#5a3a08'))
+    out.append(circle(64, 112, 10.5, art.ball(M('#a86a10', '#ffe08a'), .36, .3, .8)))
+    out.append(circle(60.5, 108.5, 2.6, WHITE, .8))
     out += fold(art, [(30, 86), (64, 92), (98, 86)], 2.4, '#a86206', .3)
     return out
 
@@ -129,24 +131,25 @@ def musical_score(art):
     out += slab(art, sheet, (3, 4), PAPER, hl=.3, edge=.2)
     out.append(path(poly_d([(104, 10), (104, 26), (88, 10)]), '#d6cfc0'))
     ink = '#2a2420'
-    for y0 in (30, 70):
+    for y0 in (32, 74):
         for k in range(5):
-            out.append(rect(28, y0 + k * 5.5, 68, 1.3, 0, '#6a6058', .8))
-    notes = ((40, 38.2, 1), (52, 35.5, 1), (66, 41, 0), (80, 33, 0), (44, 78, 1), (58, 84, 0), (72, 75.5, 1), (86, 81, 0))
+            out.append(rect(28, y0 + k * 6, 68, 1.2, 0, '#8a8078', .8))
+    notes = ((40, 44, 1), (54, 41, 1), (70, 47, 0), (84, 38, 0), (42, 86, 1), (58, 92, 0), (72, 83, 1), (88, 89, 0))
     for x, y, up in notes:
-        out.append(ellipse(x, y, 4, 3, ink, rot=-25))
-        out.append(rect(x + 2.8, y - 16, 1.6, 16, 0, ink))
-    out.append(path(poly_d([(42.8, 22), (55.8, 19.5), (55.8, 22.5), (42.8, 25)]), ink))
-    out.append(path(poly_d([(74.8, 60), (88.8, 65), (88.8, 68), (74.8, 63)]), ink))
+        out.append(ellipse(x, y, 5.6, 4.2, ink, rot=-25))
+        out.append(rect(x + 3.6, y - 20, 2.4, 20, 0, ink))
+    out.append(path(poly_d([(43.6, 24), (60, 21), (60, 25), (43.6, 28)]), ink))
+    out.append(path(poly_d([(75.6, 63), (93.6, 69), (93.6, 73), (75.6, 67)]), ink))
     return out
 
 
 def _note_d(heads, stems, beam=None, flag=None):
     d = ''
     for x, y in heads:
-        d += path_ellipse(x, y, 12.5, 9, -24)
+        d += path_ellipse(x, y, 15, 11, -24)
     for x, y0, y1 in stems:
-        d += f'M{num(x)} {num(y1)}L{num(x + 5.5)} {num(y1)}L{num(x + 5.5)} {num(y0)}L{num(x)} {num(y0)}Z'
+        x += 1.2
+        d += f'M{num(x)} {num(y1)}L{num(x + 7)} {num(y1)}L{num(x + 7)} {num(y0)}L{num(x)} {num(y0)}Z'
     if beam:
         d += poly_d(beam)
     if flag:
@@ -162,12 +165,12 @@ def path_ellipse(cx, cy, rx, ry, rot):
 def musical_note(art):
     m = M('#8a4ae8', '#e2d0ff')
     out = [shadow(art, 52, 118, 24, 4, .2)]
-    flag = [(66, 13), (76, 26), (96, 38), (105, 58), (98, 82), (97, 62), (88, 50), (66, 42)]
+    flag = [(68, 13), (78, 26), (98, 38), (107, 58), (100, 84), (99, 62), (90, 50), (68, 44)]
     d = _note_d([(56, 96)], [(62.5, 14, 96)], flag=flag)
     sm = soft(m)
     out.append(path(d, lg(art, [(0, sm['hi']), (.35, sm['light']), (.7, sm['base']), (1, sm['deep'])], (40, 14), (100, 108))))
     out.append(glass(art, [(44, 104), (44, 88), (62, 84), (62, 12), (80, 12), (104, 50), (96, 80), (70, 104)], '#d0b8ff', hl=.3, dots=0, edge=0))
-    out.append(ellipse(50, 91, 4.5, 2.4, WHITE, .7, -24))
+    out.append(ellipse(49, 90, 5.4, 2.8, WHITE, .75, -24))
     out.append(rect(63.6, 18, 1.6, 60, .8, WHITE, .45))
     return out
 
@@ -175,12 +178,12 @@ def musical_note(art):
 def musical_notes(art):
     m = M('#2f7ae8', '#c8dcff')
     out = [shadow(art, 64, 118, 40, 4, .2)]
-    beam = [(36, 18), (102, 8), (102, 22), (36, 32)]
+    beam = [(37, 18), (105, 7), (105, 23), (37, 34)]
     d = _note_d([(30, 96), (96, 86)], [(36.5, 24, 96), (102.5, 14, 86)], beam=beam)
     sm = soft(m)
     out.append(path(d, lg(art, [(0, sm['hi']), (.35, sm['light']), (.7, sm['base']), (1, sm['deep'])], (18, 8), (110, 104))))
-    for x, y in ((24, 91), (90, 81)):
-        out.append(ellipse(x, y, 4.5, 2.4, WHITE, .7, -24))
+    for x, y in ((23, 90), (89, 80)):
+        out.append(ellipse(x, y, 5.4, 2.8, WHITE, .75, -24))
     out.append(path(poly_d([(38, 20), (100, 10.6), (100, 12.6), (38, 22)]), WHITE, .45))
     return out
 

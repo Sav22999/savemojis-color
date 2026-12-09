@@ -14,6 +14,22 @@ def screen_fill(art, x0, y0, x1, y1):
     return lg(art, [(0, '#8ad0ff'), (.55, '#4a8ef0'), (1, '#6a5ae0')], (x0, y0), (x1, y1))
 
 
+def screen_content(art, x0, y0, x1, y1):
+    """What makes a screen read as a lit computer screen even at 20 px: a bright wallpaper with a soft hill and an
+    open app window (white, with a blue title bar)."""
+    w, h = x1 - x0, y1 - y0
+    out = [rect(x0, y0, w, h, 2, lg(art, [(0, '#bfe8ff'), (.5, '#5aa6ff'), (1, '#3a6ae8')], (x0, y0), (x1, y1)))]
+    out.append(path(smooth_d([(x0, y0 + h * .78), (x0 + w * .35, y0 + h * .58), (x0 + w * .7, y0 + h * .7), (x1, y0 + h * .52),
+                              (x1, y1), (x0, y1)], k=.6), '#ffffff', .3))
+    wx, wy, ww, wh = x0 + w * .14, y0 + h * .18, w * .5, h * .5
+    out.append(rect(wx + 1.2, wy + 2, ww, wh, 2, '#0a2a6a', .25))
+    out.append(rect(wx, wy, ww, wh, 2, '#ffffff'))
+    out.append(rect(wx, wy, ww, h * .12, 2, '#2f6fe0'))
+    for k in range(3):
+        out.append(rect(wx + ww * .12, wy + h * .2 + k * h * .09, ww * (.7 if k < 2 else .45), h * .045, 1, '#a8b4c8'))
+    return out
+
+
 def reflection(pts, x0, y0, x1, y1, op=.18):
     return path(poly_d(clip([(x0, y0 + (y1 - y0) * .7), (x0 + (x1 - x0) * .6, y0), (x0 + (x1 - x0) * .85, y0), (x0, y1)], pts)), WHITE, op)
 
@@ -94,7 +110,7 @@ def _battery(art, level, col):
     out += slab(art, case, (2, 5), DARK, face=lg(art, [(0, '#4a505a'), (1, '#1a1d22')], (8, 36), (112, 92)), hl=0)
     out.append(rect(112, 52, 10, 24, 4, art.tube(CHROME, 0, 52, 0, 76, user=True) if False else lg(art, [(0, '#c9ced6'), (1, '#4a525e')], (0, 52), (0, 76))))
     out.append(rect(14, 42, 92, 44, 8, '#0c0d10'))
-    w = 88 * level
+    w = 88 * max(level, .24)
     m = M(col)
     out.append(rect(16, 44, w, 40, 6, lg(art, [(0, lighter(col, .45)), (.45, col), (1, deeper(col, .3))], (0, 44), (0, 84))))
     out.append(rect(20, 47, w - 8 if w > 12 else 2, 5, 2.5, WHITE, .45))
@@ -114,8 +130,9 @@ def plug(art):
     out = [shadow(art, 64, 122, 30, 4, .2)]
     # the cable coming down, the moulded plug body with its grip ridges, the two brass pins
     out += pipe(art, [(64, 84), (64, 100), (56, 112), (40, 120)], 8, DARK)
-    for x in (52, 76):
-        out.append(rect(x - 3.5, 8, 7, 30, 2, art.tube(BRASS, x - 3.5, 0, x + 3.5, 0, user=True)))
+    for x in (49, 79):
+        out.append(rect(x - 5.5, 4, 11, 34, 3, art.tube(BRASS, x - 5.5, 0, x + 5.5, 0, user=True)))
+        out.append(rect(x - 3.5, 7, 2.2, 26, 1.1, WHITE, .6))
     body = [(34, 36), (64, 32), (94, 36), (92, 60), (82, 80), (72, 88), (56, 88), (46, 80), (36, 60)]
     out += solid(art, body, BLACK, hl=.4, dots=1, lc=(.38, .25), r=.85, k=.7)
     for y in (56, 64, 72):
@@ -130,9 +147,8 @@ def laptop(art):
     out += slab(art, lid, (0, 3), GREY_PL, hl=0, coat=False)
     out.append(rect(24, 18, 80, 54, 3, '#14171c'))
     sp = [(27, 21), (101, 21), (101, 69), (27, 69)]
-    out.append(rect(27, 21, 74, 48, 2, screen_fill(art, 27, 21, 101, 69)))
-    out.append(path(smooth_d([(27, 60), (50, 48), (76, 54), (101, 42), (101, 69), (27, 69)], k=.6), '#ffffff', .18))
-    out.append(reflection(sp, 27, 21, 101, 69))
+    out += screen_content(art, 27, 21, 101, 69)
+    out.append(reflection(sp, 27, 21, 101, 69, .12))
     base = [(20, 78), (108, 78), (124, 104), (4, 104)]
     out.append(path(poly_d([(4, 104), (124, 104), (122, 109), (6, 109)]), lg(art, [(0, '#a8b0bc'), (1, '#6a7280')], (0, 104), (0, 109))))
     out.append(path(poly_d(base), lg(art, [(0, '#f6f8fa'), (1, '#c9ced6')], (0, 78), (0, 104))))
@@ -160,9 +176,8 @@ def desktop(art):
     out += slab(art, mon, (2, 4), GREY_PL, hl=.3, dots=1)
     out.append(rect(12, 20, 104, 60, 3, '#14171c'))
     sp = [(15, 23), (113, 23), (113, 77), (15, 77)]
-    out.append(rect(15, 23, 98, 54, 2, screen_fill(art, 15, 23, 113, 77)))
-    out.append(path(smooth_d([(15, 66), (44, 52), (78, 60), (113, 46), (113, 77), (15, 77)], k=.6), '#ffffff', .18))
-    out.append(reflection(sp, 15, 23, 113, 77))
+    out += screen_content(art, 15, 23, 113, 77)
+    out.append(reflection(sp, 15, 23, 113, 77, .12))
     out.append(circle(64, 85, 1.8, '#8a929e'))
     return out
 
@@ -263,17 +278,36 @@ def floppy(art):
 
 def _disc(art, rim, tint):
     out = [shadow(art, 66, 116, 48, 6, .22)]
-    # a disc tilted a little towards us: the iridescent recording side, the clear hub and the hole
+    # a disc tilted a little towards us. The recording side is mirror-like: where the light catches it, two
+    # opposite streaks through the hub split it into a rainbow that runs from the hub out to the rim (violet
+    # inside, red outside), fading softly at their sides; the clear hub ring and the hole in the middle
     cx, cy, rx, ry = 64, 62, 56, 52
     out.append(ellipse(cx + 2, cy + 4, rx, ry, '#3a3f48', .25))
     out.append(ellipse(cx, cy, rx, ry, art.rad(rim, .4, .36, .7)))
-    for a0, a1, col, op in ((200, 245, '#ff8ad8', .28), (20, 65, '#7adfff', .3), (110, 145, '#ffe27a', .25), (290, 325, '#8affb0', .22)):
-        out.append(path(poly_d(ellipse_pts(cx, cy, rx * .92, ry * .92, 12, a0=a0, a1=a1) + ellipse_pts(cx, cy, rx * .3, ry * .3, 8, a0=a1, a1=a0)),
-                        tint if tint else col, op))
-    out.append(ellipse(cx, cy, rx * .26, ry * .26, art.lin([(0, '#ffffff', .9), (1, '#c8ccd4', .9)], 0, 0, 1, 1)))
+    if tint:
+        rainbow = [(0, tint), (.3, tint), (.6, '#ffffff'), (1, tint)]
+    else:
+        rainbow = [(0, '#b07aff'), (.32, '#5aa8ff'), (.48, '#4ae0e0'), (.62, '#7aeb6a'), (.76, '#ffe24a'), (.88, '#ffa04a'), (1, '#ff6a9a')]
+    fill = rg(art, rainbow, cx, cy, rx)
+    fall = (.15, .35, .6, .85, .95, .85, .6, .35, .15)
+    for mid in (128, 308):
+        for k, op in enumerate(fall):
+            a0 = mid - 31.5 + k * 7
+            pts = ellipse_pts(cx, cy, rx * .96, ry * .96, 3, a0=a0, a1=a0 + 7) + ellipse_pts(cx, cy, rx * .3, ry * .3, 2, a0=a0 + 7, a1=a0)
+            out.append(path(poly_d(pts), fill, op * (.8 if tint else 1)))
+    # a faint second pair of streaks across, and the fine edge of the data area
+    for mid in (38, 218):
+        for k, op in enumerate((.1, .2, .1)):
+            a0 = mid - 9 + k * 6
+            pts = ellipse_pts(cx, cy, rx * .96, ry * .96, 3, a0=a0, a1=a0 + 6) + ellipse_pts(cx, cy, rx * .3, ry * .3, 2, a0=a0 + 6, a1=a0)
+            out.append(path(poly_d(pts), fill, op))
+    out.append(path(ring_d(cx, cy, rx * .965, rx * .94, ry / rx), '#ffffff', .5))
+    out.append(ellipse(cx, cy, rx * .3, ry * .3, '#8a96a8', .35))
+    out.append(ellipse(cx, cy, rx * .27, ry * .27, art.lin([(0, '#ffffff', .95), (1, '#c8ccd4', .9)], 0, 0, 1, 1)))
+    out.append(ellipse(cx, cy, rx * .17, ry * .17, art.lin([(0, '#d8dee6'), (1, '#ffffff')], 0, 0, 1, 1)))
     out.append(ellipse(cx, cy, rx * .1, ry * .1, '#f3efe6'))
     out.append(ellipse(cx, cy, rx * .1, ry * .1, art.lin([(0, '#6a7280'), (1, '#c8ccd4')], 0, 0, 1, 1)))
-    out.append(path(poly_d(clip([(10, 70), (70, 8), (86, 12), (16, 86)], ellipse_pts(cx, cy, rx, ry, 40))), WHITE, .3))
+    out.append(path(poly_d(clip([(10, 70), (70, 8), (80, 10), (14, 80)], ellipse_pts(cx, cy, rx, ry, 40))), WHITE, .35))
     return out
 
 

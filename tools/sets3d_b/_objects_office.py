@@ -238,8 +238,14 @@ def _grid(art, x, y, w, h, mark=(3, 2)):
     out = []
     for r in range(4):
         for c in range(5):
-            col = '#ee3a4a' if (c, r) == mark else '#c8ced8'
-            out.append(rect(x + c * w / 5 + 1.5, y + r * h / 4 + 1.5, w / 5 - 3, h / 4 - 3, 2, col))
+            if (c, r) != mark:
+                out.append(rect(x + c * w / 5 + 1.5, y + r * h / 4 + 1.5, w / 5 - 3, h / 4 - 3, 2, '#c8ced8'))
+    # the marked day stands out: a bigger red square overflowing its cell
+    cx, cy = x + (mark[0] + .5) * w / 5, y + (mark[1] + .5) * h / 4
+    a = h / 4 * 1.35
+    out.append(rect(cx - a / 2 + 1, cy - a / 2 + 2, a, a, 4, '#5a0a10', .3))
+    out.append(rect(cx - a / 2, cy - a / 2, a, a, 4, lg(art, [(0, '#ff7a7a'), (.5, '#ee3a4a'), (1, '#b01a28')], (cx, cy - a / 2), (cx, cy + a / 2))))
+    out.append(rect(cx - a / 2 + 3, cy - a / 2 + 2.4, a - 6, 3, 1.5, WHITE, .5))
     return out
 
 
@@ -277,20 +283,25 @@ def spiral_calendar(art):
 
 
 def card_index(art):
-    out = [shadow(art, 64, 118, 52, 5, .25)]
-    # a rotary card file: the index cards fanned round the axle, the knobs at both ends, the base under it
-    out.append(path(smooth_d([(26, 96), (102, 96), (112, 114), (16, 114)], k=.3), lg(art, [(0, '#5a606a'), (1, '#14171c')], (0, 96), (0, 114))))
-    for k, a in enumerate((-36, 36, -22, 22, -9, 9, 0)):
-        g = [path(poly_d(rrect_pts(-30, -62, 60, 50, 3)), lg(art, [(0, '#ffffff'), (1, '#dcd5c8')], (0, -62), (0, -12)))]
+    out = [shadow(art, 64, 120, 56, 5, .28)]
+    # a rotary card file: the dark wire frame and its two round side knobs on a base, the cream index cards
+    # fanned round the axle, each with a crisp edge and a few coloured tabs
+    out.append(path(smooth_d([(22, 98), (106, 98), (116, 116), (12, 116)], k=.3), lg(art, [(0, '#5a606a'), (1, '#14171c')], (0, 98), (0, 116))))
+    tabs = {0: '#ee3a3a', 1: '#2fb04a', 3: '#ffc21e', 6: '#3aa6f0'}
+    for k, a in enumerate((-44, 44, -29, 29, -14, 14, 0)):
+        g = [path(poly_d(rrect_pts(-31.5, -64.5, 63, 53, 4)), '#6a5c48', .7)]
+        g.append(path(poly_d(rrect_pts(-30, -63, 60, 50, 3)), lg(art, [(0, '#fffdf6'), (.7, '#f4ecdc'), (1, '#dccdb0')], (0, -63), (0, -13))))
+        if k in tabs:
+            x = (-24, 8, 0, -20, 0, 0, 8)[k]
+            g.append(rect(x - 1.2, -71.2, 18.4, 10, 2.5, '#6a5c48', .6))
+            g.append(rect(x, -70, 16, 9, 2, tabs[k]))
         if k == 6:
-            g += text_lines(-22, -52, 40, 3, 9, '#b8b0a4')
-            g.append(rect(8, -68, 16, 9, 2, '#3aa6f0'))
-        elif k == 5:
-            g.append(rect(-24, -68, 16, 9, 2, '#ffc21e'))
+            g += text_lines(-22, -52, 40, 3, 9, '#a89c88')
         out.append(group(g, f'translate(64 98) rotate({a})'))
-    out.append(rect(20, 92, 88, 10, 5, lg(art, [(0, '#e2e6ec'), (1, '#4a525e')], (0, 92), (0, 102))))
-    for x in (18, 110):
-        out.append(circle(x, 97, 8, art.ball(DARK)))
+    out.append(rect(18, 92, 92, 11, 5.5, lg(art, [(0, '#e2e6ec'), (1, '#4a525e')], (0, 92), (0, 103))))
+    for x in (16, 112):
+        out.append(circle(x, 97, 10, art.ball(DARK)))
+        out.append(circle(x - 3, 94, 2.4, WHITE, .5))
     return out
 
 
@@ -306,18 +317,18 @@ def _chart_board(art):
 def chart_increasing(art):
     out = _chart_board(art)
     line = [(20, 96), (42, 76), (58, 84), (80, 52), (94, 60), (108, 26)]
-    out.append(path(poly_d(strip_pts([(x + 1, y + 2.5) for x, y in line], 6)), '#5a0a0a', .2))
-    out += pipe(art, line, 6, M('#ee3a3a'), smooth=False, hi=.4, lo=0)
-    out.append(path(poly_d([(97, 24), (112, 18), (111, 34)]), '#ee3a3a'))
+    out.append(path(poly_d(strip_pts([(x + 1, y + 2.5) for x, y in line], 9)), '#5a0a0a', .2))
+    out += pipe(art, line, 9, M('#ee3a3a'), smooth=False, hi=.4, lo=0)
+    out.append(path(poly_d([(92, 24), (116, 12), (114, 38)]), '#ee3a3a'))
     return out
 
 
 def chart_decreasing(art):
     out = _chart_board(art)
     line = [(20, 28), (40, 46), (56, 40), (76, 72), (92, 66), (106, 98)]
-    out.append(path(poly_d(strip_pts([(x + 1, y + 2.5) for x, y in line], 6)), '#0a2a5a', .2))
-    out += pipe(art, line, 6, M('#2f86e8'), smooth=False, hi=.4, lo=0)
-    out.append(path(poly_d([(97, 98), (110, 106), (110, 90)]), '#2f86e8'))
+    out.append(path(poly_d(strip_pts([(x + 1, y + 2.5) for x, y in line], 9)), '#0a2a5a', .2))
+    out += pipe(art, line, 9, M('#2f86e8'), smooth=False, hi=.4, lo=0)
+    out.append(path(poly_d([(92, 98), (114, 112), (114, 84)]), '#2f86e8'))
     return out
 
 
@@ -352,7 +363,7 @@ def pushpin(art):
     out = [shadow(art, 52, 112, 26, 4, .22)]
     red = M('#e8303a', '#ffb0b0')
     # the steel needle going down-left, the red plastic head: a flared base, a waist and a round top
-    out.append(path(poly_d([(54, 74), (60, 80), (30, 112)]), lg(art, [(0, '#ffffff'), (1, '#6e7684')], (40, 80), (60, 100))))
+    out.append(path(poly_d([(52, 74), (62, 82), (22, 118)]), lg(art, [(0, '#ffffff'), (1, '#5e6672')], (40, 80), (60, 100))))
     g = []
     g.append(path(smooth_d([(-20, 22), (20, 22), (18, 30), (-18, 30)], k=.4), tube_x(art, red, 20)))
     g.append(path(smooth_d([(-9, -6), (9, -6), (6, 10), (12, 22), (-12, 22), (-6, 10)], k=.5), tube_x(art, red, 12)))
@@ -377,20 +388,25 @@ def clip_pts(s=1.0):
 
 def paperclip_parts(art, m, rot, at, s=1.0):
     pts = tf(clip_pts(), at[0], at[1], s, rot, c=(0, 0))
-    return pipe(art, pts, 4.6 * s, m, hi=.55, lo=.35)
+    return pipe(art, pts, 6.2 * s, m, hi=.55, lo=.4)
 
 
 def paperclip(art):
-    return [shadow(art, 64, 116, 36, 4, .18)] + paperclip_parts(art, METAL, 35, (64, 60), 1.15)
+    return [shadow(art, 64, 116, 36, 4, .18)] + paperclip_parts(art, M('#a4adba', '#f4f6f9'), 35, (64, 60), 1.15)
 
 
 def linked_paperclips(art):
-    out = [shadow(art, 64, 116, 46, 4, .18)]
+    out = [shadow(art, 64, 118, 48, 4, .18)]
     blue = M('#2f86e8', '#c0dcff')
-    out += paperclip_parts(art, METAL, 28, (46, 68), .9)
-    out += paperclip_parts(art, blue, -28, (82, 62), .9)
-    # where they hook into each other, the grey wire passes over the blue one again
-    out += pipe(art, tf([(-8, -36), (2, -46), (14, -36)], 46, 68, .9, 28, c=(0, 0)), 4.6 * .9, METAL, hi=.55, lo=.35)
+    # two clips in a line, like a short chain: the blue clip's lower loop goes through the grey clip's top loop
+    s_, w = .68, 5.4
+    grey = tf(clip_pts(), 0, 30, s_, 0, c=(0, 0))
+    bl = tf(clip_pts(), 0, -30, s_, 0, c=(0, 0))
+    g = pipe(art, grey, w, METAL, hi=.55, lo=.35)
+    g += pipe(art, bl, w, blue, hi=.55, lo=.35)
+    # the grey wire passes over the blue one on the right side of the hook
+    g += pipe(art, tf([(4, -44), (10, -42), (14, -36), (14, -28)], 0, 30, s_, 0, c=(0, 0)), w, METAL, hi=.55, lo=.35)
+    out.append(group(g, 'translate(64 62) rotate(42)'))
     return out
 
 
@@ -427,11 +443,12 @@ def triangular_ruler(art):
 def scissors(art):
     out = [shadow(art, 64, 116, 46, 5, .22)]
     # two steel blades opening towards the top right, the pivot screw, the two red handle loops
-    out.append(path(smooth_d([(56, 66), (108, 10), (114, 14), (66, 72)], k=.2), lg(art, [(0, '#ffffff'), (.5, '#c9ced6'), (1, '#6e7684')], (56, 10), (114, 72))))
-    out.append(path(smooth_d([(58, 58), (118, 42), (118, 48), (64, 70)], k=.2), lg(art, [(0, '#ffffff'), (.5, '#b8bec8'), (1, '#5e6672')], (58, 42), (118, 70))))
+    out.append(path(poly_d([(54, 66), (110, 6), (118, 12), (70, 74)]), lg(art, [(0, '#ffffff'), (.5, '#c9ced6'), (1, '#5e6672')], (54, 6), (118, 74))))
+    out.append(path(poly_d([(56, 56), (122, 36), (122, 46), (66, 72)]), lg(art, [(0, '#f2f4f7'), (.5, '#aab2be'), (1, '#4a525e')], (56, 36), (122, 72))))
+    out.append(path(poly_d([(56, 64), (110, 6), (112, 8), (60, 66)]), WHITE, .7))
     red = M('#e8303a', '#ffb0b0')
     for c, rot in (((34, 70), -10), ((50, 98), 20)):
-        out.append(path(ring_d(c[0], c[1], 17, 9.5), lg(art, [(0, '#ff8a8a'), (.5, '#e8303a'), (1, '#8a0a14')], (c[0] - 17, c[1] - 17), (c[0] + 17, c[1] + 17))))
+        out.append(path(ring_d(c[0], c[1], 18, 9), lg(art, [(0, '#ff8a8a'), (.5, '#e8303a'), (1, '#8a0a14')], (c[0] - 17, c[1] - 17), (c[0] + 17, c[1] + 17))))
         out.append(path(band_d(c[0], c[1], 14.5, 2.6, 190, 260), WHITE, .45))
     out.append(path(capsule_d((46, 70), (62, 64), 5), side_gradient(art, red, (46, 70), (62, 64), 5)))
     out.append(path(capsule_d((54, 86), (64, 68), 5), side_gradient(art, red, (54, 86), (64, 68), 5)))

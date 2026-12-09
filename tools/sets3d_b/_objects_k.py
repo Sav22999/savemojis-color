@@ -202,8 +202,9 @@ def sparkle(x, y, s, op=.95, color=WHITE):
 def slash(art, op=1.0):
     """The red 'no' bar of 🔇 🔕 (a diagonal from the top left to the bottom right, a soft shadow under it)."""
     p0, p1 = (18, 18), (110, 110)
-    return [path(capsule_d((p0[0] + 2, p0[1] + 4), (p1[0] + 2, p1[1] + 4), 6.5), '#3a0a0a', .2),
-            path(capsule_d(p0, p1, 6.5), side_gradient(art, ramp('#e8303a'), p0, p1, 6.5))]
+    return [path(capsule_d((p0[0] + 2, p0[1] + 4), (p1[0] + 2, p1[1] + 4), 9), '#3a0a0a', .25),
+            path(capsule_d(p0, p1, 11.5), '#ffffff', .9),
+            path(capsule_d(p0, p1, 9), side_gradient(art, ramp('#e8303a'), p0, p1, 9))]
 
 
 def _offset(curve, d):

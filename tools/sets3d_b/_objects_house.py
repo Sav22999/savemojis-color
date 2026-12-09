@@ -159,7 +159,7 @@ def shower(art):
     out += solid(art, head, CHROME, hl=.5, dots=1, k=.6)
     out.append(path(smooth_d([(32, 44), (78, 38), (74, 48), (44, 54)], k=.6), lg(art, [(0, '#8a929e'), (1, '#3e4450')], (0, 38), (0, 54))))
     for k, (x, y) in enumerate(((36, 64), (50, 70), (64, 66), (78, 62), (42, 84), (58, 92), (72, 86), (86, 80), (48, 106), (66, 112), (82, 102))):
-        s = 5
+        s = 6.6
         d = [(x, y - s * 1.3), (x + s * .6, y), (x, y + s * .8), (x - s * .6, y)]
         out.append(path(smooth_d(d, k=.9), lg(art, [(0, '#d8f2ff'), (1, '#2f9af0')], (x - 3, y - 6), (x + 3, y + 4))))
         out.append(circle(x - 1.2, y - 1.4, 1.2, WHITE, .8))

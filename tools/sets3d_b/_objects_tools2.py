@@ -85,10 +85,10 @@ def balance_scale(art):
 def white_cane(art):
     out = [shadow(art, 64, 120, 30, 4, .2)]
     pts = [(74, 20), (70, 10), (58, 8), (52, 18), (52, 26)]
-    out += pipe(art, [(52, 22), (54, 12), (64, 6), (74, 10), (76, 22), (66, 116)], 9, WHITEP, hi=.55)
-    out += pipe(art, [(68.4, 94), (67, 106)], 9.2, M('#e8303a'), smooth=False)
-    out.append(path(capsule_d((66.8, 107), (66, 118), 4.6), side_gradient(art, BLACK, (66.8, 107), (66, 118), 3.8)))
-    out += pipe(art, [(52, 22), (54, 12), (64, 6), (74, 10), (76, 22), (75.5, 30)], 8, BLACK, hi=.35)
+    out += pipe(art, [(52, 22), (54, 12), (64, 6), (74, 10), (76, 22), (66, 116)], 11.5, WHITEP, hi=.55)
+    out += pipe(art, [(68.4, 92), (67, 106)], 11.7, M('#e8303a'), smooth=False)
+    out.append(path(capsule_d((66.8, 107), (66, 118), 5.8), side_gradient(art, BLACK, (66.8, 107), (66, 118), 5.8)))
+    out += pipe(art, [(52, 22), (54, 12), (64, 6), (74, 10), (76, 22), (75.5, 30)], 10.5, BLACK, hi=.35)
     return out
 
 
@@ -134,23 +134,37 @@ def chains(art):
 
 
 def broken_chain(art):
-    out = [shadow(art, 64, 116, 50, 4, .2)]
-    out += _chain(art, 2, 18, 110, 19, -19, -45, STEELB)
-    out += _chain(art, 2, 92, 36, 19, -19, -45, STEELB)
-    out.append(circle(64, 64, 26, art.fade('#ffd25a', .6)))
-    st = [polar(64, 64, (22 if i % 2 == 0 else 8) * (1 if i % 4 else 1.1), i * 30 - 90) for i in range(12)]
-    out.append(path(poly_d(st), lg(art, [(0, '#fff6c0'), (.5, '#ffc21e'), (1, '#ff7a1a')], (44, 44), (84, 84))))
-    for (a, b) in (((44, 82), (52, 74)), ((76, 52), (84, 46))):
-        out.append(path(poly_d(strip_pts([a, b], 4.6)), lg(art, [(0, '#c9ced6'), (1, '#6e7684')], a, b)))
+    out = [shadow(art, 64, 116, 52, 4, .2)]
+    st = STEELB
+    # built along x and turned: on each side a face-on link and an edge-on link, then the broken link, a U
+    # snapped open with its two bright raw ends facing the gap; the spark flashes in the gap between them
+    g = []
+    for sg in (-1, 1):
+        h = []
+        h += chain_link(art, sg * 56, 0, 36, 22, 0, 8, st)
+        a, b = (sg * 44, 0), (sg * 18, 0)
+        h.append(path(capsule_d(a, b, 5.5), side_gradient(art, st, a, b, 5.5)))
+        h.append(path(capsule_d((sg * 40, -1.5), (sg * 22, -1.5), 1.4), WHITE, .5))
+        u = [((x if sg > 0 else -x), y) for x, y in ([(10, -9)] + ellipse_pts(24, 0, 9, 9, 8, a0=270, a1=450) + [(10, 9)])]
+        h += pipe(art, u, 7, st, hi=.55, lo=.4)
+        for y in (-9, 9):
+            h.append(circle(sg * 10, y, 3.6, '#fff2c8'))
+        g.append(group(h, f'translate({sg * 13} {sg * -3}) rotate({sg * 10})'))
+    g.append(circle(0, 0, 24, art.fade('#ffd25a', .6)))
+    st_ = [polar(0, 0, 17 if i % 2 == 0 else 6.5, i * 30 - 90) for i in range(12)]
+    g.append(path(poly_d(st_), lg(art, [(0, '#fff6c0'), (.5, '#ffc21e'), (1, '#ff7a1a')], (-13, -13), (13, 13))))
+    for x, y, r in ((-3, -22, 2.2), (4, 21, 2), (8, -17, 1.6), (-8, 18, 1.6)):
+        g.append(circle(x, y, r, '#ffb43a'))
+    out.append(group(g, 'translate(64 62) rotate(-40) scale(.72)'))
     return out
 
 
 def hook(art):
     out = [shadow(art, 60, 118, 30, 4, .2)]
     # the eye at the top, the shank, the J bend with its pointed barb
-    out.append(path(ring_d(66, 18, 11, 6), lg(art, [(0, '#ffffff'), (1, '#5e6672')], (55, 7), (77, 29))))
-    out += pipe(art, [(66, 28), (66, 80), (62, 100), (48, 108), (34, 100), (30, 86)], 9, STEELB, w1=6, hi=.6)
-    out.append(path(poly_d([(25, 88), (32, 74), (35, 88)]), lg(art, [(0, '#ffffff'), (1, '#6e7684')], (25, 74), (35, 88))))
+    out.append(path(ring_d(66, 18, 12.5, 6), lg(art, [(0, '#ffffff'), (1, '#5e6672')], (55, 7), (77, 29))))
+    out += pipe(art, [(66, 28), (66, 80), (62, 100), (48, 108), (34, 100), (30, 86)], 12, STEELB, w1=8, hi=.6)
+    out.append(path(poly_d([(23, 90), (32, 70), (37, 90)]), lg(art, [(0, '#ffffff'), (1, '#6e7684')], (25, 74), (35, 88))))
     return out
 
 
@@ -176,8 +190,9 @@ def magnet(art):
     u = [(18, 72), (18, 52), (28, 32), (44, 22), (64, 19), (84, 22), (100, 32), (110, 52), (110, 72)]
     out += pipe(art, u, 27, red, hi=.45, lo=.35)
     for x in (18, 110):
-        out.append(path(poly_d(rrect_pts(x - 13.5, 70, 27, 24, 3)), lg(art, [(0, '#ffffff'), (.5, '#c9ced6'), (1, '#5e6672')], (x - 14, 0), (x + 14, 0))))
-        out.append(rect(x - 13.5, 92, 27, 4, 1.5, '#4a5260'))
+        out.append(path(poly_d(rrect_pts(x - 14, 68, 28, 34, 3)), lg(art, [(0, '#ffffff'), (.5, '#c9ced6'), (1, '#4a525e')], (x - 14, 0), (x + 14, 0))))
+        out.append(rect(x - 14, 68, 28, 4, 1.5, '#3a3f48', .6))
+        out.append(rect(x - 10, 74, 4, 24, 2, WHITE, .7))
     return out
 
 

@@ -10,7 +10,7 @@ _objects_*.py, which share the materials and helpers of _objects_k.py. The style
 import importlib
 import sys
 
-from kit3d_b import Art
+from kit3d_b import Art, circle
 from sets3d_b import _things3d, _symbols3d
 from sets3d_b._objects_k import compact
 
@@ -33,10 +33,15 @@ def makers():
             continue
         out.update(m.DRAW)
     # the approved sample drawings, unchanged
-    out['1f4a1'] = _things3d.DRAW['1f4a1']
+    out['1f4a1'] = _bulb_glowing
     out['1f4f1'] = _things3d.DRAW['1f4f1']
     out['1f48e'] = _symbols3d.DRAW['1f48e']
     return out
+
+
+def _bulb_glowing(art):
+    """The approved 💡, unchanged, with a stronger warm glow behind the bulb (its defining element)."""
+    return [circle(64, 48, 58, art.fade('#ffd84a', .55)), circle(64, 48, 40, art.fade('#fff2a0', .6))] + _things3d.DRAW['1f4a1'](art)
 
 
 def drawings():

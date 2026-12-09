@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs><radialGradient id="g26f0_1" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#3a2a1a" stop-opacity="0.25"/><stop offset="0.55" stop-color="#3a2a1a" stop-opacity="0.14"/><stop offset="1" stop-color="#3a2a1a" stop-opacity="0"/></radialGradient><linearGradient id="g26f0_2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c8a07a"/><stop offset="0.5" stop-color="#a07850"/><stop offset="1" stop-color="#7a5634"/></linearGradient><linearGradient id="g26f0_3" x1="0" y1="90" x2="0" y2="112" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6ac04a" stop-opacity="0"/><stop offset="0.35" stop-color="#5cb53a" stop-opacity="0.9"/><stop offset="1" stop-color="#3a8a2a"/></linearGradient><radialGradient id="g26f0_4" cx="0.42" cy="0.4" r="0.66"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="0.74" stop-color="#ffffff" stop-opacity="0"/><stop offset="0.93" stop-color="#ffffff" stop-opacity="0.08"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.1"/></radialGradient><radialGradient id="g26f0_5" cx="0.57" cy="0.57" r="0.6"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="0.88" stop-color="#ffffff" stop-opacity="0"/><stop offset="0.97" stop-color="#ffffff" stop-opacity="0.14"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.07"/></radialGradient><linearGradient id="g26f0_6" x1="0.15" y1="0.15" x2="0.71" y2="0.71"><stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/><stop offset="0.35" stop-color="#ffffff" stop-opacity="0.06"/><stop offset="0.7" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>
+  <ellipse cx="64" cy="114" rx="60" ry="5" fill="url(#g26f0_1)"/>
+  <path d="M4 112L44 34L66 61.3L88 22L124 112Z" fill="url(#g26f0_2)"/>
+  <path d="M44 34L66 61.3L114.2 112L42 112L48 69.1Z" fill="#4e341c" fill-opacity="0.32"/>
+  <path d="M44 34L20.6 73L42 80.8Z" fill="#ffffff" fill-opacity="0.18"/>
+  <path d="M88 22L124 112L124 112L86 112L92 62.5Z" fill="#4e341c" fill-opacity="0.32"/>
+  <path d="M88 22L61 67L86 76Z" fill="#ffffff" fill-opacity="0.18"/>
+  <path d="M4 112L15.3 90L115.2 90L124 112Z" fill="url(#g26f0_3)"/>
+  <path d="M4 112L44 34L66 61.3L88 22L124 112Z" fill="url(#g26f0_4)"/>
+  <path d="M4 112L44 34L66 61.3L88 22L124 112Z" fill="url(#g26f0_5)"/>
+  <path d="M61.9 60.2L58.2 64.2L54.3 67.9L50.1 71.2L45.9 74.1L41.7 76.4L37.7 78.2L33.8 79.3L30.3 79.9L27.2 79.7L24.7 78.9L46 37.3L63.2 58.6Z" fill="url(#g26f0_6)"/>
+</svg>

@@ -111,7 +111,7 @@ def guitar(art):
         for s in (-1, 1):
             g.append(circle(s * 11, y, 2.6, art.ball(CHROME)))
     g += _strings((-2.6, -.9, .9, 2.6), -100, 43)
-    p.append(group(g, 'translate(56 70) rotate(40) scale(.82)'))
+    p.append(group(g, 'translate(53 77) rotate(40) scale(.7)'))
     return p
 
 
@@ -296,7 +296,7 @@ def harp(art):
 
 
 DRAW = {
-    '1f3b7': saxophone, '1f3ba': trumpet, '1fa8a': trombone, '1fa97': accordion, '1f3b8': guitar,
+    '1f3b7': saxophone, '1f3ba': trumpet, '1fa8a': fitted(trombone, 'translate(64 64) scale(.88) translate(-64 -64)'), '1fa97': accordion, '1f3b8': guitar,
     '1f3b9': musical_keyboard, '1f3bb': violin, '1fa95': banjo, '1f941': drum, '1fa98': long_drum, '1fa87': maracas,
     '1fa88': flute, '1fa89': harp,
 }

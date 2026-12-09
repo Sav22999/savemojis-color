@@ -218,7 +218,7 @@ def crutch(art):
     g.append(rect(-24, -62, 48, 14, 7, tube_x(art, M('#5a606a'), 24)))
     g.append(rect(-14, -22, 28, 8, 4, tube_x(art, M('#5a606a'), 14)))
     g.append(rect(-6, 56, 12, 10, 3, tube_x(art, BLACK, 6)))
-    return [shadow(art, 64, 118, 30, 4, .2), group(g, 'translate(64 62) rotate(18) scale(1.02)')]
+    return [shadow(art, 64, 118, 30, 4, .2), group(g, 'translate(64 62) rotate(18) scale(.88)')]
 
 
 def stethoscope(art):

@@ -35,7 +35,7 @@ def locked(art):
 
 
 def unlocked(art):
-    return [shadow(art, 66, 116, 42, 5, .25)] + padlock(art, True, 64, 2)
+    return [shadow(art, 66, 116, 42, 5, .25)] + padlock(art, True, 64, 10, .92)
 
 
 def key_parts(art, m=None):
@@ -107,6 +107,6 @@ def net(art):
 
 
 DRAW = {
-    '1f512': locked, '1f513': unlocked, '1f50f': locked_with_pen, '1f510': locked_with_key, '1f511': key,
+    '1f512': locked, '1f513': unlocked, '1f50f': fitted(locked_with_pen, 'translate(64 64) scale(.95) translate(-70 -64)'), '1f510': locked_with_key, '1f511': key,
     '1f5dd': old_key, '1fa8d': net,
 }

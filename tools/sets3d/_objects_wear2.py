@@ -17,9 +17,9 @@ def gem_dot(art, x, y, r, col):
 
 def folding_fan(art):
     out = [shadow(art, 64, 116, 26, 4, .2)]
-    cx, cy = 64, 104
-    R, r0 = 92, 22
-    a0, a1 = 200, 340
+    cx, cy = 64, 106
+    R, r0 = 58, 15
+    a0, a1 = 196, 344
     n = 14
     # the pleated paper: alternating light and shade panels between the ribs, red with a gold border
     for i in range(n):
@@ -31,12 +31,12 @@ def folding_fan(art):
         out.append(path(poly_d(p), lg(art, [(0, c1), (1, c0)], (cx, cy), polar(cx, cy, R, (u0 + u1) / 2))))
     band = []
     for k in range(n * 2 + 1):
-        band.append(polar(cx, cy, R - 4, a0 + (a1 - a0) * k / (n * 2)))
-    inner = [polar(cx, cy, R - 14, a0 + (a1 - a0) * k / (n * 2)) for k in range(n * 2, -1, -1)]
+        band.append(polar(cx, cy, R - 3, a0 + (a1 - a0) * k / (n * 2)))
+    inner = [polar(cx, cy, R - 10, a0 + (a1 - a0) * k / (n * 2)) for k in range(n * 2, -1, -1)]
     out.append(path(poly_d(band + inner), '#ffd23a', .55))
     for i in range(3):
         a = a0 + 30 + i * 40
-        x, y = polar(cx, cy, 62, a)
+        x, y = polar(cx, cy, 42, a)
         for k in range(5):
             px, py = polar(x, y, 4, k * 72 - 90)
             out.append(circle(px, py, 3.4, '#fff4e8', .9))

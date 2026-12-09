@@ -510,7 +510,7 @@ DRAW = {
     '270f': pencil, '2712': black_nib, '1f58b': fountain_pen, '1f58a': pen, '1f58c': paintbrush, '1f58d': crayon,
     '1f4dd': memo, '1fa8c': eraser, '1f4bc': briefcase, '1f4c1': file_folder, '1f4c2': open_folder,
     '1f5c2': card_dividers, '1f4c5': calendar, '1f4c6': tear_off_calendar, '1f5d2': spiral_notepad,
-    '1f5d3': spiral_calendar, '1f4c7': card_index, '1f4c8': chart_increasing, '1f4c9': chart_decreasing,
+    '1f5d3': spiral_calendar, '1f4c7': fitted(card_index, 'translate(64 64) scale(.9) translate(-64 -64)'), '1f4c8': chart_increasing, '1f4c9': chart_decreasing,
     '1f4ca': bar_chart, '1f4cb': clipboard, '1f4cc': pushpin, '1f4cd': round_pushpin, '1f4ce': paperclip,
     '1f587': linked_paperclips, '1f4cf': straight_ruler, '1f4d0': triangular_ruler, '2702': scissors,
     '1f5c3': card_file_box, '1f5c4': file_cabinet, '1f5d1': wastebasket,

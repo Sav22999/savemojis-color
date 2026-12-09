@@ -226,7 +226,7 @@ def shovel(art):
 
 
 DRAW = {
-    '1f529': nut_and_bolt, '2699': gear, '1f5dc': clamp, '2696': balance_scale, '1f9af': white_cane, '1f517': link,
+    '1f529': nut_and_bolt, '2699': gear, '1f5dc': clamp, '2696': fitted(balance_scale, 'translate(64 64) scale(.86) translate(-64 -64)'), '1f9af': white_cane, '1f517': link,
     '26d3-200d-1f4a5': broken_chain, '26d3': chains, '1fa9d': hook, '1f9f0': toolbox, '1f9f2': magnet, '1fa9c': ladder,
     '1fa8f': shovel,
 }

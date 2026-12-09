@@ -199,6 +199,14 @@ def sparkle(x, y, s, op=.95, color=WHITE):
     return path(poly_d([polar(x, y, s if i % 2 == 0 else s * .22, i * 45 - 90) for i in range(8)]), color, op)
 
 
+def fitted(fn, transform):
+    """The drawing of fn, moved/scaled as a whole by transform so it stays inside the tile."""
+    def draw(art):
+        return [group(fn(art), transform)]
+    draw.__name__ = fn.__name__
+    return draw
+
+
 def slash(art, op=1.0):
     """The red 'no' bar of 🔇 🔕 (a diagonal from the top left to the bottom right, a soft shadow under it)."""
     p0, p1 = (18, 18), (110, 110)

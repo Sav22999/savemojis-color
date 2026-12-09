@@ -15,7 +15,7 @@ def keep(mode, parts):
     return [] if mode == 'shade' else parts
 
 
-def finish(h, out, hl=.06, dots=.7, rim=.3, edge=0, **kw):
+def finish(h, out, hl=.06, dots=0, rim=.3, edge=0, **kw):
     return out + h.glass(hl=hl, dots=dots, rim=rim, edge=edge, hl_size=kw.pop('hl_size', .5), **kw)
 
 
@@ -167,8 +167,11 @@ def palm_up(art, tone, mode='full'):
     return _side_hand(art, tone, mode, Place(63, 68, .78, 82, sx=.84), 'palm', (5, 54, 21, 92, False))
 
 
+MOTION = '#3d94e3'                 # the blue of the motion dashes: bold enough to read at 20 px
+
+
 def _motion(x, ys, w):
-    return [crease(None, [(x, y), (x + w, y)], 5, '#7ec3f0', 1, soft=False) for y in ys]
+    return [crease(None, [(x, y), (x + w, y)], 6.4, MOTION, 1, soft=False) for y in ys]
 
 
 def pushing(art, tone, mode='full', mirror=False):
@@ -188,10 +191,9 @@ def pushing(art, tone, mode='full', mirror=False):
     h, out = open_hand(art, tone, mode, f, th, view='back', place=place, extra=knuckles)
     out = finish(h, out)
     marks = []
-    for y, w in ((42, 12), (62, 16), (82, 12)):
-        x0 = 106 if not mirror else 22 - w
-        x0 = x0 if not mirror else x0
-        marks.append(rect(x0, y - 2.6, w, 5.2, 2.6, '#7ec3f0'))
+    for y, w in ((40, 16), (60, 20), (80, 16)):          # bold motion dashes (the push), readable at 20 px
+        x0 = 104 if not mirror else 24 - w
+        marks.append(rect(x0, y - 3.3, w, 6.6, 3.3, MOTION))
     return out + keep(mode, marks)
 
 

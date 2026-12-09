@@ -370,7 +370,6 @@ def finger_carving(h, shape, view='palm', lights=.38, nails=None, touch_op=.62, 
             if nails:
                 nx, ny = fpt(part, .9 - 3.2 / L, -w * .04)
                 out += h.n(nx, ny, w * .27, w * .36, ang, .9, 0)
-                out += h.l(*fpt(part, .58, -w * .05), w * .26, w * .18, ang, .32)      # middle knuckle
             else:
                 out += h.l(*fpt(part, .9, -w * .1), w * .22, w * .2, ang, .3)          # the pad of the tip
         else:

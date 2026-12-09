@@ -138,17 +138,17 @@ def biting_lip(art, tone='', mode='full'):
                 DARK, .95)]
 
     def dent(lo):
-        return lo.b(64, 76, 24, 4.4, 0, .45) + lo.l(64, 82, 16, 3, 0, .45)
+        return lo.b(64, 78, 30, 5, 0, .5) + lo.l(64, 85, 18, 3, 0, .45)
     lo_out = lips(art, upper, lower, mode, dent)
     # the teeth: one ivory solid (four teeth parted by soft grooves), over the lower lip, under the upper
-    teeth = [(42, 56), (86, 56), (85.4, 64), (83.6, 69), (77, 71.4), (70.6, 73), (64, 73.4), (57.4, 73), (51, 71.4),
-             (44.4, 69), (42.6, 64)]
+    teeth = [(36, 55), (92, 55), (91, 65), (88.6, 72), (81, 75.6), (73, 77.6), (64, 78.2), (55, 77.6), (47, 75.6),
+             (39.4, 72), (37, 65)]
     t = PH(art, teeth, ID, TOOTH, mode, light=(.4, .2), r=.9)
     t_out = t.body()
-    for x in (53.6, 64, 74.4):
-        t_out += t.g([(x, 57), (x, 64), (x + (x - 64) * .05, 74)], 1.8, .8, color='#8f7f66', taper=(.05, .1))
-    for x in (48, 58.4, 69.6, 80):
-        t_out += t.l(x, 63, 2.4, 5, 0, .6)
+    for x in (50.4, 64, 77.6):
+        t_out += t.g([(x, 56), (x, 65), (x + (x - 64) * .05, 77)], 2.2, .9, color='#7d6d55', taper=(.05, .1))
+    for x in (43.6, 57.2, 70.8, 84.4):
+        t_out += t.l(x, 64, 2.8, 6, 0, .7)
     t_out += t.b(64, 59, 26, 2.4, 0, .3)
     t_out += finish(t, [], hl=.1, dots=0, rim=.3)
     split = _split_index(art, lo_out)          # lips() gives the lower lip, then the upper: the teeth go between

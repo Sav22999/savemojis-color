@@ -13,7 +13,7 @@ from sets3d_b._hands_draw2 import open_hand, finish, keep, FLAT4, SIDE_THUMB, TH
 from sets3d_b._hands3d import sleeve, sleeve_side
 
 
-def marks(mode, cx, cy, r0, r1, angles, color='#7ec3f0', w=4.6):
+def marks(mode, cx, cy, r0, r1, angles, color='#3d94e3', w=6.4):
     """Short rounded dashes radiating from (cx, cy) between radii r0 and r1 (joy, a clap)."""
     out = []
     for a in angles:
@@ -38,7 +38,7 @@ def raising(art, tone_, mode='full'):
     for flip, x in ((True, 84.6), (False, 43.4)):                 # the right-hand one (mirrored) first
         h, o = open_hand(art, tone_, mode, f, TH_UP, place=Place(x, 74, .66, 5 if flip else -5, flip=flip))
         out += finish(h, o, dots=0 if flip else .7)
-    return out + marks(mode, 64, 70, 58, 68, (-148, -118, -90, -62, -32))
+    return out + marks(mode, 64, 70, 56, 69, (-148, -118, -90, -62, -32))
 
 
 def open_hands(art, tone_, mode='full'):
@@ -59,17 +59,18 @@ def palms_up(art, tone_, mode='full'):
     fingers together and a little cupped, the thumbs lying flat out to the sides; no dashes. (🙌: raised palms,
     spread fingers, thumbs up and out, joy dashes; 👐: a wide V.)"""
     out = []
-    f = {'i': ('up', -2, .9), 'm': ('up', -.5, .92), 'r': ('up', 1, .9), 'l': ('up', 3, .86)}
+    f = {'i': ('up', -1, .84), 'm': ('up', 0, .86), 'r': ('up', 1, .84), 'l': ('up', 2, .8)}
     th = dict(base=(-21, 32), joint=(-37, 24), tip=(-50, 19), wb=22, wj=13.8, wt=14.4, back=-1, bump=.5, dent=.3)
 
     def cup(h, shape):            # the cupped palm: a soft hollow low in the palm, the fingertips curling (lit)
-        out = h.b(2, 30, 16, 12, 0, .16)
+        out = h.b(4, 22, 24, 24, 0, .22)                 # the hollow of the cupped palm
         for k in 'imrl':
             x, y = fpt(shape.parts[k], .9)
-            out += h.l(x, y + 2, 4.6, 2.6, 0, .3)
+            out += h.l(x, y + 2, 4.6, 2.6, 0, .45)        # the fingertips curling up toward us
         return out
-    for flip, x in ((True, 85), (False, 43)):
-        h, o = open_hand(art, tone_, mode, f, th, place=Place(x, 64, .7, 0, flip=flip, sy=.8), extra=cup)
+    for flip, x in ((True, 84), (False, 44)):
+        h, o = open_hand(art, tone_, mode, f, th, place=Place(x, 66, .72, 8 if flip else -8, flip=flip, sy=.74),
+                         extra=cup)
         out += finish(h, o, dots=0 if flip else .7)
     return out
 
@@ -95,7 +96,7 @@ def clapping(art, tone_, mode='full'):
     P = Place(80, 76, .72, 20, flip=True)
     h2, o2 = open_hand(art, tone_, mode, FLAT4, SIDE_THUMB, view='back', place=P, extra=knuckles)
     out += finish(h2, o2, rim=0, dots=0)
-    return out + marks(mode, 62, 70, 56, 66, (-150, -122, -58, -30), '#ffb52e')
+    return out + marks(mode, 62, 70, 54, 67, (-150, -122, -58, -30), '#f59a12')
 
 
 def handshake(art, t1, t2=None, mode='full'):
@@ -137,13 +138,11 @@ def handshake(art, t1, t2=None, mode='full'):
         tx, ty = ax[-1]
         out += b.n(tx + 1.2, ty - 2.2, 3, 3.6, 30, .85, 0)
     out += b.l(96, 56, 18, 5, -3, .35)
-    out += b.l(58, 56, 8, 3, -40, .35)
     out += b.glass(hl=.06, dots=0, rim=.3, edge=0)
     # A's thumb over B: its shadow on B, then the thumb in A's own gradient, its light and nail
     out += b.g(_off(tax[1:], 7), 6, .55, taper=(.3, .05))
     out += b.b(88, 46, 4, 5, 0, .4)
     out += a.front(capsule_side(tax, 12.6, 15))
-    out += a.gl(_off(tax[1:-1], -2.4), 4, .5)
     out += a.n(80.4, 40.6, 4.2, 3, -2, .9, 0)
     out += keep(mode, cuff_lite(art, 2, 46, 17, 95))
     out += keep(mode, cuff_lite(art, 111, 40, 126, 92, '#8a63d2', 'right'))

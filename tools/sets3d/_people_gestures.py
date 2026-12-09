@@ -93,14 +93,14 @@ def compose(art, who, body_parts, face='smile', front=(), behind=(), on_head=(),
 def frowning(art, tone, g):
     """🙍 a person frowning: the brows drawn together and down, the corners of the mouth down."""
     who = who_g(tone, g, {'n': 'person', 'm': 'man', 'w': 'wb'})
-    return bust(art, who, GENDER_CLOTH[who.gender], face='frown')
+    return bust(art, who, GENDER_CLOTH[who.gender], face='dejected')
 
 
 @reg('1f64e')
 def pouting(art, tone, g):
     """🙎 a person pouting: lowered brows, the lips pushed out in a small sulky pout."""
     who = who_g(tone, g, {'n': 'person', 'm': 'man', 'w': 'wa'})
-    return bust(art, who, GENDER_CLOTH[who.gender], face='pout')
+    return bust(art, who, GENDER_CLOTH[who.gender], face='sulk')
 
 
 # ---------------------------------------------------------------- arms and hands
@@ -134,17 +134,17 @@ def gesturing_no(art, tone, g):
     arms = [([(24, 104), (29, 128)], 10, 8.6), ([(104, 104), (99, 128)], 10, 8.6)]
     body_ = arm_body(art, who, col, arms)
     cuffs = cuff(art, col, (29, 127), (24, 104), 8.6) + cuff(art, col, (99, 127), (104, 104), 8.6)
-    el_l, wr_l = (27, 142), (92, 96)
-    el_r, wr_r = (101, 142), (36, 96)
+    el_l, wr_l = (27, 142), (95, 99)
+    el_r, wr_r = (101, 142), (33, 99)
     # the left forearm under, the right one over it casting its soft shadow
-    under = hand(art, m, 'open', *wr_l, 24, 1.0, spread=.35, arm=([el_l], 7.2, 5.8))
+    under = hand(art, m, 'open', *wr_l, 30, 1.0, spread=.05, arm=([el_l], 7.2, 5.8))
     d = (wr_r[0] - el_r[0], wr_r[1] - el_r[1])
     L = math.hypot(*d)
     nx, ny = -d[1] / L, d[0] / L
     if ny < 0:
         nx, ny = -nx, -ny
     shadow = pcrease(art, [(el_r[0] + d[0] * t + nx * 7.4, el_r[1] + d[1] * t + ny * 7.4) for t in (.3, .5, .72)], 3.2, m['deep'], .38)
-    over = hand(art, m, 'open', *wr_r, -24, 1.0, flip=True, spread=.35, deep=.08, arm=([el_r], 7.2, 5.8))
+    over = hand(art, m, 'open', *wr_r, -30, 1.0, flip=True, spread=.05, deep=.08, arm=([el_r], 7.2, 5.8))
     return [tr(compose(art, who, body_ + cuffs, 'focus') + under + shadow + over, 4, 2, .94)]
 
 
@@ -155,13 +155,14 @@ def gesturing_ok(art, tone, g):
     who = who_g(tone, g, {'n': 'person', 'm': 'man', 'w': 'wb'})
     m = who.m
     col = GENDER_CLOTH[who.gender]
-    arms = [([(26, 106), (12, 82), (9, 56), (16, 32), (30, 16), (44, 9)], 10, 6.4),
-            ([(102, 106), (116, 82), (119, 56), (112, 32), (98, 16), (84, 9)], 10, 6.4)]
+    # the sleeves up to the elbows (out to the sides), the bare forearms curving up and in, the hands meeting in an
+    # arch well above the hair (a clear gap: they read even on dark hair)
+    arms = [([(26, 106), (12, 84), (8, 60)], 10, 7.6), ([(102, 106), (116, 84), (120, 60)], 10, 7.6)]
     body_ = arm_body(art, who, col, arms)
-    # the hands: the backs seen, fingers together, pointing to each other, the fingertips touching over the head
-    hands = (hand(art, m, 'back', 47, 9, 98, .84, spread=0, arm=([(40, 10)], 5.6, 5.2)) +
-             hand(art, m, 'back', 81, 9, -98, .84, flip=True, spread=0, deep=.12, arm=([(88, 10)], 5.6, 5.2)))
-    return [tr(compose(art, who, body_, 'happy') + hands, 8, 16, .86)]
+    cuffs = cuff(art, col, (8.3, 61), (12, 84), 7.6) + cuff(art, col, (119.7, 61), (116, 84), 7.6)
+    hands = (hand(art, m, 'back', 42, -5, 100, 1.1, spread=0, arm=([(9, 60), (13, 26)], 6.8, 5.2)) +
+             hand(art, m, 'back', 86, -5, -100, 1.1, flip=True, spread=0, deep=.12, arm=([(119, 60), (115, 26)], 6.8, 5.2)))
+    return [tr(compose(art, who, body_, 'happy') + hands + cuffs, 10, 24, .84)]
 
 
 @reg('1f481')
@@ -172,21 +173,22 @@ def tipping_hand(art, tone, g):
     who = who_g(tone, g, {'n': 'person', 'm': 'man', 'w': 'wa'})
     m = who.m
     col = GENDER_CLOTH[who.gender]
-    arms = [([(100, 106), (118, 124), (114, 98)], 9.8, 7)]
+    arms = [([(100, 106), (121, 126), (125, 112)], 9.8, 7.4)]
     body_ = arm_body(art, who, col, arms)
-    # the hand under the sleeve's end: the bare wrist comes out of the cuff
-    hands = hand(art, m, 'up', 106, 90, -18, 1.45, arm=([(115, 102)], 6.2, 5.6))
+    cuffs = cuff(art, col, (124.8, 112.5), (121, 126), 7.4)
+    # the bare forearm out of the cuff up to the wrist, the hand palm up at shoulder height, fingers out
+    hands = hand(art, m, 'up', 119, 94, -40, 1.3, arm=([(125, 113)], 6.4, 5.4))
     back, hd = head(art, who, 'smile')
     hd = [tr(hd, 0, 0, 1, -8, 64, 92)]
     back = [tr(back, 0, 0, 1, -8, 64, 92)]
-    return [tr(back + hands + body_ + hd, -2, 10, .86)]
+    return [tr(back + body_ + hands + cuffs + hd, -9, 12, .84)]
 
 
 @reg('1f64b')
 def raising_hand(art, tone, g):
     """🙋 raising hand: one arm up beside the head (out of the shoulder, a soft bend at the elbow, slimmer at the
     wrist), the open palm to the viewer, a happy face."""
-    who = who_g(tone, g, {'n': 'person', 'm': 'man', 'w': 'pony'})
+    who = who_g(tone, g, {'n': 'person', 'm': 'man', 'w': 'wb'})
     m = who.m
     col = GENDER_CLOTH[who.gender]
     arms = [([(98, 106), (114, 80), (113, 54)], 9.8, 6.6)]
@@ -199,34 +201,37 @@ def raising_hand(art, tone, g):
 @reg('1f9cf')
 def deaf(art, tone, g):
     """🧏 deaf person: the index finger pointing to the ear (the sign for deaf), the ear well in view."""
-    who = who_g(tone, g, {'n': 'man', 'm': 'man', 'w': 'bun'})
-    if (g or 'n') == 'n':
-        who = Who(tone, 'n', hair='man')
+    who = who_g(tone, g, {'n': 'person', 'm': 'man', 'w': 'wb'})
     m = who.m
     col = GENDER_CLOTH[who.gender]
-    # a short sleeve: the bare forearm rises from the elbow (low at the side) to the hand, one solid; the index
-    # finger leans in to touch the ear
-    arms = [([(102, 110), (118, 132)], 9.8, 8.6)]
+    # the sleeve from the shoulder down to the elbow at the side and up along the forearm, the bare wrist out of the
+    # cuff, the index finger touching the ear
+    arms = [([(98, 104), (119, 119), (118, 106)], 9.8, 7.4)]
     body_ = arm_body(art, who, col, arms)
-    hands = hand(art, m, 'point', 115, 88, -25, 1.05, arm=([(120, 136)], 7.4, 5.8))
-    return [tr(compose(art, who, body_, 'small') + hands, 2, 2, .97)]
+    hands = hand(art, m, 'point', 111, 89, -28, 1.05, arm=([(118, 107)], 6.2, 5.2))
+    return [tr(compose(art, who, body_, 'small') + hands + cuff(art, col, (118, 106.5), (119, 119), 7.4), 0, 4, .95)]
 
 
 @reg('1f647')
 def bowing(art, tone, g):
     """🙇 bowing: the head bowed deeply towards the viewer, so we see the top of the head and the closed eyes, the
     shoulders rounded forward."""
-    who = who_g(tone, g, {'n': 'person', 'm': 'man', 'w': 'bun'})
+    who = who_g(tone, g, {'n': 'person', 'm': 'man', 'w': 'wb'})
     m = who.m
     col = GENDER_CLOTH[who.gender]
-    body_ = body(art, who, col, 'crew')
+    # the shoulders rounded forward, the arms hanging down in front of the body to the hands joined low
+    arms = [([(28, 102), (36, 118), (49, 127)], 10, 8), ([(100, 102), (92, 118), (79, 127)], 10, 8)]
+    body_ = arm_body(art, who, col, arms, front=(0, 1))
+    # the hands joined low in front (simple small solids: the bow is about the head and the arms)
+    from sets3d._people_figure import hand_shape
+    body_ += hand_shape(art, m, (53, 126), (40, 120), 'open', 1.75) + hand_shape(art, tone_step(m, .1), (75, 126), (88, 120), 'open', 1.75)
     back, hd = head(art, who, 'serene', face_skip=('brows', 'mouth', 'blush'))
     # the head bowed: lowered and foreshortened (squashed), the crown of the hair towards us
-    t = 'translate(0 22) translate(64 60) scale(1 .78) translate(-64 -60)'
+    t = 'translate(0 20) translate(64 60) scale(1 .74) translate(-64 -60)'
     hd = [group(hd, t)]
     back = [group(back, t)]
     crown = hair_crown(art, who)
-    return back + body_ + hd + [group(crown, t)]
+    return [tr(back + body_ + hd + [group(crown, t)], 0, -12, 1)]
 
 
 def hair_crown(art, who):
@@ -247,13 +252,15 @@ def facepalming(art, tone, g):
     who = who_g(tone, g, {'n': 'person', 'm': 'man', 'w': 'wb'})
     m = who.m
     col = GENDER_CLOTH[who.gender]
-    # a short sleeve: the bare forearm rises from the elbow (low at the side) to the hand on the face, one solid
-    arms = [([(102, 110), (112, 134)], 9.8, 8.6)]
+    # the sleeve down to the elbow low at the side and back up along the forearm, the bare forearm tapering to the
+    # wrist, the hand on the face
+    arms = [([(98, 104), (120, 122), (111, 110)], 9.8, 7.6)]
     body_ = arm_body(art, who, col, arms)
     back, hd = head(art, who, 'flat', face_skip=('eyes', 'brows'))
-    hands = hand(art, m, 'back', 78, 86, -48, 1.32, deep=.45, spread=.5, arm=([(110, 138)], 8.2, 6.6))
+    hands = hand(art, m, 'back', 78, 86, -48, 1.32, deep=.45, spread=.5, arm=([(110.6, 110)], 6.6, 5.6))
+    hands = limb_shadow(art, (106, 106), (88, 96), 6, deeper(col, .45), .3) + hands
     shadow = [ellipse(60, 64, 22, 12, art.fade(m['deep'], .35), rot=-25)]
-    return back + body_ + hd + shadow + hands
+    return back + body_ + hd + shadow + hands + cuff(art, col, (111.4, 110.6), (120, 122), 7.6)
 
 
 @reg('1f937')
@@ -265,10 +272,11 @@ def shrugging(art, tone, g):
     m = who.m
     col = GENDER_CLOTH[who.gender]
     # the upper arms in the sleeves, out from the raised shoulders down to the elbows at the sides
-    arms = [([(32, 100), (16, 122)], 9.8, 8.4), ([(96, 100), (112, 122)], 9.8, 8.4)]
+    # the shoulders hunched up round the neck (the arm caps start high), the upper arms down the sides
+    arms = [([(42, 92), (28, 99), (17, 122)], 10.4, 8.4), ([(86, 92), (100, 99), (111, 122)], 10.4, 8.4)]
     body_ = arm_body(art, who, col, arms)
-    cuffs = cuff(art, col, (17, 121), (32, 100), 8.4) + cuff(art, col, (111, 121), (96, 100), 8.4)
+    cuffs = cuff(art, col, (17.6, 121), (28, 99), 8.4) + cuff(art, col, (110.4, 121), (100, 99), 8.4)
     # the forearms rise out to the sides from the elbows, the palms up at their ends
-    hands = (hand(art, m, 'up', 118, 102, -40, 1.0, arm=([(111, 123)], 7, 5.4)) +
-             hand(art, m, 'up', 10, 102, 40, 1.0, flip=True, arm=([(17, 123)], 7, 5.4)))
-    return [tr(compose(art, who, body_ + cuffs, ('open', 'up', 'flat'), dy=-3) + hands, 13, 12, .8)]
+    hands = (hand(art, m, 'up', 118, 102, -40, 1.0, arm=([(111, 122)], 7, 5.4)) +
+             hand(art, m, 'up', 10, 102, 40, 1.0, flip=True, arm=([(17, 122)], 7, 5.4)))
+    return [tr(compose(art, who, body_, ('open', 'up', 'flat')) + hands + cuffs, 13, 12, .8)]

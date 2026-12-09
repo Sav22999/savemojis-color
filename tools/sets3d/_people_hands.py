@@ -153,7 +153,7 @@ def fist(hold=True):
     return spec, grooves, [(1, -2, 5, 4, 0, .16)], lights, [(3.6, -12.6, 1.4, 1.1, -10)]
 
 
-def hand(art, m, kind, x, y, rot=0, s=1.0, flip=False, deep=0.0, spread=1.0, hl=.5, arm=None):
+def hand(art, m, kind, x, y, rot=0, s=1.0, flip=False, deep=0.0, spread=1.0, hl=.5, arm=None, nails_on=True):
     """A people hand placed with its wrist at (x, y). arm = (points from the elbow (or the cuff) to the wrist, radius at
     the first point, radius at the wrist): the bare forearm becomes part of the hand's own solid, so the hand flows
     out of the wrist with no ring or step."""
@@ -167,4 +167,4 @@ def hand(art, m, kind, x, y, rot=0, s=1.0, flip=False, deep=0.0, spread=1.0, hl=
         pts = list(pts) + [P((0, -1.5))]
         ws = [r0 + (r1 - r0) * i / (len(pts) - 1) for i in range(len(pts))]
         extra = (('limb', tuple(pts), tuple(ws), ((.7, .3),) * (len(pts) - 1)),)
-    return draw_hand(art, m, spec, P, grooves, nails, lights, shades, deep=deep, hl=hl, extra=extra)
+    return draw_hand(art, m, spec, P, grooves, nails if nails_on else (), lights, shades, deep=deep, hl=hl, extra=extra)

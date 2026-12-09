@@ -10,7 +10,7 @@ The style is STYLE3D.md; the approved 🧑 and 👩‍💻 are the reference of 
 
 import importlib
 
-from sets3d._people_kit import PArt, compact, mirror_parts
+from sets3d._people_kit import PArt, compact, mirror_parts, merge_flat
 from sets3d import _people_persons
 
 TONES = ('1f3fb', '1f3fc', '1f3fd', '1f3fe', '1f3ff')
@@ -93,5 +93,5 @@ def drawings(only=None):
         art = PArt(f)
         parts = draw_one(art, f, single, groups)
         if parts is not None:
-            out[f] = [compact(p) for p in art.done(parts)]
+            out[f] = merge_flat([compact(p) for p in art.done(parts)])
     return out

@@ -6,7 +6,7 @@ with the role (tied back where the job asks for it)."""
 from sets3d._people_engine import *  # noqa: F401,F403
 from sets3d._people_hats import *  # noqa: F401,F403
 from sets3d._people_props import *  # noqa: F401,F403
-from sets3d._people_gestures import arm_body
+from sets3d._people_gestures import arm_body, cuff
 from sets3d._people_hands import hand
 
 SINGLE = {}
@@ -30,13 +30,24 @@ def coat_front(art, coat='#f6f7fa', shirt='#5aa0e8', tie=None, deep=114):
     return lapels(art, coat, shirt, tie=tie, deep=deep)
 
 
+def held_arm(art, who, color, elbow, cuff_at, kind='none', shoulder=(100, 106), r=(9.5, 7.4)):
+    """A bust arm that holds something up: the sleeve from the shoulder down to the elbow and back up the forearm
+    to the cuff, carved in front of the chest (a soft cast shadow along it); returns (body parts, cuff). The hand
+    (with arm=([cuff_at], ...)) goes between the two, so its bare wrist comes out of the cuff."""
+    arms = [([shoulder, elbow, cuff_at], r[0], r[1])]
+    body_ = arm_body(art, who, color, arms, kind=kind, front=(0,))
+    return body_, cuff(art, color, cuff_at, elbow, r[1])
+
+
 # ---------------------------------------------------------------- health, school, law, farm, kitchen, workshop
 
 @reg('2695')
 def health_worker(art, tone, g):
     """🧑‍⚕️ a white doctor's coat open over teal scrubs, a stethoscope round the neck."""
-    who = W(tone, g, 'bun')
-    return bust(art, who, '#f4f6f9', kind='none', over_body=coat_front(art, '#f4f6f9', '#3fb8a8', deep=112) + stethoscope(art))
+    who = W(tone, g, 'wb')
+    cross = [path(cd([(44, 104), (48, 104), (48, 108), (52, 108), (52, 112), (48, 112), (48, 116), (44, 116), (44, 112), (40, 112),
+                      (40, 108), (44, 108)], k=.3), art.lin([(0, '#f2484e'), (1, '#c42a30')]))]
+    return bust(art, who, '#f4f6f9', kind='none', over_body=coat_front(art, '#f4f6f9', '#3fb8a8', deep=112) + cross + stethoscope(art))
 
 
 @reg('1f393')
@@ -62,9 +73,9 @@ def judge(art, tone, g):
     jabot = [path(cd([(56, 90), (64, 96), (72, 90), (71, 106), (64, 112), (57, 106)], k=.8), art.ball(ramp('#ffffff'), .4, .2, .9))]
     jabot += pcrease(art, [(60, 98), (64, 106), (68, 98)], 1.4, '#b8c0cc', .5)
     m = who.m
-    arms = [([(104, 112), (120, 132), (104, 112)], 9.5, 7.4)]
-    body_ = arm_body(art, who, '#2a2c34', arms, kind='none')
-    hold = gavel(art, 106, 98, -40, 1.0) + hand(art, m, 'fist', 106, 112, 0, 1.0)
+    body_, cf = held_arm(art, who, '#2a2c34', (124, 132), (114, 121))
+    # a bigger gavel raised in the fist, its barrel head clear above the shoulder
+    hold = gavel(art, 104, 94, -40, 1.35) + hand(art, m, 'fist', 105, 108, -10, 1.05, arm=([(114, 121.5)], 6.2, 5.4)) + cf
     return bust(art, who, body_parts=body_, over_body=jabot, front=hold)
 
 
@@ -86,13 +97,15 @@ def farmer(art, tone, g):
 
 
 def plaid(art):
-    """A soft check on the farmer's shirt sleeves: a few darker bands (tone steps, not lines)."""
-    out = []
-    for x0 in (18, 30, 98, 110):
-        out.append(path(pd([(x0, 100), (x0 + 4, 100), (x0 + 2, 134), (x0 - 2, 134)]), '#a8222e', .35))
-    for y0 in (110, 122):
-        out.append(path(pd([(12, y0), (44, y0 - 1), (44, y0 + 3), (12, y0 + 4)]), '#a8222e', .3))
-        out.append(path(pd([(84, y0 - 1), (116, y0), (116, y0 + 4), (84, y0 + 3)]), '#a8222e', .3))
+    """A soft check on the farmer's shirt sleeves: a few darker bands (tone steps, not lines), clipped to the shirt's
+    own silhouette so that nothing of them shows beyond it."""
+    from sets3d._people_engine import SHIRT
+    shirt = (('spoly', tuple(SHIRT)),)
+    v = tuple(('poly', ((x0, 96), (x0 + 4, 96), (x0 + 2, 136), (x0 - 2, 136))) for x0 in (18, 30, 98, 110))
+    h = tuple(('poly', ((8, y0), (44, y0 - 1), (44, y0 + 3), (8, y0 + 4))) for y0 in (110, 122))
+    h += tuple(('poly', ((84, y0 - 1), (120, y0), (120, y0 + 4), (84, y0 + 3))) for y0 in (110, 122))
+    out = regions_paths(outline_ops(v, (), shirt, .4, .3), '#a8222e', .35)
+    out += regions_paths(outline_ops(h, (), shirt, .4, .3), '#a8222e', .3)
     return out
 
 
@@ -113,11 +126,10 @@ def mechanic(art, tone, g):
     """🧑‍🔧 a mechanic: a navy work overall with a collar and a chest pocket, a spanner in the fist."""
     who = W(tone, g, 'pony')
     m = who.m
-    arms = [([(104, 112), (118, 134), (104, 116)], 9.5, 7.4)]
-    body_ = arm_body(art, who, '#3a5a8c', arms, kind='none')
+    body_, cf = held_arm(art, who, '#3a5a8c', (124, 136), (113, 126))
     over = collar(art, '#3a5a8c', y=88) + [path(pd([(42, 104), (54, 104), (54, 112), (42, 112)]), '#2a4470', .55)]
     over += pcrease(art, [(64, 98), (64, 134)], 1.6, '#22385c', .4)
-    hold = wrench(art, 91, 87, -30, 1.35) + hand(art, m, 'fist', 104, 116, 0, 1.05)
+    hold = wrench(art, 91, 87, -30, 1.35) + hand(art, m, 'fist', 104, 115, -8, 1.05, arm=([(113, 126.5)], 6.2, 5.4)) + cf
     return bust(art, who, body_parts=body_, over_body=over, front=hold)
 
 
@@ -125,13 +137,13 @@ def mechanic(art, tone, g):
 def factory_worker(art, tone, g):
     """🧑‍🏭 a factory worker (a welder): the welding helmet tipped up on the head, its dark visor, a heavy grey work
     suit."""
-    who = W(tone, g, 'bun')
+    who = W(tone, g, 'wb')
     helmet = []
-    c = ramp('#5d6573')
+    c = ramp('#2f68b8')
     shell = [(30, 40), (30, 22), (40, 9), (64, 3), (88, 9), (98, 22), (98, 40), (84, 36), (64, 34), (44, 36)]
     helmet += shade_on_head(art, 41, 30, .35)
-    helmet += vol(art, shell, c, '#a8b0bc', .38, .25, .85, edge=.35, hl=.4)
-    helmet += vol(art, [(42, 30), (44, 20), (64, 16.5), (84, 20), (86, 30), (64, 33)], ramp('#2a3a4a'), '#6a90b0', .4, .3, .85,
+    helmet += vol(art, shell, c, '#9ac0f0', .38, .25, .85, edge=.35, hl=.4)
+    helmet += vol(art, [(38, 31), (40, 18), (64, 13.5), (88, 18), (90, 31), (64, 34)], ramp('#1c2630'), '#5a7890', .4, .3, .85,
                   edge=.3, hl=.5, dots=1)
     for s in (-1, 1):
         helmet.append(circle(64 + s * 33, 40, 4, art.ball(METAL, .35, .3, .8)))
@@ -175,12 +187,12 @@ def technologist(art, tone, g):
 def singer(art, tone, g):
     """🧑‍🎤 a rock singer: spiky hair (long and wavy for the woman), a black leather jacket with a star, singing
     into a microphone."""
-    who = W(tone, g, 'curly_w', n='spiky', m='spiky')
+    who = W(tone, g, 'curly_w', n='person', m='spiky')
     m = who.m
-    arms = [([(104, 112), (118, 134), (90, 104)], 9.5, 7.4)]
-    body_ = arm_body(art, who, '#2e313c', arms, kind='none')
+    body_, cf = held_arm(art, who, '#2e313c', (122, 136), (110, 125))
     over = lapels(art, '#2e313c', '#9a6be0', deep=110) + star_badge(art, 42, 112, 6)
-    hold = microphone(art, 82, 82, -30, 1.35) + hand(art, m, 'fist', 90, 100, -30, 1.1)
+    # the microphone held low beside the chin: the open singing mouth stays in view
+    hold = microphone(art, 90, 90, -28, 1.3) + hand(art, m, 'fist', 98, 108, -28, 1.1, arm=([(110, 125.5)], 6.2, 5.4)) + cf
     return bust(art, who, body_parts=body_, over_body=over, face=('closed', 'calm', 'open'), front=hold)
 
 
@@ -195,12 +207,25 @@ def artist(art, tone, g):
 @reg('2708')
 def pilot(art, tone, g):
     """🧑‍✈️ a pilot: the peaked cap with the gold badge, a navy jacket with gold stripes, a white shirt and tie."""
-    who = W(tone, g, 'bun')
+    who = W(tone, g, 'wb')
     over = lapels(art, '#24365e', '#ffffff', tie='#24365e')
     for s in (-1, 1):
         over.append(path(cd([(64 + s * 30, 96), (64 + s * 44, 100), (64 + s * 43, 104), (64 + s * 29, 100)], k=.5), art.ball(GOLD_M, .4, .3, .9)))
     return bust(art, who, '#24365e', kind='none', over_body=over,
-                on_head=peaked_cap(art, '#24365e', '#1a2440', '#16181e', True, 38, 34, white_top=False))
+                on_head=peaked_cap(art, '#24365e', '#1a2440', '#16181e', False, 38, 34, white_top=True) + wings_badge(art, 64, 29, 1.0),
+                front=wings_badge(art, 84, 108, .8))
+
+
+def wings_badge(art, x, y, s=1.0):
+    """The pilot's gold wings: two swept wings with feather steps either side of a round boss."""
+    out = []
+    for k in (-1, 1):
+        w = [(x + k * 2, y - 2 * s), (x + k * 9 * s, y - 3.6 * s), (x + k * 15 * s, y - 3.4 * s), (x + k * 13 * s, y - .8 * s),
+             (x + k * 10 * s, y + .4 * s), (x + k * 6 * s, y + 2 * s), (x + k * 2, y + 2.4 * s)]
+        out.append(path(cd(w if k > 0 else w[::-1], k=.5), art.ball(GOLD_M, .4, .3, .9)))
+        out += pcrease(art, [(x + k * 4 * s, y + .2 * s), (x + k * 12 * s, y - 1.6 * s)], .9 * s, '#8a6410', .5, soft=False)
+    out.append(circle(x, y, 3.4 * s, art.ball(GOLD_M, .35, .3, .8)))
+    return out
 
 
 @reg('1f680')
@@ -228,7 +253,7 @@ def astronaut(art, tone, g):
 @reg('1f692')
 def firefighter(art, tone, g):
     """🧑‍🚒 a firefighter: the red helmet with the gold shield, a dark turnout coat with bright reflective bands."""
-    who = W(tone, g, 'pony')
+    who = W(tone, g, 'wb')
     over = collar(art, '#3a3f4c', y=88)
     for y0 in (110, 122):
         over.append(path(pd([(12, y0), (116, y0), (116, y0 + 5), (12, y0 + 5)]), art.lin([(0, '#fff07a'), (1, '#e8c020')])))
@@ -241,7 +266,7 @@ def firefighter(art, tone, g):
 def police(art, tone, g):
     """👮 a police officer: the peaked cap with its badge, a navy uniform shirt with epaulettes, a star badge on the
     chest."""
-    who = W(tone, g, 'bun')
+    who = W(tone, g, 'wb')
     over = collar(art, '#2a3f70', y=88) + buttons(art, [64], [104, 116, 128], 2, ramp('#c9ced6'))
     for s in (-1, 1):
         over.append(path(cd([(64 + s * 28, 95), (64 + s * 42, 99), (64 + s * 41, 103), (64 + s * 27, 99)], k=.5), '#1f2f56'))
@@ -266,7 +291,7 @@ def detective(art, tone, g):
 @reg('1f482')
 def guard(art, tone, g):
     """💂 a royal guard: the tall black bearskin with its gold chin strap, a red tunic with gold buttons."""
-    who = W(tone, g, 'bun')
+    who = W(tone, g, 'wb')
     over = collar(art, '#1f2f56', y=88) + buttons(art, [64], [104, 114, 124], 2.4)
     over.append(path(pd([(12, 128), (116, 128), (116, 134), (12, 134)]), '#f4f6f9'))
     return [tr(bust(art, who, '#d8323c', kind='none', over_body=over, on_head=chin_strap(art) + bearskin(art, 36)), 12.8, 26, .8)]
@@ -300,7 +325,7 @@ def ninja(art, tone, g):
 @reg('1f477')
 def construction(art, tone, g):
     """👷 a construction worker: the yellow hard hat, an orange high-visibility vest with silver reflective bands."""
-    who = W(tone, g, 'pony')
+    who = W(tone, g, 'wb')
     over = []
     vest = ramp('#ff7a1a')
     for s in (-1, 1):
@@ -396,7 +421,7 @@ def headscarf(art, tone, g):
 @reg('1f935')
 def tuxedo(art, tone, g):
     """🤵 a person in a tuxedo: a black dinner jacket with satin lapels, a white shirt and a black bow tie."""
-    who = W(tone, g, 'bun')
+    who = W(tone, g, 'wb')
     return bust(art, who, '#262932', kind='none', over_body=lapels(art, '#262932', '#ffffff', bow=True))
 
 
@@ -406,14 +431,16 @@ def veil(art, tone, g):
     dress or suit."""
     who = W(tone, g, 'wb')
     vb = [(30, 30), (40, 14), (64, 8), (88, 14), (98, 30), (106, 70), (114, 112), (104, 128), (24, 128), (14, 112), (22, 70)]
-    behind = [path(cd(vb), art.lin([(0, '#ffffff', .85), (1, '#e8eef6', .75)]))]
-    behind += pcrease(art, [(30, 50), (24, 90), (20, 120)], 2.4, '#c4ccd8', .35) + pcrease(art, [(98, 50), (104, 90), (108, 120)], 2.4, '#c4ccd8', .35)
+    # a sheer veil with a cool blue-grey tint and a visible edge, darker where it falls behind the shoulders
+    behind = [path(cd([(x + (x - 64) * .025, y + (y - 64) * .02) for x, y in vb]), '#9cb0cc', .8)]
+    behind += [path(cd(vb), art.lin([(0, '#f4f8fd'), (.55, '#dce6f3'), (1, '#b8c8de')]))]
+    behind += pcrease(art, [(30, 50), (24, 90), (20, 120)], 2.6, '#8ea2c0', .45) + pcrease(art, [(98, 50), (104, 90), (108, 120)], 2.6, '#8ea2c0', .45)
     flowers = []
     for i, x in enumerate(range(40, 92, 9)):
         y = 24 - 6 * (1 - ((x - 64) / 28) ** 2)
         flowers.append(circle(x, y, 4, art.ball(ramp('#ffffff' if i % 2 else '#ffd0e0'), .35, .3, .85)))
         flowers.append(circle(x, y, 1.4, '#ffc83a'))
-    front_veil = [path(cd([(36, 26), (64, 18), (92, 26), (100, 60), (92, 34), (64, 26), (36, 34), (28, 60)], k=.8), WHITE, .5)]
+    front_veil = [path(cd([(36, 26), (64, 18), (92, 26), (100, 60), (92, 34), (64, 26), (36, 34), (28, 60)], k=.8), '#dde7f4', .7)]
     tie = None
     over = lapels(art, '#f4f6f9', '#ffffff', bow='#d8dee8') if (g or 'n') == 'm' else []
     return bust(art, who, '#f6f7fa', kind='v' if (g or 'n') != 'm' else 'none', behind=behind, over_body=over,
@@ -444,15 +471,22 @@ def pregnant_figure(art, who, top):
     body_ += pcrease(art, [(76, 144), (98, 147), (118, 134)], 4.4, c['deep'], .4)
     body_ += pcrease(art, [(54, 80), (62, 84), (72, 80)], 2.2, deeper(c['base'], .35), .45, soft=False)
     # the arms: the far one comes down and round under the belly, the near one rests on top of it
+    # the sleeves a tone deeper than the shirt with a soft cast shadow all along, so each arm reads from the shoulder
+    # to the cuff; the bare wrists flow out of the cuffs into the hands
+    from sets3d._people_figure import _carve
+    sc = cloth(deeper(top, .1))
     sl = []
-    arm_a = [(32, 88), (26, 116), (42, 138), (68, 144)]
-    arm_b = [(86, 88), (94, 104), (100, 104)]
+    arm_a = [(32, 88), (26, 116), (42, 136), (64, 142)]
+    arm_b = [(84, 88), (92, 102), (98, 106)]
     for pts in (arm_a, arm_b):
         n = len(pts)
-        reg_ = biggest(outline((('limb', tuple(pts), tuple(8.8 - 2.6 * (i / (n - 1)) ** .8 for i in range(n)), ((.8, .4),) + ((.5, .3),) * (n - 2)),), 1.4, .45))
-        sl += limb_shadow(art, pts[-2], pts[-1], 6.4, c['deep'], .3)
-        sl += vol(art, list(reg_[0]), c, lighter(c['base'], .4), .38, .2, .9, edge=.35, hl=0, bs=True)
-    hands = hand(art, m, 'back', 78, 143, -84, .8, spread=.2) + hand(art, m, 'back', 106, 101, -62, .8, spread=.2)
+        lim = ('limb', tuple(pts), tuple(8.8 - 2.6 * (i / (n - 1)) ** .8 for i in range(n)), ((.8, .4),) + ((.5, .3),) * (n - 2))
+        reg_ = biggest(outline((lim,), 1.4, .45))
+        sl += _carve(art, (reg_,), (torso, belly), c['deep'], .32, 3.2, 1.2)
+        sl += vol(art, list(reg_[0]), sc, lighter(sc['base'], .4), .38, .2, .9, edge=.35, hl=0, bs=True)
+    hands = (hand(art, m, 'back', 75, 141, -84, .82, spread=.2, arm=([(64, 142)], 5.4, 4.6)) +
+             hand(art, m, 'back', 104, 102, -62, .82, spread=.2, arm=([(97, 106)], 5.4, 4.6)))
+    hands += cuff(art, deeper(top, .1), (64, 142), (42, 136), 6.4) + cuff(art, deeper(top, .1), (97.4, 105.6), (92, 102), 6.6)
     back, hd = head(art, who, 'serene', turn=.3)
     nk = _neck(art, who)
     hp = lambda parts: [tr(parts, 60 - 64 * .8, 74 - 92 * .8, .8)]
@@ -510,7 +544,8 @@ def breast_feeding(art, tone, g):
     arms = [([(22, 112), (34, 134), (70, 122)], 9.5, 7.6)]
     body_ = arm_body(art, who, '#9a6be0', arms, kind='crew', front=(0,))
     baby = baby_bundle(art, tone, 70, 112, 1.25, '#ffd0e0')
-    hnd = hand(art, m, 'back', 84, 120, 70, .9)
+    hnd = hand(art, m, 'back', 84, 120, 70, .9, arm=([(66, 125)], 6.4, 5))
+    hnd += cuff(art, '#9a6be0', (67, 124.6), (34, 134), 7.4)
     return bust(art, who, body_parts=body_, face='serene', front=baby + hnd)
 
 
@@ -521,8 +556,10 @@ def feeding_baby(art, tone, g):
     who = W(tone, g, 'wb')
     col = {'n': '#2fb59a', 'm': '#4a86e6', 'w': '#e8577a'}[g]
     m = who.m
-    arms = [([(22, 112), (34, 134), (70, 122)], 9.5, 7.6)]
-    body_ = arm_body(art, who, col, arms, kind='crew', front=(0,))
+    arms = [([(22, 112), (34, 134), (70, 122)], 9.5, 7.6), ([(104, 106), (122, 124), (112, 104)], 9.5, 7.2)]
+    body_ = arm_body(art, who, col, arms, kind='crew', front=(0, 1))
     baby = baby_bundle(art, tone, 62, 112, 1.25, '#bfe4ff', side=1)
-    feed = bottle(art, 57, 101, 100, 76, 12) + hand(art, m, 'fist', 90, 82, -58, .95)
+    # a bigger bottle with its milk and a bright ring, held by the near hand: the bare wrist out of the sleeve's cuff
+    feed = bottle(art, 55, 100, 104, 74, 15, ring='#ff7a3a') + hand(art, m, 'fist', 98, 88, -58, 1.0, arm=([(112, 104.5)], 6, 5.2))
+    feed += cuff(art, col, (112, 104.5), (122, 124), 7.2)
     return bust(art, who, body_parts=body_, face='smile', front=baby + feed)

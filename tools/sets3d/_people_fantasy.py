@@ -8,6 +8,7 @@ from sets3d._people_hats import *  # noqa: F401,F403
 from sets3d._people_props import *  # noqa: F401,F403
 from sets3d._people_gestures import arm_body
 from sets3d._people_hands import hand
+from sets3d._people_gestures import cuff
 
 SINGLE = {}
 
@@ -35,7 +36,7 @@ def wings(art, color='#ffffff', tint='#d8e8ff', op=1.0, y=70, span=1.0, kind='fe
             pts = [P(26, 30), P(34, 6), P(46, -14), P(60, -26), P(62, -12), P(58, 2), P(62, 8), P(56, 18), P(58, 24), P(48, 32), P(38, 36)]
             out += vol(art, pts if s > 0 else pts[::-1], ramp(color), tint, .4 if s < 0 else .3, .25, .9, edge=.35, hl=.3)
             for a, b, c, d in ((40, 4, 56, -8), (40, 16, 54, 8), (40, 26, 50, 22)):
-                out += pcrease(art, [P(a, b), P((a + c) / 2, (b + d) / 2 + 1), P(c, d)], 1.6, '#b8c4d4', .45)
+                out += pcrease(art, [P(a, b), P((a + c) / 2, (b + d) / 2 + 1), P(c, d)], 1.6, '#98a8c0', .5)
         else:
             # sheer but clearly seen: a tinted membrane with a darker rim and veins, a soft shine
             up = [P(20, 10), P(28, -14), P(42, -34), P(60, -38), P(64, -22), P(56, -4), P(40, 8), P(26, 14)]
@@ -84,7 +85,9 @@ def mask_band(art, color='#2a2c36', y=58):
 def baby_angel(art, tone, g):
     """👼 a baby angel: a cherub with a golden halo and small white feathered wings."""
     who = Who(tone, 'n', 'baby')
-    return bust(art, who, '#f6f7fa', behind=wings(art, '#ffffff', '#cfe0ff', y=88, span=.9), on_head=halo(art, 10, 22, 5.6), face='happy')
+    # the halo floats clear above the curl (a gap); the white wings have a cool blue-grey shade and edge on white
+    return fit_top(bust(art, who, '#f6f7fa', behind=wings(art, '#eef3fa', '#7f9cc8', y=88, span=.9), on_head=halo(art, 1, 22, 5.6),
+                        face='happy'), -5.5)
 
 
 @reg('1f385')
@@ -151,14 +154,14 @@ def mage(art, tone, g):
     """🧙 a mage: the tall starry hat, a long white beard (the man), long hair, a purple robe, a staff with a glowing
     gem."""
     g = g or 'n'
-    who = Who(tone, g, 'older' if g == 'm' else 'adult', hair={'n': 'long_m', 'm': 'long_m', 'w': 'wb'}[g],
+    who = Who(tone, g, 'older' if g == 'm' else 'adult', hair={'n': 'person', 'm': 'long_m', 'w': 'wb'}[g],
               color='white' if g == 'm' else ('grey' if g == 'n' else None), beard='long' if g == 'm' else False)
     staff = [path(pd(strip([(112, 134), (110, 70)], 4.4, .05)), art.tube(WOOD, 0, 0, 1, 0))]
     staff.append(glow(art, 110, 62, 13, '#8fd4ff', .6))
     staff.append(circle(110, 63, 6, art.ball(ramp('#4ab8ff'), .35, .3, .8)))
     staff.append(circle(108, 61, 1.6, WHITE, .9))
     # the tall hat must fit the tile: the whole bust a little smaller, the cone a little shorter
-    return fit_top(bust(art, who, '#6a4ad0', kind='v', on_head=wizard_hat(art, '#5a3ab8', 30), front=staff), -24)
+    return fit_top(bust(art, who, '#6a4ad0', kind='v', on_head=wizard_hat(art, '#5a3ab8', 30), front=staff), -30)
 
 
 @reg('1f9da')
@@ -186,7 +189,7 @@ def vampire(art, tone, g):
     who = W(tone, g, 'wb', color='black')
     fangs = [path(pd([(57.5, 76.6), (61.5, 77.4), (59.6, 85.5)]), '#ffffff'), path(pd([(66.5, 77.4), (70.5, 76.6), (68.4, 85.5)]), '#ffffff')]
     peak = []
-    if g != 'w':
+    if g == 'm':
         who.hair = 'none'
         hm = who.hm
         slick = [(34, 56), (32, 40), (38, 25), (50, 15), (64, 12), (78, 15), (90, 25), (96, 40), (94, 56), (90, 46), (82, 38), (72, 34),
@@ -237,7 +240,7 @@ def merperson(art, tone, g):
     waves with its scales and its big forked fin; long flowing hair (a crown and a trident for the merman), a shell
     top for the mermaid."""
     g = g or 'n'
-    who = W(tone, g, 'wa', n='long_m', m='man')
+    who = W(tone, g, 'wa', n='person', m='man')
     tail_c = {'n': '#22b0a0', 'm': '#2a7ad8', 'w': '#22b0a0'}[g]
     m = who.m
     over = []
@@ -289,7 +292,7 @@ def trident(art, x, y0, y1):
 def elf(art, tone, g):
     """🧝 an elf: long pointed ears, long straight hair, a circlet of leaves, a green tunic with a leaf clasp."""
     g = g or 'n'
-    who = W(tone, g, 'wb', n='long_m', m='long_m')
+    who = W(tone, g, 'wb', n='person', m='man')
     m = who.m
     ears_ = []
     for s in (-1, 1):
@@ -316,14 +319,26 @@ def genie(art, tone, g):
     who.m = blue
     smoke = [(40, 134), (46, 118), (60, 110), (80, 112), (92, 120), (104, 116), (112, 106), (118, 112), (112, 124), (96, 130), (88, 134)]
     behind = vol(art, smoke, blue, '#e0f4ff', .38, .3, .9, edge=.35, hl=.3)
-    arms = [([(22, 106), (34, 128), (92, 114)], 9.5, 7.6), ([(106, 106), (94, 128), (36, 114)], 9.5, 7.6)]
-    body_ = arm_body(art, who, blue, arms, kind='none', front=(1,))
-    cuffs = [ellipse(92, 114, 6, 8, art.ball(GOLD_M, .35, .3, .8)), ellipse(36, 114, 6, 8, art.ball(GOLD_M, .35, .3, .8))]
+    if g == 'w':
+        # a long ponytail falling from the topknot down the back to the shoulder
+        tail = [(70, 4), (84, 8), (96, 24), (104, 48), (106, 74), (100, 96), (92, 100), (96, 76), (94, 50), (86, 28), (74, 16)]
+        behind += vol(art, tail, HAIRS['black'], '#8a8290', .4, .25, .85, edge=.35, hl=.3)
+    # the upper arms bare down the sides, an open purple vest wrapping the torso
+    arms = [([(24, 104), (26, 128)], 10, 8.6), ([(104, 104), (102, 128)], 10, 8.6)]
+    body_ = arm_body(art, who, blue, arms, kind='none')
     vest = []
-    for s in (-1, 1):
-        vest += vol(art, [(64 + s * 12, 92), (64 + s * 30, 94), (64 + s * 36, 110), (64 + s * 16, 108)], ramp('#9a3ad0'), '#e0b0ff',
-                    .35, .25, .9, edge=.3, hl=.2)
-    return bust(art, who, body_parts=behind + body_, over_body=vest + cuffs, face='smile')
+    for s_ in (-1, 1):
+        pan = [(64 + s_ * 9, 92), (64 + s_ * 26, 93), (64 + s_ * 40, 102), (64 + s_ * 44, 136), (64 + s_ * 16, 136), (64 + s_ * 12, 110)]
+        vest += vol(art, pan if s_ > 0 else pan[::-1], ramp('#8a3ac8'), '#e0b0ff', .3 if s_ < 0 else .2, .2, .9, edge=.3, hl=.2)
+    # the forearms folded across the chest (blue, with blue hands tucked at the far elbows), thin gold bands at the
+    # wrists; the upper one casts a soft shadow on the lower
+    from sets3d._people_gestures import limb_shadow
+    folded = hand(art, blue, 'back', 92, 116, 40, .78, spread=0, arm=([(28, 128)], 7.8, 6), nails_on=False)
+    folded += cuff(art, '#ffc83a', (82, 118.4), (28, 128), 6.2)
+    folded += limb_shadow(art, (100, 126), (40, 113), 6.6, blue['deep'], .4)
+    folded += hand(art, blue, 'back', 36, 110, -40, .78, flip=True, spread=0, deep=.08, arm=([(100, 126)], 7.8, 6), nails_on=False)
+    folded += cuff(art, '#ffc83a', (46, 112.2), (100, 126), 6.2)
+    return fit_top(bust(art, who, body_parts=behind + body_, over_body=vest + folded, face='smile'), -1.5)
 
 
 @reg('1f9df')
@@ -333,10 +348,16 @@ def zombie(art, tone, g):
     green = dict(hi='#e2f2c8', light='#bcdc96', base='#94c070', shade='#6e9a50', deep='#4a7034', bounce='#80aa5e')
     who = W('', g, 'wb', n='person', m='man', color='dark')
     who.m = green
-    arms = [([(22, 108), (30, 128), (40, 100)], 9.5, 7.6), ([(106, 108), (98, 128), (88, 100)], 9.5, 7.6)]
+    # torn sleeves to the elbows, the bare forearms reaching forward and up to the hands (one solid each, no pale
+    # nail beads)
+    arms = [([(22, 108), (30, 130), (36, 120)], 9.5, 7.8), ([(106, 108), (98, 130), (92, 120)], 9.5, 7.8)]
     body_ = arm_body(art, who, '#7a7f8c', arms, kind='none', front=(0, 1))
     tears = [path(pd([(30, 126), (36, 118), (40, 128), (46, 120), (50, 134), (24, 134)]), '#5a5f6a')]
-    hands = hand(art, green, 'back', 40, 100, -6, .95, spread=.4) + hand(art, green, 'back', 88, 100, 6, .95, flip=True, spread=.4)
+    hands = (hand(art, green, 'back', 40, 100, -6, .95, spread=.4, arm=([(36, 121)], 6.6, 5.4), nails_on=False) +
+             hand(art, green, 'back', 88, 100, 6, .95, flip=True, spread=.4, arm=([(92, 121)], 6.6, 5.4), nails_on=False))
+    for x0, s_ in ((36, -1), (92, 1)):
+        rag = [(x0 - 8, 118), (x0 - 4, 125), (x0, 119), (x0 + 4, 126), (x0 + 8, 119), (x0 + 7, 128), (x0 - 7, 128)]
+        hands += vol(art, rag, ramp('#7a7f8c'), '#b8bcc6', .4, .3, .9, edge=.3, hl=0, k=.6)
     face = (('open', 'sad', 'o'))
     blank = []
     for x in (52.5, 75.5):
@@ -378,23 +399,56 @@ def hairy_creature(art, tone, g):
     """🫈 a hairy creature: a big shaggy ape-like figure covered in brown fur from head to foot, a bare face with
     small dark eyes, long arms hanging down."""
     fur = dict(hi='#c89a70', light='#a07448', base='#7a5230', shade='#5a3a1e', deep='#3a240e', bounce='#6a4626')
+    far_fur = dict(fur, light='#8a6038', base='#664222', shade='#4a2e16', hi='#a87c54')
     face = dict(hi='#f0d8bc', light='#d8b48e', base='#b88e66', shade='#94704c', deep='#6e4e30', bounce='#a07a56')
-    shapes = (('spoly', ((64, 6), (84, 10), (94, 26), (96, 40), (110, 50), (116, 70), (120, 100), (114, 112), (108, 104), (104, 84),
-                         (100, 100), (98, 118), (82, 122), (78, 106), (64, 104), (50, 106), (46, 122), (30, 118), (28, 100), (24, 84),
-                         (20, 104), (14, 112), (8, 100), (12, 70), (18, 50), (32, 40), (34, 26), (44, 10))),) + tuple(
-        ('ell', 64 + 52 * math.cos(a) * .9, 64 + 56 * math.sin(a) * .95, 3.6, 3.6, 0) for a in [i * .42 for i in range(15)])
-    reg_ = biggest(outline(shapes, 1.2, .5))
-    out = [contact_shadow(art, 64, 122, 40, 4, .25)]
-    out += vol(art, list(reg_[0]), fur, '#e0b890', .4, .25, .85, edge=.35, hl=.3, bs=True)
-    for pts in (([(40, 60), (36, 80), (32, 100)]), ([(88, 60), (92, 80), (96, 100)]), ([(56, 70), (54, 90)]), ([(72, 70), (74, 90)]),
-                ([(64, 50), (64, 64)])):
+
+    def furry(shapes, every=11, size=4.2):
+        """The union of the shapes with big fur locks standing out along its outline (soft pointed tufts)."""
+        base = biggest(outline(shapes, 1.2, .6))
+        pts = list(base[0])
+        cx = sum(p[0] for p in pts) / len(pts)
+        cy = sum(p[1] for p in pts) / len(pts)
+        locks, acc = [], 0
+        for i in range(len(pts)):
+            a, b = pts[i - 1], pts[i]
+            acc += math.hypot(b[0] - a[0], b[1] - a[1])
+            if acc < every or b[1] > 112:
+                continue
+            acc = 0
+            t = (b[0] - a[0], b[1] - a[1])
+            L = math.hypot(*t) or 1
+            t = (t[0] / L, t[1] / L)
+            n = (-t[1], t[0])
+            if (b[0] - cx) * n[0] + (b[1] - cy) * n[1] < 0:
+                n = (-n[0], -n[1])
+            # a tuft leaning down (fur hangs)
+            tip = (b[0] + n[0] * size + 0 * t[0], b[1] + n[1] * size + 2.2)
+            locks.append(('poly', ((round(b[0] - t[0] * 3.4, 1), round(b[1] - t[1] * 3.4, 1)), (round(tip[0], 1), round(tip[1], 1)),
+                                   (round(b[0] + t[0] * 3.4, 1), round(b[1] + t[1] * 3.4, 1)))))
+        return biggest(outline(tuple(shapes) + tuple(locks), .9, .5))
+
+    out = [contact_shadow(art, 64, 120, 40, 3.6, .25)]
+    # the far arm and leg behind, a tone deeper
+    far = furry((('limb', ((78, 46), (90, 72), (96, 96)), (9, 7.4, 7.6), ((.6, .4), (.6, .3))), ('ell', 97, 100, 6.4, 7, -10),
+                 ('limb', ((74, 82), (84, 100), (90, 114)), (10, 8, 7), ((.6, .4), (.5, .3))), ('ell', 93, 116, 8.4, 4, 0)))
+    out += vol(art, list(far[0]), far_fur, '#c09070', .4, .25, .85, edge=.35, hl=0, bs=True)
+    # the body hunched forward (walking to the left), the head low in front, the near arm swinging long, the near
+    # leg striding forward: ONE furry silhouette
+    near = furry((('ell', 68, 60, 25, 30, -20), ('ell', 48, 30, 15, 16, 0), ('cap', (50, 40), (60, 50), 11, 13),
+                  ('limb', ((50, 48), (38, 74), (32, 98)), (9.6, 7.6, 7.8), ((.6, .4), (.6, .3))), ('ell', 31, 102, 6.6, 7.4, 10),
+                  ('limb', ((58, 84), (50, 100), (42, 114)), (10.4, 8.2, 7.2), ((.6, .4), (.5, .3))), ('ell', 38, 116, 8.6, 4, 0)))
+    out += vol(art, list(near[0]), fur, '#e0b890', .4, .25, .85, edge=.35, hl=.3, bs=True)
+    for pts in (([(60, 44), (70, 56), (78, 74)]), ([(44, 56), (38, 76), (34, 92)]), ([(54, 90), (48, 104)]), ([(70, 40), (82, 52)]),
+                ([(64, 68), (66, 82)])):
         out += pcrease(art, pts, 2.2, fur['deep'], .4)
-    fc = [(64, 20), (78, 24), (82, 36), (78, 48), (64, 52), (50, 48), (46, 36), (50, 24)]
+    # the bare face low in front of the head
+    fc = [(42, 20), (52, 21), (56, 30), (53, 40), (44, 43), (36, 39), (34, 30), (37, 23)]
     out += vol(art, fc, face, '#ffe8d0', .42, .32, .8, edge=.3, hl=.3)
-    for x in (57, 71):
-        out.append(ellipse(x, 33, 2.6, 3, art.rad([(0, '#6b4424'), (.55, '#3b2210'), (1, '#140a04')], .42, .6, .6)))
-        out.append(circle(x - .7, 32, .8, WHITE, .9))
-    out += pcrease(art, [(52, 28), (57, 26.5), (62, 28)], 2.2, '#3a240e', .7, soft=False) + pcrease(art, [(66, 28), (71, 26.5), (76, 28)], 2.2, '#3a240e', .7, soft=False)
-    out.append(ellipse(64, 40, 4, 2.6, face['shade']))
-    out += pcrease(art, [(58, 46), (64, 47.5), (70, 46)], 1.6, '#4a2a18', .7, soft=False)
+    for x in (40.5, 49.5):
+        out.append(ellipse(x, 28, 2.2, 2.6, art.rad([(0, '#6b4424'), (.55, '#3b2210'), (1, '#140a04')], .42, .6, .6)))
+        out.append(circle(x - .6, 27.2, .7, WHITE, .9))
+    out += pcrease(art, [(36.5, 24), (40.5, 22.8), (44.5, 24.2)], 2.2, '#3a240e', .75, soft=False)
+    out += pcrease(art, [(46, 24.2), (50, 22.8), (54, 24)], 2.2, '#3a240e', .75, soft=False)
+    out.append(ellipse(44.5, 34, 3.4, 2.2, face['shade']))
+    out += pcrease(art, [(40, 39), (44.5, 40.2), (49, 39)], 1.6, '#4a2a18', .7, soft=False)
     return out

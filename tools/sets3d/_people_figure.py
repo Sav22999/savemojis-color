@@ -9,6 +9,7 @@ along its edge, the far limbs are a tone deeper: no separately outlined tubes gl
 The head is the people engine's head (`_people_engine.head`), scaled down, turned towards where the figure goes.
 """
 
+import functools
 import math
 
 from sets3d._people_kit import *  # noqa: F401,F403
@@ -133,6 +134,16 @@ def thigh_shapes(pose, leg, r=1.0, k=.85):
     s, kn = leg[0], leg[1]
     hp = pose.hip(s)
     return [('limb', (R(hp), R(lerp(hp, kn, k))), _scaled((LEG_W[0] * 1.06, LEG_W[1] * 1.25), r), ((.5, .4),))]
+
+
+@functools.lru_cache(maxsize=512)
+def skin_regions(all_shapes, covered, hands):
+    """The bare skin of a figure: its silhouette minus what the garments cover, the hands always kept."""
+    m = raster(all_shapes, 1.1)
+    cov = cv2.bitwise_and(raster(covered, 0), cv2.bitwise_not(raster(hands, 0))) if hands else raster(covered, 0)
+    m = cv2.bitwise_and(m, cv2.bitwise_not(cov))
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    return tuple((tuple(o), tuple(tuple(h) for h in hs)) for o, hs in trace(m, EPS))
 
 
 def arm_marks(art, joints, widths, bulges, torso_pts, color, op=.42, w=1.7, elbow=True, t0=.22, t1=None):
@@ -282,7 +293,7 @@ HEAD_TOP = 60     # the hair's top above the head frame's (64, 56), in head unit
 
 def figure(art, who, pose, top='#2fb59a', bottom='#4e77b8', shoes='#3a3f4c', sleeves='long', legs='long',
            face='smile', hands=None, behind=(), front=(), skirt=None, head_extra=(), on_head=(), lean=True,
-           top_extra=(), bottom_extra=(), hide_far_hand=False, collar=None, belt=None, head_s=None, fit=True):
+           top_extra=(), bottom_extra=(), hide_far_hand=False, collar=None, belt=None, head_s=None, fit=True, bottom_hl=.2):
     """A whole figure. sleeves 'long' / 'short' / 'none'; legs 'long' / 'shorts' / 'bare' (a skirt or a dress covers
     them: skirt = (colour, length 0..1) drawn from the waist)."""
     m = who.m
@@ -307,7 +318,8 @@ def figure(art, who, pose, top='#2fb59a', bottom='#4e77b8', shoes='#3a3f4c', sle
     # the head: back hair behind everything
     who.hat = hat_profile(on_head) if on_head else None
     with lod(.5):
-        back, hd = head(art, who, face, lean=lean, extra_face=head_extra, turn=pose.turn * .55)
+        back, hd = head(art, who, face, lean=lean, extra_face=head_extra,
+                        turn=getattr(pose, 'hturn', pose.turn * .55))
     who.hat = None
     hx, hy = pose.head
     turn = pose.turn
@@ -324,10 +336,6 @@ def figure(art, who, pose, top='#2fb59a', bottom='#4e77b8', shoes='#3a3f4c', sle
 
     # the skin: ONE silhouette of the torso, the organic limbs and the hands (a hand flows out of its wrist); the
     # clothes are regions of that same silhouette laid over it
-    sil = outline(all_shapes, 1.1, EPS)
-    for reg in sil:
-        out += vol(art, list(reg[0]), m, lighter(m['light'], .3), .4, .25, .9, edge=.35, hl=0,
-                   holes=[list(h) for h in reg[1]], bs=True)
     pel = ('spoly', tuple(R(p) for p in _pelvis_anchors(pose)))
     if legs == 'long':
         bshapes = [pel] + [s_ for l_ in leg_s for s_ in l_]
@@ -335,9 +343,21 @@ def figure(art, who, pose, top='#2fb59a', bottom='#4e77b8', shoes='#3a3f4c', sle
         bshapes = [pel] + [s_ for l_ in pose.legs for s_ in thigh_shapes(pose, l_, k=.55)]
     else:
         bshapes = [pel]
+    if sleeves == 'long':
+        sl_shapes = [s_ for a in pose.arms for s_ in sleeve_shapes(pose, a)]
+    elif sleeves == 'short':
+        sl_shapes = [s_ for a in pose.arms for s_ in upper_arm_shapes(pose, a)]
+    else:
+        sl_shapes = []
+    # the skin only where no garment covers it (a hand in front of the clothes stays): nothing of it can peep out
+    # along the edges of the clothes
+    sil = skin_regions(all_shapes, tuple([torso] + bshapes + sl_shapes), tuple(hand_s.values()))
+    for reg in sil:
+        out += vol(art, list(reg[0]), m, lighter(m['light'], .3), .4, .25, .9, edge=.35, hl=0,
+                   holes=[list(h) for h in reg[1]], bs=True)
     breg = outline_ops(tuple(bshapes), near_hands, limbs, 1.1, EPS, grow=1.0)
     for reg in breg:
-        out += vol(art, list(reg[0]), bm, lighter(bm['base'], .4), .38, .2, .95, edge=.3, hl=.2,
+        out += vol(art, list(reg[0]), bm, lighter(bm['base'], .4), .38, .2, .95, edge=.3, hl=bottom_hl,
                    holes=[list(h) for h in reg[1]], bs=True)
     # carving between the legs: the near leg's edge casts a soft shadow on the far one
     nl = [l_ for l_ in pose.legs if l_[0] == pose.near]
@@ -353,12 +373,7 @@ def figure(art, who, pose, top='#2fb59a', bottom='#4e77b8', shoes='#3a3f4c', sle
     # the neck, under the collar
     out += place(neck(art, who))
     # top: torso + sleeves, the same fabric from the shoulder cap to the cuff
-    if sleeves == 'long':
-        tshapes = [torso] + [s_ for a in pose.arms for s_ in sleeve_shapes(pose, a)]
-    elif sleeves == 'short':
-        tshapes = [torso] + [s_ for a in pose.arms for s_ in upper_arm_shapes(pose, a)]
-    else:
-        tshapes = [torso]
+    tshapes = [torso] + sl_shapes
     treg = outline_ops(tuple(tshapes), near_hands, limbs, 1.1, EPS, grow=1.0)
     for reg in treg:
         out += vol(art, list(reg[0]), tm, lighter(tm['base'], .4), .36, .15, .95, edge=.35, hl=.3,

@@ -225,6 +225,37 @@ def rel_d(d):
 _DATTR = re.compile(r' d="([^"]*)"')
 
 
+_PATH_TAG = re.compile(r'<path d="([^"]*)"([^>]*?)/>')
+
+
+def merge_flat(parts):
+    """Adjacent paths with the same flat fill (no gradient) written as ONE path of several subpaths: the creases,
+    grooves and small marks of one colour and opacity cost one element instead of many. Nothing visible changes
+    (they do not overlap, and the subpaths keep their own winding)."""
+    text = '\n  '.join(p for p in parts if p)
+    out, last, i = [], None, 0
+    for m in _PATH_TAG.finditer(text):
+        gap = text[i:m.start()]
+        d, attrs = m.group(1), m.group(2)
+        flat = 'url(' not in attrs
+        if last is not None and flat and attrs == last[1] and not gap.strip():
+            last[0].append(d)
+        else:
+            if last is not None:
+                out.append(f'<path d="{"".join(last[0])}"{last[1]}/>')
+                last = None
+            out.append(gap)
+            if flat:
+                last = ([d], attrs)
+            else:
+                out.append(m.group(0))
+        i = m.end()
+    if last is not None:
+        out.append(f'<path d="{"".join(last[0])}"{last[1]}/>')
+    out.append(text[i:])
+    return [''.join(out)]
+
+
 def compact(el):
     """One decimal in the geometry of an element (gradient stops and offsets keep two, without the leading 0).
     Inside a group drawn at 0.72 or less (the persons of a family, the head of a whole figure) the positions are

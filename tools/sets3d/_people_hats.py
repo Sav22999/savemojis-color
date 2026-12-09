@@ -85,13 +85,13 @@ def fire_helmet(art, color='#e63a2e', y=36):
 
 def toque(art, y=34):
     """A chef's toque: a tall white puffed crown, softly pleated, on a firm band."""
-    w = ramp('#f6f7fa')
+    w = cloth('#f6f7fa')
     out = shade_on_head(art, y + 6, 30, .3)
     puff = [(34, y - 10), (28, y - 24), (32, y - 36), (42, y - 42), (52, y - 39), (58, y - 45), (70, y - 45), (76, y - 39), (86, y - 42),
             (96, y - 36), (100, y - 24), (94, y - 10)]
-    out += vol(art, puff, w, '#ffffff', .38, .25, .85, edge=.3, hl=.35)
+    out += vol(art, puff, w, '#c8d2e0', .38, .25, .85, edge=.45, hl=.35)
     for x0, x1 in ((48, 46), (64, 64), (80, 82)):
-        out += pcrease(art, [(x0, y - 36), (x0 + (x1 - x0) * .5, y - 24), (x1, y - 10)], 2.2, '#b8c0cc', .4)
+        out += pcrease(art, [(x0, y - 36), (x0 + (x1 - x0) * .5, y - 24), (x1, y - 10)], 2.2, '#9aa6b8', .45)
     out += vol(art, [(33, y - 12), (64, y - 9), (95, y - 12), (95.5, y + 4), (64, y + 6.5), (32.5, y + 4)], w, '#ffffff', .4, .2, .9,
                edge=.25, hl=.2)
     out += pcrease(art, [(34, y - 9), (64, y - 6.5), (94, y - 9)], 1.6, '#aeb6c2', .35)

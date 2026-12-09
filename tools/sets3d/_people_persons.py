@@ -43,7 +43,13 @@ def child(art, tone, g):
 
 @reg('1f466')
 def boy(art, tone, g):
-    return bust(art, Who(tone, 'm', 'child'), '#4a86e6')
+    """👦 a boy: clearly younger than 👨: a fringe over the forehead, a bigger head on narrower, lower shoulders."""
+    who = Who(tone, 'm', 'child')
+    back, hd = head(art, who, 'smile')
+    body_ = body(art, who, '#4a86e6', 'crew')
+    k = 1.07
+    return ([tr(back, 64 - 64 * k, 92 - 92 * k - 2, k)] + [tr(body_, 64 - 64 * .82, 128 - 128 * .82 + 4, .82)] +
+            [tr(hd, 64 - 64 * k, 92 - 92 * k - 2, k)])
 
 
 @reg('1f467')
@@ -131,11 +137,17 @@ def hair_swatch(art, code):
     kind = HAIR_ROLE[code]
     if kind == 'bald':
         who = Who('', 'n', hair='bald')
-        pts = [(64, 14), (88, 20), (102, 40), (104, 64), (100, 90), (90, 106), (38, 106), (28, 90), (24, 64), (26, 40), (40, 20)]
+        # a bald head: the skull's dome wide and round on top, narrowing gently to the jaw, the one shine on the crown
+        pts = [(64, 14), (86, 18), (102, 30), (110, 48), (110.5, 66), (106, 84), (98, 98), (86, 106), (64, 110), (42, 106), (30, 98),
+               (22, 84), (17.5, 66), (18, 48), (26, 30), (42, 18)]
         m = SKIN
-        d = cd(pts)
-        return [path(d, art.ball(m, .4, .3, .8)), pglass(art, pts, lighter(m['light'], .3), hl=.5, edge=.4, rim=.6, d=d),
-                spec(art, 50, 34, 14, 8, -25, .5)]
+        d = smooth_d(pts, True, 1.0)
+        ears_ = []
+        for s_ in (-1, 1):
+            ears_.append(path(cd(ellipse_pts(64 + s_ * 46, 70, 7.5, 11.5, 16)), art.ball(m, .3, .3, .85)))
+            ears_ += pcrease(art, [(64 + s_ * 46, 63), (64 + s_ * 48.5, 70), (64 + s_ * 46, 77)], 1.8, m['deep'], .45)
+        return [contact_shadow(art, 64, 116, 46, 4, .18)] + ears_ + [path(d, art.ball(m, .4, .3, .85)),
+                pglass(art, pts, lighter(m['light'], .3), hl=.5, edge=.4, rim=.6, d=d), spec(art, 46, 34, 14, 8, -30, .55)]
     if kind == 'curly':
         who = Who('', 'n', hair='curly_w')
         b, f = curly_hair(art, who, 'woman')

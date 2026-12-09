@@ -32,7 +32,7 @@ HAIRS = {
     'black': dict(hi='#6e6670', light='#47404a', base='#2c2628', shade='#1c1718', deep='#0c0909', bounce='#262022'),
     'blond': dict(hi='#fff6c8', light='#fbe39a', base='#efc766', shade='#d6a142', deep='#a8721f', bounce='#dcaa4c'),
     'red': dict(hi='#ffbe94', light='#f48e52', base='#dc6430', shade='#b8481e', deep='#842e0e', bounce='#c8542a'),
-    'white': dict(hi='#ffffff', light='#f8f8fa', base='#e6e8ec', shade='#c8ccd4', deep='#9ca2ac', bounce='#d4d8de'),
+    'white': dict(hi='#ffffff', light='#f6f8fb', base='#e0e5ed', shade='#b8c1cf', deep='#7f8a9e', bounce='#c4ccd9'),
     'grey': dict(hi='#f2f2f2', light='#d6d9de', base='#b4b9c2', shade='#90969f', deep='#686e78', bounce='#a0a6ae'),
 }
 
@@ -46,8 +46,15 @@ def skin(tone):
 
 
 def cloth(color):
-    """A fabric ramp from one colour (or a ready ramp)."""
-    return color if isinstance(color, dict) else ramp(color)
+    """A fabric ramp from one colour (or a ready ramp). A white fabric gets a cool grey shade side and edge, so it
+    keeps its outline on a white background."""
+    if isinstance(color, dict):
+        return color
+    r = ramp(color)
+    c = color.lstrip('#')
+    if len(c) == 6 and min(int(c[i:i + 2], 16) for i in (0, 2, 4)) > 228:
+        r = dict(r, shade=mix(r['shade'], '#aab6c8', .55), deep='#8290a6', bounce=mix(r['bounce'], '#c2ccda', .55))
+    return r
 
 
 CLOTH = dict(teal='#2fb59a', blue='#4a86e6', purple='#9a6be0', red='#ec4a5c', pink='#e8577a', white='#f4f6f9',
@@ -223,6 +230,16 @@ def mouth(art, who, kind='smile', L=None, dx=0, lean=False):
         out += pcrease(art, [(cx - hw * .75, y + 2.4), (cx, y + 2), (cx + hw * .75, y + 2.6)], 2.4, li, .85, soft=False)
     elif kind == 'frown':
         out += pcrease(art, [(cx - hw * .8, y + 4.4), (cx, y + 1.4), (cx + hw * .8, y + 4.4)], 2.6, li, .9, soft=False)
+    elif kind == 'frown_deep':
+        # dejected: a wide mouth with its corners pulled well down
+        out += pcrease(art, [(cx - hw * 1.05, y + 6), (cx - hw * .5, y + 2.4), (cx, y + 1.6), (cx + hw * .5, y + 2.4),
+                             (cx + hw * 1.05, y + 6)], 2.7, li, .9, soft=False)
+    elif kind == 'sulk':
+        # a sulky pout: a small tight mouth turned down, the lower lip pushed out a little, the cheeks puffed
+        out += pcrease(art, [(cx - hw * .5, y + 4.6), (cx, y + 2.6), (cx + hw * .5, y + 4.6)], 2.6, li, .9, soft=False)
+        out += pcrease(art, [(cx - 2.8, y + 7), (cx, y + 7.8), (cx + 2.8, y + 7)], 1.5, m['deep'], .5, soft=False)
+        for bx in L['bl'][:2]:
+            out.append(spec(art, bx + dx + (2 if bx < 64 else -2), L['bl'][2] - 1.5, 4.4, 2.6, 0, .4))
     elif kind == 'pout':
         # pursed lips pushed out: a small rounded mouth, a darker centre line, a light on the lower lip
         lip = mix(m['shade'], '#d0505a', .45) if m is not SKIN else '#e8704a'
@@ -291,6 +308,8 @@ FACES = {
     'joy': ('open', 'up', 'open'),
     'frown': ('open', 'frown', 'frown'),
     'pout': ('open', 'frown', 'pout'),
+    'dejected': ('open', 'sad', 'frown_deep'),
+    'sulk': ('open', 'frown', 'sulk'),
     'sad': ('open', 'sad', 'frown'),
     'serene': ('closed', 'calm', 'small'),
     'sleep': ('closed', 'calm', 'o'),
@@ -537,8 +556,8 @@ def hair(art, who, hat=None):
         return back, front
     if st == 'boy':
         front = hair_mass(art, who, [(37.5, 58), (35, 49), (35, 38), (39, 28), (47, 20.5), (57, 16.5), (69, 16), (80, 18.5), (89, 25),
-                                     (93.5, 35), (93.5, 47), (91.5, 57), (89.5, 49), (87.5, 43), (81, 40), (76, 43), (71, 38.5),
-                                     (64, 41.5), (58, 38), (52, 42), (47, 38.5), (42, 44), (39.5, 51)])
+                                     (93.5, 35), (93.5, 47), (91.5, 57), (89.5, 52), (87, 46), (81, 44.5), (76, 47), (70, 44),
+                                     (64, 46.5), (58, 44), (52, 47), (46, 44.5), (42, 48), (39.5, 53)])
         front += locks(art, who, [([(52, 22), (58, 31), (59, 38)], 1.6), ([(68, 21), (72, 30), (71, 37)], 1.6),
                                   ([(82, 25), (86, 34)], 1.5)], [([(56, 19), (68, 18.5), (80, 22)], 2.1)])
         return [], front

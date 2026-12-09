@@ -3,6 +3,7 @@ its gesture and its meaning, as ONE solid per hand (STYLE3D.md, "Hands"), with t
 Each function takes (art, tone[, mode]); `mode` 'flat' / 'shade' are the self-checks of _hands_new.Solid."""
 
 import math
+import re
 
 from kit3d import *  # noqa: F401,F403
 from sets3d import _hands_new as HN
@@ -63,12 +64,15 @@ def open_hand(art, tone_, mode='full', fingers=None, thumb=THUMB_OUT, view='palm
     valley = shape_kw.pop('valley', True)
     nail_kw = {k: shape_kw.pop(k) for k in ('nail_rim', 'nail_k') if k in shape_kw}
     hole = shape_kw.pop('hole', None)
+    loc_fn = shape_kw.pop('loc_fn', None)
     shape = HandShape(fingers, thumb=thumb, front_t=front_t, **shape_kw)
     P = place or Place(71, 60, .9)
     th = P.thumb(**thumb) if thumb else None
     loc = shape.outline(Thumb(**thumb) if thumb else None)
     if polys:            # extra parts joined into the one outline (crossed fingers, a curled index...)
         loc = thin(union(smooth_pts(loc, 4), *polys), .3)
+    if loc_fn:           # a last touch on the outline (local coordinates)
+        loc = loc_fn(loc)
     h = PH(art, loc, P, m, mode, light=light, hole=P.ps(hole) if hole else None)
     out = h.body()
     out += palm_carving(h, shape, view, valley=valley)
@@ -335,30 +339,89 @@ def middle_finger(art, tone, mode='full'):
     return _back_fist(art, tone, mode, 'm', Place(68, 64, .92), ang=0, lk=1.0)
 
 
+def _smooth_left(loc, y0=-20.0, y1=9.0, keep=None):
+    """🤞: the curled index stand-in's knuckle stuck out of the left side of the hand (a knob with a step above and
+    below, between the thenar mound and the crossed index): the left contour between local y0 and y1 is set on a
+    gentle convex curve from one end to the other (every point of the side there put on it), so the side runs smooth
+    from the wrist up to the fingers. keep: a dict that receives the curve, side(y) -> x, for the parts painted in
+    front (they must not poke past it)."""
+    def x_at(y):        # the left contour's x at height y (the leftmost crossing)
+        xs = []
+        n = len(loc)
+        for i in range(n):
+            (xa, ya), (xb, yb) = loc[i], loc[(i + 1) % n]
+            if (ya - y) * (yb - y) <= 0 and ya != yb:
+                xs.append(xa + (xb - xa) * (y - ya) / (yb - ya))
+        return min(xs)
+    xa, xb = x_at(y0), x_at(y1)
+
+    def side(y):
+        t = (y - y0) / (y1 - y0)
+        return xa + (xb - xa) * t - 1.2 * math.sin(math.pi * t)
+    if keep is not None:
+        keep['side'], keep['span'] = side, (y0, y1)
+    return [(side(y) if (x < -8 and y0 < y < y1) else x, y) for x, y in loc]
+
+
 def crossed(art, tone, mode='full'):
     """🤞 crossed fingers: the palm to the viewer, the middle finger crossed over the back of the index (so from the
     palm the index is in front, leaning right across the middle finger that leans left behind it); the ring and
-    little finger curled, held by the folded thumb."""
+    little finger curled, held by the folded thumb.
+    So that the two read as two crossed fingers even on the darkest tone: the finger behind (the middle) is a step
+    deeper than the hand, it takes a soft contact shadow where the index passes over it, and the index in front has
+    a thin darker warm rim (as the hands on the smileys) wherever it lies over the middle finger; the two tips part
+    above the crossing; a thin crease where each finger leaves the palm."""
+    from sets3d._hands_pose import skin_shade
+    from sets3d._smileys_hands import offset_pts
+    from sets3d._flags_cloth import clip_convex
     f = {'i': ('curl', -2), 'm': ('curl', -2), 'r': ('curl', 0), 'l': ('curl', -1)}
-    ib, ia, il, iw = (-14, -3), 11, 43, 14.6
-    mb, ma, ml, mw = (-2, -6), -17, 49, 15.2
+    ib, ia, il, iw = (-14, -3), 15, 43, 14.2
+    mb, ma, ml, mw = (-2, -6), -20, 49, 14.8
     index = finger_poly(ib, ia, il, iw)
     middle = finger_poly(mb, ma, ml, mw)
+    # the index painted again in front: a hair inside its outline, so its base never pokes past the hand's side
+    front_index = offset_pts(finger_poly((ib[0], ib[1] + 1.5), ia, il + 1.5, iw), -.8)
     fold = ([(-13, 35), (-3, 24), (8, 16), (19, 12)], 13.5)
+    side = {}
 
     def extra(h, shape):
         out = []
+        P = h.P
         mp = ('up', mb, ma, ml, mw)
         ip = ('up', ib, ia, il, iw)
-        out += h.l(*fpt(mp, .72, -mw * .1), mw * .17, ml * .18, ma, .38)          # the middle finger, behind
-        out += h.l(*fpt(mp, .93, -mw * .1), mw * .22, mw * .2, ma, .3)
-        # the index in front: its shadow on the middle finger, then the index itself with the hand's own gradient
-        out += h.g([fpt(ip, .35, iw * .62), fpt(ip, .6, iw * .62), fpt(ip, .85, iw * .55)], 5.6, .85, taper=(.2, .2))
-        out += h.g([fpt(ip, .4, -iw * .6), fpt(ip, .62, -iw * .62), fpt(ip, .8, -iw * .58)], 4, .5, taper=(.3, .3))
-        out += h.front(finger_poly((ib[0], ib[1] + 6), ia, il + 6, iw))
-        out += h.l(*fpt(ip, .55, -iw * .12), iw * .15, il * .28, ia, .26)
-        out += h.b(*fpt(ip, .5, iw * .26), iw * .15, il * .32, ia, .28)
+        rim_col = skin_shade(h.m, 1.15)
+        if mode == 'full':
+            # the middle finger behind, a step deeper than the hand (its own gradient over its own box)
+            dm = ramp(mix(h.m['base'], h.m['shade'], .5))
+            xs, ys = zip(*P.ps(middle))
+            x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
+            fill = art.rad([(0, dm['light']), (.45, dm['base']), (1, dm['shade'])], .4, .3, .9, user=True,
+                           transform=f'translate({x0:.1f} {y0:.1f}) scale({x1 - x0:.1f} {y1 - y0:.1f})')
+            out += [path(re.sub(r'(\d+\.\d)\d', r'\1', smooth_d(P.ps(middle), k=.9)), fill)]
+        out += h.l(*fpt(mp, .72, -mw * .1), mw * .17, ml * .18, ma, .34)          # its roundness
+        out += h.l(*fpt(mp, .93, -mw * .1), mw * .22, mw * .2, ma, .28)           # the pad of its tip
+        out += h.b(*fpt(mp, .6, mw * .3), mw * .16, ml * .3, ma, .2)
+        # the index in front: its contact shadow on the middle finger, its rim, then the index itself
+        over = lambda d: clip_convex(offset_pts(front_index, d), middle)
+        for d, op in ((4.2, .1), (2.6, .16)):
+            ring = over(d)
+            if len(ring) > 2:
+                out += [path(poly_d(P.ps(ring)), rim_col, op)]
+        for d, op in ((1.5, .2), (.9, .4)):
+            ring = over(d)
+            if len(ring) > 2:
+                out += [path(poly_d(P.ps(ring)), rim_col, op)]
+        out += h.g([fpt(ip, .4, -iw * .6), fpt(ip, .62, -iw * .62), fpt(ip, .8, -iw * .58)], 3.4, .4, taper=(.3, .3))
+        if mode == 'full':      # (h.front's smooth_d overshot at the base corners: a knob out of the hand's side)
+            y0, y1 = side['span']
+            fi = [(max(x, side['side'](y) + .5) if y0 < y < y1 else x, y) for x, y in smooth_pts(front_index, 3)]
+            out += [path(poly_d(P.ps(fi)), h.user_fill())]
+        out += h.l(*fpt(ip, .55, -iw * .12), iw * .16, il * .28, ia, .3)
+        out += h.b(*fpt(ip, .5, iw * .26), iw * .15, il * .32, ia, .26)
         out += h.l(*fpt(ip, .9, -iw * .1), iw * .22, iw * .2, ia, .3)
+        # a thin crease where each finger leaves the palm
+        for part, w in ((ip, iw), (mp, mw)):
+            out += h.g([fpt(part, .06, -w * .36), fpt(part, .03, 0), fpt(part, .06, w * .36)], 2, .4, taper=(.3, .3))
         # the ring and little fingers curled into the palm: from the palm side their middle segments and knuckles
         # show, their tips tucked under the thumb (no nails): a soft crease at each middle joint
         for k in 'rl':
@@ -370,7 +433,8 @@ def crossed(art, tone, mode='full'):
     # the index and middle are the crossed fingers drawn as polys: their curled stand-ins in the HandShape get no
     # carving at all (they used to put two nails on the middle of the palm)
     h, out = open_hand(art, tone, mode, f, None, fold=fold, hide='rlim', skip='im', place=Place(68, 62, .92),
-                       polys=[index, middle], extra=extra, light=(.5, .48))
+                       polys=[index, middle], extra=extra, light=(.5, .48),
+                       loc_fn=lambda loc: _smooth_left(loc, keep=side))
     return finish(h, out, hl=.04)
 
 

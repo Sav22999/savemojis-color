@@ -1,10 +1,10 @@
 """SavEmojis Color 3D (style B) — arts and crafts: theatre masks, a framed picture, the palette, thread, needle, yarn,
 knot."""
 
-from sets3d_b._food_k import *  # noqa: F401,F403
-from sets3d_b._food_veg import rot_pts, scale_pts
-from sets3d_b._food_dishes import METAL
-from sets3d_b._food_events import GOLD_M
+from sets3d._food_k import *  # noqa: F401,F403
+from sets3d._food_veg import rot_pts, scale_pts
+from sets3d._food_dishes import METAL
+from sets3d._food_events import GOLD_M
 
 WOOD = dict(hi='#ffe0b0', light='#e8b070', base='#c88a48', shade='#a06a30', deep='#5e3a12', bounce='#b47a3a')
 
@@ -189,7 +189,7 @@ def yarn(art):
             out += curve_on_ball(P, pts, 2.6, m['deep'])
             out += curve_on_ball(P, [(x * .985, y * .985 + .02, z) for x, y, z in pts], 1.4, m['hi'])
     out.append(ball_shade(art, cx, cy, R, .3))
-    from kit3d_b import glass as g
+    from kit3d import glass as g
     out.append(g(art, circle_pts(cx, cy, R, 40), '#c8e4ff', hl=.3, rim=.2, edge=.3, dots=0,
                  element=lambda f: circle(cx, cy, R, f)))
     out.append(path(poly_d(strip([(96, 92), (108, 108), (98, 116), (118, 122)], 3.4, 3)), m['base']))

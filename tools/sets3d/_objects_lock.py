@@ -2,8 +2,8 @@
 
 The padlock is a thick brass body with a polished steel shackle; 🔐 adds a key, 🔏 a fountain pen."""
 
-from sets3d_b._objects_k import *  # noqa: F401,F403
-from sets3d_b._objects_office import fountain_pen
+from sets3d._objects_k import *  # noqa: F401,F403
+from sets3d._objects_office import fountain_pen
 
 LOCK_GOLD = dict(hi='#fff8d0', light='#ffe27a', base='#f6b928', shade='#d8900e', deep='#a06206', bounce='#e0a030')
 

@@ -4,7 +4,7 @@ markings are soft tone areas, never separate glued pieces."""
 
 import math
 
-from sets3d_b._animals_k import *  # noqa: F401,F403
+from sets3d._animals_k import *  # noqa: F401,F403
 
 
 def uball(art, m, cx, cy, r):

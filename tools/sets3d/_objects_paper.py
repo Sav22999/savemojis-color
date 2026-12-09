@@ -3,7 +3,7 @@
 Closed books stand facing us with the page block showing at the right and the bottom, the rounded spine on the
 left: one cover board of one material, the pages a cream block with a few page lines."""
 
-from sets3d_b._objects_k import *  # noqa: F401,F403
+from sets3d._objects_k import *  # noqa: F401,F403
 
 CREAM = dict(hi='#ffffff', light='#fffdf6', base='#f6efdf', shade='#e2d6bc', deep='#bfae8a', bounce='#d8cab0')
 

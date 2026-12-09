@@ -3,12 +3,12 @@
 `drawings()` returns {file name: list of SVG elements}, like sample.py. The approved sample emojis of this group
 (😀 🤔 ❤️) are reused as they are, and 😂 😍 🥳 😎 😭 😴 are the sample drawings with their key element made
 bigger (_smileys_bold.py); every other one is drawn in the modules _smileys_*.py with the
-face vocabulary of _smileys_kit.py (the sample's face sphere and features). The style is in STYLE3D-B.md.
+face vocabulary of _smileys_kit.py (the sample's face sphere and features). The style is in STYLE3D.md.
 """
 
-from kit3d_b import Art
-from sets3d_b import _faces3d, _symbols3d, _hands_new
-from sets3d_b._smileys_kit import compact
+from kit3d import Art
+from sets3d import _faces3d, _symbols3d, _hands_new
+from sets3d._smileys_kit import compact
 
 MODULES = ('_smileys_smiling', '_smileys_affection', '_smileys_neutral', '_smileys_unwell', '_smileys_concerned',
            '_smileys_negative', '_smileys_hands', '_smileys_costume', '_smileys_cats', '_smileys_hearts',
@@ -19,9 +19,9 @@ def makers():
     out = {}
     for mod in MODULES:
         try:
-            m = __import__(f'sets3d_b.{mod}', fromlist=['DRAW'])
+            m = __import__(f'sets3d.{mod}', fromlist=['DRAW'])
         except ModuleNotFoundError as e:
-            if e.name != f'sets3d_b.{mod}':
+            if e.name != f'sets3d.{mod}':
                 raise
             continue
         out.update(m.DRAW)

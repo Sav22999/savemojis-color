@@ -3,8 +3,8 @@ receding to the right in shade, the same depth direction) with its light: houses
 office block, the post offices, hospital, bank, hotels, shop, school, department store, factory, construction,
 the classical building, and the building materials (brick, rock, wood)."""
 
-from sets3d_b._travel_k import *  # noqa: F401,F403
-from sets3d_b import _things3d
+from sets3d._travel_k import *  # noqa: F401,F403
+from sets3d import _things3d
 
 WALL = ('#fff6e6', '#f0dcc0', '#dcc4a0', '#b89c78')     # front light, front base, side light, side base (the house)
 ROOF_RED = dict(hi='#ff9a7a', light='#f2643f', base='#d8462a', shade='#a8301c', deep='#6e1c10', bounce='#b83a22')

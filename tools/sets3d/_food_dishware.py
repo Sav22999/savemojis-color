@@ -1,9 +1,9 @@
 """SavEmojis Color 3D (style B) — dishware: chopsticks, cutlery, knife, jar and amphora, in their real materials
 (lacquered wood, polished steel, glass, terracotta)."""
 
-from sets3d_b._food_k import *  # noqa: F401,F403
-from sets3d_b._food_veg import rot_pts, scale_pts
-from sets3d_b._food_dishes import METAL
+from sets3d._food_k import *  # noqa: F401,F403
+from sets3d._food_veg import rot_pts, scale_pts
+from sets3d._food_dishes import METAL
 
 STEEL = dict(hi='#ffffff', light='#f2f5f8', base='#c8ced6', shade='#8a94a2', deep='#4e5662', bounce='#a2aab6')
 

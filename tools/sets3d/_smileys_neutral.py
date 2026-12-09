@@ -1,7 +1,7 @@
 """SavEmojis Color 3D — smileys: face-neutral-skeptical (🤐 🤨 😐 😑 😶 🫥 😶‍🌫️ 😏 😒 🙄 😬 😮‍💨 🤥 🫨 🙂‍↔️ 🙂‍↕️) and
 face-sleepy (😌 😔 😪 🤤 🫩). 😴 is the approved sample drawing."""
 
-from sets3d_b._smileys_kit import *  # noqa: F401,F403
+from sets3d._smileys_kit import *  # noqa: F401,F403
 
 METAL = ('#f4f6f8', '#c3cad3', '#8a949f', '#5f6873')
 

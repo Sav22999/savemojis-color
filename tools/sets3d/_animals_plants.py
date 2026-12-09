@@ -4,7 +4,7 @@ outline with one gradient, its two halves split by a soft tone step along the mi
 
 import math
 
-from sets3d_b._animals_k import *  # noqa: F401,F403
+from sets3d._animals_k import *  # noqa: F401,F403
 
 GREEN = mat('#4caf3a', hi='#c2ec8e')
 FRESH = mat('#7cc84a', hi='#e0f8a8')

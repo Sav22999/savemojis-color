@@ -3,8 +3,8 @@
 Plastic and metal cases are flat slabs with their thickness at the bottom right, screens show a soft sky
 wallpaper and one diagonal reflection, as the sample phone 📱."""
 
-from sets3d_b._objects_k import *  # noqa: F401,F403
-from sets3d_b._things3d import phone as _phone
+from sets3d._objects_k import *  # noqa: F401,F403
+from sets3d._things3d import phone as _phone
 
 RED_PL = M('#e8303a', '#ffb0b0')
 GREY_PL = dict(hi='#ffffff', light='#f2f4f7', base='#d4d9e0', shade='#a8b0bc', deep='#727c8a', bounce='#b8c0cc')

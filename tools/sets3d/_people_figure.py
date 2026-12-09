@@ -1,7 +1,7 @@
 """SavEmojis Color 3D (B) — people: whole figures in poses (walking, running, kneeling, sports…).
 
 A pose is a skeleton: the neck and the pelvis (the torso's axis), the elbows, wrists, knees, ankles and toes, and which
-side is near the viewer. The body is built the way the hands are (STYLE3D-B.md): the torso, the arms and the legs are
+side is near the viewer. The body is built the way the hands are (STYLE3D.md): the torso, the arms and the legs are
 unioned into ONE silhouette with soft fillets at every join (`_people_kit.outline`), filled with the skin; the clothes
 are regions of that same silhouette (the top over the torso and the sleeves, the bottoms over the pelvis and the
 legs), each with ONE volume gradient. A limb in front of the body is carved inside the solid with a soft cast shadow
@@ -11,9 +11,9 @@ The head is the people engine's head (`_people_engine.head`), scaled down, turne
 
 import math
 
-from sets3d_b._people_kit import *  # noqa: F401,F403
-from sets3d_b._people_kit import _px
-from sets3d_b._people_engine import Who, head, cloth, skin, mouth, neck
+from sets3d._people_kit import *  # noqa: F401,F403
+from sets3d._people_kit import _px
+from sets3d._people_engine import Who, head, cloth, skin, mouth, neck
 
 EPS = .7                     # outline simplification of figure parts (units)
 HEAD_S = .5                  # the head of a figure is the bust head scaled down

@@ -4,22 +4,22 @@ the flags of England, Scotland and Wales.
 `drawings()` returns {file name: list of SVG elements}, like sample.py. Every flag is the waving cloth of the approved
 🇮🇹 (`_flags_cloth.Cloth`: one silhouette, the same folds, the same shading, no pole), with the exact flat design of
 the flat set mapped onto it (`_flags_designs`); the flags that need their own design are in `_flags_fix*.py`, the
-symbol flags (on a pole where the emoji needs one) in `_flags_special.py`. The style is in STYLE3D-B.md.
+symbol flags (on a pole where the emoji needs one) in `_flags_special.py`. The style is in STYLE3D.md.
 """
 
-from kit3d_b import Art
-from sets3d_b._flags_cloth import FLAG
-from sets3d_b._flags_designs import ALIASES, all_codes, flat_layers
-from sets3d_b._smileys_kit import compact
+from kit3d import Art
+from sets3d._flags_cloth import FLAG
+from sets3d._flags_designs import ALIASES, all_codes, flat_layers
+from sets3d._smileys_kit import compact
 
 
 def fixes():
     out = {}
     for mod in ('_flags_fix', '_flags_special'):
         try:
-            m = __import__(f'sets3d_b.{mod}', fromlist=['DRAW'])
+            m = __import__(f'sets3d.{mod}', fromlist=['DRAW'])
         except ModuleNotFoundError as e:
-            if e.name != f'sets3d_b.{mod}':
+            if e.name != f'sets3d.{mod}':
                 raise
             continue
         out.update(m.DRAW)

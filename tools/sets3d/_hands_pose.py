@@ -1,6 +1,6 @@
 """SavEmojis Color 3D, version B — a pose builder for the hands of the set `hands` (second pass, emoji by emoji).
 
-Every hand is still ONE solid (STYLE3D-B.md, "Hands"; `Solid` / `Lean` of _hands_new.py): one closed outline, one
+Every hand is still ONE solid (STYLE3D.md, "Hands"; `Solid` / `Lean` of _hands_new.py): one closed outline, one
 gradient, one glass coat, the fingers carved inside with soft overlays. This module only helps to place the
 outline's anchors anatomically, so that the open and partly open hands share one consistent anatomy:
 
@@ -21,10 +21,10 @@ outline's anchors anatomically, so that the open and partly open hands share one
 import math
 import re
 
-from kit3d_b import *  # noqa: F401,F403
-from sets3d_b._hands_new import Lean, Solid, SHADOW, poly_d1
-from kit3d_b import inside as _inside
-from sets3d_b._hands3d import Thumb, tone
+from kit3d import *  # noqa: F401,F403
+from sets3d._hands_new import Lean, Solid, SHADOW, poly_d1
+from kit3d import inside as _inside
+from sets3d._hands3d import Thumb, tone
 
 
 def shade_col(m):

@@ -1,7 +1,7 @@
 """SavEmojis Color 3D — symbols: keycaps (one keyboard key for all of them), the input keys, the letter keys and
 the Japanese keys (raised white glyphs drawn with the pen)."""
 
-from sets3d_b._symbols_base import *  # noqa: F401,F403
+from sets3d._symbols_base import *  # noqa: F401,F403
 
 KEY = PAL['key']
 

@@ -1,8 +1,8 @@
 """SavEmojis Color 3D — smileys: face-affection (🥰 🤩 😘 😗 ☺️ 😚 😙 🥲) and face-tongue (😋 😛 😜 🤪 😝 🤑).
 😍 is the approved sample drawing."""
 
-from sets3d_b._smileys_kit import *  # noqa: F401,F403
-from sets3d_b._symbols3d import faceted_star
+from sets3d._smileys_kit import *  # noqa: F401,F403
+from sets3d._symbols3d import faceted_star
 
 
 def hearts_face(art):

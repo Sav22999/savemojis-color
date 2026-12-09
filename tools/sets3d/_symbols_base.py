@@ -15,7 +15,7 @@
 import math
 import re
 
-from kit3d_b import (Art, WHITE, circle, ellipse, glass, lighter, deeper, mix, num, path, rect, rounded_pts,  # noqa: F401
+from kit3d import (Art, WHITE, circle, ellipse, glass, lighter, deeper, mix, num, path, rect, rounded_pts,  # noqa: F401
                      circle_pts, poly_d, smooth_d, polar)
 
 # ---------------------------------------------------------------- the colours of the families

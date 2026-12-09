@@ -1,7 +1,7 @@
 """SavEmojis Color 3D (style B) — things of the road and the rail: bus stop, motorway, railway track, oil drum, fuel
 pump, wheel, police light, traffic lights, stop sign, construction barrier."""
 
-from sets3d_b._travel_k import *  # noqa: F401,F403
+from sets3d._travel_k import *  # noqa: F401,F403
 
 POLE = dict(hi='#ffffff', light='#e6eaf0', base='#b4bcc8', shade='#7e8896', deep='#4e5664', bounce='#8e98a6')
 

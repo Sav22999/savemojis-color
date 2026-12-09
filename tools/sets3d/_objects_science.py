@@ -3,9 +3,9 @@
 Glass is pale and clear: a faint tint, a bright edge on the shade side, one clean reflection; the liquid inside
 carries the colour."""
 
-from sets3d_b._objects_k import *  # noqa: F401,F403
-from sets3d_b._objects_office import tube_x
-from sets3d_b._objects_tools import STEELB
+from sets3d._objects_k import *  # noqa: F401,F403
+from sets3d._objects_office import tube_x
+from sets3d._objects_tools import STEELB
 
 
 def clear_glass(art, pts):

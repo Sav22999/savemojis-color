@@ -1,10 +1,10 @@
 """SavEmojis Color 3D, version B — the second pass on the body parts of the set `hands` that were flat pieces with
-volume added (🦵 🦿 👄 🫦 👅 🦷 🫁): each is drawn again as a few real solids (STYLE3D-B.md), with the pose builder of
+volume added (🦵 🦿 👄 🫦 👅 🦷 🫁): each is drawn again as a few real solids (STYLE3D.md), with the pose builder of
 _hands_pose.py: one outline per part, its own gradient and glass, carved with soft shades, lights and grooves."""
 
-from kit3d_b import *  # noqa: F401,F403
-from sets3d_b._hands_pose import Place, PH, capsule_side, _off, union, thin, shade_col
-from sets3d_b._hands_draw2 import finish, keep
+from kit3d import *  # noqa: F401,F403
+from sets3d._hands_pose import Place, PH, capsule_side, _off, union, thin, shade_col
+from sets3d._hands_draw2 import finish, keep
 
 ID = Place(0, 0, 1)
 LIP = ramp('#e8475f')

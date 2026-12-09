@@ -9,11 +9,11 @@ and turn each filled piece into a volume (`flat3d`).
 import math
 import re
 
-from kit3d_b import *  # noqa: F401,F403
+from kit3d import *  # noqa: F401,F403
 import kit as FK
 from sets import _hands_body as B
-from sets3d_b import _hands_render as HR
-from sets3d_b._hands_new import Solid, Lean, SHADOW, poly_d1
+from sets3d import _hands_render as HR
+from sets3d._hands_new import Solid, Lean, SHADOW, poly_d1
 
 SKIN_BASES = {v[0]: k for k, v in FK.TONES.items()}
 CUR = {'art': None, 'tone': ''}
@@ -442,7 +442,7 @@ def biceps(art, tone='', metal=False):
         out += organ_glass(h, lighter(METAL_M['base'], .5), hl=.45, dots=1, edge=.3)
     else:
         out += h.glass(hl=.25, dots=.6, rim=.5, edge=.18)
-    from sets3d_b._hands3d import sleeve_side
+    from sets3d._hands3d import sleeve_side
     out += sleeve_side(art, 0, 82, 14, 127)
     return out
 

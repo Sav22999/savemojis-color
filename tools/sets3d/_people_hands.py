@@ -1,7 +1,7 @@
 """SavEmojis Color 3D (B) — people: the hands of the people (raised palms, palms up, a pointing finger, a fist holding
 a tool, a hand over the face).
 
-Every hand follows the hand rules of STYLE3D-B.md: ONE continuous solid. Palm, fingers and thumb are strokes of a
+Every hand follows the hand rules of STYLE3D.md: ONE continuous solid. Palm, fingers and thumb are strokes of a
 skeleton unioned into one silhouette with soft webs (`_people_kit.outline`), filled with ONE gradient — version A's
 rich skin ramp, as the owner chose for hands — and coated once with a stronger glass; the fingers are carved inside
 it with soft grooves that fade out at both ends, the nails are small pale plates. A hand is described in its own
@@ -11,7 +11,7 @@ not the light, which stays at the top left.
 
 import math
 
-from sets3d_b._people_kit import *  # noqa: F401,F403
+from sets3d._people_kit import *  # noqa: F401,F403
 
 
 def tone_step(m, k):

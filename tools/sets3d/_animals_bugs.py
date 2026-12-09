@@ -2,7 +2,7 @@
 abdomen, six jointed legs on the thorax, antennae; spiders and the scorpion eight legs on the cephalothorax. Each body
 section is one organic volume; they meet with soft shadows. Legs are thin dark bands with angular knees."""
 
-from sets3d_b._animals_k import *  # noqa: F401,F403
+from sets3d._animals_k import *  # noqa: F401,F403
 
 LEG = '#241c18'
 

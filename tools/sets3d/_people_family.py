@@ -7,11 +7,11 @@ tone (taken from the sequence, never drawn by hand)."""
 
 import math
 
-from sets3d_b._people_figure import *  # noqa: F401,F403
-from sets3d_b._people_kit import lod
-from sets3d_b._people_engine import Who, bust, body, head, GENDER_CLOTH, cloth as cloth_
-from sets3d_b import _people_activity as act
-from sets3d_b import _people_sport as sport
+from sets3d._people_figure import *  # noqa: F401,F403
+from sets3d._people_kit import lod
+from sets3d._people_engine import Who, bust, body, head, GENDER_CLOTH, cloth as cloth_
+from sets3d import _people_activity as act
+from sets3d import _people_sport as sport
 
 SINGLE = {}
 

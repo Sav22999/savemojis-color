@@ -2,7 +2,7 @@
 helicopter, the parachute, the seat, the cable cars and the suspension railway, the satellite, the flying saucer,
 and the hotel things: the bellhop bell and the luggage."""
 
-from sets3d_b._travel_k import *  # noqa: F401,F403
+from sets3d._travel_k import *  # noqa: F401,F403
 
 WHITE_M = dict(hi='#ffffff', light='#ffffff', base='#eef2f7', shade='#c4ccd8', deep='#8a96a8', bounce='#b0bac8')
 BLUE = dict(hi='#bfe0ff', light='#6fb2ff', base='#2f7fe6', shade='#1d5fc0', deep='#123f8a', bounce='#2a6ad0')

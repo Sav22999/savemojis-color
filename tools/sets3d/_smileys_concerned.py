@@ -1,7 +1,7 @@
 """SavEmojis Color 3D — smileys: face-concerned (😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🫪 🥺 🥹 😦 😧 😨 😰 😥 😢 😖 😣 😞 😓 😩 😫).
 😭 is the approved sample drawing; 😱 and 🥱 are with the faces with hands."""
 
-from sets3d_b._smileys_kit import *  # noqa: F401,F403
+from sets3d._smileys_kit import *  # noqa: F401,F403
 
 FEAR = '#3f7cf2'
 

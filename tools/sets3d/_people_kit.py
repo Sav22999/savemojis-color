@@ -3,7 +3,7 @@
 - `PArt`: an `Art` whose gradients are shared inside a file (the same definition is written once, whatever draws it)
   : the 2,000 files of the set stay small.
 - `compact()`: one decimal in the geometry of the finished elements.
-- `pglass()`, `pcrease()`: the B glass coat and the soft crease of kit3d_b, written with fewer points.
+- `pglass()`, `pcrease()`: the B glass coat and the soft crease of kit3d, written with fewer points.
 - `outline()`: ONE continuous organic silhouette from a union of simple strokes (a torso polygon, tapered limbs,
   ellipses), rasterised, softly blurred so every join gets a smooth fillet, traced back to a few anchors and drawn as
   one Catmull-Rom curve. This is what keeps bodies, arms and hair "one block" instead of shapes glued together.
@@ -17,8 +17,8 @@ import zlib
 import cv2
 import numpy as np
 
-from kit3d_b import *  # noqa: F401,F403
-from kit3d_b import inside as _inside  # noqa: F401
+from kit3d import *  # noqa: F401,F403
+from kit3d import inside as _inside  # noqa: F401
 
 
 class PArt(Art):
@@ -316,7 +316,7 @@ def mirror_parts(parts):
 # ---------------------------------------------------------------- glass and creases, light versions
 
 def pglass(art, anchors, tint, hl=.4, edge=.4, rim=.5, dots=0.0, k=1.0, hl_size=1.0, hl_shift=(0, 0), d=None):
-    """The B glass coat (kit3d_b.glass) on a smooth outline given by its anchors, written compactly: the translucent
+    """The B glass coat (kit3d.glass) on a smooth outline given by its anchors, written compactly: the translucent
     edge and the rim use the outline itself, the dome highlight is a small polygon."""
     d = d or cd(anchors, k=k)
     pts = smooth_pts(anchors, 4)
@@ -461,7 +461,7 @@ def big(parts, k, cx=64, cy=64):
 
 
 def pcrease(art, pts, w, color, op=.45, soft=True, per=4):
-    """A soft tapered crease (kit3d_b.crease) as one or two small lens paths (the wide soft halo only on the bigger
+    """A soft tapered crease (kit3d.crease) as one or two small lens paths (the wide soft halo only on the bigger
     creases: on thin ones it does not show at emoji sizes)."""
     out = []
     if LOD[0] < 1:

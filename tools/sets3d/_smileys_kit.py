@@ -1,6 +1,6 @@
 """SavEmojis Color 3D (style B) — the face vocabulary of the smileys set.
 
-Every face starts from the SAME sphere as the sample faces (`face_sphere` of kit3d_b: the warm yellow ball, one light
+Every face starts from the SAME sphere as the sample faces (`face_sphere` of kit3d: the warm yellow ball, one light
 from the top left, the light glass coat) and the same features: real eyes (`eye_real`), closed eyes, brows, the open
 mouth with teeth and tongue, creased smiles. What is here only extends that vocabulary (squeezed eyes, kisses, frowns,
 teeth rows, tongues, sweat, coloured skins), so every face keeps the sample's look and reads at 20 px.
@@ -12,8 +12,8 @@ coordinates written with one decimal).
 import math
 import re
 
-from kit3d_b import *  # noqa: F401,F403
-from kit3d_b import inside as _inside
+from kit3d import *  # noqa: F401,F403
+from kit3d import inside as _inside
 
 INK_C = ('#6e3a16', '#3a1a08')
 

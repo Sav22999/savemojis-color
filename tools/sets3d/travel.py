@@ -3,12 +3,12 @@ places, ground, water and air transport, the hotel, time (clock faces, watches),
 
 `drawings()` returns {file name: list of SVG elements}, like sample.py. The approved sample emojis of this group
 (🚗 🚀 🏠 🌈 ☀️, and ⭐ 🔥 which are in this group too) are reused as they are; every other one is drawn in the modules _travel_*.py, each designed on its
-own from the real vehicle, building or phenomenon. The style is in STYLE3D-B.md.
+own from the real vehicle, building or phenomenon. The style is in STYLE3D.md.
 """
 
-from kit3d_b import Art, group, path, smooth_d, glow
-from sets3d_b import _things3d, _symbols3d
-from sets3d_b._travel_k import compact
+from kit3d import Art, group, path, smooth_d, glow
+from sets3d import _things3d, _symbols3d
+from sets3d._travel_k import compact
 
 MODULES = ('_travel_geo', '_travel_buildings', '_travel_ground', '_travel_rail', '_travel_water',
            '_travel_air', '_travel_time', '_travel_sky', '_travel_weather', '_travel_ride', '_travel_road', '_travel_landmarks', '_travel_scenes')
@@ -18,9 +18,9 @@ def makers():
     out = {}
     for mod in MODULES:
         try:
-            m = __import__(f'sets3d_b.{mod}', fromlist=['DRAW'])
+            m = __import__(f'sets3d.{mod}', fromlist=['DRAW'])
         except ModuleNotFoundError as e:
-            if e.name != f'sets3d_b.{mod}':
+            if e.name != f'sets3d.{mod}':
                 raise
             continue
         out.update(m.DRAW)
@@ -49,7 +49,7 @@ def rocket_flame(art):
 def house_on_slab(art):
     """🏠 the sample house standing on a ground slab in its own oblique view (its flat lawn ellipse and the round
     shadow under it are left out; everything else is the sample as approved)."""
-    from sets3d_b._travel_k import slab
+    from sets3d._travel_k import slab
     parts = _things3d.DRAW['1f3e0'](art)
     rest = [p for i, p in enumerate(parts) if not (i < 2 and isinstance(p, str) and p.startswith('<ellipse'))]
     return slab(art, 20, 88, 114, 1.0, m=(8, 4, 0.52, .1), walk=(44, 62)) + rest

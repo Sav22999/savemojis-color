@@ -2,7 +2,7 @@
 
 import math
 
-from sets3d_b._symbols_base import *  # noqa: F401,F403
+from sets3d._symbols_base import *  # noqa: F401,F403
 
 P = PAL['purple']
 O = PAL['orange']

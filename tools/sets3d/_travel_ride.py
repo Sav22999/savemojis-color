@@ -1,7 +1,7 @@
 """SavEmojis Color 3D (style B) — two- and three-wheelers and small rides seen from the side (facing right):
 motorcycle, scooter, auto rickshaw, bicycle, kick scooter, skateboard, roller skate, wheelchairs."""
 
-from sets3d_b._travel_k import *  # noqa: F401,F403
+from sets3d._travel_k import *  # noqa: F401,F403
 
 
 def tubes(art, segs, m, w, user_box=(0, 0, 128, 128)):

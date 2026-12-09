@@ -1,16 +1,30 @@
-# SavEmojis Color 3D — version B (lighter, simpler, readable when small)
+# SavEmojis Color 3D — the style (light glass, gentle volume, readable when small)
 
-Version B starts from version A (`STYLE3D.md`, `tools/kit3d.py`, `tools/sets3d/`, `svg3d/`, which stay as they are)
-and keeps all its rules (one light from the top left, contact shadows, organic outlines, the technical COLRv1 rules),
-with these changes. Emojis must be recognisable at 20–24 px first; the 3D and the glass are a finish, not the subject.
+Every SavEmojis Color emoji is drawn again in 3D with gradients and a light glass coat. Emojis must be recognisable at
+20–24 px first; the 3D and the glass are a finish, not the subject. The rules: one light from the top left, contact
+shadows, organic outlines (never shapes that look glued together), the technical COLRv1 rules below.
 
-Files: `tools/kit3d_b.py`, `tools/sets3d_b/`, `svg3d-b/`, `tools/draw3d_b.py` (`--pages` writes
-`preview/sample3d-ab.png` flat | A | B, `preview/sample3d-b-big.png`, `preview/sample3d-b-hands.png`,
-`preview/thumbs-variants.png`, `preview/hair-variants.png`, `preview/hands-new.png`).
+Files: `tools/kit3d.py` (the shared kit), `tools/sets3d/<set>.py` (one module per set, plus `_<set>_*.py` helpers),
+`svg3d/` (the drawings), `tools/draw3d.py` (writes and checks them; `--sheet` writes review sheets in
+`preview/sheets3d/`, `--gallery` one page per set in `preview/gallery3d/`).
 
-Version B is the final style. The one exception is the HANDS, which keep version A's rendering (see "Hands").
+"A" below is the first, richer rendering tried in December 2026 (kept in `archive/3d-a/` with its samples and the
+rejected variants); the numbers say how much lighter this style is. The HANDS keep A's richer rendering (see "Hands").
 
-## Lighter glass (`glass()` in kit3d_b)
+## The essential element comes first
+
+The thing that makes an emoji that emoji is bigger, bolder and higher in contrast than in a naturalistic drawing: the
+tongue of 😛, the halo of 😇, the heart eyes, the tears, the prop of a profession, the emblem of a flag, the glyph on a
+key. Secondary detail is trimmed first when a file grows.
+
+## People and places
+
+- Man, Woman and Person have three different haircuts: Man a short crop, Woman long hair with a low hairline (about a
+  third of the face), Person a medium tousled cut that covers the ears and ends at the jaw, with a side-swept fringe.
+- Buildings stand on a soft ground halo (grass, or paving in town) that shows a little all around them, fading at the
+  edge, with the building's contact shadow on it. No plinths or plots.
+
+## Lighter glass (`glass()` in kit3d)
 
 - ONE soft dome highlight on the main shape, smaller (80 % of A) and weaker: peak opacity 0.3–0.38, fading to 0 by
   70 % of its length.
@@ -48,10 +62,10 @@ shading-only render (overlays without the silhouette) has no hard-edged islands.
 Why A's rendering: in B's lighter rendering the hands became flat cut-outs, while A's full shading and glass read as
 real, soft, rounded hands. The owner chose A for the hands and B for everything else:
 
-- `rich=True` in kit3d_b (`Art.ball`, `glass`, `spec`) gives version A's full-contrast ramp and A's glass coat. Use it
+- `rich=True` in kit3d (`Art.ball`, `glass`, `spec`) gives version A's full-contrast ramp and A's glass coat. Use it
   on skin of hands and on their cuffs only; never elsewhere. Skin: `SKIN` (the colours of 👋), `skin_ramp(tone)` for
   the skin tones; a hand in front of a face is a tone deeper (`tone(m, .4)`) so it separates from the yellow.
-- Builders in `tools/sets3d_b/_hands_new.py`: `Solid(art, contour, m, mode)` is one hand: `body()` (the silhouette
+- Builders in `tools/sets3d/_hands_new.py`: `Solid(art, contour, m, mode)` is one hand: `body()` (the silhouette
   with its one gradient), `glass()` (A's glass on the whole hand), and the carving, every piece clipped to the
   silhouette so nothing spills out: `blob()` (a soft elliptic patch of shade or light), `light_()`, `groove()` (a soft
   shadow along a curve, a chain of soft ellipses thinning out at both ends), `nail()` (a small pale nail fading into

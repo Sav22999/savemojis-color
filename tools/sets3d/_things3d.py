@@ -2,7 +2,7 @@
 
 import math
 
-from kit3d_b import *  # noqa: F401,F403
+from kit3d import *  # noqa: F401,F403
 
 METAL = dict(hi='#ffffff', light='#eef1f5', base='#c9ced6', shade='#949ca8', deep='#5e6672', bounce='#a8b0bc')
 CHROME = dict(hi='#ffffff', light='#f4f6f9', base='#b8bec8', shade='#6e7684', deep='#3e4450', bounce='#9aa2ae')

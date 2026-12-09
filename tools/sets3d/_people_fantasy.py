@@ -3,11 +3,11 @@ merpeople, elf, genie, zombie, troll, hairy creature), each from its own story."
 
 import math
 
-from sets3d_b._people_engine import *  # noqa: F401,F403
-from sets3d_b._people_hats import *  # noqa: F401,F403
-from sets3d_b._people_props import *  # noqa: F401,F403
-from sets3d_b._people_gestures import arm_body
-from sets3d_b._people_hands import hand
+from sets3d._people_engine import *  # noqa: F401,F403
+from sets3d._people_hats import *  # noqa: F401,F403
+from sets3d._people_props import *  # noqa: F401,F403
+from sets3d._people_gestures import arm_body
+from sets3d._people_hands import hand
 
 SINGLE = {}
 

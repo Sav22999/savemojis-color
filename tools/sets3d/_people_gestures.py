@@ -7,10 +7,10 @@ people hands (_people_hands: one solid each, version A's skin).
 
 import math
 
-from sets3d_b._people_engine import *  # noqa: F401,F403
-from sets3d_b._people_engine import SHIRT
-from sets3d_b._people_figure import _carve
-from sets3d_b._people_hands import hand, tone_step
+from sets3d._people_engine import *  # noqa: F401,F403
+from sets3d._people_engine import SHIRT
+from sets3d._people_figure import _carve
+from sets3d._people_hands import hand, tone_step
 
 SINGLE = {}
 

@@ -4,8 +4,8 @@
 Pens and pencils are built standing (tip down, x = 0) and turned 45° so the tip points to the bottom left; in their
 own frame the light comes from the left, so their cylinders are lit on the left edge."""
 
-from sets3d_b._objects_k import *  # noqa: F401,F403
-from sets3d_b._objects_paper import text_lines
+from sets3d._objects_k import *  # noqa: F401,F403
+from sets3d._objects_paper import text_lines
 
 TILT = 'translate(64 64) rotate(45)'
 

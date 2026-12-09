@@ -1,9 +1,9 @@
 """SavEmojis Color 3D (style B) — prepared food and dishes (fries to canned food). One maker per emoji, each drawn from
 the real dish, its real container and how it is served."""
 
-from sets3d_b._food_k import *  # noqa: F401,F403
-from sets3d_b._food_veg import rot_pts, scale_pts
-from sets3d_b._food_bread import CRUST, CRUMB
+from sets3d._food_k import *  # noqa: F401,F403
+from sets3d._food_veg import rot_pts, scale_pts
+from sets3d._food_bread import CRUST, CRUMB
 
 METAL = dict(hi='#ffffff', light='#eef1f5', base='#c4cad3', shade='#8e97a4', deep='#59616e', bounce='#a4acb8')
 IRON = dict(hi='#8a929e', light='#5a616c', base='#3a3f48', shade='#262a31', deep='#121418', bounce='#30353d')
@@ -296,7 +296,7 @@ def falafel(art):
 
 
 def _glass_c(art, cx, cy, r, tint, hl=.4, dots=0):
-    from kit3d_b import glass as g
+    from kit3d import glass as g
     return g(art, circle_pts(cx, cy, r, 28), tint, hl=hl, rim=.2, edge=.3, dots=dots,
              element=lambda f: circle(cx, cy, r, f))
 

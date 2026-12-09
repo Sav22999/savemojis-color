@@ -2,7 +2,7 @@
 mammals, bat, sloth, otter, skunk, kangaroo, badger, paw prints. Full-body animals face left; the near body, legs,
 neck, head and tail are ONE silhouette with one volume; the far legs are one deeper shape behind it."""
 
-from sets3d_b._animals_k import *  # noqa: F401,F403
+from sets3d._animals_k import *  # noqa: F401,F403
 
 
 def far(art, pts, m, k=1.0):

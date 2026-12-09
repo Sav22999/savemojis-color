@@ -1,7 +1,7 @@
 """SavEmojis Color 3D (style B) — the weather: clouds (each ONE soft solid), the sun with clouds (the sample sun),
 rain, snow, lightning, tornado, fog, wind, cyclone, umbrellas, snowflake, snowmen, comet, meteor, droplet, wave."""
 
-from sets3d_b._travel_k import *  # noqa: F401,F403
+from sets3d._travel_k import *  # noqa: F401,F403
 
 BIG = [(-.31, .12, .19), (-.1, -.12, .25), (.16, -.2, .26), (.35, .06, .18)]
 

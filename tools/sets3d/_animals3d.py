@@ -3,7 +3,7 @@ eyes and beaks are glossy."""
 
 import math
 
-from kit3d_b import *  # noqa: F401,F403
+from kit3d import *  # noqa: F401,F403
 
 
 def animal_eye(art, cx, cy, rx, ry, iris='#3b2210', slit=False, iris_light=None):

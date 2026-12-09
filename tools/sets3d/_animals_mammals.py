@@ -5,9 +5,9 @@ silhouette with one volume gradient (`solid`); the far legs are one shape behind
 belly and jowl are soft tones kept inside the silhouette; hooves and horns are their own material; markings are
 cut exactly to the silhouette (`inmark`)."""
 
-from sets3d_b._animals_k import *  # noqa: F401,F403
+from sets3d._animals_k import *  # noqa: F401,F403
 
-from kit3d_b import glass as _kit_glass
+from kit3d import glass as _kit_glass
 
 # ---------------------------------------------------------------- compact output (the files stay small)
 

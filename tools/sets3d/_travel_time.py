@@ -1,7 +1,7 @@
 """SavEmojis Color 3D (style B) — time: the 24 clock faces (one wall clock, hands by parameter), hourglasses, the
 watch, the alarm clock, the stopwatch, the kitchen timer and the mantelpiece clock."""
 
-from sets3d_b._travel_k import *  # noqa: F401,F403
+from sets3d._travel_k import *  # noqa: F401,F403
 
 NAVY = '#1f2a44'
 
@@ -280,7 +280,7 @@ def hourglass(art, done):
 
 
 def clip_concave(subject, clipper):
-    """Clip `subject` (any simple polygon) by a convex-ish `clipper` region (works by the convex clip of kit3d_b when
+    """Clip `subject` (any simple polygon) by a convex-ish `clipper` region (works by the convex clip of kit3d when
     the clipper is convex; here the clipper is a heap, convex enough)."""
     return clip(subject, clipper)
 

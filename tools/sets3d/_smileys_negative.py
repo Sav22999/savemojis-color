@@ -1,6 +1,6 @@
 """SavEmojis Color 3D — smileys: face-negative (😤 😡 😠 🤬 😈 👿 💀 ☠️)."""
 
-from sets3d_b._smileys_kit import *  # noqa: F401,F403
+from sets3d._smileys_kit import *  # noqa: F401,F403
 
 BONE = dict(hi='#ffffff', light='#fffcf2', base='#f1eadb', shade='#d8ccb4', deep='#ad9c80', bounce='#cbbd9f')
 HORN = dict(hi='#c7a8ff', light='#9a72ee', base='#6f44cf', shade='#5530aa', deep='#3a1c7a', bounce='#5a36b0')

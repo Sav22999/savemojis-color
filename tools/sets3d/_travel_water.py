@@ -1,7 +1,7 @@
 """SavEmojis Color 3D (style B) — the water: boats and ships seen from the side (bow to the right) on the sea, the
 anchor, the ring buoy, the lighthouse."""
 
-from sets3d_b._travel_k import *  # noqa: F401,F403
+from sets3d._travel_k import *  # noqa: F401,F403
 
 NAVY = dict(hi='#6a8ac8', light='#3a5aa0', base='#1f3a7a', shade='#142a5a', deep='#0a1a3a', bounce='#1a3268')
 WHITE_M = dict(hi='#ffffff', light='#ffffff', base='#eef2f7', shade='#c4ccd8', deep='#8a96a8', bounce='#b0bac8')

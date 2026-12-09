@@ -2,9 +2,9 @@
 
 import math
 
-from sets3d_b._smileys_kit import *  # noqa: F401,F403
-from sets3d_b._faces3d import zee
-from sets3d_b._symbols3d import faceted_star
+from sets3d._smileys_kit import *  # noqa: F401,F403
+from sets3d._faces3d import zee
+from sets3d._symbols3d import faceted_star
 
 LIP = dict(hi='#ff9aa6', light='#ff4a62', base='#e0193c', shade='#b80e2e', deep='#7e061c', bounce='#c8183a')
 BUBBLE = dict(hi='#ffffff', light='#ffffff', base='#f2f5fa', shade='#cfd8e6', deep='#8e9cb4', bounce='#b4c0d4')

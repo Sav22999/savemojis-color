@@ -5,11 +5,11 @@ The figures face LEFT (as Unicode shows them); the ➡️ sequences are mirrored
 
 import math
 
-from sets3d_b._people_figure import *  # noqa: F401,F403
-from sets3d_b._people_engine import Who, GENDER_CLOTH, bust, body, head, HAIRS
-from sets3d_b._people_hats import *  # noqa: F401,F403
-from sets3d_b._people_props import METAL, DARK, WOOD, GOLD_M
-from sets3d_b._people_hands import hand
+from sets3d._people_figure import *  # noqa: F401,F403
+from sets3d._people_engine import Who, GENDER_CLOTH, bust, body, head, HAIRS
+from sets3d._people_hats import *  # noqa: F401,F403
+from sets3d._people_props import METAL, DARK, WOOD, GOLD_M
+from sets3d._people_hands import hand
 
 SINGLE = {}
 

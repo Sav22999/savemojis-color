@@ -1,6 +1,6 @@
 """SavEmojis Color 3D (style B) — fruit. One maker per emoji, each drawn from the real fruit."""
 
-from sets3d_b._food_k import *  # noqa: F401,F403
+from sets3d._food_k import *  # noqa: F401,F403
 
 LEAF_G = ramp('#5cb53a')
 WOOD = ramp('#7a4a24')
@@ -384,7 +384,7 @@ def blueberries(art):
 
 
 def _glass_ball(art, cx, cy, r, tint='#c8d8ff', hl=.4, dots=0):
-    from kit3d_b import glass as g
+    from kit3d import glass as g
     return g(art, circle_pts(cx, cy, r, 32), tint, hl=hl, rim=.2, edge=.4, dots=dots,
              element=lambda f: circle(cx, cy, r, f))
 

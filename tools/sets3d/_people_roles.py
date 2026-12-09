@@ -3,11 +3,11 @@ tools that say it at 20 px (a doctor's white coat and stethoscope, a cook's toqu
 people engine's bust (the same head and shirt as the approved 🧑 and 👩‍💻). The women's hairstyles vary naturally
 with the role (tied back where the job asks for it)."""
 
-from sets3d_b._people_engine import *  # noqa: F401,F403
-from sets3d_b._people_hats import *  # noqa: F401,F403
-from sets3d_b._people_props import *  # noqa: F401,F403
-from sets3d_b._people_gestures import arm_body
-from sets3d_b._people_hands import hand
+from sets3d._people_engine import *  # noqa: F401,F403
+from sets3d._people_hats import *  # noqa: F401,F403
+from sets3d._people_props import *  # noqa: F401,F403
+from sets3d._people_gestures import arm_body
+from sets3d._people_hands import hand
 
 SINGLE = {}
 
@@ -424,8 +424,8 @@ def veil(art, tone, g):
 def pregnant_figure(art, who, top):
     """Head to hips, a little turned: the round belly pushing the shirt out in front, one hand resting on top of the
     belly, the other holding it from below; a calm happy face. The shirt and the belly are one piece of cloth."""
-    from sets3d_b._people_gestures import limb_shadow
-    from sets3d_b._people_engine import SHIRT, neck as _neck
+    from sets3d._people_gestures import limb_shadow
+    from sets3d._people_engine import SHIRT, neck as _neck
     c = cloth(top)
     m = who.m
     # the torso a little turned (narrower) and long enough for the belly, which is a bulge of the same shirt pushing
@@ -478,7 +478,7 @@ def pregnant_person(art, tone, g):
 
 def baby_bundle(art, tone, x, y, s=1.0, blanket='#ffd0e0', bottle=False, side=1):
     """A baby wrapped in a blanket, its little head out (the baby has the same skin tone)."""
-    from sets3d_b._people_engine import Who as _W, head as _head
+    from sets3d._people_engine import Who as _W, head as _head
     bw = _W(tone, 'n', 'baby')
     c = ramp(blanket)
     out = []

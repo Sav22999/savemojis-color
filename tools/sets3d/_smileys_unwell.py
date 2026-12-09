@@ -1,7 +1,7 @@
 """SavEmojis Color 3D — smileys: face-unwell (😷 🤒 🤕 🤢 🤮 🥵 🥶 🥴 😵 😵‍💫 🤯), face-hat (🤠 🥸) and face-glasses
 (🤓 🧐). 🤧 is with the faces with hands; 🥳 and 😎 are the approved sample drawings."""
 
-from sets3d_b._smileys_kit import *  # noqa: F401,F403
+from sets3d._smileys_kit import *  # noqa: F401,F403
 
 FABRIC = dict(hi='#ffffff', light='#ffffff', base='#f2f7fb', shade='#d5e2ee', deep='#b2c4d6', bounce='#c8d8e6')
 

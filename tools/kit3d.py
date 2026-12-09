@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-SavEmojis Color 3D, version B — the shared kit (see ../STYLE3D-B.md): the kit of version A with a lighter glass,
-gentler volume and fewer, bolder details. Version A is tools/kit3d.py.
+SavEmojis Color 3D — the shared kit (see ../STYLE3D.md): a light glass,
+gentle volume and few, bold details (the first, richer kit is archive/3d-a/tools/kit3d.py).
 
 Every drawing is built with an `Art` object: it hands out gradient fills (`art.lin()`, `art.rad()` and the material
 helpers `art.ball()`, `art.tube()`, ...) with ids unique to the file, and `art.done(parts)` puts the <defs> in front of
@@ -125,7 +125,7 @@ class Art:
     def ball(self, m, cx=.38, cy=.32, r=.72, gloss=0.0, rich=False):
         """A round body lit from the top left: highlight → base → shade → deep, a thin bounce on the far edge.
         m is a ramp() dict. Works for any blob (circle, ellipse, organic path).
-        rich=True: version A's full-contrast ramp (used for the hands, see STYLE3D-B.md)."""
+        rich=True: version A's full-contrast ramp (used for the hands, see STYLE3D.md)."""
         if rich:
             stops = [(0, m['hi']), (.22, m['light']), (.5, m['base']), (.8, m['shade']), (.95, m['deep']), (1, m['bounce'])]
             return self.rad(stops, cx, cy, r)

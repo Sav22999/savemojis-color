@@ -2,7 +2,7 @@
 by the petals of a ring: each petal is drawn in its own rotated frame, so the objectBoundingBox gradient follows it),
 matte materials (no specular dots), soft shadows where petals overlap."""
 
-from sets3d_b._animals_k import *  # noqa: F401,F403
+from sets3d._animals_k import *  # noqa: F401,F403
 
 LEAF_M = mat('#4caf3a', hi='#c8f0a0', deep='#1e6a1a')
 STEM_M = mat('#4f9a32', hi='#b8e08a', deep='#24561a')

@@ -2,7 +2,7 @@
 from the front (the oncoming ones). Each is drawn from the real vehicle: its body profile, its windows, the features
 that tell it apart (the taxi sign, the light bar, the ladder, the trolley poles...)."""
 
-from sets3d_b._travel_k import *  # noqa: F401,F403
+from sets3d._travel_k import *  # noqa: F401,F403
 
 WY = 96          # wheel centre line (the sample car)
 

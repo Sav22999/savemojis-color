@@ -4,7 +4,7 @@ pictogram printed in dark and the red ring and bar raised on it, the yellow radi
 
 import math
 
-from sets3d_b._symbols_base import *  # noqa: F401,F403
+from sets3d._symbols_base import *  # noqa: F401,F403
 
 BLUE = PAL['blue']
 PRINT = '#2266c8'          # details printed on the white pictograms of the blue keys

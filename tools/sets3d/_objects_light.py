@@ -1,7 +1,7 @@
 """SavEmojis Color 3D (style B) — objects: light and video (🎥 🎞️ 📽️ 🎬 📺 📷 📸 📹 📼 🔍 🔎 🕯️ 🔦 🏮 🪔)."""
 
-from sets3d_b._objects_k import *  # noqa: F401,F403
-from sets3d_b._objects_tech import screen_fill, reflection, GREY_PL
+from sets3d._objects_k import *  # noqa: F401,F403
+from sets3d._objects_tech import screen_fill, reflection, GREY_PL
 
 LENS_GLASS = [(0, '#bfe8ff'), (.35, '#3a7ad8'), (.75, '#14204a'), (1, '#05070e')]
 

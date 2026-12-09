@@ -1,10 +1,10 @@
 """SavEmojis Color 3D — smileys: the hearts (💌 💘 💝 💖 💗 💓 💞 💕 💟 ❣️ 💔 ❤️‍🔥 ❤️‍🩹 and the coloured hearts).
 
-Every heart is the approved ❤️ (`heart3d` of kit3d_b: the puffy glossy heart with its light glass) in its own colour;
+Every heart is the approved ❤️ (`heart3d` of kit3d: the puffy glossy heart with its light glass) in its own colour;
 the variants add what makes them: an arrow, a ribbon, sparkles, the halves of a break, flames, a plaster..."""
 
-from sets3d_b._smileys_kit import *  # noqa: F401,F403
-from sets3d_b._symbols3d import flame_pts
+from sets3d._smileys_kit import *  # noqa: F401,F403
+from sets3d._symbols3d import flame_pts
 
 HRED = dict(hi='#ffb3b3', light='#ff5d68', base='#ec2340', shade='#c0122e', deep='#8a0a1f', bounce='#d6324a')
 PINK = dict(hi='#ffd0e6', light='#ff9ccb', base='#ff6fae', shade='#e84a90', deep='#b82a6c', bounce='#e85a9a')

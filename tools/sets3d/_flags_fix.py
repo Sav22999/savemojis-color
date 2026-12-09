@@ -9,11 +9,11 @@ import math
 
 from sets import _flags_kit as K
 from sets._flags_data_m import keys, tiara, inset
-from sets3d_b._flags_cloth import Cloth, FLAG
-from sets3d_b._flags_designs import flat_layers, square_corners
-from kit3d_b import rect, circle, path, poly_d
-from sets3d_b import _flags_emblems as E
-from sets3d_b import _symbols3d
+from sets3d._flags_cloth import Cloth, FLAG
+from sets3d._flags_designs import flat_layers, square_corners
+from kit3d import rect, circle, path, poly_d
+from sets3d import _flags_emblems as E
+from sets3d import _symbols3d
 
 W, H = 108, 76
 

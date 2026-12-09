@@ -7,8 +7,8 @@ flags on crossed poles, flying outwards.
 
 import math
 
-from kit3d_b import WHITE, GOLD, circle, ellipse, rect, path, poly_d, group
-from sets3d_b._flags_cloth import Cloth
+from kit3d import WHITE, GOLD, circle, ellipse, rect, path, poly_d, group
+from sets3d._flags_cloth import Cloth
 
 # the cloth on a pole: hoist along the pole, the folds of 🇮🇹 (scaled to the width)
 POLE_X = 20.5           # centre of the pole

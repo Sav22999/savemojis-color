@@ -1,8 +1,8 @@
 """SavEmojis Color 3D (style B) — award medals and the trophy: polished metal on woven ribbons."""
 
-from sets3d_b._food_k import *  # noqa: F401,F403
-from sets3d_b._food_veg import rot_pts, scale_pts
-from sets3d_b._food_events import GOLD_M
+from sets3d._food_k import *  # noqa: F401,F403
+from sets3d._food_veg import rot_pts, scale_pts
+from sets3d._food_events import GOLD_M
 
 SILVER_M = dict(hi='#ffffff', light='#f2f5f8', base='#c8d0da', shade='#8e9aaa', deep='#566274', bounce='#a8b2c0')
 BRONZE_M = dict(hi='#ffd8b0', light='#f0a46a', base='#c8743a', shade='#9a5224', deep='#5e2c0e', bounce='#b0602a')

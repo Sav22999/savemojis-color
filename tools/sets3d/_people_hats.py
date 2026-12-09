@@ -6,8 +6,8 @@ tassel, a pompom)."""
 
 import math
 
-from sets3d_b._people_kit import *  # noqa: F401,F403
-from sets3d_b._people_engine import cloth
+from sets3d._people_kit import *  # noqa: F401,F403
+from sets3d._people_engine import cloth
 
 GOLD_M = dict(hi='#fff7c2', light='#ffe25a', base='#ffc21a', shade='#f09a0c', deep='#c86e06', bounce='#f2a83a')
 

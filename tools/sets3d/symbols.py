@@ -3,12 +3,12 @@ marks, keycaps, letters and Japanese buttons, geometric shapes.
 
 `drawings()` returns {file name: list of SVG elements}, like sample.py. The approved ✅ of the sample is reused as it
 is; every other emoji is drawn in the modules _symbols_*.py with the button family, the raised glyphs, the
-free-standing solids and the pen of _symbols_base.py. The style is in STYLE3D-B.md.
+free-standing solids and the pen of _symbols_base.py. The style is in STYLE3D.md.
 """
 
-from kit3d_b import Art
-from sets3d_b import _symbols3d
-from sets3d_b._symbols_base import compact
+from kit3d import Art
+from sets3d import _symbols3d
+from sets3d._symbols_base import compact
 
 MODULES = ('_symbols_signs', '_symbols_arrows', '_symbols_faith', '_symbols_marks', '_symbols_alnum',
            '_symbols_shapes')
@@ -18,9 +18,9 @@ def makers():
     out = {}
     for mod in MODULES:
         try:
-            m = __import__(f'sets3d_b.{mod}', fromlist=['DRAW'])
+            m = __import__(f'sets3d.{mod}', fromlist=['DRAW'])
         except ModuleNotFoundError as e:
-            if e.name != f'sets3d_b.{mod}':
+            if e.name != f'sets3d.{mod}':
                 raise
             continue
         out.update(m.DRAW)

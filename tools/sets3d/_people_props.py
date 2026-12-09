@@ -4,8 +4,8 @@ bust frame (128 grid)."""
 
 import math
 
-from sets3d_b._people_kit import *  # noqa: F401,F403
-from sets3d_b._people_engine import cloth
+from sets3d._people_kit import *  # noqa: F401,F403
+from sets3d._people_engine import cloth
 
 METAL = dict(hi='#ffffff', light='#eef1f5', base='#c9ced6', shade='#949ca8', deep='#5e6672', bounce='#a8b0bc')
 DARK = dict(hi='#8a909c', light='#5e6470', base='#3a3f4c', shade='#2a2e38', deep='#16181e', bounce='#30343f')

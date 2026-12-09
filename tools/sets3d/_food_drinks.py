@@ -1,9 +1,9 @@
 """SavEmojis Color 3D (style B) — drinks. One maker per emoji, each drawn from the real drink in its real glass, cup or
 bottle: clear glass is a light translucent body with darker edges and one streak, the drink seen through it."""
 
-from sets3d_b._food_k import *  # noqa: F401,F403
-from sets3d_b._food_veg import rot_pts, scale_pts
-from sets3d_b._food_dishes import steam, CERAMIC, METAL, _glass_c
+from sets3d._food_k import *  # noqa: F401,F403
+from sets3d._food_veg import rot_pts, scale_pts
+from sets3d._food_dishes import steam, CERAMIC, METAL, _glass_c
 
 GLASS_EDGE = '#8fa8bc'
 

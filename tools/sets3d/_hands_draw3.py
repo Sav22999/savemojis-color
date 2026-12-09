@@ -1,13 +1,13 @@
 """SavEmojis Color 3D, version B — the second pass on the hands of the set `hands`: the side views and the fists
-(👈 👉 ✊ 👊 🤛 🤜 🫵 🫹 🫺), each drawn on its own as ONE solid per hand (STYLE3D-B.md, "Hands"). The outlines are
+(👈 👉 ✊ 👊 🤛 🤜 🫵 🫹 🫺), each drawn on its own as ONE solid per hand (STYLE3D.md, "Hands"). The outlines are
 written anchor by anchor in page coordinates (`Place()` = identity, `Place(128, 0, flip=True)` = the mirror)."""
 
 import math
 
-from kit3d_b import *  # noqa: F401,F403
-from sets3d_b import _hands_new as HN
-from sets3d_b._hands_pose import cuff_lite, Place, PH, capsule_side, _off, shade_col, el1, across, union, thin, finger_poly
-from sets3d_b._hands3d import sleeve, sleeve_side
+from kit3d import *  # noqa: F401,F403
+from sets3d import _hands_new as HN
+from sets3d._hands_pose import cuff_lite, Place, PH, capsule_side, _off, shade_col, el1, across, union, thin, finger_poly
+from sets3d._hands3d import sleeve, sleeve_side
 
 
 def keep(mode, parts):
@@ -439,8 +439,8 @@ def nail_polish(art, tone, mode='full'):
     glossy RED (bigger than a plain nail, so that it reads at 20 px), and a bottle of the same polish standing at the
     bottom right: a red glass body with a black cap."""
     import math
-    from sets3d_b._hands_draw2 import open_hand
-    from sets3d_b._hands_pose import fpt
+    from sets3d._hands_draw2 import open_hand
+    from sets3d._hands_pose import fpt
     f = {'i': ('up', -10, 1.0), 'm': ('up', -3, 1.0), 'r': ('up', 5, 1.0), 'l': ('up', 13, 1.0)}
     th = dict(base=(-20, 28), joint=(-33, 11), tip=(-41, -4), wb=22, wj=13.6, wt=14.2, back=-1, bump=.5, dent=.3)
     P = Place(52, 64, .8, -12)

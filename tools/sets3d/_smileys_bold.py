@@ -4,8 +4,8 @@ evident (😂 tears, 😍 heart eyes, 🥳 hat and horn, 😎 glasses, 😭 stre
 Each one is the sample drawing of _faces3d with the same parts and the same style, only its key element bigger and
 bolder. _faces3d itself is untouched (😀 and 🤔 stay exactly as approved)."""
 
-from sets3d_b._smileys_kit import *  # noqa: F401,F403
-from sets3d_b._faces3d import party_hat, zee
+from sets3d._smileys_kit import *  # noqa: F401,F403
+from sets3d._faces3d import party_hat, zee
 
 
 def tears_of_joy(art):

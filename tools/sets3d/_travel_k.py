@@ -4,8 +4,8 @@ buildings, clocks and the sky (wheels, windows, ground plates, clouds, the compa
 import math
 import re
 
-from kit3d_b import *  # noqa: F401,F403
-from kit3d_b import num
+from kit3d import *  # noqa: F401,F403
+from kit3d import num
 
 
 def compact(parts):

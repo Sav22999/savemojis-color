@@ -12,11 +12,11 @@ like sample.py.
 
 import re
 
-from kit3d_b import Art, skin_ramp
+from kit3d import Art, skin_ramp
 import kit as FK
-from sets3d_b import _hands_new as HN
-from sets3d_b import _hands3d as H3
-from sets3d_b import _hands_render as HR
+from sets3d import _hands_new as HN
+from sets3d import _hands3d as H3
+from sets3d import _hands_render as HR
 from sets import hands as FH
 
 TONES = ['', '1f3fb', '1f3fc', '1f3fd', '1f3fe', '1f3ff']
@@ -33,7 +33,7 @@ def _modules():
     out = {}
     for mod in ('_hands_draw', '_hands_draw2', '_hands_draw3', '_hands_two3d', '_hands_body3d', '_hands_parts3d'):
         try:
-            m = __import__(f'sets3d_b.{mod}', fromlist=['DRAW'])
+            m = __import__(f'sets3d.{mod}', fromlist=['DRAW'])
         except ModuleNotFoundError:
             continue
         out.update(getattr(m, 'DRAW', {}))

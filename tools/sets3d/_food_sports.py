@@ -1,11 +1,11 @@
 """SavEmojis Color 3D (style B) — sport: the balls with their real patterns (the seams projected on the sphere), the
 equipment in its real materials."""
 
-from sets3d_b._food_k import *  # noqa: F401,F403
-from sets3d_b._food_veg import rot_pts, scale_pts
-from sets3d_b._food_dishes import METAL
-from sets3d_b._food_dishware import steel_fill
-from sets3d_b._food_events import GOLD_M, RED_M
+from sets3d._food_k import *  # noqa: F401,F403
+from sets3d._food_veg import rot_pts, scale_pts
+from sets3d._food_dishes import METAL
+from sets3d._food_dishware import steel_fill
+from sets3d._food_events import GOLD_M, RED_M
 
 WOOD_L = dict(hi='#fff4d8', light='#f6dcaa', base='#e6c080', shade='#c49a58', deep='#8a6630', bounce='#d4ac6a')
 
@@ -49,7 +49,7 @@ def ball_base(art, cx, cy, R, m, shadow_y=None):
 
 
 def ball_finish(art, cx, cy, R, tint, hl=.5, dots=1, terminator=.35):
-    from kit3d_b import glass as g
+    from kit3d import glass as g
     return [ball_shade(art, cx, cy, R, terminator),
             g(art, circle_pts(cx, cy, R, 40), tint, hl=hl, rim=.2, edge=.35, dots=dots, element=lambda f: circle(cx, cy, R, f))]
 
@@ -299,7 +299,7 @@ def flying_disc(art):
     out.append(ellipse(cx, cy + 1, rx * .62, ry * .62, art.lin([(0, m['light']), (1, m['base'])], 0, 0, 1, 1)))
     out.append(path(poly_d(r1(star_pts(cx, cy + 1, 12, 5))), '#ffffff', .0))
     out.append(ellipse(cx - 2, cy, 14, 6, '#ffffff', .5))
-    from kit3d_b import glass as g
+    from kit3d import glass as g
     out.append(g(art, ellipse_pts(cx, cy, rx, ry, 32), '#c8e8ff', hl=.5, rim=.2, edge=.3, dots=1,
                  element=lambda f: ellipse(cx, cy, rx, ry, f)))
     return out
@@ -327,7 +327,7 @@ def bowling(art):
     out.append(circle(cx, cy, R, art.ball(m, .38, .32, .75)))
     for x, y, r in ((28, 86, 3.8), (38, 82, 3.8), (33, 94, 4.4)):
         out.append(ellipse(x, y, r, r * .85, art.lin([(0, '#000000'), (1, '#3a4a8a')])))
-    from kit3d_b import glass as g
+    from kit3d import glass as g
     out.append(g(art, circle_pts(cx, cy, R, 40), '#8aa0ff', hl=.6, rim=.2, edge=.35, dots=1,
                  element=lambda f: circle(cx, cy, R, f)))
     return out
@@ -436,7 +436,7 @@ def ping_pong(art):
         g.append(circle(62 + math.cos(math.radians(a)) * 34 * d ** .5, 42 + math.sin(math.radians(a)) * 34 * d ** .5, .9,
                         '#a00a18', .4))
     out.append(group(g, 'rotate(-30 64 80)'))
-    from kit3d_b import glass as gl
+    from kit3d import glass as gl
     c = rot_pts([(62, 42)], -30, (64, 80))[0]
     out.append(gl(art, circle_pts(c[0], c[1], 38, 32), '#ff9090', hl=.4, rim=.2, edge=.3, dots=0,
                   element=lambda f: circle(c[0], c[1], 38, f)))

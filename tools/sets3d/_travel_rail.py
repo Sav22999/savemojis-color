@@ -1,7 +1,7 @@
 """SavEmojis Color 3D (style B) — trains: the steam locomotive, the coach, the high-speed and bullet trains, the
 commuter, metro, light-rail and tram fronts, the station, the monorail, the mountain railway, the tram car."""
 
-from sets3d_b._travel_k import *  # noqa: F401,F403
+from sets3d._travel_k import *  # noqa: F401,F403
 
 RED = dict(hi='#ffb0a8', light='#ff6a5e', base='#e8303a', shade='#b01826', deep='#760c18', bounce='#c42634')
 

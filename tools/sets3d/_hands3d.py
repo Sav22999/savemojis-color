@@ -2,7 +2,7 @@
 
 The HANDS keep version A's rendering (the owner's choice: A is better for the hands, B for everything else): organic
 outlines made with `finger()` (tapering fingers, knuckle bulges, soft tips), version A's full-contrast ball gradient
-and full glass coat (`rich=True` in kit3d_b), soft creases, knuckle and pad highlights, organic nails.
+and full glass coat (`rich=True` in kit3d), soft creases, knuckle and pad highlights, organic nails.
 On top of A's look they are built to read at 24 and 20 px: the fingers are separate organic parts with a small gap
 (a soft cast shadow) and a tone step between them, the thumb is big and the lightest part, and there are no palm lines.
 `hand_part()`, `hand_glass()` and `tone()` are the shared builders; `skin_ramp(tone)` gives every skin tone.
@@ -10,7 +10,7 @@ On top of A's look they are built to read at 24 and 20 px: the fingers are separ
 
 import math
 
-from kit3d_b import *  # noqa: F401,F403
+from kit3d import *  # noqa: F401,F403
 
 M = SKIN
 GAP = '#b05a0a'                     # the colour of the small gaps between fingers (a deep skin shadow)

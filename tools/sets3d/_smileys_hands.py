@@ -1,6 +1,6 @@
 """SavEmojis Color 3D — smileys: the faces with hands (🤗 🤭 🫢 🫣 🤫 🫡 🤧 😱 🥱). 🤔 is the approved sample drawing.
 
-Every hand is built like the hands of _hands_new (STYLE3D-B.md, "Hands"): ONE solid (`Solid`: one silhouette, one
+Every hand is built like the hands of _hands_new (STYLE3D.md, "Hands"): ONE solid (`Solid`: one silhouette, one
 volume gradient, version A's rendering and glass), the fingers carved inside it with soft overlays, a tone deeper than
 the skin of the hands alone so it separates from the yellow face, a soft shadow of the hand on the face. The
 silhouettes are drawn in local coordinates (fingers up, wrist down) and placed with `Hand(..., at, rot, scale, flip)`:
@@ -10,9 +10,9 @@ new outlines.
 
 import math
 
-from sets3d_b._smileys_kit import *  # noqa: F401,F403
-from sets3d_b._hands_new import Solid, SHADOW
-from sets3d_b._hands3d import tone, open_hand_contour
+from sets3d._smileys_kit import *  # noqa: F401,F403
+from sets3d._hands_new import Solid, SHADOW
+from sets3d._hands3d import tone, open_hand_contour
 
 FACE_PTS = circle_pts(64, 64, 58, 96)
 FACE_SHADOW = '#b5600a'

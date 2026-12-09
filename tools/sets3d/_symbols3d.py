@@ -2,7 +2,7 @@
 
 import math
 
-from kit3d_b import *  # noqa: F401,F403
+from kit3d import *  # noqa: F401,F403
 
 
 def red_heart(art):

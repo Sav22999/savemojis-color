@@ -3,8 +3,8 @@
 Hand tools are built standing in their own frame (handle down, x = 0) and turned; `rotate(45)` points them to the
 top right and, in their frame, puts the light on the left, so wooden handles and steel parts are lit on that side."""
 
-from sets3d_b._objects_k import *  # noqa: F401,F403
-from sets3d_b._objects_office import tube_x
+from sets3d._objects_k import *  # noqa: F401,F403
+from sets3d._objects_office import tube_x
 
 STEELB = dict(hi='#ffffff', light='#eef1f5', base='#b8bfca', shade='#7e8896', deep='#4a5260', bounce='#9aa3b0')
 

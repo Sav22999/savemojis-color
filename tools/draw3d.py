@@ -1,32 +1,95 @@
 #!/usr/bin/env python3
 """
-SavEmojis Color 3D (style B) — writes the SVG files of the full 3D sets, checks them, draws review sheets.
+SavEmojis Color 3D — writes svg3d/<code points>.svg from tools/sets3d/, checks every file, draws review sheets.
 
-    python3 tools/draw3d_set.py --set animals              # tools/sets3d_b/animals.py -> svg3d-b/
-    python3 tools/draw3d_set.py --set animals --missing    # what that set still has to draw
-    python3 tools/draw3d_set.py --set animals --sheet      # + preview/sheets3d/animals-<n>.png (flat | 3D, 64 px and 20 px)
-    python3 tools/draw3d_set.py --set animals --sheet --only 1f436,1f431   # a sheet of some drawings only
-    python3 tools/draw3d_set.py                            # every set that exists
+    python3 tools/draw3d.py --set animals              # tools/sets3d/animals.py -> svg3d/
+    python3 tools/draw3d.py --set animals --missing    # what that set still has to draw
+    python3 tools/draw3d.py --set animals --sheet      # + preview/sheets3d/animals-<n>.png (flat | 3D, 64 px and 20 px)
+    python3 tools/draw3d.py --set animals --sheet --only 1f436,1f431   # a sheet of some drawings only
+    python3 tools/draw3d.py                            # every set that exists
+    python3 tools/draw3d.py --gallery                  # preview/gallery3d/<set>.png: every base emoji (no skin tones)
 
-The sets are tools/sets3d_b/<set>.py with drawings() -> {file name: [SVG elements]} (as the sample), and they own the
+The sets are tools/sets3d/<set>.py with drawings() -> {file name: [SVG elements]}, and they own the
 same groups of data/emoji-test.txt as tools/sets/ (see SETS in tools/draw.py). Every file is checked for the features
-the font converter accepts (tools/draw3d.py check) and its size is reported. The style is in STYLE3D-B.md.
+the font converter accepts (check() below) and its size is reported. The style is in STYLE3D.md.
 """
 
 import argparse
 import importlib
 import os
+import re
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..'))
-OUT = os.path.join(ROOT, 'svg3d-b')
+OUT = os.path.join(ROOT, 'svg3d')
 sys.path.insert(0, HERE)
 from draw import SETS, CHROME, unicode_list, owner  # noqa: E402
-from draw3d import check, svg_doc  # noqa: E402
 
 PER_SHEET = 96
+TONES = ('1f3fb', '1f3fc', '1f3fd', '1f3fe', '1f3ff')
+
+ALLOWED = {
+    'svg': {'xmlns', 'viewBox'},
+    'g': {'transform'},
+    'defs': set(),
+    'circle': {'cx', 'cy', 'r', 'fill', 'fill-opacity', 'transform', 'fill-rule'},
+    'ellipse': {'cx', 'cy', 'rx', 'ry', 'fill', 'fill-opacity', 'transform', 'fill-rule'},
+    'rect': {'x', 'y', 'width', 'height', 'rx', 'ry', 'fill', 'fill-opacity', 'transform', 'fill-rule'},
+    'path': {'d', 'fill', 'fill-opacity', 'transform', 'fill-rule'},
+    'polygon': {'points', 'fill', 'fill-opacity', 'transform', 'fill-rule'},
+    'linearGradient': {'id', 'x1', 'y1', 'x2', 'y2', 'gradientUnits', 'gradientTransform'},
+    'radialGradient': {'id', 'cx', 'cy', 'r', 'fx', 'fy', 'gradientUnits', 'gradientTransform'},
+    'stop': {'offset', 'stop-color', 'stop-opacity'},
+}
+HEX = re.compile(r'^#[0-9a-f]{6}$')
+
+
+def svg_doc(parts):
+    body = '\n  '.join(p for p in parts if p)
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">\n  {body}\n</svg>\n'
+
+
+def check(name, data):
+    """Problems of one file: unknown elements or attributes, bad colours, missing or duplicate gradient ids."""
+    problems = []
+    try:
+        root = ET.fromstring(data)
+    except ET.ParseError as e:
+        return [f'not XML: {e}']
+    ids, refs = set(), set()
+    for el in root.iter():
+        tag = el.tag.split('}')[-1]
+        if tag not in ALLOWED:
+            problems.append(f'element <{tag}>')
+            continue
+        for k, v in el.attrib.items():
+            if k not in ALLOWED[tag]:
+                problems.append(f'<{tag}> attribute {k}')
+            if k == 'id':
+                if v in ids:
+                    problems.append(f'duplicate id {v}')
+                ids.add(v)
+            if k in ('fill', 'stop-color'):
+                m = re.match(r'^url\(#([\w-]+)\)$', v)
+                if m:
+                    refs.add(m.group(1))
+                elif not HEX.match(v):
+                    problems.append(f'colour {v}')
+            if k == 'gradientUnits' and v not in ('userSpaceOnUse', 'objectBoundingBox'):
+                problems.append(f'gradientUnits {v}')
+        if tag in ('linearGradient', 'radialGradient') and not list(el):
+            problems.append(f'gradient without stops {el.get("id")}')
+    for r in refs - ids:
+        problems.append(f'url(#{r}) not defined')
+    key = 'g' + name.replace('-', '_') + '_'
+    for i in ids:
+        if not i.startswith(key):
+            problems.append(f'id {i} not prefixed with {key}')
+    return problems
+
 
 
 def write_sheets(name, files, labels):
@@ -36,8 +99,8 @@ def write_sheets(name, files, labels):
     for i in range(0, len(files), PER_SHEET):
         part = files[i:i + PER_SHEET]
         cells = ''.join(
-            f'<div><span class="r"><img src="../../svg/{f}.svg"><img src="../../svg3d-b/{f}.svg">'
-            f'<img class="s" src="../../svg3d-b/{f}.svg"></span><span class="l">{labels.get(f, f)}</span></div>'
+            f'<div><span class="r"><img src="../../svg/{f}.svg"><img src="../../svg3d/{f}.svg">'
+            f'<img class="s" src="../../svg3d/{f}.svg"></span><span class="l">{labels.get(f, f)}</span></div>'
             for f in part)
         html = os.path.join(d, f'{name}-{i // PER_SHEET + 1}.html')
         open(html, 'w', encoding='utf-8').write(
@@ -54,11 +117,31 @@ def write_sheets(name, files, labels):
         print(f'sheet: {png}')
 
 
+def write_gallery(name, files, labels):
+    """One page per set with every 3D drawing at 72 px (skin-tone variants left out), for looking at the whole set."""
+    d = os.path.join(ROOT, 'preview', 'gallery3d')
+    os.makedirs(d, exist_ok=True)
+    files = [f for f in files if not any(t in f.split('-') for t in TONES)]
+    cells = ''.join(f'<img src="../../svg3d/{f}.svg" title="{labels.get(f, f)}">' for f in files)
+    html = os.path.join(d, f'{name}.html')
+    open(html, 'w', encoding='utf-8').write(
+        '<!doctype html><meta charset="utf-8"><style>body{margin:12px;background:#fff;display:grid;'
+        'grid-template-columns:repeat(16,72px);gap:6px}img{width:72px;height:72px}</style>' + cells)
+    rows = (len(files) + 15) // 16
+    png = html[:-5] + '.png'
+    subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--allow-file-access-from-files', '--hide-scrollbars',
+                    '--force-device-scale-factor=1', f'--window-size={16 * 78 + 18},{rows * 78 + 24}',
+                    f'--screenshot={png}', 'file://' + html],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
+    print(f'gallery: {png} ({len(files)} emojis)')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--set', choices=list(SETS))
     ap.add_argument('--missing', action='store_true')
     ap.add_argument('--sheet', action='store_true')
+    ap.add_argument('--gallery', action='store_true')
     ap.add_argument('--only', help='comma-separated file names: write and show only these')
     args = ap.parse_args()
 
@@ -69,9 +152,9 @@ def main():
     only = set(args.only.split(',')) if args.only else None
     os.makedirs(OUT, exist_ok=True)
 
-    names = [args.set] if args.set else [n for n in SETS if os.path.isfile(os.path.join(HERE, 'sets3d_b', f'{n}.py'))]
+    names = [args.set] if args.set else [n for n in SETS if os.path.isfile(os.path.join(HERE, 'sets3d', f'{n}.py'))]
     for name in names:
-        result = importlib.import_module(f'sets3d_b.{name}').drawings()
+        result = importlib.import_module(f'sets3d.{name}').drawings()
         mine = wanted.get(name, [])
         foreign = sorted(set(result) - set(mine))
         if foreign:
@@ -101,6 +184,8 @@ def main():
         if args.sheet:
             files = [f for f in mine if f in result] + foreign
             write_sheets(name, [f for f in files if not only or f in only], labels)
+        if args.gallery:
+            write_gallery(name, [f for f in mine if f in result] + foreign, labels)
 
 
 if __name__ == '__main__':

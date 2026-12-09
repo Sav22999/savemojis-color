@@ -1,7 +1,7 @@
 """SavEmojis Color 3D (B) — people: the "person" subgroup (ages, genders, hair, beards) and the Component group."""
 
-from sets3d_b._people_engine import *  # noqa: F401,F403
-from sets3d_b._hands3d import person as approved_person
+from sets3d._people_engine import *  # noqa: F401,F403
+from sets3d._hands3d import person as approved_person
 
 SINGLE = {}
 

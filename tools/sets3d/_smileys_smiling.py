@@ -1,7 +1,7 @@
 """SavEmojis Color 3D — smileys: the subgroup face-smiling (😃 😄 😁 😆 😅 🤣 🙂 🙃 🫠 🫫 😉 😊 😇).
 😀 and 😂 are the approved sample drawings (smileys.py takes them from _faces3d)."""
 
-from sets3d_b._smileys_kit import *  # noqa: F401,F403
+from sets3d._smileys_kit import *  # noqa: F401,F403
 
 
 def big_eyes(art):

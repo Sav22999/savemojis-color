@@ -1,6 +1,6 @@
-"""SavEmojis Color 3D (style B) — objects: shared materials and helpers (see STYLE3D-B.md)."""
+"""SavEmojis Color 3D (style B) — objects: shared materials and helpers (see STYLE3D.md)."""
 import re
-from kit3d_b import num
+from kit3d import num
 
 
 def compact(parts):
@@ -29,8 +29,8 @@ def compact(parts):
 
 # ---------------------------------------------------------------- materials and helpers
 import math  # noqa: E402
-from kit3d_b import *  # noqa: F401,F403,E402
-from sets3d_b._things3d import METAL, CHROME  # noqa: E402,F401
+from kit3d import *  # noqa: F401,F403,E402
+from sets3d._things3d import METAL, CHROME  # noqa: E402,F401
 
 STEEL = METAL
 DARK = dict(hi='#8a909a', light='#5a606a', base='#3a3f48', shade='#262a31', deep='#14171c', bounce='#30353d')

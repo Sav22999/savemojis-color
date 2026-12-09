@@ -3,7 +3,7 @@
 
 import math
 
-from sets3d_b._symbols_base import *  # noqa: F401,F403
+from sets3d._symbols_base import *  # noqa: F401,F403
 
 RED_M = PAL['red']
 SLATE_M = PAL['slate']

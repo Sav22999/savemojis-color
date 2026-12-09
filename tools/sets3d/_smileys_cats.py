@@ -7,9 +7,9 @@ tears, hearts or paws). The monkey is one solid head too (round ears in its outl
 overlay; its hands are built like the hands of the faces (`flat_hand`, one solid each) in a monkey's skin colour.
 """
 
-from sets3d_b._smileys_kit import *  # noqa: F401,F403
-from sets3d_b._animals3d import animal_eye
-from sets3d_b._smileys_hands import flat_hand, open_hand
+from sets3d._smileys_kit import *  # noqa: F401,F403
+from sets3d._animals3d import animal_eye
+from sets3d._smileys_hands import flat_hand, open_hand
 
 FUR = dict(hi='#ffd9a0', light='#ffb96a', base='#f59a3e', shade='#d97a24', deep='#a65412', bounce='#e08a34')
 CREAM = '#fff4e2'

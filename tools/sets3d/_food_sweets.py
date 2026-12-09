@@ -1,8 +1,8 @@
 """SavEmojis Color 3D (style B) — sweets. One maker per emoji, each drawn from the real sweet as it is served."""
 
-from sets3d_b._food_k import *  # noqa: F401,F403
-from sets3d_b._food_veg import rot_pts, scale_pts
-from sets3d_b._food_dishes import CERAMIC, METAL, _glass_c
+from sets3d._food_k import *  # noqa: F401,F403
+from sets3d._food_veg import rot_pts, scale_pts
+from sets3d._food_dishes import CERAMIC, METAL, _glass_c
 
 CONE = dict(hi='#ffe8b8', light='#f6c676', base='#e0a048', shade='#bc7a2a', deep='#7e4a12', bounce='#c8863a')
 CREAM = dict(hi='#ffffff', light='#ffffff', base='#fbf7ee', shade='#e6dccb', deep='#b0a088', bounce='#d8ccb8')
@@ -160,7 +160,7 @@ def doughnut(art):
         x, y = cx + (rx - 4) * d * math.cos(math.radians(a)), cy + (ry - 3) * d * math.sin(math.radians(a))
         out.append(path(poly_d(strip([(x - 3.6, y), (x + 3.6, y)], 3, 3)), cols[i % len(cols)],
                         transform=f'rotate({(i * 47) % 180} {num(x)} {num(y)})'))
-    from kit3d_b import glass as g
+    from kit3d import glass as g
     out.append(g(art, ellipse_pts(cx, cy, rx, ry, 32), '#ffc0d8', hl=.45, rim=.2, edge=.3, dots=1,
                  element=lambda f: ellipse(cx, cy, rx, ry, f)))
     return out
@@ -284,7 +284,7 @@ def pie(art):
 
 
 def _glass_e(art, cx, cy, rx, ry, tint, hl=.42, dots=0):
-    from kit3d_b import glass as g
+    from kit3d import glass as g
     return g(art, ellipse_pts(cx, cy, rx, ry, 32), tint, hl=hl, rim=.2, edge=.3, dots=dots,
              element=lambda f: ellipse(cx, cy, rx, ry, f))
 

@@ -1,9 +1,9 @@
 """SavEmojis Color 3D (style B) — objects: household, part 1 (🚪 🛗 🪞 🪟 🛏️ 🛋️ 🪑 🚽 🪠 🚿 🛁 🪤 🪒)."""
 
-from sets3d_b._objects_k import *  # noqa: F401,F403
-from sets3d_b._objects_office import tube_x
-from sets3d_b._objects_tools import STEELB
-from sets3d_b._objects_tech import GREY_PL
+from sets3d._objects_k import *  # noqa: F401,F403
+from sets3d._objects_office import tube_x
+from sets3d._objects_tools import STEELB
+from sets3d._objects_tech import GREY_PL
 
 PORCELAIN = dict(hi='#ffffff', light='#ffffff', base='#f2f4f7', shade='#d0d6de', deep='#9aa3b0', bounce='#c0c8d2')
 

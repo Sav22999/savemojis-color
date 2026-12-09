@@ -1,10 +1,10 @@
 """SavEmojis Color 3D (style B) — games: targets, toys, cards, dice and the card suits."""
 
-from sets3d_b._food_k import *  # noqa: F401,F403
-from sets3d_b._food_veg import rot_pts, scale_pts
-from sets3d_b._food_dishes import METAL
-from sets3d_b._food_events import GOLD_M, RED_M
-from sets3d_b._food_awards import digit
+from sets3d._food_k import *  # noqa: F401,F403
+from sets3d._food_veg import rot_pts, scale_pts
+from sets3d._food_dishes import METAL
+from sets3d._food_events import GOLD_M, RED_M
+from sets3d._food_awards import digit
 
 BLACK_M = dict(hi='#8a929e', light='#4a505a', base='#262a30', shade='#16181c', deep='#000000', bounce='#1e2126')
 WHITE_M = dict(hi='#ffffff', light='#ffffff', base='#f6f6f2', shade='#d6d6ce', deep='#96968c', bounce='#c6c6be')
@@ -30,7 +30,7 @@ def bullseye(art):
         f = [(cx + 38, cy - 38), polar(cx + 38, cy - 38, 26, a), polar(cx + 54, cy - 54, 9, a), (cx + 56, cy - 56)]
         out.append(path(poly_d(r1(f)), art.lin([(0, '#7ae07a'), (1, '#1e8a3a')], 0, 0, 1, 1)))
     out.append(circle(cx, cy, 3.4, '#5a0410', .6))
-    from kit3d_b import glass as g
+    from kit3d import glass as g
     out.append(g(art, circle_pts(cx, cy, R, 40), '#ffd0d0', hl=.4, rim=.2, edge=.3, dots=0,
                  element=lambda f: circle(cx, cy, R, f)))
     return out
@@ -124,7 +124,7 @@ def pool_8_ball(art):
     out.append(ellipse(c[0], c[1], 23, 21, art.lin([(0, '#ffffff'), (1, '#d8d8d0')], 0, 0, 1, 1), rot=-15))
     for yy, rr in ((-6.6, 5.6), (6.4, 6.8)):
         out.append(path(ring_d(c[0], c[1] + yy, rr + 1.7, rr - 1.7), '#1a1a1a', evenodd=True))
-    from kit3d_b import glass as g
+    from kit3d import glass as g
     out.append(g(art, circle_pts(cx, cy, R, 40), '#8a929e', hl=.6, rim=.2, edge=.35, dots=1,
                  element=lambda f: circle(cx, cy, R, f)))
     return out
@@ -146,7 +146,7 @@ def crystal_ball(art):
     out.append(circle(cx + 2, cy + 4, 9, art.fade('#ffffff', .5)))
     out.append(sparkle(cx - 14, cy + 16, 5, .8, '#ffffff'))
     out.append(sparkle(cx + 18, cy - 10, 4, .7, '#ffffff'))
-    from kit3d_b import glass as g
+    from kit3d import glass as g
     out.append(g(art, circle_pts(cx, cy, R, 40), '#e0d0ff', hl=.6, rim=.3, edge=.4, dots=1,
                  element=lambda f: circle(cx, cy, R, f)))
     return out
@@ -381,7 +381,7 @@ def mirror_ball(art):
 
 
 def ball_finish_simple(art, cx, cy, R):
-    from kit3d_b import glass as g
+    from kit3d import glass as g
     return [ball_shade(art, cx, cy, R, .3),
             g(art, circle_pts(cx, cy, R, 40), '#ffffff', hl=.3, rim=.2, edge=.3, dots=0, element=lambda f: circle(cx, cy, R, f))]
 

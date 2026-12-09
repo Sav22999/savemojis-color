@@ -1,9 +1,9 @@
 """SavEmojis Color 3D (style B) — events: festivals, party things, ribbons and tickets. One maker per emoji, each drawn
 from the real object and how it is used."""
 
-from sets3d_b._food_k import *  # noqa: F401,F403
-from sets3d_b._food_veg import rot_pts, scale_pts
-from sets3d_b._food_dishes import METAL
+from sets3d._food_k import *  # noqa: F401,F403
+from sets3d._food_veg import rot_pts, scale_pts
+from sets3d._food_dishes import METAL
 
 GOLD_M = dict(hi='#fff7c2', light='#ffe25a', base='#ffc21a', shade='#f09a0c', deep='#b86a06', bounce='#f2a83a')
 RED_M = dict(hi='#ffa0a0', light='#ff5a5a', base='#e8202e', shade='#b81222', deep='#760814', bounce='#c81c2a')

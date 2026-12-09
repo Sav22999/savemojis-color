@@ -5,7 +5,7 @@ Shoes are seen from the side with the toe on the left (the light from the top le
 vamp); bags and hats in a gentle three-quarter view. Each piece of leather, fabric or straw is one silhouette with
 one volume; soles, straps and trims are the real separate parts they are."""
 
-from sets3d_b._objects_k import *  # noqa: F401,F403
+from sets3d._objects_k import *  # noqa: F401,F403
 
 
 def gem_dot(art, x, y, r, col):

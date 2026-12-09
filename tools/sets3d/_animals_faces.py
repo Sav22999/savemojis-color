@@ -1,7 +1,7 @@
 """SavEmojis Color 3D (style B) — the animal faces: one family of 3D heads, seen from the front like the approved 🐶 🐱
 🦊 (head and ears are ONE silhouette with one volume; muzzles, masks and stripes are soft tone areas inside it)."""
 
-from sets3d_b._animals_k import *  # noqa: F401,F403
+from sets3d._animals_k import *  # noqa: F401,F403
 
 
 def S(pts, k, c):

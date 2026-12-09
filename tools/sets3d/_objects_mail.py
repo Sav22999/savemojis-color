@@ -1,6 +1,6 @@
 """SavEmojis Color 3D (style B) — objects: mail (✉️ 📧 📨 📩 📤 📥 📦 📫 📪 📬 📭 📮 🗳️)."""
 
-from sets3d_b._objects_k import *  # noqa: F401,F403
+from sets3d._objects_k import *  # noqa: F401,F403
 
 ENV = dict(hi='#ffffff', light='#ffffff', base='#eef1f6', shade='#ccd3de', deep='#97a2b4', bounce='#bcc5d2')
 GREEN = M('#2fb04a', '#c0f0c0')

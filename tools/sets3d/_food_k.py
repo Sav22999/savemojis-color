@@ -5,8 +5,8 @@ bowls, pots), boxes, and the compact step (identical gradients merged, coordinat
 import math
 import re
 
-from kit3d_b import *  # noqa: F401,F403
-from kit3d_b import glass as _glass
+from kit3d import *  # noqa: F401,F403
+from kit3d import glass as _glass
 
 
 # ---------------------------------------------------------------- size
@@ -322,7 +322,7 @@ def ring3(n, f):
 # ---------------------------------------------------------------- compact leaves and stems
 
 def leaf_c(art, base, tip, width, m=None, bend=.12, asym=.15, veins=2, hl=.4):
-    """A leaf (as kit3d_b.leaf: organic outline, gradient across, midrib and side veins, the glass), compact."""
+    """A leaf (as kit3d.leaf: organic outline, gradient across, midrib and side veins, the glass), compact."""
     m = m or ramp('#4caf3a')
     pts = leaf_pts(base, tip, width, bend, asym)
     (bx, by), (tx, ty) = base, tip

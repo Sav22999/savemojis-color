@@ -1,16 +1,16 @@
 """SavEmojis Color 3D, version B — the second pass on the two-hand emojis of the set `hands` (👏 🙌 👐 🤲 🤝 and the
-mixed handshakes): each hand is ONE solid (STYLE3D-B.md, "Hands"), drawn with the pose builder of _hands_pose.py;
+mixed handshakes): each hand is ONE solid (STYLE3D.md, "Hands"), drawn with the pose builder of _hands_pose.py;
 where two hands overlap, the one behind is a tone deeper (as in 🙏) and the join is a soft shadow."""
 
 import math
 
-from kit3d_b import *  # noqa: F401,F403
-from sets3d_b import _hands_new as HN
-from sets3d_b._hands_pose import Place, PH, capsule_side, _off, union, thin, finger_poly, tone, shade_col, fpt, \
+from kit3d import *  # noqa: F401,F403
+from sets3d import _hands_new as HN
+from sets3d._hands_pose import Place, PH, capsule_side, _off, union, thin, finger_poly, tone, shade_col, fpt, \
     HandShape, finger_carving, cuff_lite
-from sets3d_b._hands3d import Thumb
-from sets3d_b._hands_draw2 import open_hand, finish, keep, FLAT4, SIDE_THUMB, THUMB_OUT
-from sets3d_b._hands3d import sleeve, sleeve_side
+from sets3d._hands3d import Thumb
+from sets3d._hands_draw2 import open_hand, finish, keep, FLAT4, SIDE_THUMB, THUMB_OUT
+from sets3d._hands3d import sleeve, sleeve_side
 
 
 def marks(mode, cx, cy, r0, r1, angles, color='#3d94e3', w=6.4):

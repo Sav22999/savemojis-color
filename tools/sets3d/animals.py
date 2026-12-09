@@ -7,8 +7,8 @@ each drawn from the real animal or plant), which share the helpers of _animals_k
 import importlib
 import sys
 
-from kit3d_b import Art
-from sets3d_b import _animals3d
+from kit3d import Art
+from sets3d import _animals3d
 
 MODULES = ('_animals_faces', '_animals_mammals', '_animals_mammals2', '_animals_birds', '_animals_reptiles', '_animals_sea',
            '_animals_bugs', '_animals_flowers', '_animals_plants')
@@ -18,9 +18,9 @@ def makers():
     out = {}
     for mod in MODULES:
         try:
-            m = importlib.import_module(f'sets3d_b.{mod}')
+            m = importlib.import_module(f'sets3d.{mod}')
         except ModuleNotFoundError as e:
-            if e.name != f'sets3d_b.{mod}':
+            if e.name != f'sets3d.{mod}':
                 raise
             continue
         except Exception as e:          # a module being edited must not stop the others
@@ -29,7 +29,7 @@ def makers():
         out.update(m.DRAW)
     out.update(_animals3d.DRAW)          # the approved sample...
     try:                                 # ...with its defining features made more evident (the owner's later rule)
-        from sets3d_b import _animals_sample
+        from sets3d import _animals_sample
         out.update(_animals_sample.DRAW)
     except Exception as e:
         print(f'animals: _animals_sample skipped: {e!r}', file=sys.stderr)

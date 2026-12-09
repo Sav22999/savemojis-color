@@ -1,7 +1,7 @@
 """SavEmojis Color 3D (style B) — objects: other (🚬 ⚰️ 🪦 ⚱️ 🧿 🪬 🗿 🪧 🪪)."""
 
-from sets3d_b._objects_k import *  # noqa: F401,F403
-from sets3d_b._objects_office import tube_x
+from sets3d._objects_k import *  # noqa: F401,F403
+from sets3d._objects_office import tube_x
 
 STONE = dict(hi='#ffffff', light='#d8dce2', base='#a4abb6', shade='#7a828e', deep='#4e5560', bounce='#8a929e')
 

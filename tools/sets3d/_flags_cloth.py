@@ -14,7 +14,7 @@ faint shade at the bottom, and the very weak glass of cloth (no bubble, no specu
 import math
 import re
 
-from kit3d_b import WHITE, glass, path
+from kit3d import WHITE, glass, path
 
 # ---------------------------------------------------------------- numbers
 

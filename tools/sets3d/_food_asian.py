@@ -1,8 +1,8 @@
 """SavEmojis Color 3D (style B) — Asian food. One maker per emoji, each drawn from the real dish as it is served."""
 
-from sets3d_b._food_k import *  # noqa: F401,F403
-from sets3d_b._food_veg import rot_pts, scale_pts
-from sets3d_b._food_dishes import steam, CERAMIC, METAL, LETTUCE, _glass_c
+from sets3d._food_k import *  # noqa: F401,F403
+from sets3d._food_veg import rot_pts, scale_pts
+from sets3d._food_dishes import steam, CERAMIC, METAL, LETTUCE, _glass_c
 
 RICE = dict(hi='#ffffff', light='#ffffff', base='#f6f4ee', shade='#dcd6c8', deep='#a8a090', bounce='#d0cabc')
 NORI = dict(hi='#5a7a5a', light='#344a38', base='#1e2e22', shade='#141e16', deep='#060a08', bounce='#1a261c')
@@ -105,7 +105,7 @@ def rice_cracker(art):
 
 
 def _glass_e(art, cx, cy, rx, ry, tint, hl=.42, dots=0):
-    from kit3d_b import glass as g
+    from kit3d import glass as g
     return g(art, ellipse_pts(cx, cy, rx, ry, 32), tint, hl=hl, rim=.2, edge=.3, dots=dots,
              element=lambda f: ellipse(cx, cy, rx, ry, f))
 

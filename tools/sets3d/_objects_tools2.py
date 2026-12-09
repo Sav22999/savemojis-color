@@ -1,8 +1,8 @@
 """SavEmojis Color 3D (style B) — objects: hardware (🔩 ⚙️ 🗜️ ⚖️ 🦯 🔗 ⛓️‍💥 ⛓️ 🪝 🧰 🧲 🪜 🪏)."""
 
-from sets3d_b._objects_k import *  # noqa: F401,F403
-from sets3d_b._objects_office import tube_x
-from sets3d_b._objects_tools import STEELB
+from sets3d._objects_k import *  # noqa: F401,F403
+from sets3d._objects_office import tube_x
+from sets3d._objects_tools import STEELB
 
 
 def hexagon(cx, cy, r, rot=0, ky=1.0):

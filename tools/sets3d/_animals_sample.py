@@ -2,10 +2,10 @@
 made more evident for the animals set (the owner's rule: bigger, bolder, more contrast): the dog's darker ears, bigger
 muzzle and tongue; the cat's pinker ears and bolder stripes; the fox's black ear tips and white cheeks; the penguin's
 beak and feet; the butterfly's bluer wings with thicker borders; the sunflower's bigger dark face. The drawings are
-otherwise the sample's own (tools/sets3d_b/_animals3d.py, unchanged)."""
+otherwise the sample's own (tools/sets3d/_animals3d.py, unchanged)."""
 
-from kit3d_b import *  # noqa: F401,F403
-from sets3d_b._animals3d import animal_eye, nose_black  # noqa: F401
+from kit3d import *  # noqa: F401,F403
+from sets3d._animals3d import animal_eye, nose_black  # noqa: F401
 
 
 def dog(art):

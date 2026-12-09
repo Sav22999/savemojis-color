@@ -3,7 +3,7 @@ of a remote control), and the teal keys of phones, light and signal."""
 
 import math
 
-from sets3d_b._symbols_base import *  # noqa: F401,F403
+from sets3d._symbols_base import *  # noqa: F401,F403
 
 I = PAL['indigo']
 T = PAL['teal']

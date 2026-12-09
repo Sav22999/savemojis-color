@@ -1,6 +1,6 @@
 """SavEmojis Color 3D (style B) — objects: sound (🔇 🔈 🔉 🔊 📢 📣 📯 🔔 🔕) and music (🎼 🎵 🎶 🎙️ 🎚️ 🎛️ 🎤 🎧 📻)."""
 
-from sets3d_b._objects_k import *  # noqa: F401,F403
+from sets3d._objects_k import *  # noqa: F401,F403
 
 GREY = dict(hi='#ffffff', light='#eef0f4', base='#c4cad4', shade='#8e97a6', deep='#5a6472', bounce='#a2abb8')
 WAVE = M('#2f9af0', '#c8e8ff')

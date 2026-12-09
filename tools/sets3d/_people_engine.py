@@ -1,6 +1,6 @@
 """SavEmojis Color 3D (B) — the people engine: heads, faces, hair, beards and busts.
 
-Every person of the set is built here, on the geometry of the approved 🧑 and 👩‍💻 (tools/sets3d_b/_hands3d.py:
+Every person of the set is built here, on the geometry of the approved 🧑 and 👩‍💻 (tools/sets3d/_hands3d.py:
 `person()`, `woman_technologist()`, `face_person()`, `neck_and_shirt()`): the same head, features, neck and shirt, with
 parameters:
 
@@ -14,13 +14,13 @@ parameters:
 - `bust(art, who, ...)`: the whole bust, with slots for things behind, over the body, on the head and in front.
 
 Hair is ONE or two flowing masses (back and front) with one gradient each, a parting, a few flow lines and one or two
-light locks (B's level of detail); women keep the low hairline (STYLE3D-B.md).
+light locks (B's level of detail); women keep the low hairline (STYLE3D.md).
 """
 
 import math
 
-from sets3d_b._people_kit import *  # noqa: F401,F403
-from sets3d_b._hands3d import HAIR as HAIR_BROWN, WOMAN_HAIR_OUTER, WOMAN_HAIR
+from sets3d._people_kit import *  # noqa: F401,F403
+from sets3d._hands3d import HAIR as HAIR_BROWN, WOMAN_HAIR_OUTER, WOMAN_HAIR
 
 TONES = ('1f3fb', '1f3fc', '1f3fd', '1f3fe', '1f3ff')
 

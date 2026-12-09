@@ -2,8 +2,8 @@
 Statue of Liberty, church, mosque, Hindu temple, synagogue, Shinto shrine, Kaaba) and the fun places (fountain,
 tent, circus, carousel horse, slide, ferris wheel, roller coaster, barber pole, hot springs, stadium)."""
 
-from sets3d_b._travel_k import *  # noqa: F401,F403
-from sets3d_b._travel_buildings import (paving, lawn, tower_block, front_wall, side_wall, window, door, house_p, grid,
+from sets3d._travel_k import *  # noqa: F401,F403
+from sets3d._travel_buildings import (paving, lawn, tower_block, front_wall, side_wall, window, door, house_p, grid,
                                         side_grid, heart_shape)
 
 STONE = dict(hi='#f4f0e6', light='#ddd6c6', base='#c4baa6', shade='#9a907c', deep='#6a604e', bounce='#a89e8a')
@@ -278,7 +278,7 @@ def mosque(art):
     dome = smooth_pts([(38, 62), (29, 46), (36, 29), (54, 19), (64, 12), (74, 19), (92, 29), (99, 46), (90, 62)], 6)
     out.append(path(poly_d(dome), art.ball(green, .38, .3, .8)))
     out.append(glass(art, dome, '#b8f0c8', hl=.5, dots=1))
-    from sets3d_b._travel_sky import crescent_pts
+    from sets3d._travel_sky import crescent_pts
     out.append(path(capsule_d((64, 9), (64, 14), 1.4), art.ball(GOLD)))
     out.append(path(poly_d(crescent_pts(64, 6, 5.6, 67.5, 3.6, 4.6, 16)), art.lin([(0, '#fff2a0'), (.5, '#ffc21a'), (1, '#b07a08')])))
     out.append(path(smooth_d([(54, 116), (54, 92), (64, 80), (74, 92), (74, 116)], k=.7), art.lin([(0, '#3a6a5a'), (1, '#143a2e')])))

@@ -17,8 +17,8 @@ matrix). They are read, not copied: `render3d()` turns one placed `Hand` into th
 
 import math
 
-from kit3d_b import *  # noqa: F401,F403
-from sets3d_b._hands_new import SHADOW
+from kit3d import *  # noqa: F401,F403
+from sets3d._hands_new import SHADOW
 import kit as FK
 from sets import _hands_engine as E
 from sets import _hands_open as O

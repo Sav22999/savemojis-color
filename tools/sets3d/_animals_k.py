@@ -4,9 +4,9 @@ the glass highlight cut from a coarse outline) so the files stay small."""
 
 import math
 
-from kit3d_b import *  # noqa: F401,F403
-from kit3d_b import glass as _glass
-from sets3d_b._animals3d import animal_eye, nose_black  # noqa: F401
+from kit3d import *  # noqa: F401,F403
+from kit3d import glass as _glass
+from sets3d._animals3d import animal_eye, nose_black  # noqa: F401
 
 
 def r1(pts):

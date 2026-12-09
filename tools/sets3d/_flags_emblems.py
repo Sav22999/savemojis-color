@@ -6,7 +6,7 @@ All in the local coordinates of the 108 x 76 field (or the 76 x 76 field of the 
 
 import math
 
-from kit3d_b import rect, circle, ellipse, path, poly_d
+from kit3d import rect, circle, ellipse, path, poly_d
 from sets import _flags_kit as K
 
 
@@ -234,7 +234,7 @@ def _stroke(x0, y0, x1, y1, w0, w1, c):
 
 def _curve(pts, w0, w1, c, n=16):
     """A pen stroke along a smooth curve (quadratic Béziers through the points), width w0 -> w1."""
-    from kit3d_b import smooth_pts
+    from kit3d import smooth_pts
     line = smooth_pts(pts, per=max(2, n // max(1, len(pts) - 1)), closed=False)
     left, right = [], []
     m = len(line)

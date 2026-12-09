@@ -3,7 +3,7 @@
 The banknotes are a small stack of paper notes, each currency in its own colour with its sign printed in the
 central oval (💴 pink ¥, 💵 green $, 💶 blue €, 💷 purple £)."""
 
-from sets3d_b._objects_k import *  # noqa: F401,F403
+from sets3d._objects_k import *  # noqa: F401,F403
 
 
 def glyph(sym, cx, cy, s, fill, op=None):

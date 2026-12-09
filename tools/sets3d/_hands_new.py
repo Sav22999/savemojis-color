@@ -1,6 +1,6 @@
 """SavEmojis Color 3D, version B — the hands redrawn from scratch (👍 🙏 and the hand of 🤔).
 
-The rule (see STYLE3D-B.md, "Hands"): every hand is ONE continuous solid. Its whole silhouette (palm, back of the
+The rule (see STYLE3D.md, "Hands"): every hand is ONE continuous solid. Its whole silhouette (palm, back of the
 hand, fingers and thumb) is a single closed outline filled with ONE volume gradient (version A's rich ramp, the one
 of 👋) and coated once with version A's glass. Fingers are never separate filled shapes: they are carved INSIDE the
 solid with soft overlays that fade to transparent at every edge — shadow in the grooves between fingers, light on the
@@ -14,9 +14,9 @@ curve), `Solid.nail()`. The variants of each emoji are in VARIANTS; USED says wh
 import math
 import re
 
-from kit3d_b import *  # noqa: F401,F403
-from kit3d_b import inside as _inside
-from sets3d_b._hands3d import sleeve, sleeve_side, Thumb, THUMBS_UP
+from kit3d import *  # noqa: F401,F403
+from kit3d import inside as _inside
+from sets3d._hands3d import sleeve, sleeve_side, Thumb, THUMBS_UP
 
 M = SKIN
 SHADOW = '#a8520a'          # the soft shade of grooves (a deep warm skin shadow)
@@ -410,7 +410,7 @@ def thumbs_c(art, m=M, mode='full'):
 # the other (index on index...), the thumbs on the side nearest the body, the wrists together. The previous attempts
 # (two mirrored tapered palms side by side, wrists apart) are in preview/hands-before/v3.
 
-from sets3d_b._hands3d import tone  # noqa: E402  (a colour helper: the skin ramp a tone lighter or deeper)
+from sets3d._hands3d import tone  # noqa: E402  (a colour helper: the skin ramp a tone lighter or deeper)
 
 
 def _rot(pts, ang, c=(64, 70)):
@@ -621,7 +621,7 @@ FACE_PTS = circle_pts(64, 64, 58, 96)
 
 def _think_face(art):
     """B's thinking face without its hand (unchanged, from _faces3d)."""
-    from sets3d_b._faces3d import thinking_face
+    from sets3d._faces3d import thinking_face
     return thinking_face(art)
 
 

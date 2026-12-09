@@ -1,14 +1,14 @@
 """SavEmojis Color 3D, version B — the second pass on the hands of the set `hands`: each emoji drawn on its own, from
-its gesture and its meaning, as ONE solid per hand (STYLE3D-B.md, "Hands"), with the pose builder of _hands_pose.py.
+its gesture and its meaning, as ONE solid per hand (STYLE3D.md, "Hands"), with the pose builder of _hands_pose.py.
 Each function takes (art, tone[, mode]); `mode` 'flat' / 'shade' are the self-checks of _hands_new.Solid."""
 
 import math
 
-from kit3d_b import *  # noqa: F401,F403
-from sets3d_b import _hands_new as HN
-from sets3d_b._hands_pose import (cuff_lite, Place, HandShape, PH, finger_carving, palm_carving, fpt, shade_col, digit,
+from kit3d import *  # noqa: F401,F403
+from sets3d import _hands_new as HN
+from sets3d._hands_pose import (cuff_lite, Place, HandShape, PH, finger_carving, palm_carving, fpt, shade_col, digit,
                                    FING, tone, across, union, thin, finger_poly, capsule_side, _off)
-from sets3d_b._hands3d import sleeve, sleeve_side, Thumb
+from sets3d._hands3d import sleeve, sleeve_side, Thumb
 
 
 def keep(mode, parts):

@@ -1,8 +1,8 @@
 """SavEmojis Color 3D (style B) — the sky: the moon and its phases (one sphere, the right terminator per phase), the
 moons with a face, the sun with a face, the ringed planet, the stars, the milky way, the thermometer."""
 
-from sets3d_b._travel_k import *  # noqa: F401,F403
-from sets3d_b import _symbols3d
+from sets3d._travel_k import *  # noqa: F401,F403
+from sets3d import _symbols3d
 
 MOON_LIT = dict(hi='#fffbe6', light='#fff0b8', base='#f6dc8a', shade='#e2bb5e', deep='#c4973a', bounce='#d8ae52')
 MOON_DARK = dict(hi='#7a849a', light='#5c667c', base='#454e63', shade='#333a4c', deep='#222735', bounce='#3a4254')

@@ -2,8 +2,8 @@
 night with stars, cityscape, sunrise over mountains, sunrise, cityscape at dusk, sunset, bridge at night. The
 scenes in a frame use the rounded tile of the set (a sky gradient, a soft glass coat)."""
 
-from sets3d_b._travel_k import *  # noqa: F401,F403
-from sets3d_b._travel_buildings import tower_block, grid, side_grid, paving
+from sets3d._travel_k import *  # noqa: F401,F403
+from sets3d._travel_buildings import tower_block, grid, side_grid, paving
 
 SKY_DAY = ['#5ab4f5', '#a8dcff', '#e4f4ff']
 
@@ -97,7 +97,7 @@ def camping(art):
 def beach(art):
     """🏖️ a beach with an umbrella: blue sky, the sea with a white line of surf, the golden sand, a striped parasol
     planted in it."""
-    from sets3d_b._travel_weather import canopy
+    from sets3d._travel_weather import canopy
     pts, sky = sky_tile(art, SKY_DAY)
     out = [sky]
     out.append(path(poly_d(clip([(0, 56), (128, 56), (128, 84), (0, 84)], pts)), art.lin([(0, '#2a8ee0'), (1, '#5ad0f0')], 0, 56, 0, 84, user=True)))
@@ -275,7 +275,7 @@ def night_stars(art):
     out = [sky]
     out += stars_bg([(16, 14, 4.4), (38, 26, 3), (58, 12, 3.6), (78, 28, 2.6), (28, 42, 2.4), (62, 38, 2), (116, 46, 2.4)])
     out.append(glow(art, 100, 24, 18, '#fff6c0', .25))
-    from sets3d_b._travel_sky import crescent_pts
+    from sets3d._travel_sky import crescent_pts
     pc = crescent_pts(100, 24, 11, 106, 20, 10, 24)
     out.append(path(poly_d(pc), art.lin([(0, '#fffbe0'), (1, '#ffd23a')])))
     out.append(mist(art, 64, 120, 70, 30, '#6a5aa8', .5, pts))

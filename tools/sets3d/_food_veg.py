@@ -1,6 +1,6 @@
 """SavEmojis Color 3D (style B) — vegetables, nuts and mushrooms. One maker per emoji, each drawn from the real thing."""
 
-from sets3d_b._food_k import *  # noqa: F401,F403
+from sets3d._food_k import *  # noqa: F401,F403
 
 LEAF_G = ramp('#5cb53a')
 WOOD = ramp('#7a4a24')
@@ -36,7 +36,7 @@ def avocado(art):
 
 
 def _g(art, pts, tint, el, hl=.45, dots=0, edge=.4):
-    from kit3d_b import glass as g
+    from kit3d import glass as g
     return g(art, pts, tint, hl=hl, rim=.2, edge=edge, dots=dots, element=el)
 
 

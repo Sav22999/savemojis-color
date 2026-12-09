@@ -3,7 +3,7 @@
 Each garment is ONE continuous silhouette shaded as one soft volume of fabric (no specular dot), with its folds
 carved by soft shading; seams and trims are tone steps, never outlined pieces."""
 
-from sets3d_b._objects_k import *  # noqa: F401,F403
+from sets3d._objects_k import *  # noqa: F401,F403
 
 
 def ring_d(cx, cy, ro, ri, ry_k=1.0):

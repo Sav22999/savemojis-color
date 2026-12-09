@@ -5,7 +5,7 @@ backwards; three toes forward and one back, webbed feet on water birds)."""
 
 import math
 
-from sets3d_b._animals_k import *  # noqa: F401,F403
+from sets3d._animals_k import *  # noqa: F401,F403
 
 LEG = mat('#e8a24a', hi='#ffd89a')            # orange-yellow legs and feet
 BEAK_Y = mat('#ffb21e', hi='#ffe49a')

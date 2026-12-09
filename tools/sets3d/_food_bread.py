@@ -1,7 +1,7 @@
 """SavEmojis Color 3D (style B) — bread, pastry, cheese and meat. One maker per emoji, each drawn from the real food."""
 
-from sets3d_b._food_k import *  # noqa: F401,F403
-from sets3d_b._food_veg import rot_pts, scale_pts
+from sets3d._food_k import *  # noqa: F401,F403
+from sets3d._food_veg import rot_pts, scale_pts
 
 CRUST = dict(hi='#ffe0a8', light='#f2b866', base='#d98f3e', shade='#b56a24', deep='#7a4012', bounce='#c27a34')
 DARK_CRUST = dict(hi='#f6c890', light='#d8904a', base='#b4682a', shade='#8e4a18', deep='#5a2a0a', bounce='#9e5622')
@@ -159,7 +159,7 @@ def bagel(art):
 
 
 def _glass_e(art, cx, cy, rx, ry, tint='#ffd8a0', hl=.42, dots=0):
-    from kit3d_b import glass as g
+    from kit3d import glass as g
     return g(art, ellipse_pts(cx, cy, rx, ry, 32), tint, hl=hl, rim=.2, edge=.3, dots=dots,
              element=lambda f: ellipse(cx, cy, rx, ry, f))
 

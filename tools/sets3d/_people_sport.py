@@ -5,11 +5,11 @@ position, the bath, the bed)."""
 
 import math
 
-from sets3d_b._people_figure import *  # noqa: F401,F403
-from sets3d_b._people_engine import Who, bust, head, HAIRS, hair_mass
-from sets3d_b._people_hats import *  # noqa: F401,F403
-from sets3d_b._people_props import METAL, DARK, WOOD, GOLD_M
-from sets3d_b._people_activity import wheel, who_of, TOPS
+from sets3d._people_figure import *  # noqa: F401,F403
+from sets3d._people_engine import Who, bust, head, HAIRS, hair_mass
+from sets3d._people_hats import *  # noqa: F401,F403
+from sets3d._people_props import METAL, DARK, WOOD, GOLD_M
+from sets3d._people_activity import wheel, who_of, TOPS
 
 SINGLE = {}
 
@@ -429,7 +429,7 @@ def lotus(art, tone, g):
     """🧘 in lotus position: sitting facing us, the back straight, the knees wide apart, the two shins clearly
     crossed in front (one over the other, the feet resting soles up on the opposite thighs), the hands on the knees,
     the eyes closed in calm, on a mat."""
-    from sets3d_b._people_gestures import limb_shadow
+    from sets3d._people_gestures import limb_shadow
     g = g or 'n'
     who = who_of(tone, g, 'bun')
     m = who.m
@@ -463,7 +463,7 @@ def lotus(art, tone, g):
 def bath(art, tone, g):
     """🛀 taking a bath: lying back in a white tub, the head resting on the rim at one end, one arm draped over the
     side, the knees showing out of the foamy water at the other end; bubbles."""
-    from sets3d_b._people_gestures import limb
+    from sets3d._people_gestures import limb
     who = Who(tone, 'n', hair='person')
     m = who.m
     tub = ramp('#f4f6f9')

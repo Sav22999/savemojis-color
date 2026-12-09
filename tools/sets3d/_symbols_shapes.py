@@ -1,7 +1,7 @@
 """SavEmojis Color 3D — symbols: geometric shapes (coloured balls and tiles, the black and white squares in four
 sizes, diamonds, triangles, the radio button and the square buttons)."""
 
-from sets3d_b._symbols_base import *  # noqa: F401,F403
+from sets3d._symbols_base import *  # noqa: F401,F403
 
 # exact, clearly distinct colours of the balls and tiles (light, base, shade, side, side deep, ink, glass tint)
 COL = {

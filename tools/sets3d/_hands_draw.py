@@ -3,8 +3,8 @@
 
 import math
 
-from kit3d_b import *  # noqa: F401,F403
-from sets3d_b import _hands_new as HN
+from kit3d import *  # noqa: F401,F403
+from sets3d import _hands_new as HN
 
 
 def thumbs_down(art, tone):
@@ -46,7 +46,7 @@ def at_viewer(art, tone):
     out += t.blob(cx + 7, cy + 8, r * .75, r * .6, -30, sh, .25)
     out += t.nail(cx - 4, cy - 8, 9, 6.8, -22, .95, .7)
     out += t.glass(hl=.3, dots=.8, rim=.5, edge=.18)
-    from sets3d_b._hands3d import sleeve
+    from sets3d._hands3d import sleeve
     out += sleeve(art, 72, 112, 116, 128, tilt=2)
     return out
 

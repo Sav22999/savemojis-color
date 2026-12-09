@@ -8,9 +8,9 @@ emoji, each drawn from the real food or object), which share the helpers of _foo
 import importlib
 import sys
 
-from kit3d_b import Art
-from sets3d_b import _things3d
-from sets3d_b._food_k import compact
+from kit3d import Art
+from sets3d import _things3d
+from sets3d._food_k import compact
 
 MODULES = ('_food_fruit', '_food_veg', '_food_bread', '_food_dishes', '_food_asian', '_food_sweets', '_food_drinks',
            '_food_dishware', '_food_events', '_food_awards', '_food_sports', '_food_games', '_food_arts')
@@ -22,9 +22,9 @@ def makers():
     out = {}
     for mod in MODULES:
         try:
-            m = importlib.import_module(f'sets3d_b.{mod}')
+            m = importlib.import_module(f'sets3d.{mod}')
         except ModuleNotFoundError as e:
-            if e.name != f'sets3d_b.{mod}':
+            if e.name != f'sets3d.{mod}':
                 raise
             continue
         except Exception as e:          # a module being edited must not stop the others
@@ -33,7 +33,7 @@ def makers():
         out.update(m.DRAW)
     for code in SAMPLE:                  # the approved sample, as it is
         out[code] = _things3d.DRAW[code]
-    from sets3d_b import _food_sample   # 🍕 and 🍔: the sample drawings with bolder essential elements
+    from sets3d import _food_sample   # 🍕 and 🍔: the sample drawings with bolder essential elements
     out.update(_food_sample.DRAW)
     return out
 

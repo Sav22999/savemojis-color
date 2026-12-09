@@ -1,7 +1,7 @@
 """SavEmojis Color 3D (style B) — geography: the three globes (the real continents projected on a sphere), the globe
 with meridians, the folded world map, the map of Japan, the compass, the mountains, the landslide, the volcano."""
 
-from sets3d_b._travel_k import *  # noqa: F401,F403
+from sets3d._travel_k import *  # noqa: F401,F403
 
 # rough outlines of the land, (longitude, latitude)
 LAND = {

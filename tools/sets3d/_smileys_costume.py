@@ -1,6 +1,6 @@
 """SavEmojis Color 3D — smileys: face-costume (💩 🤡 👹 👺 👻 👽 👾 🤖)."""
 
-from sets3d_b._smileys_kit import *  # noqa: F401,F403
+from sets3d._smileys_kit import *  # noqa: F401,F403
 
 POO = dict(hi='#d9a878', light='#b07a48', base='#8a5530', shade='#6c3e1e', deep='#4a2810', bounce='#5e3618')
 POO_PTS = [(64, 118), (30, 118), (12, 114), (6, 104), (11, 94), (22, 89), (17, 80), (21, 70), (33, 64), (30, 56),

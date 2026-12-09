@@ -2,8 +2,8 @@
 
 import math
 
-from kit3d_b import *  # noqa: F401,F403
-from sets3d_b._hands3d import thinking_hand
+from kit3d import *  # noqa: F401,F403
+from sets3d._hands3d import thinking_hand
 
 
 def grinning(art):
@@ -130,7 +130,7 @@ def loudly_crying(art):
 
 
 def thinking_face(art):
-    """The face of 🤔 without its hand (the hand is drawn by sets3d_b._hands_new, see sample.py)."""
+    """The face of 🤔 without its hand (the hand is drawn by sets3d._hands_new, see sample.py)."""
     return [face_sphere(art),
             eye_real(art, 46, 53, 8.5, 11.2, look=(-1.5, -2)), eye_real(art, 84, 51, 8.5, 11.2, look=(-1.5, -2)),
             brow(art, 35, 39, 55, 39, 4.5, 0), brow(art, 73, 32, 95, 28, 5, -4),

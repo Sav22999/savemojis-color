@@ -3,8 +3,8 @@
 Brass is one bent tube (`pipe`), wood bodies are one silhouette with one volume and a glossy varnish; necks and
 strings are drawn in the instrument's own frame and the whole is turned."""
 
-from sets3d_b._objects_k import *  # noqa: F401,F403
-from sets3d_b._objects_sound import cone
+from sets3d._objects_k import *  # noqa: F401,F403
+from sets3d._objects_sound import cone
 
 VARNISH = dict(hi='#ffd9a0', light='#f0a050', base='#d07428', shade='#a24e14', deep='#6a2c08', bounce='#b25a1a')
 RED_VARNISH = dict(hi='#ffb890', light='#d8643a', base='#b0401c', shade='#84280e', deep='#521404', bounce='#94321a')

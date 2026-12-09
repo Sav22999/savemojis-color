@@ -29,7 +29,7 @@ def heart_eyes(art):
 
 def party(art):
     """🥳 partying face: the sample face, a bigger party hat and a bigger, bolder party horn."""
-    hat = group(party_hat(art), 'translate(31 42) rotate(-36) scale(1.05)')
+    hat = group(party_hat(art), 'translate(35 45) rotate(-34) scale(.95)')
     horn = ramp('#ff5e8e')
     p0, p1 = (64, 88), (104, 99)
     L = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
@@ -46,11 +46,11 @@ def party(art):
             circle(107, 109, 4.6, art.ball(ramp('#ffd23a')))]
     mouthpiece = [ellipse(63, 88, 9.5, 8.5, art.rad([(0, '#e9861a'), (.7, '#d06a12'), (1, '#b85c10')])),
                   ellipse(62.5, 87.5, 6, 5.2, art.lin([(0, '#7a2414'), (1, '#3d0c06')]))]
-    confetti = [rect(8, 92, 7, 15, 2, art.face_lit(ramp('#3aa7f0')), rot=(-30, 11, 99)),
+    confetti = [rect(12, 92, 7, 15, 2, art.face_lit(ramp('#3aa7f0')), rot=(-30, 15, 99)),
                 rect(110, 36, 7, 15, 2, art.face_lit(ramp('#4cc35a')), rot=(25, 113, 43)),
                 circle(14, 76, 4.6, art.ball(ramp('#ffd23a'))), circle(119, 62, 4.2, art.ball(ramp('#ff5e8e'))),
                 circle(100, 12, 4, art.ball(ramp('#3aa7f0'))), rect(22, 110, 6, 13, 2, art.face_lit(ramp('#ff5e8e')), rot=(40, 25, 116)),
-                rect(84, 6, 6, 12, 2, art.face_lit(ramp('#ffd23a')), rot=(-50, 87, 12))]
+                rect(84, 9, 6, 12, 2, art.face_lit(ramp('#ffd23a')), rot=(-50, 87, 15))]
     return [face_sphere(art),
             closed_eye(art, 46, 58, 10, 6.4, up=True), closed_eye(art, 84, 56, 10, 6.4, up=True),
             cheeks(art, 76, 36, 10, 6, .55), mouthpiece, tube, curl, hat, confetti]

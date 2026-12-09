@@ -38,7 +38,8 @@ def cat_head(art, m=FUR, wash_=None):  # wash_: a colour washing down from the f
                             art.lin([(0, STRIPE, .8), (1, STRIPE, 0)], 0 if d < 0 else 1, 0, 1 if d < 0 else 0, 0)))
     out.append(ellipse(64, 91, 27, 20, art.rad([(0, CREAM), (.6, CREAM, .95), (1, CREAM, 0)], .5, .45, .55)))
     if wash_:
-        out.append(path(smooth_d(CAT), art.lin([(0, wash_, .85), (.3, wash_, .6), (.5, wash_, 0)])))
+        out.append(path(smooth_d(CAT), art.lin([(0, wash_, .9), (.24, wash_, .8), (.36, '#a8c4f4', .7), (.46, '#f4eee0', .45),
+                                                (.54, '#fff0d8', 0)])))
     return out
 
 
@@ -148,8 +149,10 @@ def paw(art, cx, cy, rot=0, s=1.0):
     parts = [path(smooth_d([(x + 1.5, y + 2.5) for x, y in PAW]), '#a65412', .3)]
     parts += hand_rim(smooth_pts(PAW, 3), '#8a3e08', 1 / s)
     parts.append(path(smooth_d(PAW), art.ball(FUR, .4, .3, .85)))
-    for x in (-5.5, 5.5):
-        parts.append(path(poly_d(strip_pts([(x, -17), (x * .9, -8)], 2.2, .5)), '#a65412', .5))
+    for x in (-5.5, 5.5):                                               # the toes: clear notches
+        parts.append(path(poly_d(strip_pts([(x, -18), (x * .9, -6)], 2.6, .6)), '#8a3e08', .75))
+    for x, y in ((-8.6, -13), (0, -15.4), (8.6, -13)):                 # each toe's round tip catching the light
+        parts.append(ellipse(x, y, 2.6, 2, art.fade(WHITE, .5)))
     parts.append(ellipse(-4, -2, 6, 10, art.fade(WHITE, .3)))
     return [group(parts, t)]
 
@@ -162,7 +165,7 @@ def weary_cat(art):
         out += [ellipse(x + .5, 59, 12.5, 13.5, art.fade('#3a1a05', .3)), ellipse(x, 58, 11.6, 12.8, art.rad([(0, '#ffffff'), (1, '#e8e2d6')])),
                 ellipse(x, 59, 5, 5.4, art.rad([(0, '#d4f07a'), (1, '#4a8a1a')])), circle(x, 59, 2.4, '#120a04'), glint(x - 2.6, 54.5, 2)]
     out += cat_nose(art, 77) + o_mouth(art, 64, 95, 10, 13) + whiskers(art, 87)
-    out += paw(art, 18, 98, -14) + paw(art, 110, 98, 14)
+    out += paw(art, 22, 98, -12) + paw(art, 106, 98, 12)
     return out
 
 

@@ -119,7 +119,7 @@ def anxious_sweat(art):
     """😰 anxious face with sweat: in a cold sweat: blue forehead, a big drop of sweat, worried eyes, the mouth open
     and down."""
     return [face(art), fear_wash(art, end=82), eyes(art, 56, 19, 9.6, 12.6, look=(-.6, .4)), brows(art, 40, 20, 18, 8, 1.5, 4.8),
-            frown_mouth(art, 64, 84, 104, 20), tear3d(art, 103, 34, 18, -12)]
+            frown_mouth(art, 64, 84, 104, 20), bold_drop(art, 105, 38, 17, -12)]
 
 
 def sad_relieved(art):

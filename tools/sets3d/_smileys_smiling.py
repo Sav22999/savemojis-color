@@ -57,7 +57,7 @@ def rofl(art):
     staying top left), eyes squeezed shut, a huge laugh, tears flying off."""
     feats = [squint_pair(art, 48, 22, 15, 8), brows(art, 27, 22, 18, 0, -2.5, 4.4),
              mouth_open(art, 66, 110, 37, curve=2, tongue_w=.6),
-             tear3d(art, 13, 52, 15, 80), tear3d(art, 115, 52, 15, -80)]
+             tear3d(art, 17, 52, 14, 80), tear3d(art, 111, 52, 14, -80)]
     return [face(art), group(feats, 'rotate(-32 64 64)')]
 
 
@@ -99,16 +99,16 @@ def melting(art):
     return out
 
 
-CRACKS = [[(30, 15), (36, 26), (33, 34), (41, 41), (39, 48)], [(36, 26), (45, 28), (52, 24)],
-          [(112, 40), (102, 44), (104, 52), (95, 57)], [(84, 8), (80, 18), (86, 24)]]
+CRACKS = [[(14, 28), (25, 35), (26, 45), (36, 49), (37, 60)], [(25, 35), (35, 31), (44, 35)],
+          [(117, 46), (105, 50), (107, 60), (97, 67)], [(72, 6), (69, 17), (77, 23), (74, 32)]]
 
 
 def crack(art, pts, w=3):
     """A crack in the shell: a dark jagged groove with its lit lower edge (the chipped side catching the light)."""
     disc = circle_pts(64, 64, 56.5, 64)
-    lit = clip(strip_pts([(x + .9, y + 1.1) for x, y in pts], w * .9, w * .2), disc)
-    dark = clip(strip_pts(pts, w, w * .25), disc)
-    return [path(poly_d(lit), '#fff1b0', .9), path(poly_d(dark), art.lin([(0, '#7a4412'), (1, '#4a2408')]))]
+    lit = clip(strip_pts([(x + 1.2, y + 1.5) for x, y in pts], w * .9, w * .25), disc)
+    dark = clip(strip_pts(pts, w, w * .3), disc)
+    return [path(poly_d(lit), '#fff1b0', .95), path(poly_d(dark), art.lin([(0, '#5a2a06'), (1, '#2e1404')]))]
 
 
 def cracking(art):
@@ -116,7 +116,7 @@ def cracking(art):
     eyes wide and strained under worried brows, the mouth a tense wavy line."""
     out = [face(art)]
     for i, c in enumerate(CRACKS):
-        out += crack(art, c, 4.6 if i in (0, 2) else 3.6)
+        out += crack(art, c, (6, 4.4, 6, 5)[i])
     out += [eyes(art, 56, 19, 8.6, 11.6), brows(art, 40, 20, 17, 5, 1, 4.4)]
     out += ink(art, [(42, 90), (50, 85), (58, 90), (66, 85), (74, 90), (82, 85), (88, 89)], 5)
     return out
@@ -139,7 +139,7 @@ def smiling_blush(art):
 
 
 def halo(art, front):
-    cx, cy, rx, ry, w = 64, 15, 50, 14.5, 12
+    cx, cy, rx, ry, w = 64, 19, 46, 13.5, 11
     a0, a1 = (0, 180) if front else (180, 360)
     outer = ellipse_pts(cx, cy, rx, ry, 32, a0=a0, a1=a1)
     inner = ellipse_pts(cx, cy + .6, rx - w, ry - w * .45, 32, a0=a1, a1=a0)
@@ -154,9 +154,9 @@ def halo(art, front):
 def halo_face(art):
     """😇 smiling face with halo: the gentle 😊 smile under a ring of pale blue light floating above the head (its
     back half behind the head, the front half over the forehead)."""
-    return [ellipse(64, 14, 62, 24, art.fade('#7fd6ff', .4)), halo(art, False), face(art, cy=69, r=55),
-            blush(art, 82, 36, 11, 7, .55), happy_pair(art, 63, 19, 10, 6.6), brows(art, 47, 19, 17, 0, -2, 4.2),
-            smile_line(art, 64, 72, 23, 6.4, 34, 146), halo(art, True)]
+    return [ellipse(64, 19, 58, 16, art.fade('#7fd6ff', .4)), halo(art, False), face(art, cy=72, r=53),
+            blush(art, 85, 35, 10.5, 6.6, .55), happy_pair(art, 66, 18, 9.6, 6.4), brows(art, 51, 18, 16, 0, -2, 4.2),
+            smile_line(art, 64, 75, 22, 6.2, 34, 146), halo(art, True)]
 
 
 DRAW = {

@@ -48,12 +48,13 @@ def clown(art):
 def ogre(art):
     """👹 ogre: a red oni demon mask: two cream horns, thick dark brows in a scowl, fierce yellow eyes, a wide mouth
     with tusks pointing up."""
-    bone = dict(hi='#ffffff', light='#fff8e6', base='#f0e2c0', shade='#d4bf92', deep='#a8905e', bounce='#c8b080')
+    bone = dict(hi='#fff4d6', light='#efd8a0', base='#d6b878', shade='#ae8c52', deep='#74542a', bounce='#9a7a48')
     out = []
-    for d in (-1, 1):
-        pts = [(64 + d * 18, 26), (64 + d * 28, 12), (64 + d * 37, 2), (64 + d * 43, 6), (64 + d * 44, 22), (64 + d * 38, 32)]
-        out.append(path(smooth_d(pts), art.ball(bone, .35, .25, .9)))
-    out += face(art, RED_SKIN, '#ff9a70')
+    for d in (-1, 1):                     # big ivory horns, darker than paper-white so they read on white
+        pts = [(64 + d * 14, 30), (64 + d * 24, 14), (64 + d * 36, 4), (64 + d * 44, 4.6), (64 + d * 47, 18), (64 + d * 42, 34)]
+        out += [path(smooth_d(pts), art.ball(bone, .35, .25, .9)),
+                path(smooth_d([(64 + d * 30, 12), (64 + d * 37, 6), (64 + d * 42, 8), (64 + d * 38, 14)]), art.fade(WHITE, .5))]
+    out += face(art, RED_SKIN, '#ff9a70', cy=68, r=56)
     for x in (44, 84):
         out += [ellipse(x, 56, 10, 9, '#3a0a04', .4), ellipse(x, 55, 9, 8, art.rad([(0, '#fff6a0'), (.6, '#ffd23a'), (1, '#e09a10')])),
                 circle(x, 55.5, 4.2, '#1a0a04'), glint(x - 3, 52, 1.8)]

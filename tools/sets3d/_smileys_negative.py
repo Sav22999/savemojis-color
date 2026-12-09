@@ -15,11 +15,13 @@ def steam(art):
     """😤 face with steam from nose: huffing: eyes narrowed, brows down, lips pressed, two puffs of steam snorted out
     of the nose."""
     out = [face(art), glare(art, 50, .36, (0, 0), -7)]
-    out += nose_bump(art, 64, 72, 6, .4)
+    out += nose_bump(art, 64, 72, 7, .45)
+    for s in (-1, 1):                                                   # the nostrils, flared
+        out += [ellipse(64 + s * 5, 77, 2.6, 1.8, '#8a4a0a', .8)]
     out += ink(art, [(50, 98), (64, 93), (78, 98)], 7)
-    for s in (-1, 1):
-        out += puff(art, 64 + s * 36, 94, 22, 14, 5, .2, .3 if s < 0 else .9)
-        out += puff(art, 64 + s * 54, 108, 11, 9, 4, .2, .5)
+    for s in (-1, 1):                                                   # the steam snorted out of each nostril
+        out += puff(art, 64 + s * 26, 86, 15, 10, 5, .2, .3 if s < 0 else .9)
+        out += puff(art, 64 + s * 46, 96, 10, 8, 4, .2, .5)
     return out
 
 
@@ -70,10 +72,10 @@ def horns(art, s=1.0):
     """Two curved devil horns on top of the head, darker purple, one solid each, lit from the top left."""
     out = []
     for d in (-1, 1):
-        pts = [(64 + d * 20, 30), (64 + d * 30, 20), (64 + d * 40, 9), (64 + d * 49, 1.5), (64 + d * 54, 9), (64 + d * 58, 24),
+        # (the horns grow from behind the head: no drop shadow, which would only fall on the empty background)
+        pts = [(64 + d * 20, 30), (64 + d * 30, 20), (64 + d * 40, 10), (64 + d * 49, 3.6), (64 + d * 54, 10), (64 + d * 58, 24),
                (64 + d * 56, 40), (64 + d * 46, 40)]
-        out += [path(smooth_d([(x + 1.2, y + 2) for x, y in pts]), HORN['deep'], .35),
-                path(smooth_d(pts), art.ball(HORN, .3 if d < 0 else .55, .2, .9))]
+        out.append(path(smooth_d(pts), art.ball(HORN, .3 if d < 0 else .55, .2, .9)))
         out.append(ellipse(64 + d * 46, 16, 2.2, 7, art.fade(WHITE, .6), rot=d * 25))
     return out
 

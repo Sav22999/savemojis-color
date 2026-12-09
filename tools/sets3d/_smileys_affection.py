@@ -14,8 +14,8 @@ def hearts_face(art):
 
 
 def star_struck(art):
-    """🤩 star-struck: dazzled, the eyes turned into shining sky-blue stars (gold would vanish on the yellow face), a huge
-    open grin."""
+    """🤩 star-struck: dazzled, the eyes turned into shining sky-blue stars (the owner's choice: azure, they stand out
+    on the yellow face), a huge open grin."""
     m = dict(hi='#f0fbff', light='#8fd8ff', base='#3cb0f4', shade='#1d87d8', deep='#0f58a6', bounce='#5cbcf2')
     out = [face(art)]
     for x, rot in ((41, -96), (87, -84)):

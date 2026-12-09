@@ -119,7 +119,7 @@ class Hand:
         kw.setdefault('hl', .22)
         kw.setdefault('dots', 0)
         kw.setdefault('rim', 0)
-        kw.setdefault('edge', .2)
+        kw.setdefault('edge', 0)          # no pale translucent edge: the wrist and the shade side end clean
         kw.setdefault('hl_size', .7)
         return self.h.glass(**kw)
 
@@ -135,7 +135,7 @@ class Hand:
     def nail(self, x, y, rx, ry, rot=0):
         return self.h.nail(*self.P(x, y), rx * self.s, ry * self.s, self.ang(rot))
 
-    def shadow_on_face(self, dx=2.6, dy=3.4, op=.42, color=FACE_SHADOW):
+    def shadow_on_face(self, dx=1.8, dy=2.4, op=.32, color=FACE_SHADOW):
         """The soft shadow of the hand on the face (down right, away from the light): the silhouette offset in three
         widening, fading layers, clipped to the face."""
         ring = self.page
@@ -255,8 +255,8 @@ def hugging(art):
     up and open at the sides, palms out."""
     out = [face(art), blush(art, 74, 37, 11, 7, .5), happy_pair(art, 50, 20, 10, 6), brows(art, 32, 20, 18, 0, -2.5, 4.2),
            mouth_open(art, 66, 94, 24, curve=2.4)]
-    out += open_hand(art, (24, 88), -14, .44)
-    out += open_hand(art, (104, 88), 14, .44, flip=True)
+    out += open_hand(art, (26, 88), -14, .42, flip=True)                # palms to us: the thumbs inward
+    out += open_hand(art, (102, 88), 14, .42)
     return out
 
 
@@ -264,7 +264,7 @@ def hand_over_mouth(art):
     """🤭 face with hand over mouth: a giggle hidden behind the back of the hand: smiling eyes, blushing cheeks, the
     hand across the mouth, fingers pointing to the side."""
     out = [face(art), blush(art, 70, 36, 11, 7, .55), happy_pair(art, 50, 20, 10, 6), brows(art, 32, 20, 18, 0, -2, 4.2)]
-    out += flat_hand(art, (71, 93), -38, .6, back=True)
+    out += flat_hand(art, (68, 90), -38, .6, flip=True, back=True)        # the left hand, back to us: thumb on top
     return out
 
 
@@ -285,11 +285,37 @@ def peeking(art):
     return out
 
 
+# the "shh" hand: a fist seen from the back, under the lips, the index finger straight up from its left; the knuckles
+# of the three folded fingers in a row along its top, the thumb hidden (local coordinates, index tip at 0, -36)
+SHH = [(-5.2, -33), (-3.6, -36), (0, -37.2), (3.6, -36), (5.2, -33), (5.6, -20), (6, -12),               # the index
+       (8.4, -14.6), (12, -15.4), (15, -13.6),                                                         # middle knuckle
+       (17.6, -14.4), (20.6, -13.2), (22.4, -10),                                                      # ring knuckle
+       (24.4, -9.6), (26.8, -7), (27.6, -2), (27, 8), (24.6, 17), (19, 24),                             # little, side
+       (11, 28.6), (1, 29.6), (-9, 27.4), (-15.6, 21), (-18.6, 11), (-18.6, 0), (-15.6, -8),            # wrist, back
+       (-10.6, -12), (-6.4, -14), (-5.6, -22)]
+
+
+def shushing_hand(art, at, scale=.8):
+    """The fist with the index finger straight up, back of the hand to the viewer (`at`: the middle of the fist)."""
+    H = Hand(art, SHH, at, 0, scale, False, None, light=(.42, .3), r=.8)
+    out = H.shadow_on_face() + H.body()
+    for x in (7.4, 16.6, 23.4):                                       # the folded fingers, side by side
+        out += H.groove([(x, -11), (x - .6, 0), (x - 1.6, 12)], 3.6, .6, taper=(.2, .5))
+    out += H.groove([(-6, -12), (-3, -3), (2, 4), (8, 10)], 3.4, .4, taper=(.3, .5))   # the base of the index
+    for x, y in ((10.4, -12.4), (18.4, -11.4), (24.6, -6.6)):
+        out += H.light(x, y, 3, 2, 0, .5)                               # the knuckles
+    out += H.light(-1.6, -24, 2.2, 9, 0, .45)
+    out += H.nail(0, -32.4, 3.4, 4.2, 0)
+    out += H.glass()
+    return out
+
+
 def shushing(art):
-    """🤫 shushing face: 'shh!': the index finger held up against the pursed lips, the eyes glancing aside."""
-    out = [face(art), eyes(art, 50, 19, 8.8, 11.6, look=(-2.4, -1)), brows(art, 33, 20, 18, 1, -2, 4.4)]
-    out += o_mouth(art, 64, 89, 5, 6, tongue=False)
-    out += pointing_fist(art, (67, 67), 0, .86)
+    """🤫 shushing face: 'shh!': the index finger held straight up against the middle of the puckered lips (the lips
+    showing on both sides of it), the fist below the chin, the eyes glancing aside."""
+    out = [face(art), eyes(art, 48, 19, 9.2, 12.2, look=(-2.4, -1)), brows(art, 31, 20, 18, 1, -2, 4.6)]
+    out += [ellipse(64, 86, 15, 10, art.fade('#e86a50', .3))] + o_mouth(art, 64, 86, 10, 6.6, tongue=False)
+    out += shushing_hand(art, (64, 101), .68)
     return out
 
 
@@ -299,7 +325,7 @@ def saluting(art):
     out of the picture."""
     out = [face(art), eyes(art, 58, 19, 8.6, 11.4, look=(.6, 0)), brow(art, 74, 41, 94, 42, 4.8, -.5),
            ink(art, [(48, 92), (64, 93.5), (80, 92)], 6)]
-    out += flat_hand(art, (30, 37), 66, .6, tucked=True)
+    out += flat_hand(art, (28, 44), 48, .58, tucked=True)
     return out
 
 
@@ -333,7 +359,7 @@ def sneezing(art):
     out = [face(art), squint_pair(art, 42, 22, 14, 7.6), brows(art, 23, 22, 17, 5, 0, 4.6)]
     out += tissue_sheet(art, [(24, 64), (50, 46), (92, 52), (74, 108), (32, 98)],
                         [(40, 58), (70, 54), (90, 82), (52, 96), (34, 80)], (80, 84))
-    out += flat_hand(art, (94, 96), -52, .5, back=True)
+    out += flat_hand(art, (94, 96), -52, .5, flip=True, back=True)
     for x, y, sz in ((14, 70, 5.5), (10, 86, 4.4), (18, 102, 4.8), (22, 54, 4)):
         out.append(tear3d(art, x, y, sz, -70))
     return out
@@ -345,8 +371,8 @@ def screaming(art):
     out = [face(art), fear_wash(art, end=84), eyes(art, 44, 21, 12, 15.6), brows(art, 22, 21, 17, 7, 1, 4.8),
            o_mouth(art, 64, 92, 12, 21, tongue=True)]
     # the palms pressed flat on the cheeks, the spread fingers reaching up the sides of the face
-    out += open_hand(art, (25, 86), 20, .44, back=True)
-    out += open_hand(art, (103, 86), -20, .44, flip=True, back=True)
+    out += open_hand(art, (29, 87), 18, .42, back=True)
+    out += open_hand(art, (99, 87), -18, .42, flip=True, back=True)
     return out
 
 
@@ -354,7 +380,7 @@ def yawning(art):
     """🥱 yawning face: sleepy: eyes closed tight, the mouth stretched wide open in a yawn, a hand lifted to cover it."""
     out = [face(art), calm_pair(art, 50, 20, 10, 5.4, 8), brows(art, 34, 20, 18, 3, 0, 4.2)]
     out += o_mouth(art, 58, 86, 14, 17)
-    out += flat_hand(art, (88, 98), -30, .54, back=True)
+    out += flat_hand(art, (86, 96), -30, .54, flip=True, back=True)
     return out
 
 

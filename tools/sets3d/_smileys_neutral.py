@@ -73,6 +73,9 @@ def dotted(art):
     for x in (45, 83):
         out += [ellipse(x, 56, 8, 10.6, '#fffaf0', .9), ellipse(x, 58, 5.4, 6, art.rad([(0, '#8a5a33'), (1, '#3a2210')]), .85),
                 circle(x - 1.8, 55.5, 1.8, WHITE, .9)]
+    for i in range(5):                                         # the mouth, fading too: a line of dashes
+        x = 46 + i * 9
+        out += ink(art, [(x - 2.6, 88), (x + 2.6, 88)], 5, .8, 0, ('#d8901e', '#b0700e'), k=2)
     return out
 
 
@@ -80,9 +83,9 @@ def in_clouds(art):
     """😶‍🌫️ face in clouds: a mouthless face half lost in fog: a soft cloud covering the lower face and wisps at the
     top."""
     out = [face(art), eyes(art, 50, 19, 8.6, 11.4), brows(art, 34, 20, 18, 0, -1.5, 4.4)]
-    out += puff(art, 64, 96, 58, 27, 7, .17, .3, flat_bottom=.35)
-    out += puff(art, 26, 22, 22, 11, 4, .2, .5)
-    out += puff(art, 100, 16, 15, 8, 3, .2, .2)
+    out += puff(art, 64, 97, 51, 25, 7, .17, .3, flat_bottom=.35)
+    out += puff(art, 30, 26, 19, 9.5, 4, .2, .5)
+    out += puff(art, 96, 20, 13, 7, 3, .2, .2)
     return out
 
 
@@ -124,8 +127,8 @@ def exhaling(art):
     """😮‍💨 face exhaling: a long sigh: eyes closed, the lips rounded, a puff of breath blown out to the side."""
     out = [face(art), calm_pair(art, 54, 20, 10, 5.2), brows(art, 37, 20, 18, 2, -1, 4.4)]
     out += o_mouth(art, 56, 88, 7, 8, tongue=False)
-    out += puff(art, 92, 98, 28, 15, 5, .2, .4, op=1)
-    out += puff(art, 119, 88, 10, 8, 3, .2, .1, op=.95)
+    out += puff(art, 86, 96, 22, 13, 5, .2, .4, op=1)
+    out += puff(art, 112, 88, 9, 7, 3, .2, .1, op=.95)
     return out
 
 
@@ -160,7 +163,7 @@ def shaking(art):
     feats += teeth_band(art, pts, 70, 88, True, (49, 64, 79), .35) + teeth_band(art, pts, 90, 108, False, (49, 64, 79), .35)
     out = [face(art, FACE, r=51), group(feats, SMALL)]
     for a in (180, 0):
-        out += motion_arcs(art, 64, 64, 56, a - 34, a + 34, 2, 6, 5.6, op=.9)
+        out += motion_arcs(art, 64, 64, 53, a - 34, a + 34, 2, 5.4, 5.2, op=.9)
     return out
 
 
@@ -169,7 +172,7 @@ def head_shake(art, vertical=False):
     shift = 'translate(0 7)' if vertical else 'translate(-9 0)'
     out = [face(art, FACE, r=51), group([group(feats, shift)], SMALL)]
     for a in ((-90, 90) if vertical else (180, 0)):
-        out += motion_arcs(art, 64, 64, 56, a - 32, a + 32, 2, 6, 5.6, op=.9)
+        out += motion_arcs(art, 64, 64, 53, a - 32, a + 32, 2, 5.4, 5.2, op=.9)
     return out
 
 

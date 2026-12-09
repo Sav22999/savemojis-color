@@ -3,6 +3,8 @@
 Every heart is the approved ❤️ (`heart3d` of kit3d: the puffy glossy heart with its light glass) in its own colour;
 the variants add what makes them: an arrow, a ribbon, sparkles, the halves of a break, flames, a plaster..."""
 
+import math
+
 from sets3d._smileys_kit import *  # noqa: F401,F403
 from sets3d._symbols3d import flame_pts
 
@@ -30,7 +32,7 @@ COLOURS = {
     '1f90e': dict(hi='#e8c0a0', light='#b47a50', base='#8a5230', shade='#6c3c1e', deep='#46240e', bounce='#5e341a'),
     '1f5a4': dict(hi='#8a8a96', light='#4a4a54', base='#2a2a32', shade='#1a1a20', deep='#0a0a0e', bounce='#30303a'),
     '1fa76': dict(hi='#f2f4f8', light='#c8ccd4', base='#a0a6b0', shade='#80868f', deep='#5a5f68', bounce='#8a9099'),
-    '1f90d': dict(hi='#ffffff', light='#ffffff', base='#f3f4f7', shade='#d6dae2', deep='#a8aeba', bounce='#c8cdd6'),
+    '1f90d': dict(hi='#ffffff', light='#fbfcfd', base='#eaedf2', shade='#c2c9d5', deep='#86909f', bounce='#a8b1bf'),
 }
 
 
@@ -51,15 +53,16 @@ def coloured(code):
 
 def love_letter(art):
     """💌 love letter: a cream envelope seen from the front, its flap closed with a red heart seal."""
-    paper = dict(hi='#ffffff', light='#fffcf4', base='#f7efe0', shade='#e6d8c0', deep='#c8b494', bounce='#dccbb0')
+    paper = dict(hi='#fffaf6', light='#fdeee6', base='#f8ddd2', shade='#e8bfb0', deep='#c0907e', bounce='#d8aa9a')
     x0, y0, x1, y1 = 8, 30, 120, 104
-    out = [contact_shadow(art, 64, 108, 54, 4, .2), rect(x0, y0, x1 - x0, y1 - y0, 7, art.ball(paper, .35, .25, .9))]
+    out = [contact_shadow(art, 64, 108, 54, 4, .25), rect(x0 - 1.2, y0 - .4, x1 - x0 + 2.4, y1 - y0 + 2, 8, '#9a6050', .4),
+           rect(x0, y0, x1 - x0, y1 - y0, 7, art.ball(paper, .35, .25, .9))]
     out += [path(poly_d([(x0 + 2, y1 - 2), (64, 70), (x1 - 2, y1 - 2)]), art.lin([(0, paper['shade'], .0), (1, paper['shade'], .9)], 0, 0, 0, 1)),
-            path(poly_d([(x0 + 2, y0 + 2), (64, 76), (x1 - 2, y0 + 2)]), paper['deep'], .35)]
+            path(poly_d([(x0 + 2, y0 + 2), (64, 76), (x1 - 2, y0 + 2)]), paper['deep'], .55)]
     flap = [(x0 + 1, y0 + 1), (x1 - 1, y0 + 1), (64, 72)]
-    out += [path(poly_d(flap), art.lin([(0, '#fffefa'), (1, paper['base'])])),
+    out += [path(poly_d(flap), art.lin([(0, '#fffaf6'), (1, paper['shade'])])),
             glass(art, rounded_pts([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 7), '#ffffff', hl=.35, dots=0, edge=.2)]
-    out += heart(art, HRED, 64, 72, 14, spot=False)
+    out += heart(art, HRED, 64, 72, 21, spot=False)
     return out
 
 
@@ -67,16 +70,26 @@ def arrow_heart(art):
     """💘 heart with arrow: Cupid's arrow through a red heart: the feathered end out at the lower left, the golden
     head out at the upper right."""
     gold = dict(hi='#fff7c2', light='#ffe25a', base='#ffc21a', shade='#f09a0c', deep='#c86e06', bounce='#f2a83a')
-    p0, p1 = (12, 116), (112, 18)
+    p0, p1 = (14, 114), (110, 20)
+    L = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+    ux, uy = (p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L
+    nx, ny = -uy, ux
     out = [path(capsule_d(p0, p1, 3), side_gradient(art, gold, p0, p1, 3))]
-    for k in (0, 1, 2):
-        b = lerp(p0, p1, .03 + k * .06)
+    # the fletching: two feathers on EACH side of the shaft, swept back toward the tail
+    for k in (0, 1):
+        a, b = lerp(p0, p1, .05 + k * .1), lerp(p0, p1, .15 + k * .1)
         for s in (-1, 1):
-            out.append(path(poly_d([b, (b[0] + 8 + s * 3, b[1] + 3 - s * 5), (b[0] + 12 + s * 3, b[1] - 3 - s * 5), lerp(p0, p1, .1 + k * .06)]),
-                            art.lin([(0, '#ff8a9a'), (1, '#d8304a')])))
+            vane = [a, b, (b[0] + s * nx * 8 - ux * 6, b[1] + s * ny * 8 - uy * 6), (a[0] + s * nx * 8 - ux * 4, a[1] + s * ny * 8 - uy * 4)]
+            out.append(path(smooth_d(vane, k=.3), art.lin([(0, '#ff9aa8'), (1, '#c8243e')], 0, 0, 1, 1)))
+            out += crease(art, [lerp(a, b, .5), (lerp(a, b, .5)[0] + s * nx * 6 - ux * 4, lerp(a, b, .5)[1] + s * ny * 6 - uy * 4)],
+                          1, '#8a1022', .5, soft=False)
+    # the nock: the notched end of the shaft
+    out += [path(poly_d([(p0[0] - ux * 2 + nx * 4, p0[1] - uy * 2 + ny * 4), (p0[0] + ux * 4, p0[1] + uy * 4),
+                         (p0[0] - ux * 2 - nx * 4, p0[1] - uy * 2 - ny * 4), (p0[0] + ux * 1, p0[1] + uy * 1)]), '#a8640a')]
     out += heart(art, HRED, 60, 70, 46, -12)
     tip = [(102, 20), (118, 10), (110, 28)]
-    out.append(path(smooth_d([(100, 16), (120, 8), (112, 30)], k=.3), art.lin([(0, gold['hi']), (1, gold['shade'])])))
+    out += [path(smooth_d([(98, 18), (120, 8), (110, 30)], k=.3), art.lin([(0, gold['light']), (.5, gold['base']), (1, gold['deep'])])),
+            path(poly_d([(103, 19), (117, 10.5), (106, 22)]), WHITE, .4)]
     return out
 
 
@@ -85,8 +98,11 @@ def ribbon_heart(art):
     gold = dict(hi='#fff7c2', light='#ffe25a', base='#ffc21a', shade='#f09a0c', deep='#c86e06', bounce='#f2a83a')
     out = heart(art, PINK, 64, 70, 54)
     hp = heart_pts(64, 70, 54)
-    out += [path(poly_d(clip([(57, 0), (71, 0), (71, 128), (57, 128)], hp)), art.lin([(0, gold['light']), (.5, gold['base']), (1, gold['shade'])], 0, 0, 1, 0)),
-            path(poly_d(clip([(0, 58), (128, 58), (128, 72), (0, 72)], hp)), art.lin([(0, gold['light']), (.5, gold['base']), (1, gold['shade'])]))]
+    vband, hband = clip(hp, [(57, 0), (71, 0), (71, 128), (57, 128)]), clip(hp, [(0, 58), (128, 58), (128, 72), (0, 72)])
+    out += [path(poly_d(clip(hp, [(0, 59.5), (128, 59.5), (128, 74), (0, 74)])), '#8a2a5a', .3),
+            path(poly_d(clip(hp, [(58.5, 0), (72.6, 0), (72.6, 128), (58.5, 128)])), '#8a2a5a', .3),
+            path(poly_d(hband), art.lin([(0, gold['light']), (.5, gold['base']), (1, gold['shade'])])),
+            path(poly_d(vband), art.lin([(0, gold['light']), (.5, gold['base']), (1, gold['shade'])], 0, 0, 1, 0))]
     for d in (-1, 1):
         loop = [(64, 26), (64 + d * 12, 12), (64 + d * 26, 10), (64 + d * 28, 22), (64 + d * 14, 28)]
         out.append(path(smooth_d(loop), art.ball(gold, .35, .3, .85)))
@@ -98,8 +114,8 @@ def ribbon_heart(art):
 def sparkling(art):
     """💖 sparkling heart: a shining pink heart surrounded by twinkling sparkles."""
     out = heart(art, PINK, 62, 70, 48)
-    for x, y, s in ((112, 22, 12), (18, 24, 8), (110, 100, 9), (100, 52, 5)):
-        out += sparkle4(art, x, y, s, '#ffd84a')
+    for x, y, s in ((108, 20, 14), (17, 24, 11), (108, 102, 12), (104, 56, 7)):
+        out += sparkle4(art, x + .8, y + 1.2, s * 1.12, '#c87800', .55) + sparkle4(art, x, y, s, '#ffb400')
     return out
 
 
@@ -123,8 +139,8 @@ def beating(art):
 
 def revolving(art):
     """💞 revolving hearts: two hearts chasing each other round in a circle."""
-    out = [path(poly_d(strip_pts(ellipse_pts(64, 64, 46, 46, 30, a0=-40, a1=110), 3.4, .5)), '#ff9cc6', .7),
-           path(poly_d(strip_pts(ellipse_pts(64, 64, 46, 46, 30, a0=140, a1=290), 3.4, .5)), '#ff9cc6', .7)]
+    out = [path(poly_d(strip_pts(ellipse_pts(64, 64, 46, 46, 30, a0=-40, a1=110), 6, 1)), '#ec5c9c', .9),
+           path(poly_d(strip_pts(ellipse_pts(64, 64, 46, 46, 30, a0=140, a1=290), 6, 1)), '#ec5c9c', .9)]
     out += heart(art, PINK, 86, 40, 26, 18) + heart(art, PINK, 40, 90, 20, -16)
     return out
 
@@ -170,7 +186,7 @@ def broken(art):
                  glass(art, poly, '#ff8a9a', hl=.5, dots=0, edge=.3)]
         parts.append(spec(art, 40, 38, 12, 6, -35, .55) if d < 0 else spec(art, 94, 36, 8, 4, 32, .45))
         out.append(group(parts, f'rotate({7 * d} 64 112) translate({3 * d} 0)'))
-    return out
+    return [group(out, 'translate(64 70) scale(.9) translate(-64 -70)')]           # a 2-unit margin all round
 
 
 def heart_fire(art):

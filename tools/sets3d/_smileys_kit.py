@@ -351,7 +351,10 @@ def fear_wash(art, end=76, op=.95, color='#3f7cf2'):
     deeper blue crescent along the top rim (tapering to nothing at its ends, so there is no edge), and the face's glass
     highlight laid again on top."""
     k = end / 128
-    out = [circle(64, 64, 58, art.lin([(0, color, op), (k * .45, color, op * .85), (k * .8, color, op * .3), (k, color, 0)]))]
+    # blue over yellow at half strength turns olive: the blue lightens to a pale sky tone as it fades, and the last
+    # stretch is a pale warm cream, so the blend passes through light colours only
+    out = [circle(64, 64, 58, art.lin([(0, color, op), (k * .45, color, op * .9), (k * .66, '#9cc0f6', .85),
+                                       (k * .82, '#f2f2e4', .6), (k, '#fff6c8', 0)]))]
     outer = ellipse_pts(64, 64, 58, 58, 40, a0=180, a1=360)
     inner = [(x, y + 22) for x, y in ellipse_pts(64, 64, 58, 58, 40, a0=360, a1=180)]
     cres = clip(outer + inner, circle_pts(64, 64, 57.8, 72))
@@ -360,3 +363,12 @@ def fear_wash(art, end=76, op=.95, color='#3f7cf2'):
     disc = circle_pts(64, 64, 58, 72)
     out.append(glass(art, disc, '#cfe2ff', element=lambda f: circle(64, 64, 58, f), hl=.7, edge=0, dot_at=(-.25, -.36)))
     return out
+
+
+def bold_drop(art, cx, cy, s, rot=0):
+    """A drop of sweat that must read on a blue (or pale) ground: a deeper blue drop inside a thin white rim."""
+    t = f'translate({num(cx)} {num(cy)}) rotate({num(rot)})'
+    fill = art.rad([(0, '#d4f0ff'), (.35, '#4aa8f4'), (.8, '#1a62cc'), (1, '#0e449a')], cx=.4, cy=.62, r=.6)
+    return [group([group([path(DROP_D, WHITE)], f'translate(0 .02) scale({num(s * 1.2)})'),
+                   group([path(DROP_D, fill), ellipse(.08, .55, .35, .25, art.fade('#ffffff', .55)),
+                          ellipse(-.25, .05, .12, .3, WHITE, .9, 15)], f'scale({num(s)})')], t)]

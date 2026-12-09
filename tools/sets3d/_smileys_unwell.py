@@ -13,15 +13,15 @@ def disc_clip(pts, r=57.6):
 def mask(art):
     """😷 face with medical mask: a white surgical mask over the nose and mouth, its pleats following the curve of
     the face, the ear loops running to the sides; worried eyes above it."""
-    outline = [(10, 64), (36, 56), (64, 54), (92, 56), (118, 64), (116, 86), (108, 106), (86, 118), (64, 121),
-               (42, 118), (20, 106), (12, 86)]
-    pts = smooth_pts(outline, 6)
+    outline = [(13, 64), (36, 56), (64, 54), (92, 56), (115, 64), (114, 86), (106, 106), (86, 117), (64, 120),
+               (42, 117), (22, 106), (14, 86)]
+    pts = clip(smooth_pts(outline, 6), circle_pts(64, 64, 56.5, 72))          # the mask follows the face's curve
     out = [face(art), eyes(art, 38, 19, 8.6, 11.4, look=(0, .5)), brows(art, 22, 20, 18, 3, -1, 4.6)]
     for s in (-1, 1):
         loop = [(64 + s * 50, 66), (64 + s * 55, 56), (64 + s * 57, 46)]
-        out.append(path(poly_d(disc_clip(strip_pts(smooth_pts(loop, 4, False), 4, 2.6))), art.lin([(0, '#ffffff'), (1, '#c8d6e4')])))
-    out += [path(smooth_d([(x + 1, y + 2.5) for x, y in outline]), FACE['deep'], .35),
-            path(smooth_d(outline), art.ball(FABRIC, .4, .25, .85))]
+        out.append(path(poly_d(disc_clip(strip_pts(smooth_pts(loop, 4, False), 4.6, 3))), art.lin([(0, '#f4f8fc'), (1, '#9aacc0')])))
+    out += [path(poly_d(clip([(x + 1, y + 2.5) for x, y in pts], circle_pts(64, 64, 57.6, 72))), FACE['deep'], .35),
+            path(poly_d(pts), art.ball(FABRIC, .4, .25, .85))]
     for y0, y1, op in ((74, 70, .65), (88, 85, .65), (102, 100, .55)):
         out += crease(art, [(18, y0), (64, y1), (110, y0)], 2.8, '#8aa0b8', op)
         out += crease(art, [(20, y0 - 3.4), (64, y1 - 3.4), (108, y0 - 3.4)], 1.8, '#ffffff', .85, soft=False)
@@ -35,13 +35,13 @@ def thermometer(art):
     out = [face(art), blush(art, 76, 36, 12, 8, .55), eyes(art, 52, 19, 8.6, 10.6, look=(0, 1.5), lid=.42),
            brows(art, 36, 20, 18, 5, 1, 4.4)]
     out += ink(art, [(44, 92), (54, 88), (66, 89)], 5.6)
-    p0, p1 = (62, 90), (121, 56)
+    p0, p1 = (62, 90), (114, 60)
     out += [path(capsule_d((p0[0] + 1, p0[1] + 3.5), (p1[0] + 1, p1[1] + 3.5), 7, 6), FACE['deep'], .4),
             path(capsule_d(p0, p1, 7, 6), side_gradient(art, dict(hi='#ffffff', light='#ffffff', base='#eef6fb',
                                                                  shade='#c7d9e6', deep='#9fb6c8', bounce='#c0d2e0'), p0, p1, 7)),
-            path(capsule_d((66, 88), (108, 64), 3), art.lin([(0, '#ff5a5a'), (1, '#c81e2e')])),
+            path(capsule_d((66, 88), (101, 68), 3), art.lin([(0, '#ff5a5a'), (1, '#c81e2e')])),
             circle(63.5, 89.5, 7, art.ball(RED, .4, .3, .8)),
-            path(capsule_d((70, 82.5), (116, 56.5), 1.1), WHITE, .85)]
+            path(capsule_d((70, 82.5), (109, 60.5), 1.1), WHITE, .85)]
     for k in (.45, .6, .75, .9):
         x, y = lerp(p0, p1, k)
         out.append(path(poly_d(strip_pts([(x - 2.2, y - 3.8), (x - 3.4, y - 5.9)], 1.1, 1.1)), '#7a8a9a', .7))
@@ -87,9 +87,9 @@ def vomiting(art):
     out += mouth_hole(art, mp)
     stream = [(44, 74), (84, 74), (90, 92), (98, 108), (110, 116), (114, 122), (106, 125), (64, 126), (22, 125), (14, 121),
               (24, 114), (32, 100), (40, 86)]
-    out += [path(smooth_d(stream, k=.8), art.lin([(0, '#d0ee5a'), (.4, '#8cc43a'), (1, '#4a8a1e')], 0, 0, 1, 0)),
+    out += [path(smooth_d(stream, k=.8), art.lin([(0, '#fff27a'), (.4, '#e4e030'), (1, '#a8a810')], 0, 0, 1, 0)),
             path(smooth_d([(52, 84), (60, 82), (56, 106), (46, 124), (38, 124)], k=.8), art.lin([(0, WHITE, .55), (1, WHITE, 0)])),
-            circle(84, 106, 4.4, '#5a9a26', .85), circle(40, 112, 3.4, '#eef488', .9), circle(70, 118, 3, '#eef488', .85)]
+            circle(84, 106, 4.4, '#8a8a10', .85), circle(40, 112, 3.4, '#c0a018', .9), circle(70, 118, 3, '#fff8b0', .85)]
     return out
 
 
@@ -195,18 +195,23 @@ def cowboy(art):
     out = [face(art, cy=70, r=55), eyes(art, 67, 18, 8.2, 11), brows(art, 53, 19, 17, 0, -2, 4.2),
            mouth_open(art, 83, 109, 24, curve=2.4)]
     out += [ellipse(64, 59, 46, 9, art.fade('#a8520a', .55))]                                  # the brim's shadow
-    out += [path(smooth_d([(x + 1, y + 3) for x, y in HAT]), '#5a2a0a', .3),
-            path(smooth_d(HAT), art.ball(leather, .4, .3, .85))]
+    hat = [path(smooth_d(HAT), art.ball(leather, .4, .3, .85))]
     # the brim: shade where the crown meets it, the underside of the near edge darker
-    out += [path(smooth_d([(14, 35), (30, 39), (64, 43), (98, 39), (114, 35), (98, 44), (64, 48), (30, 44)]), leather['deep'], .35),
+    hat += [path(smooth_d([(14, 35), (30, 39), (64, 43), (98, 39), (114, 35), (98, 44), (64, 48), (30, 44)]), leather['deep'], .35),
             path(smooth_d([(8, 39), (30, 47), (64, 51), (98, 47), (120, 39), (112, 47), (90, 53), (64, 55), (38, 53), (16, 47)]),
                  art.lin([(0, leather['deep'], 0), (1, leather['deep'], .55)]))]
     # the crown: the front pinch, the dent on top, a soft light on its lit side, the band
-    out += [path(smooth_d([(58, 9), (64, 14), (70, 9), (67, 30), (61, 30)], k=.6), leather['deep'], .4),
+    hat += [path(smooth_d([(58, 9), (64, 14), (70, 9), (67, 30), (61, 30)], k=.6), leather['deep'], .4),
             ellipse(64, 9, 10, 2.5, art.fade(leather['deep'], .5)),
             ellipse(46, 19, 6, 12, art.fade(WHITE, .25), rot=8)]
-    out.append(path(poly_d(strip_pts(bezier_pts((31, 31), (64, 38), (97, 31), n=12), 6.6)), art.lin([(0, '#5a3214'), (1, '#341a08')])))
-    out.append(glass(art, smooth_pts(HAT, 5), '#ffd8a8', hl=.3, dots=0, edge=0))
+    hat.append(path(poly_d(strip_pts(bezier_pts((31, 31), (64, 38), (97, 31), n=12), 6.6)), art.lin([(0, '#5a3214'), (1, '#341a08')])))
+    hat.append(glass(art, smooth_pts(HAT, 5), '#ffd8a8', hl=.3, dots=0, edge=0))
+    # the hat a little smaller than the tile (5 %), its drop shadow only where it falls on the face
+    T = lambda x, y: (64 + (x - 64) * .94, 30 + (y - 30) * .94)
+    shadow = clip(smooth_pts([T(x + 1, y + 3) for x, y in HAT], 4), circle_pts(64, 70, 54.6, 72))
+    if len(shadow) > 2:
+        out.append(path(poly_d(shadow), '#5a2a0a', .3))
+    out.append(group(hat, 'translate(64 30) scale(.94) translate(-64 -30)'))
     return out
 
 
@@ -260,7 +265,7 @@ def monocle(art):
     out += [path(poly_d(circle_pts(84, 54.5, 24, 32)) + poly_d(circle_pts(84, 54.5, 19, 32)[::-1]), FACE['deep'], .4, evenodd=True),
             path(ring_, art.lin([(0, gold['hi']), (.4, gold['base']), (1, gold['deep'])], 0, 0, 1, 1), evenodd=True),
             path(poly_d(strip_pts(ellipse_pts(83, 52, 15, 15, 10, a0=200, a1=250), 3, 1)), WHITE, .75)]
-    chain = [(100, 68), (106, 82), (108, 98), (104, 112), (98, 126)]
+    chain = [(100, 68), (106, 81), (108, 94), (104, 106), (97, 114)]
     for i, (x, y) in enumerate(smooth_pts(chain, 3, False)):
         out.append(ellipse(x, y, 2.4, 1.9, art.lin([(0, gold['light']), (1, gold['shade'])])))
     out += ink(art, [(46, 92), (60, 91), (74, 90)], 6.4)

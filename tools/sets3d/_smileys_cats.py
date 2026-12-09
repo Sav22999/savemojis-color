@@ -9,7 +9,7 @@ overlay; its hands are built like the hands of the faces (`flat_hand`, one solid
 
 from sets3d._smileys_kit import *  # noqa: F401,F403
 from sets3d._animals3d import animal_eye
-from sets3d._smileys_hands import flat_hand, open_hand
+from sets3d._smileys_hands import flat_hand, hand_rim, open_hand
 
 FUR = dict(hi='#ffd9a0', light='#ffb96a', base='#f59a3e', shade='#d97a24', deep='#a65412', bounce='#e08a34')
 CREAM = '#fff4e2'
@@ -145,7 +145,9 @@ PAW = [(0, 22), (-12, 18), (-15, 4), (-14, -8), (-12, -15), (-8, -19), (-4, -16)
 def paw(art, cx, cy, rot=0, s=1.0):
     """A cat's front paw raised: one furry solid with three toes on top, soft grooves between them."""
     t = f'translate({num(cx)} {num(cy)}) rotate({num(rot)}) scale({num(s)})'
-    parts = [path(smooth_d([(x + 1.5, y + 2.5) for x, y in PAW]), '#a65412', .3), path(smooth_d(PAW), art.ball(FUR, .4, .3, .85))]
+    parts = [path(smooth_d([(x + 1.5, y + 2.5) for x, y in PAW]), '#a65412', .3)]
+    parts += hand_rim(smooth_pts(PAW, 3), '#8a3e08', 1 / s)
+    parts.append(path(smooth_d(PAW), art.ball(FUR, .4, .3, .85)))
     for x in (-5.5, 5.5):
         parts.append(path(poly_d(strip_pts([(x, -17), (x * .9, -8)], 2.2, .5)), '#a65412', .5))
     parts.append(ellipse(-4, -2, 6, 10, art.fade(WHITE, .3)))
@@ -225,16 +227,16 @@ def see_no_evil(art):
 def hear_no_evil(art):
     """🙉 hear-no-evil monkey: hands clapped over its ears, eyes wide, mouth in a little 'oh'."""
     out = monkey_head(art, 'o') + monkey_eyes(art, 58, True)
-    out += flat_hand(art, (14, 70), 8, .5, back=True, m=MHAND, shadow='#3a1a08', lite=True)
-    out += flat_hand(art, (114, 70), -8, .5, flip=True, back=True, m=MHAND, shadow='#3a1a08', lite=True)
+    out += flat_hand(art, (19, 68), 6, .45, flip=True, back=True, m=MHAND, shadow='#3a1a08', lite=True)
+    out += flat_hand(art, (109, 68), -6, .45, back=True, m=MHAND, shadow='#3a1a08', lite=True)
     return out
 
 
 def speak_no_evil(art):
     """🙊 speak-no-evil monkey: both hands pressed over its mouth, eyes wide above them."""
     out = monkey_head(art, 'o') + monkey_eyes(art, 56, True)
-    out += flat_hand(art, (52, 114), 14, .48, back=True, m=MHAND, shadow='#3a1a08', lite=True)
-    out += flat_hand(art, (77, 114), -14, .48, flip=True, back=True, m=MHAND, shadow='#3a1a08', lite=True)
+    out += flat_hand(art, (52, 99), 14, .46, back=True, m=MHAND, shadow='#3a1a08', lite=True)
+    out += flat_hand(art, (77, 99), -14, .46, flip=True, back=True, m=MHAND, shadow='#3a1a08', lite=True)
     return out
 
 

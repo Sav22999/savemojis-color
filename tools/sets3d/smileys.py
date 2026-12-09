@@ -8,7 +8,8 @@ face vocabulary of _smileys_kit.py (the sample's face sphere and features). The 
 
 from kit3d import Art
 from sets3d import _faces3d, _symbols3d, _hands_new
-from sets3d._smileys_kit import compact
+from sets3d._smileys_kit import compact, smooth_pts
+from sets3d._smileys_hands import hand_rim, POINT
 
 MODULES = ('_smileys_smiling', '_smileys_affection', '_smileys_neutral', '_smileys_unwell', '_smileys_concerned',
            '_smileys_negative', '_smileys_hands', '_smileys_costume', '_smileys_cats', '_smileys_hearts',
@@ -28,9 +29,16 @@ def makers():
     # the approved sample drawings, unchanged (😂 😍 🥳 😎 😭 😴 come from _smileys_bold: the same drawings with
     # their key element made more evident, as the owner asked)
     out['1f600'] = _faces3d.FACES['1f600']
-    out['1f914'] = _hands_new.DRAW['1f914']
+    out['1f914'] = thinking_rim
     out['2764'] = _symbols3d.DRAW['2764']
     return out
+
+
+def thinking_rim(art):
+    """🤔 exactly as approved (_hands_new), with only the trial rim of the smiley hands under its hand (HAND_RIM)."""
+    parts = _hands_new.DRAW['1f914'](art)
+    rim = hand_rim(smooth_pts(POINT, 3), '#a8560c')        # the hand of 🤔 has the outline POINT, unmoved
+    return parts[:6] + rim + parts[6:]                      # over the face and its features, under the hand
 
 
 def drawings():

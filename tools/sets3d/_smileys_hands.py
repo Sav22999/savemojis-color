@@ -58,6 +58,32 @@ def simplify(pts, eps):
     return dp(pts[:half + 1])[:-1] + dp(pts[half:] + [pts[0]])[:-1]
 
 
+# Trial (the owner: "let's try, and if needed we go back"): a thin soft darker warm rim around every hand on a face,
+# so it stands out from the yellow. False switches it off everywhere (the hands, the cat paws and the rim of 🤔).
+HAND_RIM = True
+
+
+def offset_pts(pts, d):
+    """The closed outline pts pushed outward by d (along each point's normal)."""
+    n = len(pts)
+    area = sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n))
+    sgn = 1 if area > 0 else -1
+    out = []
+    for i in range(n):
+        (ax, ay), (bx, by) = pts[i - 1], pts[(i + 1) % n]
+        tx, ty = bx - ax, by - ay
+        l = math.hypot(tx, ty) or 1
+        out.append((pts[i][0] + sgn * ty / l * d, pts[i][1] - sgn * tx / l * d))
+    return out
+
+
+def hand_rim(pts, color, k=1.0):
+    """The rim under a hand: two soft layers of a darker warm tone just outside its silhouette (1.1 and 1.8 units)."""
+    if not HAND_RIM:
+        return []
+    return [path(poly_d(offset_pts(pts, 1.8 * k)), color, .3), path(poly_d(offset_pts(pts, 1.1 * k)), color, .7)]
+
+
 # the hands of the faces: the face's yellow a step warmer and deeper, so a hand in front of the face reads as a
 # separate solid even when small
 HAND_TONE = dict(hi='#ffe68e', light='#ffcd52', base='#f7ad2e', shade='#e68c1c', deep='#c2660e', bounce='#dc862a')
@@ -87,7 +113,7 @@ class Hand:
         return (180 - a if self.flip else a) + self.rot
 
     def body(self):
-        return self.h.body()
+        return hand_rim(self.page, deeper(self.h.m['deep'], .15)) + self.h.body()
 
     def glass(self, **kw):
         kw.setdefault('hl', .22)
@@ -112,9 +138,9 @@ class Hand:
     def shadow_on_face(self, dx=2.6, dy=3.4, op=.42, color=FACE_SHADOW):
         """The soft shadow of the hand on the face (down right, away from the light): the silhouette offset in three
         widening, fading layers, clipped to the face."""
-        ring = [self.P(x, y) for x, y in smooth_pts(self.local, 2)]
+        ring = self.page
         out = []
-        for k, o in ((1.7, op * .55), (.8, op)):
+        for k, o in ((1.3, op * .85),):
             pts = clip([(x + dx * k, y + dy * k) for x, y in ring], FACE_PTS)
             if len(pts) > 2:
                 out.append(path(poly_d(pts), color, o))
@@ -123,12 +149,11 @@ class Hand:
 
 # ---------------------------------------------------------------- the three hands
 
-def flat_hand(art, at, rot=0, scale=.6, flip=False, back=False, m=None, shadow=True, lite=False, tucked=False, arm=0):
+def flat_hand(art, at, rot=0, scale=.6, flip=False, back=False, m=None, shadow=True, lite=False, tucked=False):
     """Fingers together. back=True: the back of the hand to the viewer (nails, knuckles); else the palm.
     tucked=True: the thumb folded along the palm (a salute). lite=True leaves out the finest carving."""
     contour = FLAT_TUCK if tucked else FLAT
-    if arm:                                   # the wrist goes on into the forearm, out of the picture
-        contour = [(-13, 42 + arm)] + contour[:-1] + [(16, 42 + arm)]
+    contour = contour[:-1] + [(13, 48), (2, 50.5), (-8.6, 48)]          # the wrist: a soft rounded end
     H = Hand(art, contour, at, rot, scale, flip, m)
     out = (H.shadow_on_face(color=shadow) if isinstance(shadow, str) else H.shadow_on_face()) if shadow else []
     out += H.body()
@@ -169,12 +194,11 @@ def flat_hand(art, at, rot=0, scale=.6, flip=False, back=False, m=None, shadow=T
     return out
 
 
-def open_hand(art, at, rot=0, scale=.42, flip=False, back=False, m=None, shadow=True, arm=0):
+def open_hand(art, at, rot=0, scale=.42, flip=False, back=False, m=None, shadow=True):
     """The approved 👋 outline: four fingers spread, the thumb out to the side (local coordinates of
     _hands3d.open_hand_contour, wrist at y ≈ 64)."""
     contour = open_hand_contour()
-    if arm:
-        contour = [(-14, 66 + arm)] + list(contour) + [(15, 66 + arm)]
+    contour = list(contour) + [(11, 72), (0, 74.5), (-10.6, 72)]        # the wrist: a soft rounded end
     H = Hand(art, contour, at, rot, scale, flip, m, light=(.4, .3), r=.85)
     out = H.shadow_on_face() if shadow else []
     out += H.body()
@@ -231,8 +255,8 @@ def hugging(art):
     up and open at the sides, palms out."""
     out = [face(art), blush(art, 74, 37, 11, 7, .5), happy_pair(art, 50, 20, 10, 6), brows(art, 32, 20, 18, 0, -2.5, 4.2),
            mouth_open(art, 66, 94, 24, curve=2.4)]
-    out += open_hand(art, (22, 100), -14, .46, arm=40)
-    out += open_hand(art, (106, 100), 14, .46, flip=True, arm=40)
+    out += open_hand(art, (24, 88), -14, .44)
+    out += open_hand(art, (104, 88), 14, .44, flip=True)
     return out
 
 
@@ -240,7 +264,7 @@ def hand_over_mouth(art):
     """🤭 face with hand over mouth: a giggle hidden behind the back of the hand: smiling eyes, blushing cheeks, the
     hand across the mouth, fingers pointing to the side."""
     out = [face(art), blush(art, 70, 36, 11, 7, .55), happy_pair(art, 50, 20, 10, 6), brows(art, 32, 20, 18, 0, -2, 4.2)]
-    out += flat_hand(art, (73, 97), -38, .62, back=True, arm=40)
+    out += flat_hand(art, (71, 93), -38, .6, back=True)
     return out
 
 
@@ -248,7 +272,7 @@ def open_eyes_hand(art):
     """🫢 face with open eyes and hand over mouth: 'oh no!': eyes wide open in surprise, brows up, a hand clapped over
     the mouth, fingers up."""
     out = [face(art), eyes(art, 46, 19, 9.6, 12.8), brows(art, 26, 20, 18, 1, -3, 4.4)]
-    out += flat_hand(art, (66, 104), 6, .6, back=True)
+    out += flat_hand(art, (66, 95), 6, .56, back=True)
     return out
 
 
@@ -256,8 +280,8 @@ def peeking(art):
     """🫣 face with peeking eye: too scary to watch: both hands up in front of the face, fingers together, one
     covering an eye, the other lower so the other eye peeks out over the fingertips."""
     out = [face(art), eye_real(art, 42, 50, 9.6, 12.8, look=(1.8, .6)), brow(art, 30, 34, 52, 30, 5, -2.5)]
-    out += flat_hand(art, (87, 78), 4, .6, flip=True, back=True, arm=60, lite=True)
-    out += flat_hand(art, (44, 102), -6, .56, back=True, arm=40, lite=True)
+    out += flat_hand(art, (87, 78), 4, .6, flip=True, back=True, lite=True)
+    out += flat_hand(art, (44, 96), -6, .54, back=True, lite=True)
     return out
 
 
@@ -265,7 +289,7 @@ def shushing(art):
     """🤫 shushing face: 'shh!': the index finger held up against the pursed lips, the eyes glancing aside."""
     out = [face(art), eyes(art, 50, 19, 8.8, 11.6, look=(-2.4, -1)), brows(art, 33, 20, 18, 1, -2, 4.4)]
     out += o_mouth(art, 64, 89, 5, 6, tongue=False)
-    out += pointing_fist(art, (67, 70), 0, .92)
+    out += pointing_fist(art, (67, 67), 0, .86)
     return out
 
 
@@ -275,29 +299,43 @@ def saluting(art):
     out of the picture."""
     out = [face(art), eyes(art, 58, 19, 8.6, 11.4, look=(.6, 0)), brow(art, 74, 41, 94, 42, 4.8, -.5),
            ink(art, [(48, 92), (64, 93.5), (80, 92)], 6)]
-    out += flat_hand(art, (26, 37), 66, .6, tucked=True)
+    out += flat_hand(art, (30, 37), 66, .6, tucked=True)
     return out
 
 
-def tissue(art, cx, cy, k=1.0):
-    """A crumpled paper tissue: one soft white puff with a few folds."""
-    pts = puff_pts(cx, cy, 20 * k, 16 * k, 6, .14, .6)
-    m = soft(dict(hi='#ffffff', light='#ffffff', base='#f6f8fb', shade='#d8e0ea', deep='#b8c4d2', bounce='#cdd6e2'), .2)
-    out = [path(poly_d(pts), art.rad([(0, m['hi']), (.5, m['base']), (.85, m['shade']), (1, m['deep'])], .4, .3, .72))]
-    for p in ([(-12, -4), (-3, 2), (4, 10)], [(2, -10), (8, -2), (14, 2)], [(-10, 8), (-2, 12)]):
-        out += crease(art, [(cx + x * k, cy + y * k) for x, y in p], 1.6 * k, '#94a4b8', .6)
-    out.append(glass(art, pts, '#ffffff', hl=.3, dots=0, edge=.2))
+TISSUE = dict(hi='#ffffff', light='#ffffff', base='#f6f8fb', shade='#d2dce8', deep='#9eb0c6', bounce='#c4d0de')
+
+
+def tissue_sheet(art, corners, ctrls, pinch):
+    """A paper tissue crumpled in the hand: a white square sheet gathered at the pinch, its corners sticking out as
+    soft points, the edges between them sagging; folds run from the pinch to the corners, shaded pale blue-grey."""
+    pts = []
+    n = len(corners)
+    for i in range(n):
+        pts += bezier_pts(corners[i], ctrls[i], corners[(i + 1) % n], n=9)[:-1]
+    px, py = pinch
+    out = [path(poly_d([(x + 1.2, y + 2.4) for x, y in pts]), '#8a5a1a', .3),
+           path(poly_d(pts), art.rad([(0, TISSUE['hi']), (.45, TISSUE['base']), (.8, TISSUE['shade']), (1, TISSUE['deep'])],
+                                     .3, .25, .95))]
+    for cx, cy in corners:                                     # each fold: from the pinch toward a corner
+        mx, my = px + (cx - px) * .55, py + (cy - py) * .55
+        bend = ((cy - py) * .08, -(cx - px) * .08)
+        out += crease(art, [(px, py), (mx + bend[0], my + bend[1]), (cx + (px - cx) * .18, cy + (py - cy) * .18)],
+                      2.6, '#8a9cb6', .55)
+        out += crease(art, [(px - 1.5, py - 1.5), (mx + bend[0] - 1.6, my + bend[1] - 1.6)], 1.4, '#ffffff', .9, soft=False)
+    out.append(glass(art, pts, '#ffffff', hl=.35, dots=0, edge=.2))
     return out
 
 
 def sneezing(art):
-    """🤧 sneezing face: 'achoo!': eyes screwed shut, brows up, a crumpled tissue held to the nose with one hand,
-    a spray of droplets."""
-    out = [face(art), squint_pair(art, 44, 22, 14, 7.6), brows(art, 24, 22, 17, 5, 0, 4.6)]
-    out += flat_hand(art, (98, 104), -36, .56, back=True, arm=30)
-    out += tissue(art, 70, 80, 1.45)
-    for x, y, s in ((28, 82, 6.5), (20, 96, 5), (34, 102, 5.5)):
-        out.append(tear3d(art, x, y, s, -60))
+    """🤧 sneezing face: 'achoo!': eyes screwed shut, brows up, a white paper tissue crumpled in one hand and held
+    against the nose, its corners sticking out, a little spray of droplets."""
+    out = [face(art), squint_pair(art, 42, 22, 14, 7.6), brows(art, 23, 22, 17, 5, 0, 4.6)]
+    out += tissue_sheet(art, [(24, 64), (50, 46), (92, 52), (74, 108), (32, 98)],
+                        [(40, 58), (70, 54), (90, 82), (52, 96), (34, 80)], (80, 84))
+    out += flat_hand(art, (94, 96), -52, .5, back=True)
+    for x, y, sz in ((14, 70, 5.5), (10, 86, 4.4), (18, 102, 4.8), (22, 54, 4)):
+        out.append(tear3d(art, x, y, sz, -70))
     return out
 
 
@@ -307,8 +345,8 @@ def screaming(art):
     out = [face(art), fear_wash(art, end=84), eyes(art, 44, 21, 12, 15.6), brows(art, 22, 21, 17, 7, 1, 4.8),
            o_mouth(art, 64, 92, 12, 21, tongue=True)]
     # the palms pressed flat on the cheeks, the spread fingers reaching up the sides of the face
-    out += open_hand(art, (25, 92), 20, .46, back=True, arm=50)
-    out += open_hand(art, (103, 92), -20, .46, flip=True, back=True, arm=50)
+    out += open_hand(art, (25, 86), 20, .44, back=True)
+    out += open_hand(art, (103, 86), -20, .44, flip=True, back=True)
     return out
 
 
@@ -316,7 +354,7 @@ def yawning(art):
     """🥱 yawning face: sleepy: eyes closed tight, the mouth stretched wide open in a yawn, a hand lifted to cover it."""
     out = [face(art), calm_pair(art, 50, 20, 10, 5.4, 8), brows(art, 34, 20, 18, 3, 0, 4.2)]
     out += o_mouth(art, 58, 86, 14, 17)
-    out += flat_hand(art, (90, 108), -30, .55, back=True)
+    out += flat_hand(art, (88, 98), -30, .54, back=True)
     return out
 
 

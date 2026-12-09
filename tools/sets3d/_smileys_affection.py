@@ -10,7 +10,7 @@ def hearts_face(art):
     floating around the head."""
     return [face(art), blush(art, 78, 37, 12, 7.5, .65), happy_pair(art, 56, 20, 10, 6),
             brows(art, 38, 20, 18, 0, -2, 4.2), smile_line(art, 64, 66, 25, 6, 34, 146),
-            mini_heart(art, 17, 28, 19, -20), mini_heart(art, 112, 20, 16, 18), mini_heart(art, 110, 104, 19, 16)]
+            mini_heart(art, 21, 27, 17, -20), mini_heart(art, 107, 21, 15, 18), mini_heart(art, 106, 102, 17, 16)]
 
 
 def star_struck(art):

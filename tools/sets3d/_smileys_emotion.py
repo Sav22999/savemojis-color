@@ -94,15 +94,15 @@ def collision(art):
         for i in range(n * 2):
             r = r0 if i % 2 == 0 else r1
             r *= 1 + jitter * ((i * 37 % 11) / 11 - .5)
-            pts.append(polar(64, 66, r, rot + i * 180 / n))
+            pts.append(polar(64, 63, r, rot + i * 180 / n))
         return pts
     out = []
-    for (r0, r1, n, rot, j), stops in (((64, 38, 9, -90, .3), [(0, '#ff8a1a'), (1, '#d41a14')]),
+    for (r0, r1, n, rot, j), stops in (((60, 36, 9, -90, .3), [(0, '#ff8a1a'), (1, '#d41a14')]),
                                        ((46, 27, 9, -80, .3), [(0, '#ffd23a'), (1, '#ff6a14')]),
                                        ((28, 16, 7, -70, .25), [(0, '#ffffff'), (.5, '#fff6b0'), (1, '#ffd23a')])):
         pts = burst(r0, r1, n, rot, j)
         out.append(path(smooth_d(pts, k=.25), art.rad(stops, .5, .5, .55)))
-    out.append(glass(art, burst(64, 38, 9, -90, .3), '#ffb04a', hl=.35, dots=0, edge=.25))
+    out.append(glass(art, burst(60, 36, 9, -90, .3), '#ffb04a', hl=.35, dots=0, edge=.25))
     return out
 
 

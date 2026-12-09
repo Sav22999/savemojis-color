@@ -80,9 +80,9 @@ def in_clouds(art):
     """😶‍🌫️ face in clouds: a mouthless face half lost in fog: a soft cloud covering the lower face and wisps at the
     top."""
     out = [face(art), eyes(art, 50, 19, 8.6, 11.4), brows(art, 34, 20, 18, 0, -1.5, 4.4)]
-    out += puff(art, 64, 96, 64, 29, 7, .17, .3, flat_bottom=.35)
+    out += puff(art, 64, 96, 58, 27, 7, .17, .3, flat_bottom=.35)
     out += puff(art, 26, 22, 22, 11, 4, .2, .5)
-    out += puff(art, 104, 16, 18, 9, 3, .2, .2)
+    out += puff(art, 100, 16, 15, 8, 3, .2, .2)
     return out
 
 

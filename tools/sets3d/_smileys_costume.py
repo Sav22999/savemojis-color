@@ -30,7 +30,7 @@ def clown(art):
     hair = dict(hi='#ffc28a', light='#ff9a4a', base='#f2702a', shade='#d2521a', deep='#a03810', bounce='#c84a18')
     out = []
     for d in (-1, 1):
-        out += puff(art, 64 + d * 46, 50, 19, 30, 6, .2, .4 if d < 0 else 1.2, m=hair, gloss=False)
+        out += puff(art, 64 + d * 43, 50, 16, 29, 6, .18, .4 if d < 0 else 1.2, m=hair, gloss=False)
     out += face(art, paint, '#ffffff', r=54)
     for x in (44, 84):
         out.append(path(poly_d([(x, 28), (x + 11, 50), (x, 72), (x - 11, 50)]), art.lin([(0, '#7ab8ff'), (1, '#1a5ad0')])))

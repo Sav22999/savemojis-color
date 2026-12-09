@@ -665,32 +665,46 @@ def ram(art):
 
 
 def goat(art):
-    """A goat: lean white body, horns sweeping backwards, a beard, ears out to the side and a short upturned tail."""
-    white = dict(WHITE_FUR, base='#eee7dc', shade='#bcae9c', deep='#837362')
-    body = [(12, 52), (10, 58), (13, 63), (18, 66), (26, 66), (34, 72), (38, 80),
-            (40, 88), (41, 98), (41.4, 106), (41, 113), (46.6, 113), (47, 106), (47.4, 98), (48, 90), (52, 86),
-            (66, 87), (80, 86),
-            (86, 86), (88, 94), (91, 100), (91, 106), (90.6, 113), (96, 113), (96.4, 106), (96.6, 100), (98.6, 94), (98.4, 86),
-            (101, 74), (103, 62), (106, 54), (104, 51), (100, 52),
-            (90, 51), (74, 52), (58, 50), (46, 46), (38, 38), (32, 32), (26, 34), (18, 42)]
+    """A goat standing: a lean brown-and-white body with a slightly arched back and round belly, the straight-nosed
+    head held up with white face stripes, ears out sideways, a beard, horns curving back, a short upturned tail."""
+    coat_ = mat('#b0773f', hi='#eebc86')
+    cream = '#f7efe2'
+    body = [(10, 47), (7.6, 52), (9, 57), (14, 59.6), (22, 58.4), (30, 61), (34, 69), (38, 79),
+            (40, 86), (41, 95), (42.2, 101), (41.4, 108), (41, 113), (46.6, 113), (47, 108), (47.6, 101), (47, 94), (50, 87),
+            (60, 89), (74, 89), (84, 85),
+            (88, 83), (89, 92), (92, 99), (92.4, 106), (92, 113), (97.8, 113), (98, 106), (98.6, 99), (99.4, 90), (101.4, 80),
+            (104, 68),
+            (105, 61), (109, 55), (111, 50), (108, 50), (103.6, 54),
+            (98, 52), (84, 53), (70, 55), (58, 51), (49, 42), (42, 32), (36, 27), (30, 29), (21, 36)]
     out = [shadow(art, 68, GROUND, 38, 4.2)]
     # the far horn
-    out.append(horn(art, [(30, 34), (36, 22), (46, 16), (52, 18), (44, 22), (36, 32)], mat('#a89a84')))
-    for fl in ([(52, 84), (54, 96), (54.4, 106), (54, 113), (59.4, 113), (59.6, 106), (60, 96), (60, 84)],
-               [(80, 84), (82, 94), (84.6, 100), (84.4, 106), (84, 113), (89.4, 113), (89.6, 106), (90, 99), (91.6, 92), (90, 82)]):
-        out.append(far(art, fl, white['shade']))
-    out += hoof(art, 56.8, 5, 3.6, '#4a4038', cloven=True) + hoof(art, 86.8, 5, 3.6, '#4a4038', cloven=True)
-    out += solid(art, body, white, (.42, .3), .8, '#f0f4ff', hl=.4)
-    out += [blob(art, 48, 64, 10, 12, '#ffffff', .3), blob(art, 66, 84, 18, 4, '#8a7a6a', .3),
-            blob(art, 34, 50, 5, 9, '#9a8a7a', .2, 30)]
-    out += hoof(art, 44, 5.6, 3.8, '#4a4038', cloven=True) + hoof(art, 93.4, 5.6, 3.8, '#4a4038', cloven=True)
-    # beard, ear, near horn, eye, nostril
-    out.append(path(sd([(15, 63), (22, 65), (22, 74), (18, 81), (15.5, 72)]), art.ball(mat('#d8cfc2', hi='#ffffff'), .4, .3, .9)))
-    out.append(path(sd([(30, 38), (40, 40), (44, 44), (36, 45), (30, 43)]), art.ball(white, .4, .3, .85)))
-    out.append(path(sd([(33, 41), (40, 42), (38, 44), (33, 43)]), '#e8b0b0', .8))
-    out.append(horn(art, [(26, 34), (30, 22), (40, 12), (48, 12), (40, 16), (32, 30)], mat('#c8b89a', hi='#fff6e6')))
-    out += dot_eye(art, 23, 43, 2.1, '#3a2a10')
-    out.append(path(sd([(10.5, 54), (12.5, 53), (13, 55.5), (11, 56)]), '#6a5a52'))
+    out.append(horn(art, [(34, 30), (38, 18), (46, 10), (54, 10), (47, 14), (40, 24), (38, 31)], mat('#8a7a64')))
+    farc = mix(coat_['base'], coat_['shade'], .7)
+    for fl in ([(52, 84), (54, 95), (55, 101), (54.6, 108), (54.2, 113), (59.6, 113), (60, 108), (60.6, 101), (60, 94), (61, 84)],
+               [(80, 82), (82, 92), (85, 99), (85.4, 106), (85, 113), (90.6, 113), (90.8, 106), (91.4, 99), (92, 90), (91, 80)]):
+        out.append(far(art, fl, farc))
+        out.append(inmark(art, fl, [(40, 100), (100, 100), (100, 114), (40, 114)], '#d8cdbd'))
+    out += hoof(art, 57, 5.2, 3.6, '#3a302a', cloven=True) + hoof(art, 87.8, 5.2, 3.6, '#3a302a', cloven=True)
+    out += solid(art, body, coat_, (.42, .3), .8, '#ffd09a', hl=.4)
+    # white socks fading up, the pale belly, the white face stripes and muzzle
+    out.append(inmark(art, body, [(30, 100), (110, 100), (110, 114), (30, 114)], cream))
+    out.append(inmark(art, body, band((32, 30), (12, 46), 2.6, 3.4), cream))
+    out.append(rtone(art, body, cream, .95, (9, 54), 7, mid=.7))
+    out.append(inmark(art, body, [(26, 58), (32, 58), (38, 76), (36, 82), (30, 66)], cream, .8))
+    out += [blob(art, 48, 64, 10, 12, '#ffffff', .22), blob(art, 66, 86, 18, 4, '#5a3410', .35),
+            blob(art, 92, 62, 9, 10, '#ffffff', .16)]
+    out += hoof(art, 43.8, 5.6, 3.8, '#3a302a', cloven=True) + hoof(art, 94.9, 5.6, 3.8, '#3a302a', cloven=True)
+    # the beard, the ear held out sideways, the near horn, eye and nostril
+    out.append(path(sd([(14, 58), (20.6, 59), (20.4, 66), (17, 72), (14.6, 65)]), art.ball(mat('#5a3e28', hi='#9a7a5a'), .4, .3, .9)))
+    out.append(path(sd([(36, 34), (46, 34), (51, 37), (44, 39.4), (37, 38.6)]), art.ball(coat_, .4, .3, .85)))
+    out.append(path(sd([(39, 35.6), (46, 36), (44, 37.6), (39, 37.4)]), '#e8b0a0', .8))
+    out.append(horn(art, [(29, 30), (32, 18), (40, 8), (49, 6), (42, 11), (35, 22), (34, 31)], mat('#b8a888', hi='#fff4e0')))
+    for t in (.3, .5, .7):
+        x, y = 31 + (44 - 31) * t, 26 - (26 - 8) * t
+        out.append(path(pd(strip_pts([(x - 2, y + 1), (x + 2, y - .5)], 1, .8)), '#7a6a50', .5))
+    out += dot_eye(art, 25, 38, 2.2, '#2a1a08')
+    out.append(blob(art, 24, 35, 4, 1.5, '#4a2a10', .3))
+    out.append(path(sd([(8.6, 49), (10.6, 48), (11, 50.6), (9, 51.2)]), '#3a2a24'))
     return out
 
 

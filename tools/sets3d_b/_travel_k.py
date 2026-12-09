@@ -432,7 +432,7 @@ STONE_GROUND = dict(top=('#f6f4ef', '#e2ded6', '#c9c3b8'), side=('#a8a196', '#7a
 DRY = dict(top=('#d4cc84', '#aea85a', '#8a8640'), side=('#7a6440', '#4e3c20'), shade='#2a2a10')
 
 
-def slab(art, x0, x1, yb, depth=1.0, kind=GRASS, m=(6, 4, .3, .14), t=4.0, r=5.0, walk=None, shadow=True, d=D):
+def slab(art, x0, x1, yb, depth=1.0, kind=GRASS, m=(6, 4, .3, .14), t=4.0, r=5.0, walk=None, shadow=True, d=D, more=()):
     """The ground the building stands ON, in the building's own oblique projection: the top face follows the
     footprint (x0..x1 along the front wall at height yb, `depth` along D) and runs a little beyond it on all sides
     (m = left, right, front, back margins; front/back in units of D), with rounded corners; the top is grass (or
@@ -454,8 +454,46 @@ def slab(art, x0, x1, yb, depth=1.0, kind=GRASS, m=(6, 4, .3, .14), t=4.0, r=5.0
         out.append(path(poly_d([P(xa, 0), P(xb, 0), P(xb + 2, -mf + .02), P(xa - 2, -mf + .02)]), art.lin([(0, '#f0e4cc'), (1, '#cdbb9a')], 0, yb, 0, yb + 8, user=True)))
     if shadow:
         sc = kind['shade']
-        cx, cy = (x0 + x1) / 2 + dx * depth * .5, yb + dy * depth * .5
-        out.append(ellipse(cx + 9, cy + 3, (x1 - x0) / 2 + dx * depth * .45 + 6, 7 + 6 * depth,
-                           art.rad([(0, sc, .32), (.6, sc, .18), (1, sc, 0)]), rot=math.degrees(math.atan2(dy, dx))))
-        out.append(path(poly_d(strip_pts([P(x0, 0), P(x1, 0), P(x1, depth)], 2.6)), sc, .22))
+        for a0, a1, ay, adep in ([(x0, x1, yb, depth)] if shadow is True else []) + list(more):
+            cx, cy = (a0 + a1) / 2 + dx * adep * .5, ay + dy * adep * .5
+            out.append(ellipse(cx + 9, cy + 3, (a1 - a0) / 2 + dx * adep * .45 + 6, 7 + 6 * adep,
+                               art.rad([(0, sc, .32), (.6, sc, .18), (1, sc, 0)]), rot=math.degrees(math.atan2(dy, dx))))
+            out.append(path(poly_d(strip_pts([(a0, ay), (a1, ay), (a1 + dx * adep, ay + dy * adep)], 2.6)), sc, .22))
+    rec = getattr(art, '_slabs', None)
+    if rec is not None:
+        rec.append(dict(x0=x0, x1=x1, yb=yb, depth=depth, kind=kind, m=m, t=t, r=r, walk=walk, shadow=shadow, d=d,
+                        more=tuple(more), n=len(out)))
     return out
+
+
+def roomy(art, out, scale=.85, side=12, front=.46, back=.3, bottom=125.5, width=126.0, lo=.7):
+    """More lawn: the drawing `out` begins with a slab() (recorded on art). The building (everything after the
+    slab) is scaled down around the footprint's centre on its base line, the slab is drawn again round the smaller
+    footprint with wide margins (side units left and right, front/back along D), and the whole is moved so the plate
+    is centred in the tile and its thickness band ends at `bottom`. If the plate would be wider than `width` the
+    building is scaled down a little more (never below lo)."""
+    rec = art._slabs[0]
+    rest = out[rec['n']:]
+    x0, x1, yb, dep, (dx, dy) = rec['x0'], rec['x1'], rec['yb'], rec['depth'], rec['d']
+    ax = (x0 + x1) / 2 + dx * dep * .5
+    span = lambda k: (x1 - x0) * k + 2 * side + dx * (dep * k + front + back)
+    s = scale
+    if span(s) > width:
+        s = max(lo, (width - 2 * side - dx * (front + back)) / (x1 - x0 + dx * dep))
+    sd = side
+    while span(s) > width and sd > 5:
+        sd -= .5
+        side = sd
+    X = lambda u: ax + (u - ax) * s
+    nx0, nx1, ndep = X(x0), X(x1), dep * s
+    left = nx0 - side - dx * front
+    right = nx1 + side + dx * (ndep + back)
+    tx = 64 - (left + right) / 2
+    ty = bottom - (yb - dy * front + rec['t'])
+    walk = rec['walk'] and (X(rec['walk'][0]) + tx, X(rec['walk'][1]) + tx)
+    more = [(X(a0) + tx, X(a1) + tx, yb + ty + (ay - yb) * s, ad * s) for a0, a1, ay, ad in rec['more']]
+    art._slabs = None
+    plate = slab(art, nx0 + tx, nx1 + tx, yb + ty, ndep, rec['kind'], (side, side, front, back), rec['t'], rec['r'],
+                 walk, rec['shadow'], rec['d'], more)
+    k = lambda v: round(v, 2)
+    return plate + [group(rest, f'translate({k(ax * (1 - s) + tx)} {k(yb * (1 - s) + ty)}) scale({k(s)})')]

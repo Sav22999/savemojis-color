@@ -129,9 +129,7 @@ def houses(art):
     back = house_p(art, blue, ('#f4f8ff', '#dfe8f4', '#c4d0e0', '#9aa8bc'), chimney=False)
     front = house_p(art, ROOF_RED, chimney=True)
     # both on one plot of grass: the second house to the right and a little further back
-    out = slab(art, 6, 89, 112, 1.05, m=(4, 2, 0.52, .04), shadow=False)
-    out += slab(art, 67 - 15, 89, 106 + 6, .5 + .55, m=(0, 0, 0.52, 0), t=0, r=0, kind=dict(GRASS, top=('#000000',) * 3), shadow=True)[2:]
-    out += slab(art, 6, 48, 112, .62, m=(0, 0, 0.52, 0), t=0, r=0, kind=GRASS, shadow=True)[2:]
+    out = slab(art, 6, 89, 112, 1.05, m=(4, 2, .52, .04), shadow='more', more=[(52, 89, 112, 1.05), (6, 48, 112, .62)])
     out.append(group(back, 'translate(56 43.3) scale(.55)'))
     out.append(group(front, 'translate(-6.4 41.3) scale(.62)'))
     return out

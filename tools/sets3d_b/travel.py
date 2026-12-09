@@ -8,7 +8,7 @@ own from the real vehicle, building or phenomenon. The style is in STYLE3D-B.md.
 
 from kit3d_b import Art, group, path, smooth_d, glow
 from sets3d_b import _things3d, _symbols3d
-from sets3d_b._travel_k import compact
+from sets3d_b._travel_k import compact, roomy
 
 MODULES = ('_travel_geo', '_travel_buildings', '_travel_ground', '_travel_rail', '_travel_water',
            '_travel_air', '_travel_time', '_travel_sky', '_travel_weather', '_travel_ride', '_travel_road', '_travel_landmarks', '_travel_scenes')
@@ -69,5 +69,9 @@ def drawings():
     result = {}
     for name, fn in makers().items():
         art = Art(name)
-        result[name] = compact(art.done(fn(art)))
+        art._slabs = []
+        out = fn(art)
+        if art._slabs:         # buildings on a ground slab: smaller, with a wide band of lawn or paving round them
+            out = roomy(art, out)
+        result[name] = compact(art.done(out))
     return result

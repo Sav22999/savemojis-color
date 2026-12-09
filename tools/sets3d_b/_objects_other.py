@@ -37,15 +37,28 @@ def coffin(art):
 
 def headstone(art):
     out = [shadow(art, 64, 118, 56, 5, .28)]
-    stone = [(22, 116), (22, 44), (30, 22), (48, 10), (80, 10), (98, 22), (106, 44), (106, 116)]
+    stone = [(22, 116)] + ellipse_pts(64, 54, 42, 44, 18, a0=180, a1=360) + [(106, 116)]
     out += slab(art, stone, (5, 0), STONE, hl=.35, dots=1)
-    # a big cross carved into the stone (dark recess, its lower right edge catching the light), one line below
-    for x, y, w, h in ((59, 26, 12, 58), (44, 40, 42, 12)):
-        out.append(rect(x + 1.2, y + 1.5, w, h, 2, '#ffffff', .55))
-    for x, y, w, h in ((59, 26, 12, 58), (44, 40, 42, 12)):
-        out.append(rect(x, y, w, h, 2, lg(art, [(0, '#3e4450'), (1, '#6e7684')], (x, y), (x + w, y + h))))
-    out.append(rect(44, 92, 40, 5, 2.5, '#5e6672', .6))
-    out.append(rect(44, 96, 40, 1.4, .7, '#ffffff', .4))
+    # "RIP" carved into the stone, built from shapes: each letter a dark recess whose lower right edge
+    # catches the light; one inscription line below
+    t, y0, h = 6.5, 40, 28
+
+    def bowl(x, w):
+        r = 7.5
+        outer = [(x, y0), (x + w - r, y0)] + ellipse_pts(x + w - r, y0 + r, r, r, 10, a0=270, a1=450) + [(x, y0 + 2 * r)]
+        inner = [(x + t, y0 + t * .8), (x + t, y0 + 2 * r - t * .8), (x + w - r, y0 + 2 * r - t * .8)] + \
+            ellipse_pts(x + w - r, y0 + r, r - t * .8, r - t * .8, 8, a0=450, a1=270) + [(x + w - r, y0 + t * .8)]
+        return poly_d(outer) + poly_d(inner)
+
+    letters = ''
+    for x in (33, 73):                                  # R and P: the stem and the bowl
+        letters += poly_d(rrect_pts(x, y0, t, h, 1.5)) + bowl(x, 21)
+    letters += poly_d(strip_pts([(42, 53), (53, y0 + h - 1.5)], t))      # the leg of the R
+    letters += poly_d(rrect_pts(60.5, y0, t, h, 1.5))                   # I
+    out.append(path(letters, '#ffffff', .6, transform='translate(1.3 1.6)'))
+    out.append(path(letters, lg(art, [(0, '#2e333c'), (1, '#5e6672')], (33, y0), (95, y0 + h))))
+    out.append(rect(40, 82, 48, 5, 2.5, '#5e6672', .6))
+    out.append(rect(40, 86, 48, 1.4, .7, '#ffffff', .4))
     grass = [(4, 118)]
     for k in range(14):
         x = 4 + k * 9

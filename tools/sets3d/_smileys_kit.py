@@ -223,12 +223,14 @@ def o_mouth(art, cx, cy, rx, ry, tongue=True, teeth=False):
 
 
 @marked('tongue')
-def tongue_out(art, cx, top, w=13, l=20, rot=0, groove=True, root='round'):
+def tongue_out(art, cx, top, w=13, l=20, rot=0, groove=True, root='round', under=None):
     """A tongue sticking out of the mouth: a rounded pink lobe hanging from y=top, a groove down its middle, the
     shade of the lip on its root. rot turns it around its root. root='straight' cuts the root flat, for a tongue
     coming out from under a line mouth (round, its top bulges above the line); 'round' for an open mouth."""
     pts = [(cx - w, top), (cx - w * 1.02, top + l * .5), (cx - w * .7, top + l * .9), (cx, top + l), (cx + w * .7, top + l * .9),
            (cx + w * 1.02, top + l * .5), (cx + w, top)]
+    if under is not None:
+        return _tongue_under(art, pts, cx, top, w, l, rot, groove, under)
     body = smooth_d(pts, closed=False, k=.9) + 'Z' if root == 'straight' else smooth_d(pts, k=.9)
     out = [path(body, art.rad([(0, '#ffb3bc'), (.45, TONGUE[1]), (1, TONGUE[2])], cx=.4, cy=.35, r=.75)),
            path(smooth_d([(cx - w * .95, top), (cx - w * .5, top + 4), (cx + w * .5, top + 4), (cx + w * .95, top)], closed=False) + 'Z',
@@ -237,6 +239,49 @@ def tongue_out(art, cx, top, w=13, l=20, rot=0, groove=True, root='round'):
         out.append(path(poly_d(strip_pts([(cx, top + 2), (cx + .3, top + l * .55)], 2.4, .6)), '#c23a56', .45))
     out.append(ellipse(cx - w * .42, top + l * .5, w * .22, l * .2, art.fade(WHITE, .55)))
     return [group(out, f'rotate({num(rot)} {num(cx)} {num(top)})')] if rot else out
+
+
+def _tongue_under(art, pts, cx, top, w, l, rot, groove, line):
+    """tongue_out for a tongue coming out from under a line mouth (`line`: the points given to ink()): the shapes are
+    turned by hand and every point above the centre of the line is pushed down onto it, so the root follows the
+    curve of the mouth and nothing pink shows over the line, whatever the turn."""
+    a = math.radians(rot)
+    ca, sa = math.cos(a), math.sin(a)
+    turn = lambda p: (cx + (p[0] - cx) * ca - (p[1] - top) * sa, top + (p[0] - cx) * sa + (p[1] - top) * ca)
+    curve = smooth_pts(line, 8, closed=False)
+
+    def line_y(x):
+        for (x0, y0), (x1, y1) in zip(curve, curve[1:]):
+            if min(x0, x1) <= x <= max(x0, x1) and x0 != x1:
+                return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+        return None
+
+    def under_line(poly, gap=0.0):
+        out = []
+        for x, y in poly:
+            ly = line_y(x)
+            out.append((x, max(y, ly + gap)) if ly is not None else (x, y))
+        return out
+
+    def root_edge(p, q, n=14):
+        return [(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n) for i in range(1, n)]
+
+    lobe = smooth_pts(pts, 8, closed=False)
+    body = under_line([turn(p) for p in lobe + root_edge(pts[-1], pts[0])])
+    lip = smooth_pts([(cx - w * .95, top), (cx - w * .5, top + 4), (cx + w * .5, top + 4), (cx + w * .95, top)], 8, closed=False)
+    lip = under_line([turn(p) for p in lip + root_edge((cx + w * .95, top), (cx - w * .95, top))])
+    out = [path(poly_d(body), art.rad([(0, '#ffb3bc'), (.45, TONGUE[1]), (1, TONGUE[2])], cx=.4, cy=.35, r=.75)),
+           path(poly_d(lip), '#a8304a', .4)]
+    if groove:
+        g0, g1 = turn((cx, top + 2)), turn((cx + .3, top + l * .55))
+        ly = line_y(g0[0])
+        if ly is not None and g0[1] < ly + 2:
+            g0 = (g0[0], ly + 2)
+        out.append(path(poly_d(strip_pts([g0, g1], 2.4, .6)), '#c23a56', .45))
+    hx, hy = turn((cx - w * .42, top + l * .5))
+    out.append(group([ellipse(hx, hy, w * .22, l * .2, art.fade(WHITE, .55))], f'rotate({num(rot)} {num(hx)} {num(hy)})') if rot
+               else ellipse(hx, hy, w * .22, l * .2, art.fade(WHITE, .55)))
+    return out
 
 
 @marked('mouth')

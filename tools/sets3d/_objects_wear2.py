@@ -174,181 +174,234 @@ def thong_sandal(art):
     return out
 
 
-# ---------------------------------------------------------------- shoes in three-quarter view
-# Low shoes are seen from the front left and a little above, the toe to the lower left: the silhouette is the
-# footprint with the upper rising over it; the sole is the same silhouette pushed down (its thickness shows round
-# the near side); the opening at the back shows the dark inside and the insole.
-
-def _throat(art, a0, a1, b0, b1, n, lace, eyelet, under):
-    """The lacing: the tongue strip between the two quarter edges a0→a1 and b0→b1, laces crossing over it."""
-    out = [path(poly_d([a0, b0, b1, a1]), under)]
-    for k in range(n):
-        t0, t1 = (k + .3) / n, (k + .9) / n
-        p, q = lerp(a0, a1, t0), lerp(b0, b1, t1)
-        p2, q2 = lerp(b0, b1, t0), lerp(a0, a1, t1)
-        out.append(path(poly_d(strip_pts([p, q], 2.8)), lace))
-        out.append(path(poly_d(strip_pts([p2, q2], 2.8)), lace))
-    for k in range(n + 1):
-        t = (k + .3) / n
-        if t <= 1:
-            out.append(circle(*lerp(a0, a1, t), 1.8, eyelet))
-            out.append(circle(*lerp(b0, b1, t), 1.8, eyelet))
-    return out
-
-
-def _opening(art, cx, cy, rx, ry, rot, inside, insole):
-    out = [path(poly_d(tf(ellipse_pts(0, 0, rx, ry, 28), cx, cy, 1, rot, c=(0, 0))), inside)]
-    out.append(path(poly_d(tf(ellipse_pts(0, ry * .35, rx * .8, ry * .55, 24), cx, cy, 1, rot, c=(0, 0))), insole))
-    return out
-
-
-def mans_shoe(art):
-    m = M('#8a4a22', '#e8b07a')
-    sm = soft(m)
-    out = [contact_shadow(art, 66, 108, 60, 9, .3)]
-    sil = [(8, 98), (10, 86), (22, 74), (44, 64), (68, 54), (90, 42), (106, 34), (120, 34), (126, 46), (124, 62), (118, 76), (96, 86),
-           (70, 98), (44, 108), (20, 112)]
-    out.append(path(smooth_d([(x + .5, y + 8) for x, y in sil], k=.5), lg(art, [(0, '#5a3420'), (1, '#1e120a')], (0, 60), (0, 120))))
-    out += solid(art, sil, m, hl=.45, dots=1, lc=(.25, .4), r=.85, k=.5)
-    out.append(path(poly_d(strip_pts(smooth_pts([(10, 99), (24, 108), (46, 104), (72, 94), (98, 82), (118, 72), (124, 60)], 4, closed=False), 1.8)),
-                    '#f0d0a0', .55))
-    out += fold(art, [(26, 74), (32, 90), (28, 106)], 2.2, sm['deep'], .45)
-    out += _opening(art, 106, 42, 19, 8.5, -24, lg(art, [(0, '#1e0e04'), (1, '#5a3418')], (100, 32), (110, 52)),
-                    lg(art, [(0, '#e8c8a0'), (1, '#b88a5a')], (96, 40), (116, 52)))
-    tongue = [(78, 54), (82, 42), (90, 36), (98, 38), (96, 48), (86, 58)]
-    out.append(path(smooth_d(tongue, k=.6), lg(art, [(0, '#b8743a'), (1, '#7a4220')], (78, 36), (98, 58))))
-    out += _throat(art, (84, 40), (58, 58), (94, 48), (68, 68), 3, '#f6e6c8', '#3a2010', '#6a3818')
-    out += fold(art, [(84, 40), (58, 58)], 1.4, '#2a1408', .5)
-    out += fold(art, [(94, 48), (68, 68)], 1.4, '#2a1408', .5)
-    out.append(spec(art, 22, 86, 8, 3.4, -25, .65))
-    return out
-
-
-def running_shoe(art):
-    out = [contact_shadow(art, 66, 110, 60, 9, .28)]
-    blue = M('#3a8cf0', '#c4dcff')
-    sil = [(8, 94), (10, 82), (22, 70), (44, 60), (66, 50), (88, 38), (104, 30), (118, 30), (126, 42), (124, 58), (118, 70), (96, 80),
-           (70, 92), (44, 102), (20, 106)]
-    # the thick white foam sole (its grey tread line at the bottom), then the blue upper over it
-    out.append(path(smooth_d([(x + .5, y + 14) for x, y in sil], k=.5), lg(art, [(0, '#c8d0dc'), (1, '#7a828e')], (0, 80), (0, 120))))
-    out.append(path(smooth_d([(x + .3, y + 10) for x, y in sil], k=.5), lg(art, [(0, '#ffffff'), (.7, '#eef1f5'), (1, '#c8d0dc')], (0, 70), (0, 116))))
-    out += solid(art, sil, blue, hl=.4, dots=1, lc=(.25, .4), r=.85, k=.5)
-    out.append(path(smooth_d([(9, 92), (12, 80), (24, 70), (34, 76), (32, 98), (20, 104)], k=.6), '#ffffff', .3))
-    for k, col in ((0, '#ffd23a'), (1, '#ff7a3a')):
-        st = smooth_pts([(40 + k * 6, 98 - k * 2), (70, 84 - k * 2), (104, 66 - k * 2), (114, 64 - k * 2), (76, 90 - k * 2), (48 + k * 6, 102 - k * 2)], 5)
-        out.append(path(poly_d(st), col, .95))
-    out += _opening(art, 106, 38, 19, 8.5, -24, lg(art, [(0, '#0e1a30'), (1, '#2a3a5a')], (100, 28), (110, 48)),
-                    lg(art, [(0, '#e8ecf2'), (1, '#a8b0bc')], (96, 36), (116, 48)))
-    out.append(path(poly_d(strip_pts(smooth_pts(tf(ellipse_pts(0, 0, 21, 10, 20, a0=20, a1=200), 106, 38, 1, -24, c=(0, 0)), 2, closed=False), 3.4)), '#1e3a7a'))
-    tongue = [(76, 50), (80, 38), (88, 32), (98, 34), (96, 44), (86, 54)]
-    out.append(path(smooth_d(tongue, k=.6), lg(art, [(0, '#8ac0ff'), (1, '#2a62c8')], (76, 32), (98, 54))))
-    out += _throat(art, (84, 36), (56, 54), (94, 44), (66, 64), 3, '#ffffff', '#1e3a7a', '#5aa0f8')
-    out.append(spec(art, 22, 82, 8, 3.2, -25, .5))
-    return out
-
-
-def hiking_boot(art):
-    m = M('#a8692e', '#f0c48a')
-    sm = soft(m)
-    out = [contact_shadow(art, 66, 112, 60, 9, .3)]
-    sil = [(8, 98), (10, 86), (22, 74), (42, 64), (60, 56), (66, 32), (70, 14), (92, 6), (114, 8), (122, 22), (124, 50), (122, 66), (118, 78),
-           (96, 88), (70, 100), (44, 110), (20, 114)]
-    # the chunky lugged sole, the leather upper rising into the ankle shaft
-    out.append(path(smooth_d([(x + .5, y + 10) for x, y in sil[:1] + sil[10:]], k=.5), lg(art, [(0, '#4a4540'), (1, '#1a1714')], (0, 60), (0, 124))))
-    for x, y in ((16, 120), (30, 122), (46, 120), (62, 114), (78, 108), (94, 101), (110, 94), (121, 86)):
-        out.append(path(poly_d([(x - 4, y - 3), (x + 4, y - 4), (x + 4, y + 1), (x - 4, y + 2)]), '#141210'))
-    out += solid(art, sil, m, hl=.4, dots=1, lc=(.3, .35), r=.85, k=.45)
-    out.append(path(smooth_d([(8, 98), (10, 86), (22, 74), (34, 80), (34, 100), (22, 112)], k=.6), lg(art, [(0, '#6a5a50'), (1, '#3a302a')], (8, 74), (34, 112))))
-    out += fold(art, [(70, 70), (90, 76), (116, 68)], 2.4, sm['deep'], .4)
-    # the padded collar opening at the top, the tongue, the red laces crossing over it between metal hooks
-    out += _opening(art, 96, 13, 21, 7, -12, lg(art, [(0, '#1e0e04'), (1, '#4a2a10')], (76, 6), (116, 20)),
-                    lg(art, [(0, '#c8a070'), (1, '#8a6034')], (80, 10), (114, 20)))
-    out.append(path(poly_d(strip_pts(smooth_pts(tf(ellipse_pts(0, 0, 23, 9, 20, a0=10, a1=190), 96, 13, 1, -12, c=(0, 0)), 2, closed=False), 4)), '#5a3418'))
-    tongue = [(62, 58), (66, 30), (72, 12), (82, 8), (86, 16), (80, 36), (76, 60)]
-    out.append(path(smooth_d(tongue, k=.5), lg(art, [(0, '#d89a5a'), (1, '#8a5428')], (62, 10), (86, 60))))
-    out += _throat(art, (68, 16), (62, 56), (82, 18), (76, 60), 4, '#e8343a', '#c9ced6', '#b07a44')
-    out.append(spec(art, 22, 88, 7, 3, -25, .45))
-    return out
-
-
-def flat_shoe(art):
-    m = M('#2f4aa8', '#b8c8ff')
-    sm = soft(m)
-    out = [shadow(art, 66, 108, 56, 7, .25)]
-    # a ballet flat in three-quarter view from above, toe to the lower left: the thin dark sole showing
-    # round the edge, the rounded toe box, the wide opening with the pale insole and the shaded inside of the
-    # far wall, the low heel counter at the back, a small bow at the front of the opening
-    sole = [(8, 98), (12, 86), (30, 76), (56, 68), (84, 58), (106, 48), (120, 50), (124, 62), (118, 74), (96, 84), (70, 96), (44, 106), (20, 110)]
-    out.append(path(smooth_d([(x + 1, y + 5) for x, y in sole], k=.5), lg(art, [(0, '#4a4a52'), (1, '#16161a')], (0, 50), (0, 114))))
-    out += solid(art, sole, m, hl=.45, dots=1, lc=(.3, .35), r=.85, k=.5)
-    op = ellipse_pts(0, 0, 32, 13, 28)
-    op = tf(op, 88, 62, 1, -22, c=(0, 0))
-    out.append(path(smooth_d(op, k=.5), lg(art, [(0, '#1e2a5a'), (.3, '#6a5a48'), (.55, '#e8d6bc'), (1, '#fff4e4')], (84, 48), (92, 76))))
-    out.append(path(smooth_d(tf(ellipse_pts(0, 0, 32, 13, 28, a0=200, a1=340), 88, 62, 1, -22, c=(0, 0)) +
-                             tf(ellipse_pts(0, -6, 28, 8, 20, a0=340, a1=200), 88, 62, 1, -22, c=(0, 0)), k=.5), sm['deep'], .55))
-    out.append(path(poly_d(strip_pts(smooth_pts(op + op[:1], 1, closed=False), 1.6)), sm['light'], .7))
-    for sx in (-1, 1):
-        out.append(path(smooth_d([(54, 76), (54 + sx * 10, 70), (54 + sx * 11, 80)], k=.6), art.ball(M('#ff8aaa'))))
-    out.append(circle(54, 76, 3, art.ball(M('#ff6a90'))))
-    out.append(spec(art, 22, 92, 8, 2.6, -24, .55))
-    return out
-
-
-def high_heel(art):
-    red = M('#e8203a', '#ffa8b0')
-    out = [contact_shadow(art, 30, 104, 26, 5, .32), contact_shadow(art, 108, 117, 9, 3, .35)]
-    # a red patent pump, toe to the left, seen a little from above: ONE solid from the pointed toe box over the
-    # arch of the shank to the heel counter, the stiletto growing out of the back of the sole and tapering down
-    # to a small black top-lift; the wide opening shows the inside wall and the pale insole
-    body = [(6, 100), (8, 92), (20, 82), (40, 74), (58, 68), (78, 56), (98, 44), (112, 38), (121, 42), (120, 56), (115, 70), (112, 90),
-            (111, 112), (104, 112), (101, 92), (97, 78), (86, 80), (68, 96), (46, 104), (22, 106), (9, 104)]
-    out.append(path(smooth_d([(x + 1, y + 3) for x, y in body], k=.4), '#5a0812', .25))
-    out += solid(art, body, red, hl=.5, dots=1, lc=(.25, .35), r=.85, k=.4)
-    out.append(path(poly_d(strip_pts(smooth_pts([(8, 101), (24, 105), (46, 103), (68, 95), (86, 79), (97, 76)], 4, closed=False), 2.4)), '#6a0814', .7))
-    out.append(path(smooth_d([(101, 92), (104, 112), (106, 112), (104, 92), (103, 78)], k=.4), '#ffffff', .25))
-    out.append(rect(103.6, 110, 8, 4.4, 1.5, '#1a1214'))
-    opening = [(58, 70), (74, 60), (94, 48), (110, 41), (118, 44), (114, 52), (96, 60), (76, 70)]
-    out.append(path(smooth_d(opening, k=.5), lg(art, [(0, '#5a0812'), (1, '#b81a2c')], (90, 40), (96, 64))))
-    insole = [(66, 70), (82, 63), (100, 55), (114, 49), (112, 53), (96, 61), (78, 69)]
-    out.append(path(smooth_d(insole, k=.5), lg(art, [(0, '#f6e0d0'), (1, '#c8a090')], (66, 50), (114, 70))))
-    out.append(path(poly_d(strip_pts(smooth_pts([(58, 71), (76, 71), (96, 61), (114, 53), (119, 45)], 4, closed=False), 1.6)), '#ffb0b8', .7))
-    out.append(spec(art, 26, 86, 12, 3.6, -22, .9))
-    return out
-
-
 def ell_band(cx, cy, rx, ry, t, a0, a1):
     """A strap following part of an ellipse (seen at an angle), t thick."""
     return ellipse_pts(cx, cy, rx + t / 2, ry + t / 2, 14, a0=a0, a1=a1) + ellipse_pts(cx, cy, rx - t / 2, max(ry - t / 2, .5), 14, a0=a1, a1=a0)
 
 
-def womans_sandal(art):
-    out = [contact_shadow(art, 32, 106, 28, 5, .3), contact_shadow(art, 108, 117, 9, 3, .35)]
-    tan = M('#e8b878', '#fff0d0')
-    gold = lg(art, [(0, '#fff2b0'), (.5, '#e8b030'), (1, '#9a6a10')], (0, 30), (0, 100))
-    gold_edge = '#8a5a0a'
-    # behind: the far half of the ankle strap
-    out.append(path(poly_d(ell_band(96, 40, 15, 5, 4, 180, 360)), gold_edge))
-    # ONE sole: the footbed seen from above, its thickness along the near edge, the heel growing out of the back
-    sole = [(6, 98), (14, 94), (34, 92), (56, 88), (76, 74), (96, 56), (112, 50), (121, 52), (120, 60), (115, 72), (112, 92), (111, 112),
-            (104, 112), (101, 92), (97, 78), (86, 82), (66, 98), (40, 104), (14, 104)]
-    out.append(path(smooth_d([(x + 1, y + 3) for x, y in sole], k=.4), '#5a3a10', .25))
-    out += solid(art, sole, tan, hl=.3, lc=(.3, .3), r=.9, edge=.3, k=.4)
-    bed = [(10, 97), (34, 94), (56, 90), (76, 76), (96, 58), (112, 52), (118, 54), (100, 62), (82, 78), (62, 94), (36, 99), (12, 100)]
-    out.append(path(smooth_d(bed, k=.5), lg(art, [(0, '#fff6e4'), (1, '#e8c898')], (10, 52), (118, 100))))
-    out.append(rect(103.6, 110, 8, 4.4, 1.5, '#3a2a1a'))
-    # the straps, each with its width and a darker lower edge for its thickness
-    def strap(pts, w):
-        sp = smooth_pts(pts, 5, closed=False)
-        return [path(poly_d(strip_pts([(x + .8, y + 1.6) for x, y in sp], w)), gold_edge, .9), path(poly_d(strip_pts(sp, w)), gold)]
-    out += strap([(14, 98), (18, 84), (30, 78), (42, 84), (44, 94)], 5.5)           # across the toes
-    out += strap([(54, 92), (62, 74), (76, 56), (86, 44)], 5)                       # instep strap, rising to the ankle
-    out += strap([(80, 80), (72, 68), (64, 60)], 4.5)                              # crossing it
-    out += strap([(112, 54), (114, 46), (110, 38)], 5)                             # heel counter strap
-    out.append(path(poly_d(ell_band(96, 40, 15, 5, 4.6, 0, 180)), gold))
-    out.append(rect(78, 38, 8, 9, 2, art.ball(STEEL)))
-    out.append(rect(80.4, 40.4, 3.2, 4.2, 1, '#9a6a10'))
-    out.append(spec(art, 26, 90, 8, 2.4, -14, .5))
+# ---------------------------------------------------------------- shoes: one family, one camera
+# Every shoe is built in its own side-profile frame (ground y = 0, toe at the left, heel at the right, up is -y)
+# and turned by the same FAM transform: a few degrees counter-clockwise, so the toe points to the lower left and
+# the top of the shoe (its opening) is seen a little from above. Construction, as on real shoes: a sole band of
+# constant thickness on a rocker line with toe spring, its top edge a crisp line; the upper in panels (toe cap or
+# vamp, quarter, heel counter) parted by slim darker seams with a faint stitch line; the opening a dark ellipse
+# set back on the top with the lining and insole inside; laces crossing between round eyelets over the tongue.
+
+FAM = 'translate(64 98) rotate(-9)'
+
+
+def _poly(pts, fill, op=None):
+    return path(poly_d(pts), fill, op)
+
+
+def _line(pts, w, col, op=None, n=4):
+    return path(poly_d(strip_pts(smooth_pts(pts, n, closed=False) if len(pts) > 2 else pts, w)), col, op)
+
+
+def _stitch(pts, col, op=.5, w=.9, n=6):
+    sp = smooth_pts(pts, n, closed=False) if len(pts) > 2 else [lerp(pts[0], pts[1], k / n) for k in range(n + 1)]
+    d = ''
+    for i in range(0, len(sp) - 1, 2):
+        d += poly_d(strip_pts([sp[i], lerp(sp[i], sp[i + 1], .6)], w))
+    return path(d, col, op)
+
+
+def _sole_band(art, top, bottom, c0, c1):
+    """The sole: the band between its top line (toe → heel) and its bottom line (toe → heel)."""
+    return path(smooth_d(top + bottom[::-1], k=.25), lg(art, [(0, c0), (1, c1)], (0, min(p[1] for p in top)), (0, 2)))
+
+
+def _laces(a0, a1, b0, b1, n, lace, eyelet, w=1.7, r=1.3):
+    """Laces crossing between the far edge a0→a1 and the near edge b0→b1, with n eyelet pairs."""
+    out = []
+    ts = [(k + .5) / n for k in range(n)]
+    for i in range(n - 1):
+        out.append(path(poly_d(strip_pts([lerp(a0, a1, ts[i]), lerp(b0, b1, ts[i + 1])], w)), lace))
+        out.append(path(poly_d(strip_pts([lerp(b0, b1, ts[i]), lerp(a0, a1, ts[i + 1])], w)), lace))
+    for t in ts:
+        for e0, e1 in ((a0, a1), (b0, b1)):
+            out.append(circle(*lerp(e0, e1, t), r, eyelet))
     return out
+
+
+def _shoe(parts, shadow_w=58):
+    return [group([contact_shadow(None, 0, 1, shadow_w, 4.5, .3)] if False else parts, FAM)]
+
+
+def _ground(art, x0, x1):
+    return ellipse((x0 + x1) / 2, 1, (x1 - x0) / 2 + 4, 4.5, art.rad([(0, '#3a2a1a', .32), (.6, '#3a2a1a', .16), (1, '#3a2a1a', 0)]))
+
+
+def mans_shoe(art):
+    # a brown oxford: low and long (about 2.8 times as long as it is high)
+    g = [_ground(art, -56, 56)]
+    top = [(-57, -10), (-48, -7), (-34, -6), (-10, -6), (12, -8), (30, -13), (57, -14)]
+    bot = [(-58, -6), (-50, -2), (-34, 0), (-10, 0), (12, -3), (30, -7), (31, 0), (57, 0)]
+    g.append(_sole_band(art, top, bot, '#4a2e1c', '#1e120a'))
+    for y in (-4.6, -9.2):
+        g.append(_poly([(32, y), (56, y), (56, y + .9), (32, y + .9)], '#7a5a40', .45))
+    upper = [(-57, -10), (-58.5, -16), (-55, -23), (-45, -29), (-28, -36), (-14, -42.5), (2, -48), (16, -49.5), (24, -46), (36, -44.5), (50, -42), (56.5, -37),
+             (58, -26), (57, -14)] + top[::-1][1:-1]
+    g.append(path(smooth_d(upper, k=.3), lg(art, [(0, '#d08a4a'), (.45, '#a8602e'), (1, '#6a3414')], (0, -45), (0, -8))))
+    seam, st = '#4a240c', '#e8b880'
+    g.append(_line([(-35, -7), (-40, -18), (-45, -29)], 1.5, seam, .75))           # toe cap
+    g.append(_stitch([(-32, -7), (-37, -18), (-42, -30)], st, .55))
+    g.append(_line([(-8, -41), (-3, -24), (6, -9)], 1.5, seam, .7))               # vamp | quarter
+    g.append(_stitch([(-5, -41), (0, -24), (9, -9)], st, .5))
+    g.append(_line([(40, -44), (38, -28), (44, -14)], 1.5, seam, .7))             # heel counter
+    g.append(_line([(-56, -10.5), (-34, -7), (-10, -7), (12, -9), (30, -14), (57, -15)], 1.6, '#e0b080', .6))   # welt
+    g.append(_stitch([(-54, -8.6), (-34, -5.6), (-10, -5.6), (12, -7.6), (28, -12)], '#e8c8a0', .5))
+    # the opening set back on the top: the dark lining, the insole; the throat with tongue and laces in front
+    g.append(ellipse(33, -44, 19, 3.6, '#2a1408'))
+    g.append(ellipse(35, -43.4, 14, 1.8, '#d8b48a'))
+    g.append(_poly([(-15, -41.5), (14, -48), (14, -43.5), (-15, -37)], '#7a3e18'))
+    g += _laces((-14, -42.6), (13, -48.8), (-15, -37.4), (12, -43.6), 4, '#fff2dc', '#1e0e04', 2, 1.1)
+    g.append(_line([(-57, -17), (-52, -24), (-42, -29)], 1.8, '#ffffff', .65))
+    g.append(spec(art, -47, -20, 8, 2.6, -25, .7))
+    return [group(g, FAM)]
+
+
+def running_shoe(art):
+    # a chunkier running shoe: thick white midsole with a wave, grey outsole, matte mesh upper
+    g = [_ground(art, -56, 56)]
+    mid = [(-57, -15), (-48, -12), (-30, -12), (0, -13), (30, -17), (52, -19), (58, -19)]
+    out_top = [(-58, -6), (-50, -4), (-34, -3.5), (0, -3.5), (30, -3.5), (52, -4), (58, -5)]
+    out_bot = [(-57, -3), (-50, -.5), (-34, 0), (0, 0), (30, 0), (52, -.5), (58, -2)]
+    g.append(_sole_band(art, out_top, out_bot, '#9aa2ae', '#5a626e'))
+    g.append(_sole_band(art, mid, out_top, '#ffffff', '#d8dee6'))
+    g.append(_line([(-50, -8), (-30, -9), (-10, -7.5), (10, -10), (30, -9), (50, -12)], 1.2, '#b8c0cc', .8))
+    upper = [(-57, -15), (-59, -22), (-55, -30), (-44, -36), (-26, -42), (-8, -48), (6, -52), (14, -60), (20, -60), (22, -53), (34, -52), (48, -55),
+             (56, -52), (59, -40), (58, -19)] + mid[::-1][1:-1]
+    g.append(path(smooth_d(upper, k=.3), lg(art, [(0, '#7ab4ff'), (.5, '#3a86ee'), (1, '#1e56b8')], (0, -60), (0, -12))))
+    g.append(path(smooth_d([(-57, -16), (-59, -22), (-55, -30), (-44, -36), (-36, -38), (-34, -24), (-38, -14)], k=.4), '#ffffff', .1))
+    g.append(_line([(-34, -38), (-30, -24), (-36, -13)], 1.4, '#1e4a9a', .6))
+    stripe = [(-22, -15), (0, -24), (24, -36), (46, -46), (40, -38), (18, -26), (-6, -16)]
+    g.append(path(smooth_d(stripe, k=.4), lg(art, [(0, '#ffffff'), (1, '#e2e8f0')], (-22, -46), (46, -15))))
+    g.append(path(smooth_d([(48, -54), (56, -52), (59, -40), (58, -22), (52, -20), (50, -36)], k=.4), '#1e4aa8', .55))   # heel counter
+    g.append(ellipse(38, -53.5, 14, 3.2, '#0e1a34'))
+    g.append(ellipse(40, -53, 10, 1.6, '#c8d0dc'))
+    g.append(path(smooth_d([(22, -54), (34, -57), (48, -57), (56, -53), (54, -51), (40, -51), (24, -51)], k=.4), '#1e3a7a'))   # padded collar
+    g.append(_poly([(-12, -45), (16, -54), (16, -50), (-12, -41)], '#5aa0f8'))
+    g += _laces((-10, -46.4), (14, -55.6), (-12, -41.4), (12, -50.6), 4, '#ffffff', '#1e3a7a', 1.9, 1.3)
+    return [group(g, FAM)]
+
+
+def hiking_boot(art):
+    # an ankle-high boot: chunky lugged sole, rubber toe bumper, matte suede, laces up to speed hooks, padded collar
+    g = [_ground(art, -56, 54)]
+    top = [(-56, -13), (-46, -11), (-30, -11), (10, -12), (34, -15), (55, -16)]
+    bot = [(-57, -5), (-48, -1.5), (-30, -.5), (10, -.5), (34, -.5), (55, -1.5)]
+    g.append(_sole_band(art, top, bot, '#4a4540', '#1a1714'))
+    for x in range(-48, 54, 9):
+        g.append(_poly([(x, -1), (x + 5, -1), (x + 4.5, 1.6), (x + .5, 1.6)], '#141210'))
+    g.append(_line([(-55, -9), (-30, -7.5), (10, -8.5), (34, -10.5), (55, -11.5)], 1, '#6a645e', .7))
+    upper = [(-56, -13), (-58.5, -20), (-54, -28), (-42, -34), (-26, -40), (-12, -48), (-6, -64), (-2, -82), (6, -88), (24, -88), (42, -86),
+             (52, -80), (54, -56), (56, -32), (55, -16)] + top[::-1][1:-1]
+    g.append(path(smooth_d(upper, k=.3), lg(art, [(0, '#d09a5a'), (.5, '#a8692e'), (1, '#6a3e16')], (0, -88), (0, -12))))
+    g.append(path(smooth_d([(-56, -13), (-58.5, -20), (-54, -28), (-44, -32), (-38, -26), (-38, -12)], k=.4),
+                  lg(art, [(0, '#6a5e54'), (1, '#2e2722')], (-58, -32), (-38, -12))))                            # toe bumper
+    g.append(_line([(-36, -12), (-34, -24), (-30, -36)], 1.4, '#4a2a10', .6))
+    g.append(_line([(20, -14), (24, -40), (30, -60)], 1.4, '#5a3414', .5))
+    g.append(_stitch([(23, -14), (27, -40), (33, -60)], '#f0d0a0', .45))
+    for y in (-50, -58):
+        g.append(_line([(12, y + 2), (30, y), (52, y + 1)], 1.6, '#6a3e16', .35))
+    g.append(path(smooth_d([(-2, -82), (8, -90), (28, -91), (46, -88), (54, -82), (48, -80), (28, -84), (6, -83)], k=.4), '#4a2a10'))   # collar
+    g.append(ellipse(26, -87, 18, 3.4, '#1e0e04'))
+    g.append(path(smooth_d([(-8, -47), (-2, -66), (0, -86), (6, -93), (12, -88), (8, -66), (2, -45)], k=.4), '#c08448'))          # tongue
+    g += _laces((1, -49), (9, -80), (-6, -46.5), (2, -78), 5, '#e8343a', '#c9ced6', 1.9, 1.4)
+    for x, y in ((4, -85), (11, -86)):
+        g.append(path(band_d(x, y, 2.2, 1.2, 180, 360), '#9aa2ae'))
+    return [group(g, FAM)]
+
+
+def flat_shoe(art):
+    # a ballet flat: a low slipper with a thin sole, a rounded toe, the wide opening and a small bow at the throat
+    g = [_ground(art, -52, 52)]
+    top = [(-52, -6), (-44, -4), (-30, -3.5), (10, -3.5), (40, -4.5), (53, -6)]
+    bot = [(-53, -2.5), (-44, -.8), (-30, 0), (10, 0), (40, 0), (53, -1)]
+    g.append(_sole_band(art, top, bot, '#3a3a44', '#16161c'))
+    upper = [(-52, -6), (-55, -9), (-56, -14), (-54, -19), (-49, -24), (-41, -27.5), (-26, -31), (-12, -33), (4, -29), (26, -28), (44, -30), (53.5, -27), (54.5, -8)] + top[::-1][1:-1]
+    g.append(path(smooth_d(upper, k=.35), lg(art, [(0, '#7a94ea'), (.5, '#2f4aa8'), (1, '#1a2a70')], (0, -33), (0, -4))))
+    g.append(path(smooth_d([(-12, -32.5), (8, -33.5), (30, -34), (47, -32.5), (51, -28.5), (32, -27.5), (8, -27)], k=.5), '#14183a'))
+    g.append(path(smooth_d([(-2, -30), (20, -31.6), (43, -31), (45, -29), (22, -28.4), (0, -28)], k=.5), '#e8d6bc'))
+    g.append(_line([(-12, -27.4), (8, -27), (30, -27.5), (51, -28.5)], 1.6, '#8aa0f0', .7))
+    g.append(_line([(-36, -5), (-40, -16), (-44, -25)], 1.3, '#141a50', .45))
+    g.append(_stitch([(-46, -7.4), (-20, -5.4), (20, -5.4), (48, -7)], '#8aa0f0', .5))
+    for sx in (-1, 1):
+        g.append(path(smooth_d([(-14, -32), (-14 + sx * 8, -37), (-14 + sx * 9, -28)], k=.6), art.ball(M('#ff8aaa'))))
+    g.append(circle(-14, -32, 2.6, art.ball(M('#ff6a90'))))
+    g.append(_line([(-54, -14), (-50, -21), (-40, -26)], 1.8, '#ffffff', .55))
+    return [group(g, 'translate(64 96) rotate(-9) scale(1.04)')]
+
+
+def high_heel(art):
+    # a red patent pump; the heel as tall as the shoe is long / 2.5, the stiletto growing out of the back of the sole
+    g = [_ground(art, -56, -14), ellipse(50, 1, 6, 2.4, art.rad([(0, '#3a2a1a', .4), (1, '#3a2a1a', 0)]))]
+    far = [(-18, -26), (0, -34), (20, -47), (40, -59), (54, -66)]
+    near = [(-16, -22), (2, -30), (22, -43), (42, -55), (56, -61)]
+    body = [(-58, -5), (-57.5, -11), (-51, -17), (-38, -21.5), (-20, -26)] + far[1:] + [(58, -64), (58.5, -52), (56.5, -36), (54.5, -16), (53.5, 0), (47.5, 0),
+            (46.5, -12), (44, -30), (40, -43), (30, -37), (12, -21), (-6, -5), (-22, 0), (-40, 0), (-54, -1.5)]
+    g.append(path(smooth_d(body, k=.3), lg(art, [(0, '#ff7a86'), (.35, '#e8203a'), (1, '#8a0a1a')], (0, -66), (0, -2))))
+    g.append(_line([(-57, -3), (-54, -1), (-40, 0), (-22, 0), (-6, -5), (12, -21), (30, -37), (40, -43)], 2.6, '#5a0812', .8))
+    g.append(rect(47.3, -3.4, 6.4, 3.6, 1.2, '#1a1214'))
+    g.append(path(smooth_d(far + near[::-1], k=.4), lg(art, [(0, '#5a0812'), (1, '#b81a2c')], (0, -66), (0, -22))))
+    g.append(path(smooth_d([(-12, -23.5), (4, -31), (24, -44), (44, -56), (55, -62), (42, -53), (22, -40), (2, -27)], k=.4), '#f2dccc'))
+    g.append(_line(near, 1.4, '#ff9aa6', .7))
+    g.append(_line([(-57, -12), (-50, -18), (-36, -22)], 2, '#ffffff', .75))
+    g.append(spec(art, -44, -15, 10, 2.8, -12, .8))
+    g.append(_line([(48, -20), (50, -4)], 1.2, '#ffffff', .35))
+    return [group(g, FAM)]
+
+
+def womans_sandal(art):
+    # a heeled sandal: the footbed seen clearly from a little above, one toe band, a slim heel, an ankle strap
+    # with a buckle (its far half behind the ankle, its near half in front)
+    g = [_ground(art, -56, -14), ellipse(50, 1, 6, 2.4, art.rad([(0, '#3a2a1a', .4), (1, '#3a2a1a', 0)]))]
+    gold = lg(art, [(0, '#fff2b0'), (.5, '#e8b030'), (1, '#9a6a10')], (0, -80), (0, 0))
+    edge = '#8a5a0a'
+    g.append(path(poly_d(ell_band(42, -62, 13, 4.5, 3.6, 180, 360)), edge))
+    far = [(-58, -12), (-40, -12), (-22, -12), (-6, -16), (10, -26), (26, -38), (42, -46), (56, -48)]
+    near = [(-56, -5), (-40, -4.5), (-22, -4.5), (-8, -9), (8, -19), (24, -31), (40, -40), (56, -42)]
+    under = [(-56, -1), (-40, 0), (-22, 0), (-8, -4.5), (8, -14.5), (24, -26.5), (41, -35)]
+    heel = [(56, -42), (55.5, -34), (54, -20), (53, -6), (53, 0), (48.5, 0), (47.5, -8), (45.5, -22), (42, -35)]
+    g.append(path(smooth_d([far[0]] + near + heel[1:] + under[::-1], k=.25), lg(art, [(0, '#d8a060'), (1, '#8a5a24')], (0, -60), (0, 2))))
+    g.append(path(smooth_d(far + near[::-1], k=.3), lg(art, [(0, '#fff6e4'), (1, '#e8c898')], (0, -62), (0, -4))))
+    g.append(rect(48, -3.2, 6, 3.4, 1.2, '#3a2a1a'))
+    band = [(-50, -5), (-51.5, -12), (-48, -19), (-40, -22.5), (-32, -21.5), (-27.5, -16), (-28, -9), (-30, -4.5)]
+    g.append(path(smooth_d([(x + .8, y + 1.6) for x, y in band], k=.4), edge))
+    g.append(path(smooth_d(band, k=.4), gold))
+    g.append(path(smooth_d([(-47, -6), (-46, -12), (-40, -16), (-33, -15), (-32, -6)], k=.4), '#7a4a06', .35))
+    g.append(_line([(-49, -15), (-42, -20.5), (-34, -20)], 1.8, '#ffffff', .6))
+    g.append(_line([(55, -43), (56, -54), (53, -62)], 4.4, edge))
+    g.append(_line([(54, -43), (55, -54), (52, -62)], 3.6, gold))
+    g.append(path(poly_d(ell_band(42, -62, 13, 4.5, 4.4, 0, 180)), gold))
+    g.append(rect(26, -64, 8, 8.4, 1.8, art.ball(STEEL)))
+    g.append(rect(28.6, -62, 2.8, 4.4, .8, '#9a6a10'))
+    return [group(g, FAM)]
+
+
+def womans_boot(art):
+    # a knee-high boot: a slight block heel, the shaft narrow at the ankle and fuller at the calf, a side zip
+    m = M('#9a5a2a', '#e8b07a')
+    g = [_ground(art, -54, 50)]
+    bot = [(-55, -3), (-46, -.5), (-30, 0), (-8, 0), (10, -3), (30, -9), (34, 0), (50, 0)]
+    top = [(-55, -7), (-46, -4.5), (-30, -4), (-8, -4), (10, -7), (30, -13), (50, -13)]
+    g.append(_sole_band(art, top, bot, '#3a2010', '#140a04'))
+    g.append(_line([(36, -6.5), (50, -6.5)], .9, '#6a4a30', .5))
+    upper = [(-55, -7), (-56.5, -13), (-52, -20), (-40, -25), (-22, -30), (-8, -36), (4, -48), (9, -62), (6, -80), (1, -100), (2, -114), (8, -119), (30, -121),
+             (52, -119), (57, -112), (60, -92), (55, -70), (47, -52), (48, -32), (50, -13)] + top[::-1][1:-1]
+    g.append(path(smooth_d(upper, k=.3), lg(art, [(0, '#c88048'), (.5, '#9a5a2a'), (1, '#5a2e12')], (2, 0), (58, 0))))
+    g.append(path(smooth_d(upper, k=.3), lg(art, [(0, '#ffffff', .18), (.4, '#ffffff', 0), (1, '#000000', .18)], (0, -120), (0, -4))))
+    g.append(ellipse(30, -117, 24, 3.4, '#2a1408'))
+    g.append(path(poly_d(strip_pts(smooth_pts([(6, -116), (30, -113.6), (54, -116)], 4, closed=False), 1.4)), '#e8b07a', .6))
+    g.append(_line([(36, -14), (38, -50), (40, -80), (40, -112)], 2, '#e8c050'))
+    g.append(_line([(37.6, -14), (39.6, -50), (41.6, -80), (41.6, -112)], .8, '#8a6a10'))
+    for y, k in ((-50, 1), (-57, .8)):
+        g.append(_line([(8, y), (24, y + 3), (46, y + 1)], 2 * k, '#4a240c', .35))
+    g.append(_line([(-36, -6), (-40, -16), (-44, -24)], 1.4, '#4a240c', .6))
+    g.append(_line([(-55, -13), (-50, -19), (-40, -24)], 1.8, '#ffffff', .55))
+    g.append(_line([(10, -110), (12, -80), (10, -60)], 2.4, '#ffffff', .18))
+    return [group(g, 'translate(64 108) rotate(-9) scale(.82)')]
 
 
 def ballet_shoes(art):
@@ -367,28 +420,6 @@ def ballet_shoes(art):
     out.append(path(poly_d(strip_pts(smooth_pts([(64, 8), (60, 22), (54, 34)], 6, closed=False), 3.4, 2)), '#ff7aa4'))
     out.append(path(poly_d(strip_pts(smooth_pts([(64, 8), (70, 22), (76, 30)], 6, closed=False), 3.4, 2)), '#ff7aa4'))
     out.append(ellipse(64, 9, 5, 4, art.ball(M('#ff8ab0'))))
-    return out
-
-
-def womans_boot(art):
-    m = M('#9a5a2a', '#e8b07a')
-    sm = soft(m)
-    out = [contact_shadow(art, 40, 112, 34, 5, .3), contact_shadow(art, 104, 118, 12, 3, .35)]
-    # ONE boot: the toe, the arched sole, the heel growing out of the back down to its top-lift, the shaft tapering
-    # from a wider top to the ankle, soft creases at the ankle, the side zip
-    boot = [(8, 106), (12, 96), (30, 88), (52, 80), (64, 66), (62, 12), (110, 8), (110, 40), (108, 66), (112, 96), (112, 116), (97, 116),
-            (95, 104), (74, 104), (44, 112), (12, 112)]
-    out.append(path(smooth_d([(x + 1, y + 3) for x, y in boot], k=.4), '#2a1408', .25))
-    out += solid(art, boot, m, hl=.45, dots=1, lc=(.35, .3), r=.85, k=.4)
-    out.append(path(poly_d(strip_pts(smooth_pts([(9, 108), (30, 112), (50, 110), (74, 103), (95, 103)], 4, closed=False), 3)), '#3a2010', .8))
-    out.append(path(poly_d(strip_pts([(96, 105), (112, 104)], 1.4)), '#3a1e08', .45))
-    out.append(rect(96.6, 114, 15, 3.2, 1.2, '#1e1008'))
-    out.append(path(smooth_d([(62, 12), (86, 7), (110, 8), (108, 15), (86, 15)], k=.6), lg(art, [(0, '#2a1408'), (1, '#6a3a1a')], (0, 7), (0, 15))))
-    out.append(path(poly_d(strip_pts([(100, 18), (101, 80)], 2.2)), lg(art, [(0, '#fff0b0'), (1, '#b88a20')], (100, 0), (103, 0))))
-    for y, w in ((68, 1), (75, .8)):
-        out += fold(art, [(66, y), (82, y + 3), (106, y)], 2.4 * w, sm['deep'], .4)
-    out += fold(art, [(70, 24), (72, 44), (70, 62)], 2.6, WHITE, .14)
-    out.append(spec(art, 24, 98, 8, 2.8, -15, .55))
     return out
 
 

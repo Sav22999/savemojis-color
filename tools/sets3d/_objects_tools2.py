@@ -183,24 +183,65 @@ def toolbox(art):
     return out
 
 
+def _inside(pt, poly):
+    x, y = pt
+    c = False
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i], poly[i - 1]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            c = not c
+    return c
+
+
 def magnet(art):
-    out = [shadow(art, 64, 118, 46, 5, .24)]
-    # the classic horseshoe magnet: ONE thick U, its left arm and half the bend glossy red, the right arm and the
-    # other half blue, meeting at the middle of the bend; steel pole tips at both ends with the dark gap between
-    cx, cy, ro, ri = 64, 66, 60, 32
-    k = ri / ro
-    for a0, a1, col, hi in ((180, 270, '#e8303a', '#ffb0b0'), (270, 360, '#2f6fe0', '#b8d0ff')):
-        m = soft(M(col, hi))
-        pts = ellipse_pts(cx, cy, ro, ro, 18, a0=a0, a1=a1) + ellipse_pts(cx, cy, ri, ri, 12, a0=a1, a1=a0)
-        out.append(path(poly_d([(x + 1.5, y + 3) for x, y in pts]), '#2a0a10', .2))
-        out.append(path(poly_d(pts), rg(art, [(k, m['deep']), (k + .08, m['shade']), (k + .22, m['light']), (k + .3, m['hi']),
-                                              (.86, m['base']), (1, m['shade'])], cx, cy, ro)))
-    out.append(path(band_d(cx, cy, 50, 5, 200, 255), WHITE, .45))
-    out.append(path(band_d(cx, cy, 50, 5, 285, 330), WHITE, .3))
-    for x in (18, 110):
-        out.append(path(poly_d(rrect_pts(x - 14, 64, 28, 38, 4)), lg(art, [(0, '#ffffff'), (.45, '#c9ced6'), (1, '#4a525e')], (x - 14, 0), (x + 14, 0))))
-        out.append(rect(x - 14, 64, 28, 3.6, 1.5, '#2a2e35', .55))
-        out.append(rect(x - 9.5, 70, 4, 27, 2, WHITE, .75))
+    """The classic horseshoe magnet as a real one is made: a flat U cut from a thick plate (a flat front face, its
+    side thickness going back to the upper right), tilted so the open end points to the lower right. Half red,
+    half blue, split at the middle of the bend; the pole tips are bare steel of the same piece, each with its flat
+    end face and a thin dark seam where the paint stops."""
+    ro, ri, arm, tip = 42, 13, 52, 36           # outer and inner radius, arm end, where the steel starts
+    rot, sc, cx, cy = -38, .88, 56, 60
+    ca, sa = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    T = lambda pts: [(cx + sc * (x * ca - y * sa), cy + sc * (x * sa + y * ca)) for x, y in pts]
+    d = (8, -4)                                 # the depth of the plate, seen going back to the upper right
+
+    def half(sg, y0, y1, bend=True):
+        """One arm (sg -1 left, +1 right) between y0 and y1 (down is +y), with half the bend if asked."""
+        if bend:
+            a0, a1 = (180, 270) if sg < 0 else (270, 360)
+            outer = ellipse_pts(0, 0, ro, ro, 12, a0=a0, a1=a1)
+            inner = ellipse_pts(0, 0, ri, ri, 6, a0=a1, a1=a0)
+            if sg < 0:
+                return [(-ro, y1)] + outer + inner + [(-ri, y1)]
+            return outer + [(ro, y1), (ri, y1)] + inner
+        return [(sg * ro, y0), (sg * ro, y1), (sg * ri, y1), (sg * ri, y0)][::(-1 if sg > 0 else 1)]
+
+    def sides(pts, col, op=1):
+        dd = ''
+        n = len(pts)
+        for i in range(n):
+            p, q = pts[i], pts[(i + 1) % n]
+            mx, my = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
+            if not _inside((mx + d[0] * .1, my + d[1] * .1), pts):
+                quad = [p, q, (q[0] + d[0], q[1] + d[1]), (p[0] + d[0], p[1] + d[1])]
+                dd += poly_d(quad if area(quad) > 0 else quad[::-1])
+        return [path(dd, col, op)]
+
+    out = [contact_shadow(art, 64, 114, 42, 5.5, .28)]
+    parts = [(T(half(-1, 0, tip)), M('#e8303a', '#ffb0b0')), (T(half(1, 0, tip)), M('#2f6fe0', '#b8d0ff')),
+             (T(half(-1, tip, arm, False)), STEELB), (T(half(1, tip, arm, False)), STEELB)]
+    for pts, m in parts:                        # the side faces first, a deeper shade of each colour
+        out += sides(pts, soft(m)['deep'])
+    for (pts, m), steel in zip(parts, (False, False, True, True)):
+        sm = soft(m)
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        out.append(path(poly_d(pts), lg(art, [(0, sm['hi'] if steel else sm['light']), (.5, sm['base']), (1, sm['shade'])],
+                                         (min(xs), min(ys)), (max(xs), max(ys)))))
+    for sg in (-1, 1):                          # the paint seam and the light flat end of each pole
+        out.append(path(poly_d(strip_pts(T([(sg * ro, tip), (sg * ri, tip)]), 1.6)), '#1e2128', .7))
+        e = T([(sg * ro, arm), (sg * ri, arm)])
+        out.append(path(poly_d([e[0], e[1], (e[1][0] + d[0], e[1][1] + d[1]), (e[0][0] + d[0], e[0][1] + d[1])]), '#f4f6f9'))
+    out.append(path(poly_d(strip_pts(T(ellipse_pts(0, 0, ro - 5, ro - 5, 14, a0=190, a1=300)), 3)), WHITE, .5))
+    out.append(path(poly_d(strip_pts(T([(-ro + 5, 6), (-ro + 5, tip - 4)]), 3)), WHITE, .4))
     return out
 
 

@@ -183,28 +183,55 @@ def bell_pepper(art):
 # ---------------------------------------------------------------- 🥒 cucumber
 
 def cucumber(art):
-    m = dict(hi='#a8dc80', light='#58a838', base='#2e7a24', shade='#1e5e1a', deep='#0c3a0c', bounce='#286e22')
-    body = [(14, 100), (22, 86), (56, 58), (92, 28), (106, 20), (115, 25), (110, 40), (76, 72), (40, 100), (24, 108)]
-    out = [shadow(art, 62, 116, 50, 4, .26)]
-    out.append(path(sd(body), art.ball(m, .4, .3, .8)))
-    for off in (-5, 3):
-        pts = [(20 + off * .5, 96 + off * .3), (56 + off * .6, 66 + off * .8), (106 + off * .3, 26 + off * .6)]
-        out += line(art, pts, 3.4, '#a8d870', .45)
-    for x, y in ((36, 86), (50, 80), (66, 64), (80, 56), (94, 40), (60, 76), (88, 46)):
-        out.append(circle(x, y, 1.6, '#cfe8a0', .7))
-    out.append(coat(art, body, '#b8f090', hl=.45, dots=1, edge=.4))
-    out.append(ellipse(110, 23, 4, 3, '#a89a5a', rot=-40))
-    # a slice in front: the dark rind, the pale flesh, the seeds in three loose rows
-    cx, cy, rx, ry = 88, 90, 23, 20
-    out.append(ellipse(cx + 1.5, cy + 4.5, rx, ry, art.lin([(0, '#2e7a24'), (1, '#0c3a0c')], 0, 0, 1, 1)))
-    out.append(ellipse(cx, cy, rx, ry, '#2e7a24'))
-    out.append(ellipse(cx, cy, rx - 2, ry - 1.8, art.rad([(0, '#f4fbd8'), (.6, '#d8f0a8'), (1, '#a8d870')], .45, .4, .6)))
-    out.append(ellipse(cx, cy, rx - 10, ry - 9, '#c8e888', .6))
-    for a in (90, 210, 330):
-        for k in (.35, .7):
-            p = polar(cx, cy, 0, 0)
-            x, y = cx + math.cos(math.radians(a)) * (rx - 14) * k * 1.6, cy + math.sin(math.radians(a)) * (ry - 12) * k * 1.6
-            out.append(ellipse(x, y, 1.4, 2.4, '#fffbe0', rot=a + 90))
+    m = dict(hi='#8ac860', light='#3e8a2c', base='#22661c', shade='#164e14', deep='#08300a', bounce='#1e5e1a')
+    out = [shadow(art, 62, 116, 52, 4.5, .26)]
+    A, K, B, W = (12, 88), (46, 40), (108, 16), 16
+
+    def P(t, k):
+        x = (1 - t) ** 2 * A[0] + 2 * t * (1 - t) * K[0] + t * t * B[0]
+        y = (1 - t) ** 2 * A[1] + 2 * t * (1 - t) * K[1] + t * t * B[1]
+        dx = 2 * (1 - t) * (K[0] - A[0]) + 2 * t * (B[0] - K[0])
+        dy = 2 * (1 - t) * (K[1] - A[1]) + 2 * t * (B[1] - K[1])
+        n = math.hypot(dx, dy)
+        return x - dy / n * W * k, y + dx / n * W * k
+    # a long, slightly curved cucumber with rounded ends
+    prof = [(t, (1 - (2 * t - 1) ** 6) ** .5) for t in (i / 14 for i in range(1, 14))]
+    body = [P(0, 0)] + [P(t, w) for t, w in prof] + [P(1, 0)] + [P(t, -w) for t, w in prof[::-1]]
+    out.append(path(sd(body, .7), art.tube(m, *P(.5, -1), *P(.5, 1), user=True)))
+    # the paler stripes running its length
+    for k in (-.5, .02, .52):
+        out += line(art, [P(t, k * (1 - (2 * t - 1) ** 6) ** .5) for t in (.08, .3, .5, .7, .92)], 3.4, '#86c45a', .5)
+    # the bumpy skin: small raised warts, each with a light tip
+    for t, k in ((.14, -.3), (.22, .3), (.3, -.7), (.36, .6), (.42, -.15), (.5, .35), (.56, -.6), (.62, .7), (.68, -.2),
+                 (.76, .4), (.82, -.55), (.88, .1), (.26, -.05), (.46, .78), (.72, -.75), (.6, .1)):
+        x, y = P(t, k)
+        out.append(circle(x + .5, y + .8, 1.9, '#06280a', .45))
+        out.append(circle(x, y, 1.3, '#e6f6b8', .9))
+    out.append(coat(art, body, '#c8f0a0', hl=.45, dots=0, edge=.35, k=.7))
+    # the dried blossom end and the stem end
+    bx, by = P(0, 0)
+    out.append(ellipse(bx + 2.5, by - 1.5, 3.2, 2.6, art.lin([(0, '#e0c870'), (1, '#8a7030')], 0, 0, 1, 1)))
+    sx, sy = P(1, 0)
+    out.append(ellipse(sx - 1.5, sy + .5, 3.6, 2.6, '#6a7a30', rot=-20))
+    # a cut slice in front: the dark green rim, the pale flesh, the three-chambered seed core
+    cx, cy, rx, ry = 88, 90, 25, 22
+    out.append(ellipse(cx + 1.5, cy + 5, rx, ry, art.lin([(0, '#22661c'), (1, '#08300a')], 0, 0, 1, 1)))
+    out.append(ellipse(cx, cy, rx, ry, '#1e5a18'))
+    out.append(ellipse(cx, cy, rx - 2.6, ry - 2.4, '#a8d878'))
+    out.append(ellipse(cx, cy, rx - 4.2, ry - 3.9, art.rad([(0, '#f2fbd8'), (.55, '#dcf2b0'), (1, '#b4e08a')], .5, .5, .6)))
+    core = []
+    for i in range(3):
+        a = -90 + i * 120
+        core += [polar(cx, cy, 14.5, a), polar(cx, cy, 6.5, a + 60)]
+    out.append(path(sd(core, .9), art.fade('#fbfff0', 1)))
+    for i in range(3):
+        a = -90 + i * 120
+        out += line(art, [polar(cx, cy, 1, a), polar(cx, cy, 13, a)], 1.8, '#a8cc78', .7)
+        for side in (-1, 1):
+            for r in (5.2, 10):
+                x, y = polar(cx, cy, r, a + side * 24 * (6 / r))
+                out.append(ellipse(x, y, 1.8, 3.2, '#e8dc98', rot=a + 90))
+                out.append(ellipse(x - .5, y - .6, .7, 1.3, WHITE, .85, rot=a + 90))
     out.append(_g(art, ellipse_pts(cx, cy, rx, ry, 32), '#e8ffb0', lambda f: ellipse(cx, cy, rx, ry, f), hl=.4, dots=1,
                   edge=.2))
     return out
@@ -286,19 +313,39 @@ def broccoli(art):
 # ---------------------------------------------------------------- 🧄 garlic
 
 def garlic(art):
-    m = dict(hi='#ffffff', light='#ffffff', base='#f4ece0', shade='#d8c8b4', deep='#a08a74', bounce='#c8b8a8')
-    body = [(64, 10), (70, 26), (88, 44), (106, 68), (102, 94), (84, 111), (64, 115), (44, 111), (26, 94), (22, 68),
-            (40, 44), (58, 26)]
-    out = [shadow(art, 64, 117, 40, 4.5, .28)]
-    out.append(path(sd(body), art.ball(m, .38, .34, .82)))
-    out.append(rtone(art, body, '#b07ab0', .35, (80, 96), 30))
-    for x0, x1 in ((50, 34), (60, 54), (68, 76), (77, 96)):
-        out += line(art, [(63 + (x0 - 64) * .1, 26), ((x0 + x1) / 2, 64), (x1, 108)], 3.6, '#8a7058', .6)
-        out += line(art, [(63 + (x0 - 64) * .1 - 2, 28), ((x0 + x1) / 2 - 3, 64), (x1 - 3, 106)], 2.4, WHITE, .6)
-    out.append(coat(art, body, '#ffffff', hl=.38, edge=.3))
-    for a in range(-40, 41, 16):
-        p = (64 + a * .3, 113)
-        out += line(art, [p, (64 + a * .55, 122)], 2, '#a8906a', .8)
+    m = dict(hi='#ffffff', light='#fffdf8', base='#f2e8da', shade='#d4c2ac', deep='#9a8068', bounce='#c8b4a0')
+    out = [shadow(art, 64, 117, 50, 4.5, .28)]
+    T = (55, 32)
+
+    def clove(xc, w, y0=108):
+        lb, rb = (xc - w * .5, 74), (xc + w * .5, 74)
+        ls, rs = lerp(T, lb, .5), lerp(T, rb, .5)
+        ls, rs = (ls[0] - w * .1 - (xc - T[0]) * .12, ls[1] - 2), (rs[0] + w * .1 - (xc - T[0]) * .12, rs[1] - 2)
+        bc = lerp((xc, y0), (T[0], 108), .45)
+        return [T, ls, lb, (xc - w * .38, 96), (bc[0] - w * .14, y0), (bc[0] + w * .14, y0), (xc + w * .38, 96), rb, rs]
+    # the dry neck of papery skin, slightly twisted
+    neck = [(49, 36), (52, 22), (53, 12), (57, 11), (59, 22), (62, 36)]
+    out.append(path(sd(neck, .6), art.lin([(0, '#e8dcc8'), (.5, '#fffaf0'), (1, '#c8b494')], 0, 0, 1, 0)))
+    out += line(art, [(53, 34), (55, 22), (56, 13)], 1.6, '#a08a68', .5)
+    # the bulb: five cloves bulging out of one papery skin, the middle one in front
+    for xc, w, y0 in ((25, 30, 104), (85, 30, 104), (38, 34, 108), (72, 34, 108), (55, 38, 110)):
+        pts = clove(xc, w, y0)
+        out.append(path(sd(scale_pts(pts, 1.05, (xc, 78)), .8), art.fade('#5a4030', .42)))
+        out.append(path(sd(pts, .8), art.ball(m, .4, .34, .85)))
+        for k in (-.22, .18):
+            out += line(art, [(T[0] + k * 6, 40), (xc + k * w * .9, 70), (xc + k * w * .6, y0 - 6)], 1.8, '#b878a8', .4)
+        out += line(art, [(xc - w * .3, 54), (xc - w * .34, 74), (xc - w * .26, 94)], 2.4, WHITE, .6)
+    # the flat root plate and its tuft of roots
+    out.append(ellipse(55, 108, 18, 3.6, art.lin([(0, '#d8c09a'), (1, '#a88a62')], 0, 0, 0, 1)))
+    for a in range(-36, 37, 12):
+        out += line(art, [(55 + a * .4, 109), (55 + a * .55, 116), (55 + a * .8, 122)], 2, '#a8906a', .85)
+    # one loose clove beside the bulb: pointed tip, curved back, the brownish base
+    cl = [(117, 80), (110, 86), (99, 96), (96, 108), (102, 117), (112, 117), (118, 108), (120, 94)]
+    out.append(path(sd(cl, .8), art.ball(m, .45, .35, .85)))
+    out.append(rtone(art, cl, '#c890b8', .45, (112, 106), 16))
+    out += line(art, [(116, 84), (113, 98), (114, 112)], 1.6, '#b878a8', .45)
+    out.append(ellipse(107, 116, 7, 2.2, '#b8986c'))
+    out.append(coat(art, cl, '#ffffff', hl=.35, edge=.3, dots=0))
     return out
 
 

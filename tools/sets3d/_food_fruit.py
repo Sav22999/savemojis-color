@@ -1,6 +1,7 @@
 """SavEmojis Color 3D (style B) — fruit. One maker per emoji, each drawn from the real fruit."""
 
 from sets3d._food_k import *  # noqa: F401,F403
+from sets3d._food_veg import rot_pts
 
 LEAF_G = ramp('#5cb53a')
 WOOD = ramp('#7a4a24')
@@ -243,19 +244,32 @@ def pineapple(art):
 # ---------------------------------------------------------------- 🥭 mango
 
 def mango(art):
-    m = dict(hi='#fff2a0', light='#ffd25a', base='#f8b02e', shade='#e08a1e', deep='#a85a10', bounce='#e89a2a')
-    body = [(30, 42), (52, 28), (80, 26), (104, 38), (116, 62), (110, 92), (88, 112), (58, 118), (32, 108), (18, 84),
-            (20, 58)]
-    out = [shadow(art, 66, 118, 46, 5, .26)]
-    out.append(path(sd(body), art.ball(m, .45, .4, .8)))
-    out.append(rtone(art, body, '#e8383a', .85, (46, 40), 46, mid=.45))
-    out.append(rtone(art, body, '#8ab83a', .6, (104, 100), 40, mid=.4))
-    out.append(tone(art, body, [(0, '#000000', 0), (.6, '#5a1a04', 0), (1, '#5a1a04', .28)], (40, 30), (110, 115)))
-    out.append(coat(art, body, '#ffc080', hl=.45, dots=1, edge=.4))
-    out.append(ellipse(46, 34, 6, 3.6, art.fade('#6a1a0a', .45), rot=-30))
-    out += stem_c(art, [(46, 34), (43, 26), (42, 18)], 4.4, 3.4, WOOD)
-    out.append(ellipse(42, 18, 1.8, 1.2, '#c8985a'))
-    out += leaf_c(art, (43, 22), (94, 8), 17, ramp('#3e9a34'), bend=-.1, asym=.2, veins=2)
+    m = dict(hi='#fff6c0', light='#ffd860', base='#f8b030', shade='#e0861c', deep='#9a4a0a', bounce='#e89a2a')
+    C, A = (64, 68), 28
+    # a kidney-shaped oval: the back convex, the belly slightly hollow, a small pointed beak at the far end
+    loc = [(-54, -6), (-46, -26), (-26, -38), (0, -40), (26, -35), (46, -20), (57, -2), (56, 14), (52, 26), (42, 30),
+           (24, 32), (6, 27), (-12, 25), (-30, 31), (-46, 22)]
+    body = rot_pts([(C[0] + x, C[1] + y) for x, y in loc], A, C)
+    stem_end = rot_pts([(C[0] - 52, C[1] - 10)], A, C)[0]
+    far = rot_pts([(C[0] + 54, C[1] + 16)], A, C)[0]
+    out = [shadow(art, 66, 120, 46, 5, .26)]
+    # the skin: green at the stem end, through yellow-orange, to a red blush on the far cheek
+    out.append(path(sd(body), art.lin([(0, '#6aa82a'), (.28, '#c8c43a'), (.5, '#ffb830'), (.78, '#f47a28'), (1, '#e0402e')],
+                                      stem_end[0], stem_end[1], far[0], far[1], user=True)))
+    out.append(rtone(art, body, '#d8283a', .7, rot_pts([(C[0] + 26, C[1] - 6)], A, C)[0], 40, mid=.45))
+    out.append(rtone(art, body, '#fff0a0', .45, rot_pts([(C[0] - 8, C[1] - 18)], A, C)[0], 26))
+    out.append(tone(art, body, [(0, '#000000', 0), (.62, '#5a1a04', 0), (1, '#5a1a04', .32)], (30, 30), (106, 116)))
+    for x, y in ((-30, -14), (-10, -22), (12, -16), (30, -4), (-18, 4), (4, 6), (24, 14), (40, 6), (-36, 6), (18, -28),
+                 (-2, -6), (44, -8)):
+        p = rot_pts([(C[0] + x, C[1] + y)], A, C)[0]
+        out.append(circle(p[0], p[1], 1, '#fff6d0', .75))
+    out.append(coat(art, body, '#ffd8a0', hl=.42, dots=1, edge=.35))
+    # the short woody stem in a small dimple, a slim leaf
+    out.append(ellipse(stem_end[0] + 2, stem_end[1] + 1, 5, 3, art.fade('#3a5a10', .5), rot=A))
+    tip = (stem_end[0] - 6, stem_end[1] - 9)
+    out += stem_c(art, [stem_end, tip], 4.4, 3.4, WOOD)
+    out.append(ellipse(tip[0], tip[1], 1.8, 1.2, '#c8985a'))
+    out += leaf_c(art, (tip[0] + 1, tip[1] + 2), (tip[0] + 50, tip[1] - 10), 15, ramp('#3e9a34'), bend=-.12, asym=.2, veins=2)
     return out
 
 

@@ -17,62 +17,132 @@ def _rope(pts, w, per=6):
 # ---------------------------------------------------------------- 🍞 bread
 
 def bread(art):
-    out = [shadow(art, 66, 110, 54, 6, .3)]
-    # the loaf: one silhouette from the cut end at the front left to the domed back end
-    loaf = [(18, 106), (15, 72), (14, 56), (22, 42), (38, 34), (54, 26), (78, 18), (100, 20), (113, 30), (115, 44),
-            (111, 56), (110, 86), (96, 96), (72, 106)]
-    out.append(path(sd(loaf, .8), art.ball(CRUST, .5, .25, .9)))
-    out.append(tone(art, loaf, [(0, '#5a2a08', 0), (.55, '#5a2a08', 0), (1, '#5a2a08', .3)], (60, 40), (100, 100), k=.8))
-    out.append(coat(art, loaf, '#ffd090', hl=.42, edge=.35, k=.8, hl_shift=(14, -6)))
-    # the cut end: the pale crumb inside a thin crust rim, domed at the top like the tin loaf
-    face = [(20, 104), (19, 70), (18, 58), (24, 47), (38, 41), (52, 42), (62, 50), (66, 60), (72, 64), (73, 100)]
-    out.append(path(sd(face, .8), art.lin([(0, '#c27a34'), (1, '#8e4a18')], 0, 0, 1, 1)))
-    inner = [(24, 100), (23.5, 70), (23, 60), (28, 51), (39, 46), (50, 47), (58, 53), (61, 61), (68, 66), (68.5, 97)]
-    out.append(path(sd(inner, .8), art.rad([(0, '#fffdf6'), (.6, '#fbefd8'), (1, '#e8d0a4')], .4, .35, .8)))
-    for x, y, r in ((34, 64, 1.6), (48, 72, 2), (40, 86, 1.4), (58, 84, 1.8), (30, 92, 1.2), (54, 60, 1.3), (62, 74, 1.2)):
-        out.append(ellipse(x, y, r * 1.3, r, '#d8bc8a', .6))
+    D = (42, -24)                                     # the depth of the loaf, towards the back right
+
+    def mv(pts, k=1.0, dx=4, dy=4):
+        return [(x + D[0] * k + dx, y + D[1] * k + dy) for x, y in pts]
+    # the front face: a rectangular body, the dome mushrooming slightly over the sides
+    face = mv([(16, 106), (15, 66), (11, 63), (9, 54), (14, 42), (26, 34), (40, 32), (54, 34), (65, 42), (70, 54),
+               (68, 63), (64, 66), (63, 106)], 0)
+    back = mv(face, 1)
+    out = [shadow(art, 70, 112, 54, 6, .3)]
+    # the whole loaf: front face, both side walls and the dome swept back
+    sil = [face[0], face[1], face[2], face[3], face[4], face[5], back[5], back[6], back[7], back[8], back[9], back[10],
+           back[11], back[12], face[12]]
+    out.append(path(sd(sil, .7), art.lin([(0, '#e8a050'), (1, '#9a5420')], 0, 0, 1, 1)))
+    # the right side wall, in shade, under the overhanging lip
+    side = [face[12], face[11], back[11], back[12]]
+    out.append(path(poly_d(side), art.lin([(0, '#b46a28'), (.7, '#c88038'), (1, '#a05a20')], 0, 0, 1, 0)))
+    out += line(art, [face[11], back[11]], 4, '#5a2a0a', .45)
+    # the domed top crust, golden-brown and glossy
+    top = face[2:12] + back[2:12][::-1]
+    top = [face[2], face[3], face[4], face[5], face[6], face[7], face[8], face[9], face[10], face[11],
+           back[11], back[10], back[9], back[8], back[7], back[6], back[5], back[4]]
+    out.append(path(sd(top, .7), art.lin([(0, '#f4c070'), (.5, '#d88a3a'), (1, '#9a5018')], 0, 0, 1, 1)))
+    out.append(rtone(art, top, '#ffe8b0', .7, mv([(40, 36)], .5)[0], 30, sx=1.6, sy=.6, rot=-30))
+    out.append(coat(art, sil, '#ffd8a0', hl=0, dots=0, edge=.35, k=.7))
+    # the cut face: a thin crust border round the pale crumb
+    out.append(path(sd(face, .7), art.lin([(0, '#c87a34'), (1, '#8a4a18')], 0, 0, 1, 1)))
+    crumb = scale_pts(face, .9, (face[0][0] + 23.5, face[0][1] - 34))
+    out.append(path(sd(crumb, .7), art.rad([(0, '#fffdf6'), (.6, '#fbefd8'), (1, '#e6cc9c')], .42, .38, .8)))
+    for x, y, r in ((26, 60, 1.6), (40, 70, 2), (32, 86, 1.4), (50, 82, 1.8), (24, 96, 1.2), (48, 54, 1.3), (56, 70, 1.2),
+                    (38, 48, 1.2), (44, 96, 1.4), (58, 92, 1.1)):
+        out.append(ellipse(x + 4, y + 4, r * 1.3, r, '#d8bc8a', .6))
+    out.append(blob(art, 34, 50, 12, 6, '#ffffff', .5, -10))
     return out
 
 
 # ---------------------------------------------------------------- 🥐 croissant
 
 def croissant(art):
-    out = [shadow(art, 64, 110, 54, 6, .3)]
-    # one crescent, the five rolls bulging on its outline, the tips tucked down
-    body = [(9, 100), (11, 88), (18, 76), (28, 70), (34, 60), (44, 52), (52, 44), (64, 38), (76, 44), (84, 52), (94, 60),
-            (100, 70), (110, 76), (117, 88), (119, 100), (110, 101), (100, 94), (90, 92), (78, 96), (64, 98), (50, 96),
-            (38, 92), (28, 94), (18, 101)]
-    out.append(path(sd(body), art.ball(CRUST, .45, .32, .85)))
-    # the grooves between the rolls, deepest at the outline notches
-    for top, bot in (((28, 70), (30, 94)), ((44, 52), (44, 94)), ((84, 52), (84, 94)), ((100, 70), (98, 94))):
-        mid = ((top[0] + bot[0]) / 2 + (2 if top[0] < 64 else -2), (top[1] + bot[1]) / 2)
-        out += line(art, [top, mid, bot], 5.6, '#5a2404', .72)
-    # the crown of each roll catches the light
-    for x, y, rx, ry, a in ((64, 60, 11, 16, 0), (40, 66, 6, 11, 25), (88, 66, 6, 11, -25), (20, 86, 5, 7, 40),
-                            (108, 86, 5, 7, -40)):
-        out.append(blob(art, x - 2, y - 3, rx, ry, '#fff0c0', .55, a))
-    out.append(tone(art, body, [(0, '#4a1e04', 0), (.62, '#4a1e04', 0), (1, '#4a1e04', .35)], (64, 40), (64, 101)))
-    out.append(coat(art, body, '#ffd090', hl=.45, dots=1, edge=.35))
+    out = [shadow(art, 64, 114, 56, 6, .3)]
+    C = (64, 104)
+
+    def pl(r, a):                                     # seen a little from above: the crescent slightly flattened
+        x, y = polar(0, 0, r, a)
+        return C[0] + x, C[1] + y * .88
+
+    def rm(a):                                        # the band's middle radius: the tips curl in
+        return 47 - 9 * (abs(a + 90) / 90) ** 2
+
+    def th(a):                                        # its thickness: full in the middle, small at the tips
+        return 55 * (1 - .74 * (abs(a + 90) / 92) ** 1.4)
+
+    def lf(x, y, t):
+        return x + (y - x) * t
+
+    def seg(a0, a1):
+        sg = 1 if a1 > a0 else -1
+        bump = .09 * th((a0 + a1) / 2)
+        pts = []
+        for i in range(5):
+            t = i / 4
+            a = lf(a0, a1, t)
+            pts.append(pl(rm(a) + th(a) / 2 + bump * math.sin(math.pi * t), a))
+        for i in range(1, 4):
+            u = i / 4
+            r = lf(rm(a1) + th(a1) / 2, rm(a1) - th(a1) / 2, u)
+            pts.append(pl(r, a1 + sg * 3.5 * math.sin(math.pi * u)))
+        for i in range(5):
+            t = 1 - i / 4
+            a = lf(a0, a1, t)
+            pts.append(pl(rm(a) - th(a) / 2 - bump * .5 * math.sin(math.pi * t), a))
+        for i in range(1, 4):
+            u = i / 4
+            r = lf(rm(a0) - th(a0) / 2, rm(a0) + th(a0) / 2, u)
+            pts.append(pl(r, a0 - sg * 3.5 * math.sin(math.pi * u)))
+        return pts
+    edges = [14, 37, 58, 77, 93]
+    segs = [(-90 - 14, -90 + 14)]
+    for e0, e1 in zip(edges, edges[1:]):
+        segs += [(-90 + e0, -90 + e1), (-90 - e0, -90 - e1)]
+    for a0, a1 in segs[::-1]:
+        pts = seg(a0, a1)
+        am = (a0 + a1) / 2
+        ctr = pl(rm(am), am)
+        # the deep groove: each roll's shadow falls on the one tucked under it
+        out.append(path(sd(scale_pts(pts, 1.07, (ctr[0], ctr[1] - 1))), art.fade('#4a1a02', .55)))
+        out.append(path(sd(pts), art.rad([(0, '#ffdc96'), (.3, '#f2b058'), (.68, '#cc7426'), (1, '#7e380a')],
+                                         .5, .42, .62)))
+        # the crest of the roll: a deeper-baked brown ridge, a glossy streak beside it
+        ridge = [pl(rm(am) + k * th(am) * .4, am) for k in (-1, 0, 1)]
+        out += line(art, ridge, th(am) * .22 + 2, '#a8520f', .3)
+        gl = [pl(rm(am) + k * th(am) * .28, am - (a1 - a0) * .2) for k in (-.2, .5, 1)]
+        out += line(art, gl, th(am) * .06 + 1, '#fff4d6', .75)
     return out
 
 
 # ---------------------------------------------------------------- 🥖 baguette
 
 def baguette(art):
-    out = [shadow(art, 64, 112, 56, 5, .28)]
-    body = [(14, 114), (7, 104), (10, 92), (36, 66), (68, 38), (98, 14), (110, 8), (121, 13), (121, 26), (96, 54),
-            (64, 84), (34, 110), (23, 117)]
-    out.append(path(sd(body), art.ball(CRUST, .4, .3, .85)))
-    # the scores (grignes): pale, open cuts with a raised lip of crust
-    for t in (.18, .36, .54, .72):
-        c = lerp((18, 100), (112, 22), t)
-        a, b = (c[0] - 10, c[1] - 2), (c[0] + 4, c[1] - 14)
-        cut = [a, lerp(a, b, .5), b]
-        out += line(art, [(p[0] + 2.4, p[1] + 2.6) for p in cut], 7, '#7a3a0a', .4)
-        out += line(art, cut, 6.4, '#f8e4b8', .95)
-        out += line(art, [(p[0] - 1.6, p[1] - 1.4) for p in cut], 2.2, '#fff6e0', .8)
-    out.append(tone(art, body, [(0, '#4a1e04', 0), (.55, '#4a1e04', 0), (1, '#4a1e04', .3)], (50, 50), (80, 90)))
-    out.append(coat(art, body, '#ffd090', hl=.42, dots=0, edge=.35))
+    gold = dict(hi='#ffe8b0', light='#f4c070', base='#dc9442', shade='#b46a22', deep='#74380c', bounce='#c27a34')
+    out = [shadow(art, 64, 114, 56, 5, .28)]
+    A, B, W = (12, 114), (118, 14), 15
+    L = math.dist(A, B)
+    ux, uy = (B[0] - A[0]) / L, (B[1] - A[1]) / L
+    nx, ny = -uy, ux
+
+    def P(t, k):
+        return A[0] + ux * L * t + nx * W * k, A[1] + uy * L * t + ny * W * k
+    # a long slim loaf with tapered, rounded ends
+    prof = [(.02 + .96 * t, (1 - (2 * t - 1) ** 4) ** .5) for t in (i / 14 for i in range(1, 14))]
+    body = [P(0, 0)] + [P(t, w) for t, w in prof] + [P(1, 0)] + [P(t, -w) for t, w in prof[::-1]]
+    out.append(path(sd(body, .7), art.tube(gold, *P(.5, -1), *P(.5, 1), user=True)))
+    # five grignes along the top: a darker slash, its pale raised lip curling over it
+    for i in range(5):
+        t0 = .15 + i * .175
+        c0, c1 = P(t0 - .085, .35), P(t0 + .085, -.35)
+        mid = lerp(c0, c1, .5)
+        slash = [c0, (mid[0] + nx * 4, mid[1] + ny * 4), c1, (mid[0] - nx * 2.4, mid[1] - ny * 2.4)]
+        out.append(path(sd(slash, .6), art.lin([(0, '#8a4410'), (1, '#c87a32')], 0, 0, 1, 1)))
+        lip = [c0, (mid[0] - nx * 2.4, mid[1] - ny * 2.4), c1, (mid[0] - nx * 7, mid[1] - ny * 7)]
+        out.append(path(sd(lip, .6), art.lin([(0, '#fff4d8'), (1, '#f0d29a')], 0, 0, 1, 1)))
+    # a dusting of flour
+    for t, k in ((.12, -.5), (.3, .55), (.42, -.6), (.6, .5), (.74, -.45), (.86, .4), (.22, .1), (.52, -.2), (.68, .15)):
+        x, y = P(t, k)
+        out.append(blob(art, x, y, 4, 2.4, '#ffffff', .6))
+    out.append(tone(art, body, [(0, '#4a1e04', 0), (.6, '#4a1e04', 0), (1, '#4a1e04', .28)], (50, 50), (80, 90)))
+    out.append(coat(art, body, '#ffd8a0', hl=.42, dots=0, edge=.35))
     return out
 
 

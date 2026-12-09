@@ -12,6 +12,7 @@ curve), `Solid.nail()`. The variants of each emoji are in VARIANTS; USED says wh
 """
 
 import math
+import re
 
 from kit3d_b import *  # noqa: F401,F403
 from kit3d_b import inside as _inside
@@ -22,14 +23,30 @@ SHADOW = '#a8520a'          # the soft shade of grooves (a deep warm skin shadow
 FLAT = '#f0a830'            # the silhouette check colour
 
 
+LEVELS = (.04, .07, .1, .14, .18, .23, .29, .36, .44, .53, .63, .75, .9)   # the strengths of the shared fades
+
+
+def poly_d1(pts):
+    """A polygon path with one decimal (overlays: small files)."""
+    out, last = [], None
+    for x, y in pts:
+        q = (round(x, 1), round(y, 1))
+        if q != last:
+            out.append(q)
+            last = q
+    return 'M' + 'L'.join(f'{num(x)} {num(y)}' for x, y in out) + 'Z'
+
+
 class Solid:
     """One hand as one solid. `contour` is a list of anchor points (a closed smooth curve)."""
+
+    STEP_MIN, STEP_K = 3.0, .8          # the spacing of the soft ellipses of a groove
 
     def __init__(self, art, contour, m=M, mode='full', light=(.36, .26), r=.9, k=1.0):
         self.art, self.m, self.mode = art, m, mode
         self.contour = contour
-        self.d = smooth_d(contour, k=k)
-        self.pts = smooth_pts(contour, 10)
+        self.d = re.sub(r'(\d+\.\d)\d', r'\1', smooth_d(contour, k=k))      # one decimal: small files
+        self.pts = smooth_pts(contour, 6)
         self.light, self.r = light, r
         self.shades = []
 
@@ -46,29 +63,46 @@ class Solid:
         out.append(path(self.d, self.art.ball(self.m, self.light[0], self.light[1], self.r, rich=True)))
         return out
 
-    def glass(self, hl=.45, dots=.8, rim=.7, edge=.45, hl_size=1.0, hl_shift=(0, 0), dot_at=None):
+    def glass(self, hl=.45, dots=.8, rim=.7, edge=.45, hl_size=1.0, hl_shift=(0, 0), dot_at=None, light=(-1, -1)):
         if self.mode != 'full':
             return []
-        return glass(self.art, self.pts, lighter(self.m['light'], .3), hl=hl, dots=dots, rim=rim, edge=edge,
-                     hl_size=hl_size, hl_shift=hl_shift, dot_at=dot_at, rich=True)
+        return glass(self.art, self.pts, lighter(self.m['light'], .3), light=light, hl=hl, dots=dots, rim=rim, edge=edge,
+                     hl_size=hl_size, hl_shift=hl_shift, dot_at=dot_at, rich=True,
+                     element=lambda f: path(self.d, f))
 
     # -------------------------------------------------- carving (soft overlays clipped to the silhouette)
+    def _shared(self, color, op, mid):
+        """A bounding-box radial fade shared by every plain ellipse of the same colour and strength in the file
+        (the opacity is rounded to 0.02 so that the files stay small)."""
+        op = min(LEVELS, key=lambda v: abs(v - op))
+        cache = getattr(self.art, '_fade_cache', None)
+        if cache is None:
+            cache = self.art._fade_cache = {}
+        key = (color, round(op, 2), mid)
+        if key not in cache:
+            cache[key] = self.art.rad([(0, color, op), (mid, color, op * .55), (1, color, 0)])
+        return cache[key]
+
     def blob(self, cx, cy, rx, ry, rot=0, color=None, op=.35, mid=.5, clip_to=None):
         """A soft elliptic patch fading to transparent at its edge, clipped to the hand."""
         if self.mode == 'flat':
             return []
         color = color or SHADOW
-        el = ellipse_pts(cx, cy, rx, ry, 28, rot)
+        el = ellipse_pts(cx, cy, rx, ry, 20, rot)
         region = clip_to or self.pts
         if all(_inside(p, region) for p in el):          # wholly inside the hand: a plain ellipse is enough
-            fill = self.art.rad([(0, color, op), (mid, color, op * .55), (1, color, 0)])
-            return [ellipse(cx, cy, rx, ry, fill, rot=rot)]
+            f = self._shared(color, op, mid)
+            r = round(rot) % 180
+            t = f' transform="rotate({r} {cx:.1f} {cy:.1f})"' if r else ''
+            return [f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="{f}"{t}/>']
         poly = clip(region, el)
         if len(poly) < 3:
             return []
+        if rx * ry < 64:                                  # a small patch cut by the edge: the shared fade is enough
+            return [path(poly_d1(poly), self._shared(color, op, mid))]
         t = f'translate({num(cx)} {num(cy)}) rotate({num(rot)}) scale({num(rx)} {num(ry)})'
         fill = self.art.rad([(0, color, op), (mid, color, op * .55), (1, color, 0)], 0, 0, 1, user=True, transform=t)
-        return [path(poly_d(poly), fill)]
+        return [path(poly_d1(poly), fill)]
 
     def light_(self, cx, cy, rx, ry, rot=0, op=.4):
         return self.blob(cx, cy, rx, ry, rot, WHITE, op, .45)
@@ -83,7 +117,7 @@ class Solid:
         for i in range(1, len(curve)):
             acc.append(acc[-1] + math.hypot(curve[i][0] - curve[i - 1][0], curve[i][1] - curve[i - 1][1]))
         L = acc[-1]
-        step = step or max(1.5, w * .8)
+        step = step or max(self.STEP_MIN, w * self.STEP_K)
         n = max(2, int(L / step))
         out = []
 
@@ -123,6 +157,11 @@ class Solid:
             cy - rx * .3 * math.sin(math.radians(rot)) - ry * .3 * math.cos(math.radians(rot))
         out.append(ellipse(sx, sy, rx * .32, ry * .5, a.rad([(0, WHITE, .85), (1, WHITE, 0)]), rot=rot))
         return out
+
+
+class Lean(Solid):
+    """A Solid with sparser grooves (the drawings of the whole set: smaller files, the same softness)."""
+    STEP_MIN, STEP_K = 4.2, 1.15
 
 
 def keep(mode, parts):
@@ -230,35 +269,64 @@ def thumb_soft(h, th, nail=4.2):
     return out
 
 
-def thumbs_a2(art, m=M, mode='full'):
+def thumbs_a2(art, m=M, mode='full', down=False):
     """Variant a with the thumb of the previous version (the owner's choice): the same single-solid fist, curled
     fingers and cuff on the left; the thumb's outline (bent back at the top joint, leaning left, thick lower segment
-    widening into the hand) is part of the hand's one outline, its details are soft overlays."""
+    widening into the hand) is part of the hand's one outline, its details are soft overlays.
+    down=True: 👎, the same right hand turned upside down (not mirrored): the solid is drawn turned by 180 degrees
+    with its light and glass placed so that they still come from the top left of the page, the lights of the
+    curled fingers on their (now upper) other side, the cuff on the right."""
     th = V2_THUMB
     contour = ([(31, 120), (30.5, 100), (31.2, 80), (31, 66)] + th.edge_back(.06) + th.cap() + th.edge_front(.22)
                + [(68, 48.4), (76, 47.6), (88, 48.6), (98, 52), (103.6, 59), (103.6, 67), (100, 72.6), (95.6, 75.2),
                   (101.6, 78.6), (104.2, 85.6), (101.4, 91.8), (96.2, 94.6),
                   (100.6, 98), (101.4, 104.4), (98, 109.4), (93, 111.4),
                   (96, 114.6), (95, 119.6), (89, 123.4), (76, 125.2), (60, 125.4), (46, 124.4), (36, 122.6)])
-    h = Solid(art, contour, m, mode, light=(.46, .44), r=.8)
-    out = keep(mode, [contact_shadow(art, 64, 125.5, 44, 2.8, .2)])
+    h = Solid(art, contour, m, mode, light=(.54, .5) if down else (.46, .44), r=.8)
+    out = [] if down else keep(mode, [contact_shadow(art, 64, 125.5, 44, 2.8, .2)])
     out += h.body()
     for pts, w in (([(96.5, 75), (88, 74.6), (76, 73.4), (63, 71)], 5.6),
                    ([(97, 94.4), (88, 93.8), (76, 92.2), (64, 89.4)], 5.2),
                    ([(94, 111.2), (86, 110.8), (75, 109.2), (65, 106.6)], 4.6)):
         out += h.groove(pts, w, .8, taper=(0, .6))
-    for x, y, rx, ry in ((92, 70.5, 11, 3.4), (93, 90.4, 9.5, 3), (91, 107.4, 8, 2.6), (86, 120.6, 9, 2.6)):
-        out += h.blob(x, y, rx, ry, 4, SHADOW, .26)
-    out += h.blob(55, 98, 9, 26, 0, SHADOW, .14)
+    if down:     # the underside of each finger is now its upper side: lit; the shade goes on the other side
+        for x, y, rx, ry in ((92, 70.5, 11, 3.4), (93, 90.4, 9.5, 3), (91, 107.4, 8, 2.6), (86, 120.6, 9, 2.6)):
+            out += h.light_(x, y, rx, ry, 4, .4)
+        for x, y, rx, ry in ((84, 81.4, 12, 3.4), (85, 99.6, 10, 3), (83, 115.6, 7, 2.4)):
+            out += h.blob(x, y, rx, ry, -2, SHADOW, .18)
+        out += h.blob(55, 98, 9, 26, 0, SHADOW, .1)
+    else:
+        for x, y, rx, ry in ((92, 70.5, 11, 3.4), (93, 90.4, 9.5, 3), (91, 107.4, 8, 2.6), (86, 120.6, 9, 2.6)):
+            out += h.blob(x, y, rx, ry, 4, SHADOW, .26)
+        out += h.blob(55, 98, 9, 26, 0, SHADOW, .14)
     # the crease at the base of the thumb, where the index wraps under it
     out += h.groove([(38, 57), (48, 56.4), (58, 54), (67, 50.6)], 4.4, .55, taper=(.5, .3))
     out += thumb_soft(h, th)
-    for x, y, rx, ry in ((84, 55.4, 14, 4.2), (88, 81.4, 12, 3.4), (87, 99.6, 10, 3), (85, 115.6, 7, 2.4)):
-        out += h.light_(x, y, rx, ry, -2, .45)
-    for x, y in ((99.5, 58.5), (101, 82), (98, 100)):
-        out += h.light_(x, y, 3, 2.3, 35, .55)
+    if not down:
+        for x, y, rx, ry in ((84, 55.4, 14, 4.2), (88, 81.4, 12, 3.4), (87, 99.6, 10, 3), (85, 115.6, 7, 2.4)):
+            out += h.light_(x, y, rx, ry, -2, .45)
+        for x, y in ((99.5, 58.5), (101, 82), (98, 100)):
+            out += h.light_(x, y, 3, 2.3, 35, .55)
+    else:
+        for x, y in ((100, 69), (101, 88), (98.5, 105.5)):
+            out += h.light_(x, y, 3, 2.3, -35, .5)
+    if down:
+        out += h.glass(hl=.12, dots=.7, rim=.45, edge=.25, hl_size=.7, hl_shift=(4, 8), light=(1, 1))
+        return [group(out, 'rotate(180 64 64)'), keep(mode, sleeve_side_r(art, 95, 2, 117, 72))]
     out += h.glass(hl=.12, dots=.7, rim=.45, edge=.25, hl_size=.7, hl_shift=(-4, -8))
     out += keep(mode, sleeve_side(art, 11, 56, 33, 126))
+    return out
+
+
+def sleeve_side_r(art, x0, y0, x1, y1, color='#4f86e8'):
+    """The cuff of sleeve_side() on the right of a hand (👎): the same fabric, its crease on the hand's side."""
+    c = ramp(color)
+    h = y1 - y0
+    pts = [(x1 - 1, y0 + 1), (x1 + 1, y0 + h * .5), (x1 - 1, y1 - 1), (x0 + 1.5, y1 - 1), (x0 - .6, y0 + h * .7),
+           (x0 - 1.2, y0 + h * .35), (x0 + 1.5, y0 + 1.2), (x1 - 6, y0 - .8)]
+    out = [path(smooth_d(pts, k=.8), art.ball(c, .3, .25, .95, rich=True)),
+           glass(art, smooth_pts(pts, 6), lighter(color, .4), hl=.35, dots=0, edge=.35, rich=True)]
+    out += crease(art, [(x0 + 6, y0 + 6), (x0 + 4.5, y0 + h * .5), (x0 + 6, y1 - 6)], 1.6, deeper(color, .4), .35)
     return out
 
 
@@ -442,22 +510,33 @@ def praying_a2(art, m=M, mode='full', ang=10):
     out += far.light_(*p(46.6, 80, fx, fy), 2.6, 16, ang, .3)
     near_pts = L(hand)
     ring = smooth_pts(near_pts, 3)
-    out += far.groove([(x - 1, y - .8) for x, y in ring] + ring[:1], 6, .9, taper=(0, 0), step=3)   # occlusion
-    out += far.glass(hl=0, dots=0, rim=.35, edge=.2)
+    far_pts = L(hand, fx, fy)
+    run = []
+    for x, y in ring + ring[:1]:                                   # occlusion, only where the far hand shows
+        if _inside((x - 3, y - 3), far_pts) and not _inside((x - 3, y - 3), near_pts):
+            run.append((x - 1, y - .8))
+        elif run:
+            if len(run) > 2:
+                out += far.groove(run, 6, .9, taper=(0, 0), step=6)
+            run = []
+    if len(run) > 2:
+        out += far.groove(run, 6, .9, taper=(0, 0), step=6)
+    out += far.glass(hl=0, dots=0, rim=.35, edge=0)
     # ---- the near hand: one outline, one gradient with more contrast (a rounded mass)
     h = Solid(art, near_pts, m, mode, light=(.38, .3), r=.78)
     out += h.body()
     # the back of the hand turns away toward the little-finger side and the bottom right
-    out += h.groove(L([(83.4, 30), (84.6, 50), (85.6, 66), (85, 84), (82.6, 100), (80, 116)]), 9, .5, taper=(.25, .1))
+    out += h.groove(L([(83.4, 30), (84.6, 50), (85.6, 66), (85, 84), (82.6, 100), (80, 116)]), 9, .5, taper=(.25, .1),
+                    step=10)
     out += h.blob(*p(74, 100), 12, 22, ang, SHADOW, .2)
     # the fingers as cylinders: a light band along each lit (front) edge, a shade on the edge that turns away; the
     # grooves between them deepen toward the knuckles
     for g in SIDE_GROOVES:
-        out += h.groove(L(g), 4.2, .75, taper=(.45, .15))
+        out += h.groove(L(g), 4.2, .75, taper=(.45, .15), step=4.6)
     for (x0, y0), (x1, y1) in (((53.6, 30), (53.8, 52)), ((61.4, 18), (60.6, 50)), ((69.8, 22), (68.8, 50)),
                                ((77.2, 30), (76.8, 52))):
-        out += h.groove(L([(x0, y0), ((x0 + x1) / 2, (y0 + y1) / 2), (x1, y1)]), 2.4, .55, color=WHITE,
-                        taper=(.3, .4))
+        a = math.degrees(math.atan2(y1 - y0, x1 - x0)) - 90 + ang
+        out += h.light_(*p((x0 + x1) / 2, (y0 + y1) / 2), 1.5, math.hypot(x1 - x0, y1 - y0) / 2, a, .5)
     # the knuckles: soft bumps (a light on top, a soft shade below each)
     for x, y in ((56, 59.6), (63.4, 58.6), (71, 59.6), (78.4, 63.4)):
         out += h.light_(*p(x, y), 4, 3, ang - 20, .34)
@@ -568,8 +647,8 @@ def _think(art, m, mode, contour, face_shadow, body):
         # shade all round it, both clipped to the face: the hand reads as a separate solid in front of it
         ring = smooth_pts(contour, 4)
         ring = ring + ring[:2]
-        out += _face_groove(h, [(x + 2.6, y + 3.4) for x, y in ring], 7, .8, taper=(0, 0), step=6)
-        out += _face_groove(h, [(x + .3, y + .5) for x, y in ring], 3.6, .75, taper=(0, 0), step=3.4)
+        out += _face_groove(h, [(x + 2.6, y + 3.4) for x, y in ring], 7, .8, taper=(0, 0), step=7)
+        out += _face_groove(h, [(x + .3, y + .5) for x, y in ring], 3.6, .75, taper=(0, 0), step=4.4)
         for kind, *a in face_shadow:
             out += _face_groove(h, *a) if kind == 'g' else _face_blob(h, *a)
     out += h.body()

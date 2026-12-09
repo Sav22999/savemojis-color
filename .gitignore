@@ -3,4 +3,4 @@ preview/sheets/
 __pycache__/
 preview/clip3d/
 # intermediate of tools/animate3d.py --mark (the 3D drawings with their parts named)
-animated3d/marked/
+animated/marked/

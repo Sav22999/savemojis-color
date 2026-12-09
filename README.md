@@ -31,8 +31,8 @@ The flat drawings of versions 1.x are still in `svg/`.
 | `tools/kit.py`, `tools/sets/`, `tools/draw.py`, `tools/build-font.py` | The tools of the flat 1.x set (`STYLE.md`) |
 | `archive/3d-a/` | The other 3D style that was tried, and the variants that were not chosen |
 | `tools/preview.py` | Writes `preview/index.html` |
-| `animated/svg/`, `animated/webp/`, `animated/gif/` | **SavEmojis Color Animated**: 264 emojis that move (see below) |
-| `tools/animate.py` | Writes `animated/` from `svg/` |
+| `animated/svg/`, `animated/webp/`, `animated/gif/` | **SavEmojis Color Animated**: every emoji, moving (see below) |
+| `tools/animate3d.py` | Writes `animated/` from the drawing sets |
 | `data/emoji-test.txt` | Unicode's list of emojis (Unicode License v3): the coverage and every way of writing an emoji |
 
 ```sh
@@ -41,7 +41,7 @@ python3 tools/draw3d.py --set animals --sheet  # one set, with review sheets in 
 python3 tools/clip3d.py                        # drawings cut by the edges
 python3 tools/build-font3d.py --version 2.0    # fonts/ (pip install fonttools; brotli for WOFF2)
 python3 tools/preview.py
-python3 tools/animate.py --export           # animated/ (needs Chrome, img2webp and ffmpeg)
+python3 tools/animate3d.py --mark && python3 tools/animate3d.py && python3 tools/animate3d.py --export-only --jobs 7   # animated/ (Chrome, img2webp, ffmpeg)
 ```
 
 When Unicode adds emojis: replace `data/emoji-test.txt`, run `draw.py --set <name> --missing` for each set, draw what is
@@ -55,11 +55,11 @@ Every font file carries three colour formats, and each system or browser draws a
 |---|---|---|
 | **COLRv1** | Chrome, Edge and Chromium browsers (98+), Firefox 107+, Windows 11, Android 12+, recent Linux | all, with their gradients |
 | **OpenType-SVG** | Safari and the apps of macOS and iOS, Firefox, Adobe apps | all, with their gradients |
-| **COLRv0** | Older programs: Windows 10, older Android and Firefox | 2,955 in flat colours, the others as a one-colour silhouette |
+| **COLRv0** | Older programs: Windows 10, older Android and Firefox | 2,980 in flat colours, the others as a one-colour silhouette |
 
 COLRv1 and OpenType-SVG draw the gradients exactly as the drawings of `svg3d/`. COLRv0 knows only flat colours and can
 hold at most 65,535 colour layers in a whole font: each gradient becomes one colour, the emojis without a skin tone come
-first, and the last 1,043 (mostly skin-tone variants) get their silhouette in one colour.
+first, and the last 1,018 (mostly skin-tone variants) get their silhouette in one colour.
 
 On a website:
 
@@ -74,25 +74,24 @@ On a website:
 
 ## SavEmojis Color Animated
 
-264 of the most used emojis, moving in a short loop: 😀 😃 😁 😄 😆 😂 🤣 😅 🙂 🙂‍↔️ 🙂‍↕️ 😊 ☺️ 😇 🙃 😉 😌 😋 🥲 😍 🥰 😘 😗 😚 😛 😜
-😝 🤪 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 😶‍🌫️ 🫥 😏 😒 🙄 😬 😮‍💨 🫨 🤥 😔 😪
-🤤 😴 🫩 😷 🤒 🤕 🫠 🤓 🧐 🥸 🤠 😎 🤩 🥳 😕 🫤 😟 🙁 ☹️ 🥺 🥹 😢 😭 😮 😯 😲
-😳 😦 😧 😨 😱 😰 😥 😓 😖 😣 😞 😩 😫 😤 😠 😡 🤬 🤯 🥵 🥶 🥴 😵 😵‍💫 🤢 🤮 🤧
-🥱 😈 👿 💀 ☠️ 🤡 👹 👺 👻 👽 👾 🤖 💩 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🐵 🙈 🙉 🙊
-👀 ❤️ 🩷 🧡 💛 💚 💙 🩵 💜 🤎 🖤 🩶 🤍 💔 ❤️‍🔥 ❤️‍🩹 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 💋
-🫦 💯 💢 💥 💫 💦 💨 💤 💬 💭 ✨ ⭐ 🌟 🌠 🌙 🌛 🌝 🌚 🌞 🪐 ⚡ ☀️ ⛅ ☁️ 🌧️ ⛈️
-🌈 ❄️ 🔥 💧 🌊 🌸 🌹 🌻 🍀 🍁 🦋 🐶 🐱 🐰 🦊 🐼 🐸 🐧 🦄 🐝 🐙 ☕ 🍕 🍿 🍩 🥂
-🍾 🎃 🎄 🎆 🪄 🎉 🎊 🎈 🎀 🎁 🎂 🏆 ⚽ 🏀 🎯 🎲 🎮 🎵 🎶 🎤 🎧 🎸 💎 💰 💌 ⏰
-💡 🔔 🚀 ✅ ❌ 👍 👎 👌 🤌 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ✊ 👊 👋 ✋ 🖖 👏 🙌 🤲 🤝
-🙏 ✌️ 🫶 💪.
-They are still the flat drawings of `svg/` (the animated 3D emojis are coming), not drawn again: `tools/animate.py` splits each one into its parts (head, eyes,
-mouth, tears, tongue, hands…) and moves them with CSS animations, so the animated emoji always matches the still one.
+**Every emoji moves**: all 3,972 drawings of `svg3d/`, in a short loop. 271 emojis have their own choreography (😂 the
+tears fly, ❤️ a heartbeat, 👋 the hand waves, 🔥 the flames flicker, 🤥 the nose grows…), the others move the way their
+group does: faces blink with a motion that fits their mood, hands make their gesture, animals breathe, wag and flap,
+plants sway, vehicles roll on turning wheels, the weather drifts and rains, objects ring, tick and glow, symbols
+pulse and flags wave. Skin-tone variants move like their base emoji.
+
+They are the drawings of `svg3d/`, not drawn again: `tools/animate3d.py` draws the sets with their parts named (eyes,
+mouth, tears, hands, wheels, flames, cloth…) and moves those parts with CSS animations, so the animated emoji always
+matches the still one, and every loop starts on the still picture. Nothing leaves the tile; with "reduce motion"
+turned on in the system they stay still.
 
 | Path | What |
 |---|---|
-| `animated/svg/<code points>.svg` | Animated SVG (CSS `@keyframes`, a few KB each): for websites, `<img src="…">` is enough. With "reduce motion" turned on in the system they stay still |
-| `animated/webp/<code points>.webp` | Animated WebP, 256 × 256, transparent: for chats and stickers |
-| `animated/gif/<code points>.gif` | Animated GIF, 160 × 160, transparent (hard edges on dark backgrounds: prefer WebP) |
+| `animated/svg/<code points>.svg` | Animated SVG (CSS `@keyframes`, about 10 KB each): for websites, `<img src="…">` is enough |
+| `animated/webp/<code points>.webp` | Animated WebP, 128 × 128, 15 fps, transparent: for chats and stickers |
+| `animated/gif/<code points>.gif` | Animated GIF, 128 × 128, 15 fps, transparent (hard edges on dark backgrounds: prefer WebP) |
+| `tools/animate3d.py` | Writes `animated/` (`--mark`, then the SVG files; `--export --jobs 7` for WebP and GIF) |
+| `archive/animated-1/` | The 264 animated emojis of the flat set (1.x), with `tools/animate.py` |
 
 A font cannot move: copying an emoji still copies the character, drawn by the still font. The animated files are
 pictures, to put in a page or send as images. Same licence as the drawings (CC BY 4.0).
@@ -101,7 +100,7 @@ pictures, to put in a page or send as images. Same licence as the drawings (CC B
 
 SavEmojis Color and SavEmojis Color Animated are made by Saverio Morelli with the support of AI: AI tools helped write
 the code that draws the emojis (`tools/sets3d/`, `tools/sets/`), builds the fonts (`tools/build-font3d.py`) and animates them
-(`tools/animate.py`).
+(`tools/animate3d.py`).
 
 ## Licence
 

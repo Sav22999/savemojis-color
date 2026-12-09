@@ -2,8 +2,8 @@
 """
 SavEmojis Color Animated 2.0 — every 3D emoji of svg3d/ with a short loop (tools/animate.py is the 1.x set, on svg/).
 
-    python3 tools/animate3d.py --mark                    # animated3d/marked/: the 3D drawings with their parts named
-    python3 tools/animate3d.py --sample --export         # the review sample -> animated3d/svg|webp|gif
+    python3 tools/animate3d.py --mark                    # animated/marked/: the 3D drawings with their parts named
+    python3 tools/animate3d.py --sample --export         # the review sample -> animated/svg|webp|gif
     python3 tools/animate3d.py --only 1f602 2764 --export
     python3 tools/animate3d.py                           # every emoji (needs --mark first)
     python3 tools/animate3d.py --sample --sheet DIR      # + contact sheets of the sample (animated WebP and PNG frames)
@@ -14,7 +14,7 @@ How it works :
    a tongue, a tear, a heart, a cheek, a wheel and its spokes, a cloud, a rain drop, a sun's rays, a wisp of steam, a
    sparkle, a flag's cloth, a person's head... name what they draw with kit3d.mark() (some drawings also name their
    own key parts the same way). With markers off (svg3d/, the fonts) nothing changes, byte for byte. `--mark` runs the
-   sets with markers on and writes animated3d/marked/<file>.svg: the same drawing, each element with class="<part>"
+   sets with markers on and writes animated/marked/<file>.svg: the same drawing, each element with class="<part>"
    (and data-n, the instance: the left and the right eye). It checks that every marked file without its markers is
    exactly the file of svg3d/.
 
@@ -36,7 +36,7 @@ How it works :
    emoji stays still (and still looks exactly like the svg3d drawing). The keyframes a file uses are written once in
    it.
 
---export needs Google Chrome (frames), img2webp (libwebp) and ffmpeg: animated3d/webp/ and animated3d/gif/ (128 px, 15 fps);
+--export needs Google Chrome (frames), img2webp (libwebp) and ffmpeg: animated/webp/ and animated/gif/ (128 px, 15 fps);
 --jobs N runs N exports in parallel (a hung chunk stops everything with an error).
 """
 
@@ -49,6 +49,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -58,7 +59,7 @@ from draw import SETS, CHROME, unicode_list, owner  # noqa: E402
 import anim3d_geom as geo  # noqa: E402
 
 SVG3D = os.path.join(ROOT, 'svg3d')
-OUT = os.path.join(ROOT, 'animated3d')
+OUT = os.path.join(ROOT, 'animated')
 MARKED = os.path.join(OUT, 'marked')
 NS = 'http://www.w3.org/2000/svg'
 ET.register_namespace('', NS)
@@ -96,7 +97,7 @@ def unmark(text):
 
 
 def build_marked(sets=None, only=None):
-    """Run the sets with markers on; write animated3d/marked/; check marked - markers == svg3d."""
+    """Run the sets with markers on; write animated/marked/; check marked - markers == svg3d."""
     import kit3d
     kit3d.MARK = True
     os.makedirs(MARKED, exist_ok=True)
@@ -121,7 +122,7 @@ def build_marked(sets=None, only=None):
             path = os.path.join(MARKED, f'{f}.svg')
             if not os.path.isfile(path) or open(path, encoding='utf-8').read() != data:
                 open(path, 'w', encoding='utf-8').write(data)
-    print(f'marked: {n} files -> animated3d/marked/; markers removed == svg3d: {n - len(bad)} of {n}')
+    print(f'marked: {n} files -> animated/marked/; markers removed == svg3d: {n - len(bad)} of {n}')
     if bad:
         print('  different (the drawing code changed since svg3d was written, or a marker changed it): '
               + ', '.join(bad[:30]))
@@ -3398,7 +3399,18 @@ def frame_ms(n):
 CHROME_TIMEOUT = 240         # seconds for one page of frames: a Chrome that hangs fails the export, loudly
 
 
-def render_frames(items, tmp, big=256):
+def _shot_ok(path, w, h):
+    """A screenshot Chrome finished writing: it opens and has the page's size."""
+    from PIL import Image
+    try:
+        with Image.open(path) as im:
+            im.load()
+            return im.size == (w, h)
+    except Exception:
+        return False
+
+
+def render_frames(items, tmp, big=256, cols=16):
     """items: [(key, svg text, loop)] -> {key: [PNG paths]} (every frame of every loop, drawn by Chrome in pages)."""
     from PIL import Image
     cells = []
@@ -3407,7 +3419,6 @@ def render_frames(items, tmp, big=256):
             fn = f'{key}-{i:03d}.svg'
             open(os.path.join(tmp, fn), 'w', encoding='utf-8').write(paused(text, i / FPS))
             cells.append((key, i, fn))
-    cols = 16
     per_page = cols * 12
     os.makedirs(os.path.join(tmp, 'png'), exist_ok=True)
     out = {}
@@ -3422,12 +3433,31 @@ def render_frames(items, tmp, big=256):
         if os.path.exists(shot):
             os.remove(shot)
         # its own profile: several exports can run Chrome at the same time
-        subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--allow-file-access-from-files', '--hide-scrollbars',
-                        '--force-device-scale-factor=1', '--default-background-color=00000000', '--no-first-run',
-                        f'--user-data-dir={os.path.join(tmp, "chrome")}',
-                        f'--window-size={cols * big},{rows * big}', '--virtual-time-budget=5000', f'--screenshot={shot}',
-                        'file://' + os.path.join(tmp, 'grid.html')],
-                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=CHROME_TIMEOUT)
+        # a Chrome that fails (it happens now and then with many running at once) gets two more tries, then the
+        # error goes up; one that hangs fails at once (timeout)
+        for attempt in range(3):
+            if os.path.exists(shot):
+                os.remove(shot)
+            try:
+                subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--allow-file-access-from-files', '--hide-scrollbars',
+                                '--force-device-scale-factor=1', '--default-background-color=00000000', '--no-first-run',
+                                f'--user-data-dir={os.path.join(tmp, f"chrome{start}-{attempt}")}',
+                                f'--window-size={cols * big},{rows * big}', '--virtual-time-budget=5000', f'--screenshot={shot}',
+                                'file://' + os.path.join(tmp, 'grid.html')],
+                               check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=CHROME_TIMEOUT)
+                if os.path.exists(shot):
+                    break
+                why = 'no screenshot'
+            except subprocess.CalledProcessError as e:
+                # many Chromes at once: one may be slow to shut down ("Teardown watchdog expired") after it has
+                # written the screenshot; a complete screenshot is all we need
+                if _shot_ok(shot, cols * big, rows * big):
+                    break
+                if attempt == 2:
+                    raise RuntimeError(f'Chrome failed 3 times on a page: {e.stderr.decode(errors="replace")[-600:]}') from e
+                why = e.stderr.decode(errors='replace').strip().splitlines()[-1:] or [f'status {e.returncode}']
+            print(f'  Chrome failed on a page ({why}), trying again ({attempt + 1})', flush=True)
+            time.sleep(1)
         grid = Image.open(shot).convert('RGBA')
         for k, (key, i, _) in enumerate(page):
             x, y = (k % cols) * big, (k // cols) * big
@@ -3438,23 +3468,21 @@ def render_frames(items, tmp, big=256):
 
 
 def export_chunk(names):
-    """Worker: the WebP and GIF of these emojis, from their files in animated3d/svg/ -> [(name, webp bytes, gif bytes)]."""
-    from PIL import Image
+    """Worker: the WebP and GIF of these emojis, from their files in animated/svg/ -> [(name, webp bytes, gif bytes)]."""
     done = []
     with tempfile.TemporaryDirectory() as tmp:
         items = []
         for n in names:
             text = open(os.path.join(OUT, 'svg', f'{n}.svg'), encoding='utf-8').read()
             items.append((n, text, svg_loop(text)))
-        frames = render_frames(items, tmp)
+        # drawn by Chrome straight at 128 px (its own antialiasing: no visible difference from 256 px scaled down,
+        # half the time), 24 to a row so that each Chrome page holds more frames
+        frames = render_frames(items, tmp, big=SIZE, cols=24)
         for n in names:
-            files = []
-            for f in frames[n]:
-                g = f[:-4] + f'-{SIZE}.png'
-                Image.open(f).resize((SIZE, SIZE), Image.LANCZOS).save(g)
-                files.append(g)
+            files = frames[n]
             webp = os.path.join(OUT, 'webp', f'{n}.webp')
-            args = ['img2webp', '-loop', '0', '-lossy', '-q', '75', '-m', '6']
+            # method 4: about 6 % bigger than method 6 and ninety times faster
+            args = ['img2webp', '-loop', '0', '-lossy', '-q', '75', '-m', '4']
             for f, ms in zip(files, frame_ms(len(files))):
                 args += ['-d', str(ms), f]
             subprocess.run(args + ['-o', webp], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
@@ -3487,7 +3515,7 @@ CHUNK_TIMEOUT = 900          # seconds for one chunk of emojis: past it the whol
 
 
 def export(names, jobs=1, chunk=12):
-    """animated3d/webp|gif/<name> for these emojis (their SVG must be written already), in `jobs` processes. Progress
+    """animated/webp|gif/<name> for these emojis (their SVG must be written already), in `jobs` processes. Progress
     on stdout; a chunk that takes longer than CHUNK_TIMEOUT (a hung Chrome or encoder) stops everything with an error
     instead of waiting for ever."""
     import multiprocessing as mp
@@ -3532,7 +3560,7 @@ def export(names, jobs=1, chunk=12):
             pool.join()
     w = sum(r[1] for r in results)
     g = sum(r[2] for r in results)
-    print(f'{len(results)} emojis -> animated3d/webp/ and animated3d/gif/ ({SIZE} px, {FPS} fps): WebP {w / 2**20:.1f} MB '
+    print(f'{len(results)} emojis -> animated/webp/ and animated/gif/ ({SIZE} px, {FPS} fps): WebP {w / 2**20:.1f} MB '
           f'(average {w / len(results) / 1024:.0f} KB), GIF {g / 2**20:.1f} MB (average {g / len(results) / 1024:.0f} KB), '
           f'{(time.time() - t0) / 60:.1f} min')
     return results
@@ -3613,14 +3641,14 @@ SAMPLE = [
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--mark', action='store_true', help='write animated3d/marked/ (the drawings with their parts named)')
+    ap.add_argument('--mark', action='store_true', help='write animated/marked/ (the drawings with their parts named)')
     ap.add_argument('--set', choices=list(SETS), help='with --mark: one set only')
     ap.add_argument('--only', nargs='+', help='only these emojis (file names)')
     ap.add_argument('--sample', action='store_true', help='only the review sample')
     ap.add_argument('--export', action='store_true', help='also write the WebP and GIF files')
     ap.add_argument('--sheet', help='write review sheets of these emojis into this folder')
     ap.add_argument('--jobs', type=int, default=1, help='with --export: processes in parallel')
-    ap.add_argument('--export-only', action='store_true', help='export the SVG files already in animated3d/svg/')
+    ap.add_argument('--export-only', action='store_true', help='export the SVG files already in animated/svg/')
     args = ap.parse_args()
     meta = info()
     names = args.only or (SAMPLE if args.sample else None)
@@ -3649,7 +3677,7 @@ def main():
     count = {}
     for t in tiers.values():
         count[t.split(' ')[0]] = count.get(t.split(' ')[0], 0) + 1
-    print(f'{len(names)} animated SVG files -> animated3d/svg/ ({", ".join(f"{k} {v}" for k, v in count.items())}); '
+    print(f'{len(names)} animated SVG files -> animated/svg/ ({", ".join(f"{k} {v}" for k, v in count.items())}); '
           f'average {sum(sizes) / len(sizes) / 1024:.1f} KB')
     off = [n for n in names if FIRST.get(n)]
     if off:

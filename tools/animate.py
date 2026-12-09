@@ -31,7 +31,7 @@ import xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..'))
 SVG_IN = os.path.join(ROOT, 'svg')
-OUT = os.path.join(ROOT, 'animated')
+OUT = os.path.join(ROOT, 'archive', 'animated-1')   # the animated emojis of the flat set (1.x), kept as they were
 NS = 'http://www.w3.org/2000/svg'
 CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
 FPS = 25

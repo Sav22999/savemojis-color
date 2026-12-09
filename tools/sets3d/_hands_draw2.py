@@ -380,9 +380,11 @@ def crossed(art, tone, mode='full'):
     # left; their axes cross about 40% up, above the palm, so two shafts show under the crossing and two tips above
     # the set's own finger widths and lengths (as on ✌️ 🤟: FING), with their natural taper and round tips
     (_, il, iw, iwt), (_, ml, mw, mwt) = FING['i'], FING['m']
-    il, ml = il * 1.06, ml * 1.06          # a touch longer: leaning 32°, they would look shorter than on ✌️
-    ib, ia = (-17, 1), 32
-    mb, ma = (4, -3), -32
+    # leaning only ±18° from close bases: they cross high, the overlap runs a long stretch and the two tips above it
+    # stay close, almost parallel (a wide V read as 🫰)
+    il, ml = il * 1.03, ml * 1.03
+    ib, ia = (-14, 1), 18
+    mb, ma = (1, -3), -18
     index = finger_poly(ib, ia, il, iw, iwt)
     middle = finger_poly(mb, ma, ml, mw, mwt)
     # the index painted again in front: a hair inside its outline, so its base never pokes past the hand's side

@@ -359,8 +359,17 @@ def crossed(art, tone, mode='full'):
         out += h.l(*fpt(ip, .55, -iw * .12), iw * .15, il * .28, ia, .26)
         out += h.b(*fpt(ip, .5, iw * .26), iw * .15, il * .32, ia, .28)
         out += h.l(*fpt(ip, .9, -iw * .1), iw * .22, iw * .2, ia, .3)
+        # the ring and little fingers curled into the palm: from the palm side their middle segments and knuckles
+        # show, their tips tucked under the thumb (no nails): a soft crease at each middle joint
+        for k in 'rl':
+            part = shape.parts[k]
+            w = part[4]
+            out += h.g([fpt(part, -.15, -w * .34), fpt(part, -.2, 0), fpt(part, -.15, w * .34)], 2.4, .5,
+                       taper=(.3, .3))
         return out
-    h, out = open_hand(art, tone, mode, f, None, fold=fold, hide='rl', place=Place(68, 62, .92),
+    # the index and middle are the crossed fingers drawn as polys: their curled stand-ins in the HandShape get no
+    # carving at all (they used to put two nails on the middle of the palm)
+    h, out = open_hand(art, tone, mode, f, None, fold=fold, hide='rlim', skip='im', place=Place(68, 62, .92),
                        polys=[index, middle], extra=extra, light=(.5, .48))
     return finish(h, out, hl=.04)
 

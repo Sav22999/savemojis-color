@@ -129,40 +129,69 @@ def mouth(art, tone='', mode='full'):
     return lips(art, mode=mode) + [path(smooth_d(line, k=.7), DARK, .85)]
 
 
-def biting_lip(art, tone='', mode='full'):
-    """🫦 biting lip: the upper lip, and under it the two big upper front teeth (and the smaller ones beside them)
-    BITING DOWN on the lower lip: the full lower lip comes right up under the upper lip (the mouth closed at the
-    corners, only a thin dark line there), its top tucked in under the teeth, so the teeth's edges press into its
-    surface: a soft dent in shade just under them, the lip bulging lighter round them."""
-    upper = [(12, 56), (24, 49), (38, 40), (50, 36.4), (58, 37.6), (64, 41), (70, 37.6), (78, 36.4), (90, 40),
-             (104, 49), (116, 56), (102, 57.6), (86, 57.6), (72, 58.6), (64, 60.4), (56, 58.6), (42, 57.6), (26, 57.6)]
-    lower = [(13, 57.4), (30, 58.4), (46, 59), (64, 59.6), (82, 59), (98, 58.4), (115, 57.4), (110, 72), (98, 84),
-             (82, 92), (64, 94.4), (46, 92), (30, 84), (18, 72)]
-    out = [path(smooth_d([(14, 56.6), (40, 57.6), (64, 59.6), (88, 57.6), (114, 56.6), (96, 60.4), (64, 62.6),
-                          (32, 60.4)], k=.7), DARK, .9)]
+class _Tilt(Place):
+    """The page itself, tilted about the centre of the tile (a mouth a little askew reads more expressive)."""
 
-    def dent(lo):
-        out = lo.b(64, 74, 26, 5, 0, .45)                       # the dent under the teeth
-        out += lo.l(38, 66, 8, 3.4, 12, .45) + lo.l(90, 66, 8, 3.4, -12, .45)   # the lip bulging round them
-        out += lo.l(64, 84, 16, 3, 0, .4)
-        return out
-    lo_out = lips(art, upper, lower, mode, dent)
-    # the upper teeth: one ivory solid (the two big centrals, a smaller one each side), their edges on the lip
-    teeth = [(42, 56), (86, 56), (85.6, 63), (84, 67.4), (79, 68.6), (74, 70.6), (68, 71.6), (64, 71), (60, 71.6),
-             (54, 70.6), (49, 68.6), (44, 67.4), (42.4, 63)]
-    t = PH(art, teeth, ID, TOOTH, mode, light=(.4, .2), r=.9)
-    t_out = lo_out[:0]
-    t_out += [path(smooth_d([(43, 66), (54, 73.4), (64, 74.4), (74, 73.4), (85, 66), (74, 75.6), (64, 77),
-                             (54, 75.6)], k=.8), LIP['deep'], .55)]   # the teeth's soft shadow on the lip
-    t_out += t.body()
-    for x in (52.6, 64, 75.4):
-        t_out += t.g([(x, 57), (x, 64), (x, 70)], 2.2, .9, color='#7d6d55', taper=(.05, .1))
-    for x in (47.4, 58.4, 69.6, 80.4):
-        t_out += t.l(x, 62.6, 2.6, 4.4, 0, .7)
-    t_out += t.b(64, 58.6, 22, 2.2, 0, .3)
-    t_out += finish(t, [], hl=.1, dots=0, rim=.3)
-    split = _split_index(art, lo_out)          # lips() gives the lower lip, then the upper: the teeth go between
-    return out + lo_out[:split] + t_out + lo_out[split:]
+    def p(self, x, y):
+        return super().p(x - 64, y - 64)
+
+
+MOUTH_IN = '#4a0f1c'
+
+
+def biting_lip(art, tone='', mode='full'):
+    """🫦 biting lip: the upper teeth sinking into the lower lip, a little left of centre, the mouth tilted ~6°.
+    The upper lip with its Cupid's bow lifted, so the two big upper front teeth and the next ones show under it;
+    their edges vanish INTO the plump lower lip, which bulges up round them (a scalloped edge) with a soft dent of
+    shade under the teeth; its outer part rolls forward with one soft light. At the far corner, away from the bite,
+    the lower lip drops off the upper one: a small dark wine gap (the mouth open there) over the lip's moist inner
+    edge. One light from the top left, no glassy bands."""
+    P = _Tilt(64, 64, 1.0, -6)
+    out = [path(smooth_d(P.ps([(18, 60), (40, 55), (64, 55), (90, 56), (111, 59.6), (104, 67), (84, 70), (60, 69),
+                               (30, 63)]), k=.7), MOUTH_IN)]
+    # the upper teeth (behind both lips): canine, lateral, the two big centrals, lateral, canine
+    cuts = [34, 41.5, 50, 60, 70, 78.5, 86]
+    teeth = [(33, 53), (87, 53), (87.4, 62), (86, 66.4), (82.2, 68.6), (78.5, 67.6), (74.2, 70.4), (70, 69.4),
+             (65, 71.6), (60, 70.6), (55, 71.6), (50, 69.4), (45.8, 70.4), (41.5, 67.6), (37.8, 68.6), (34, 66.4),
+             (32.6, 62)]
+    t = PH(art, teeth, P, TOOTH, mode, light=(.4, .22), r=.95)
+    out += t.body()
+    for x in cuts[1:-1]:
+        out += t.g([(x, 55), (x, 61), (x + .2, 68)], 1.8, .85, color='#8a7a62', taper=(.05, .1))
+    for a, b in zip(cuts, cuts[1:]):
+        out += t.l(a + (b - a) * .38, 61, (b - a) * .2, 3.6, 0, .75 if b - a > 9 else .5)
+    out += t.b(36, 61, 3.4, 8, 0, .4) + t.b(84.6, 61, 3.4, 8, 0, .4)          # the canines, further back
+    out += t.b(60, 56.4, 28, 2.4, 0, .4)                                      # the upper lip's shadow on them
+    out += finish(t, [], hl=.06, dots=0, rim=.25)
+    # the lower lip: its edge scalloped round the teeth sinking into it; off the bite it drops from the upper lip
+    lower = [(14, 60.4), (20, 60), (26, 59), (31, 59), (34.4, 61.6), (37.8, 63.4), (41.5, 63), (45.8, 64.4),
+             (50, 63.8), (55, 65.2), (60, 64.6), (65, 65.4), (70, 64.4), (74.2, 64.8), (78.5, 63.6), (82.2, 63.8),
+             (86, 62.8), (90, 64.2), (96, 66.6), (103, 67.2), (109, 65), (115.4, 59.6),
+             (113, 70), (105, 80.4), (92, 88.4), (78, 93.6), (64, 95.2), (50, 93.6), (36, 88.4), (24, 79.4), (17, 69)]
+    lo = PH(art, lower, P, LIP, mode, light=(.4, .34), r=.86)
+    out += lo.body()
+    out += lo.g([(36, 63.6), (50, 65), (60, 65.6), (72, 65.2), (84, 64)], 2.2, .5, color=LIP['deep'],
+                taper=(.3, .3))                                               # the teeth's contact in the lip
+    out += lo.b(60, 70, 22, 3, 0, .4, LIP['deep'])                            # the dent where they press
+    out += lo.l(32.4, 66, 4.6, 2.2, 14, .4) + lo.l(88.4, 67.4, 4, 2, -14, .35)  # the lip bulging round them
+    out += lo.l(58, 81.6, 17, 4.4, -3, .5)                                    # the outer part rolling forward
+    out += lo.b(66, 91, 24, 3, 0, .3, LIP['deep']) + lo.b(108, 72, 5, 8, -30, .25, LIP['deep'])
+    # the moist inner edge in the open corner
+    out += lo.g([(90, 65.4), (96, 67.8), (103, 68.4), (109, 66.2)], 2.6, .45, color=LIP_IN['deep'], taper=(.3, .5))
+    out += lo.g([(94, 69.4), (101, 70.2), (106, 69.2)], 1.4, .4, color=WHITE, taper=(.3, .3))
+    out += finish(lo, [], hl=.05, dots=0, rim=.25)
+    # the upper lip, lifted, with its Cupid's bow
+    upper = [(12, 60), (24, 52), (38, 44), (50, 39.4), (58, 40.6), (64, 44.6), (70, 40.6), (78, 39.4), (90, 44),
+             (104, 52), (116.6, 59), (106, 60.6), (96, 59.8), (88, 57.8), (80, 56.2), (70, 55.6), (64, 57.2),
+             (58, 55.6), (48, 55.4), (38, 56.4), (28, 58.4), (20, 60.2)]
+    up = PH(art, upper, P, LIP, mode, light=(.4, .3), r=.86)
+    out += up.body()
+    out += up.l(47, 46.4, 9, 2.8, -16, .55) + up.l(80, 46.4, 7, 2.2, 16, .35)
+    out += up.g([(57, 43.4), (64, 47.6), (71, 43.4)], 2.6, .3, taper=(.3, .3))  # the dip of the bow
+    out += up.b(64, 55, 30, 2.4, 0, .25)
+    out += finish(up, [], hl=.14, dots=0, rim=.3)
+    out += [path(smooth_d(P.ps([(12.4, 60.2), (22, 60.8), (30, 61.8), (22, 61.8)]), k=.6), DARK, .6)]  # the corner
+    return out
 
 
 def _split_index(art, els):

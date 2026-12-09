@@ -271,62 +271,70 @@ def finger_heart(art, tone, mode='full'):
 
 # ----------------------------------------------------------------------------------------------- 🫵
 
+def rsquare(cx, cy, a, b, n=4.0, k=24):
+    """A rounded square (a superellipse of exponent n) with half-sizes a, b."""
+    pts = []
+    for i in range(k):
+        t = 2 * math.pi * i / k
+        c, s_ = math.cos(t), math.sin(t)
+        pts.append((cx + a * math.copysign(abs(c) ** (2 / n), c), cy + b * math.copysign(abs(s_) ** (2 / n), s_)))
+    return pts
+
+
 def at_viewer(art, tone, mode='full'):
-    """🫵 index pointing at the viewer, 3/4 view from the thumb side: the wrist comes in from the right (its cuff at
-    the edge), the fist seen from the side, the three curled fingers (middle, ring, little) as distinct rounded bumps
-    stacked down its front with clean grooves between them, the thumb pressed over the middle finger with its nail;
-    the index comes out toward the lower left and toward the viewer: a thick, short tube of even width
-    (foreshortened to about 60 %), with a big clean nail on its top face near the tip, tilted toward us, and the
-    rounded pad under it. One solid; one smooth light; soft carved grooves. Drawn pointing left in its own frame,
-    then turned down by 30 degrees."""
+    """🫵 index pointing at the viewer, FRONTAL: a right hand, palm down, seen from the front and a little from above.
+    A compact fist, wider than tall: the back of the hand a broad, low, lit dome (foreshortened), the small wrist
+    receding behind it into a small cuff; along the bottom of the dome the knuckle row, and under it the middle, ring
+    and little fingers curled, seen end-on as three SHORT rounded blocks side by side (left of the index) that turn
+    under into shadow at once; the thumb lying along the bottom right, its tip tucked under the index, its nail seen
+    from the side; and the index coming AT us: the top of the finger a short band that tapers toward its knuckle
+    (farther away), ending in a round DOME that bulges out of the fist's outline at the lower right, the nail a soft
+    pink cap on the upper part of the dome (slim cuticle arc, light free edge), the pad under it the brightest area,
+    a soft shadow round the dome on the fingers behind. One solid; one light from the top left."""
     m = skin_ramp(tone)
-    index = capsule_side([(72, 39), (48, 39), (31, 39)], 25, 25)          # even width, round end at x ~ 19
-    fist = [(60, 27), (76, 24), (92, 25), (104, 30), (112, 38), (128, 38), (128, 92), (112, 94), (104, 102),
-            (90, 108), (74, 108), (62, 104), (56, 96), (52, 84), (50, 70), (52, 50)]
-    bumps = [ellipse_pts(x, y, r, r, 14, 0) for x, y, r in ((44, 60, 9.4), (47, 77, 9), (52, 93, 8.2))]
-    thumb_ax = [(88, 74), (66, 63), (48, 57)]
-    thumb = capsule_side(thumb_ax, 14, 18)
-    loc = thin(union(smooth_pts(fist, 3), index, *bumps, thumb), .4)
-    s_, rot = .85, -40
-    P0 = Place(0, 0, s_, rot)
-    xs, ys = zip(*P0.ps(loc))
-    dx, dy = 64 - (min(xs) + max(xs)) / 2, 64 - (min(ys) + max(ys)) / 2     # the whole hand inside the tile
-    P = Place(dx, dy, s_, rot)
-    h = PH(art, loc, P, m, mode, light=(.42, .3), r=.86)
-    out = h.body()
-    cuff = [group(cuff_lite(art, 112, 30, 126, 100, side='right'), f'translate({dx:.1f} {dy:.1f}) rotate({rot}) scale({s_})')]
+    dome = [(22, 70), (24, 56), (32, 44), (46, 35), (64, 31), (82, 33), (96, 40), (105, 52), (108, 66), (106, 76),
+            (70, 78), (24, 78)]
+    wrist = [(72, 24), (90, 24), (94, 38), (68, 38)]
+    blocks = [(32.4, 17.4), (50, 18.2), (68.4, 19)]                          # little, ring, middle: centre x, width
+    colp = [rsquare(x, 76, w / 2, 11, 2.6, 18) for x, w in blocks]
+    tip = ellipse_pts(87, 92, 19.6, 18.6, 24, 0)
+    band = [(80, 60), (94, 60), (104, 88), (70, 88)]                       # the top of the index, tapering back
+    thumb_ax = [(104, 72), (114, 88), (101, 103)]                         # lying low, its tip under the index
+    thumb = capsule_side(thumb_ax, 15, 19)
+    loc = thin(union(wrist, smooth_pts(dome, 3), *colp, band, tip, thumb), .4)
+    out = keep(mode, cuff_lite(art, 69, 17, 93, 27, side='top'))            # behind: the wrist recedes
+    h = PH(art, loc, ID, m, mode, light=(.38, .26), r=.9)
+    h.STEP_MIN, h.STEP_K = 6.4, 2.0
+    out += h.body()
     if mode != 'full':
-        return out + keep(mode, cuff)
-    # the curled fingers: a clean groove between each bump and the next, and under each into the palm; one soft
-    # light on each bump
-    for pts in ([(38, 69), (48, 69), (60, 70)], [(42, 86), (52, 86), (62, 88)], [(48, 101), (58, 102), (68, 104)]):
-        out += h.g(pts, 4, .7, taper=(.05, .5))
-    for x, y in ((42, 77), (47, 93)):
-        out += h.l(x, y - 2, 4, 3.6, 0, .35)
-    # the knuckle row along the top of the fist
-    for x in (74, 90):
-        out += h.g([(x, 25), (x + 2, 33)], 3.6, .5, taper=(.1, .4))
-    # the index: shade along its underside and where it leaves the fist
-    out += h.g([(32, 50), (48, 51), (64, 51)], 5, .5, taper=(.3, .2))
-    # the thumb pressed over the middle finger: its shadow, the thumb in front, its nail
-    out += h.g(_off(thumb_ax, 7.6), 6, .65, taper=(.2, .05))
-    out += h.b(43, 56, 4, 5, 0, .5)
-    out += h.front(capsule_side(thumb_ax, 14, 17))
-    out += h.n(51, 54.6, 4.4, 3.4, -20, .95, 0)
-    # the nail of the index: big and clean on its top face near the tip, tilted toward us: a soft shade behind it
-    # (the cuticle), the nail plate, its light rim; the rounded pad under it
-    out += h.g([(42.6, 27.4), (43.2, 33), (42.6, 39)], 4, .5, taper=(.1, .1))  # the cuticle fold
-    out += h.g([(54, 28), (55, 39), (54, 50)], 3, .35, taper=(.2, .2))        # the middle joint
-    cx, cy, rx, ry = 30.4, 33.6, 10.6, 7.4
-    out += h.g(ellipse_pts(cx, cy, rx + 1.6, ry + 1.6, 16, 0) + ellipse_pts(cx, cy, rx + 1.6, ry + 1.6, 16, 0)[:1],
-               2.6, .5, taper=(0, 0))                                          # the groove round the nail
-    out += h.n(cx, cy, rx, ry, 0, 1, 0)                                         # the nail plate
-    rim = ellipse_pts(cx, cy, rx - 1.2, ry - 1.2, 16, 0)
-    out += h.gl(rim + rim[:1], 1.8, .85, taper=(0, 0))                          # its light rim
-    out += h.b(30, 50, 9, 2.6, 0, .3)                                           # under the pad
-    out += h.l(22, 45, 5.4, 4.4, 0, .55)                                        # the rounded pad of the tip
-    out = finish(h, out, hl=.06)
-    return out + keep(mode, cuff)
+        return out
+    out += h.b(81, 32, 11, 5, 0, .3)                                        # the wrist going back
+    out += h.l(56, 46, 26, 9, -4, .4)                                       # the back of the hand: a lit dome
+    out += h.gl([(56, 38), (46, 60)], 2.4, .25)                             # a tendon
+    # the knuckle row and the curled fingers end-on: a bump on top of each block, grooves between, the bottoms
+    # turning under into shadow
+    for x, w in blocks:
+        out += h.l(x - 1, 67, w * .3, 3, 0, .5)
+        out += h.b(x, 87, w * .42, 3.4, 0, .45)
+    for x in (41.2, 59.2):
+        out += h.g([(x, 66), (x, 76), (x, 88)], 3.6, .7, taper=(.1, .2))
+    out += h.g([(26, 64), (50, 63), (76, 64)], 4, .3, taper=(.2, .2))      # where the back meets the knuckles
+    # the thumb along the bottom right, its nail seen from the side near the index
+    out += h.g([(103, 76), (107, 88), (100, 98)], 4, .55, taper=(.2, .2))
+    out += h.n(108.4, 100, 3.6, 4.6, 60, .95, 0)
+    # the soft shadow round the index on the fingers and knuckles behind, then the index (the band and the dome)
+    out += h.g([(66, 106), (65, 92), (70, 78), (76, 64), (84, 58)], 10, .75, taper=(.2, .3))
+    out += h.front(union(band, tip))
+    out += h.g([(79.6, 62), (73, 76), (70, 86)], 3, .35, taper=(.2, .3))     # the band's tapering sides
+    out += h.g([(94.4, 62), (101, 76), (104, 86)], 3, .35, taper=(.2, .3))
+    out += h.l(84, 68, 4, 6, 0, .35)                                        # the band's top, lit
+    out += h.l(84, 92, 16, 14, 0, .5)                                       # the dome, nearest
+    out += h.l(84, 101, 10, 5.4, 0, .75)                                    # the pad: the brightest area
+    out += h.b(96, 100, 6, 6, 0, .25)
+    out += h.n(87, 83, 13, 8.4, 0, .95, 0)                                  # the nail: a soft cap on the dome
+    out += h.g([(76, 79), (87, 75.4), (98, 79)], 2.2, .4, taper=(.2, .2))   # the slim cuticle arc
+    out += h.gl([(77, 88), (87, 90.6), (97, 88)], 2.4, .75)                 # the light free edge
+    return finish(h, out, hl=.04)
 
 
 # ----------------------------------------------------------------------------------------------- 🫹 🫺 (thumb signs)

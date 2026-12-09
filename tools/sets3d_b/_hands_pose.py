@@ -230,7 +230,7 @@ LEVELS = (.06, .13, .22, .34, .5, .72)
 class PH(Lean):
     """A hand solid placed on the page, carved in local coordinates (the shared soft fades use fewer strengths than
     Solid's and the grooves fewer ellipses, so that the files stay small)."""
-    STEP_MIN, STEP_K = 5.6, 1.6
+    STEP_MIN, STEP_K = 6.0, 1.75
 
     def _shared(self, color, op, mid):
         op = min(LEVELS, key=lambda v: abs(v - op))

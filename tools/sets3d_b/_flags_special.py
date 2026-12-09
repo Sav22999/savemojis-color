@@ -12,7 +12,7 @@ from sets3d_b._flags_cloth import Cloth
 
 # the cloth on a pole: hoist along the pole, the folds of 🇮🇹 (scaled to the width)
 POLE_X = 20.5           # centre of the pole
-POLE_CLOTH = Cloth(x0=24.5, y0=13, W=92, H=62, w=108, h=72)
+POLE_CLOTH = Cloth(x0=24.5, y0=12, W=94, H=66, w=108, h=72)
 
 METAL = dict(hi='#f4f6f9', light='#d7dce3', base='#aab2bd', shade='#7d8693', deep='#5b6470', bounce='#8a929e')
 
@@ -26,10 +26,13 @@ def pole(art, x=POLE_X, top=9, bottom=123, r=3.6, ball=5.6):
             circle(x - ball * .35, top - ball * .38, ball * .22, WHITE, .75)]
 
 
-def on_pole(art, elements, cloth=POLE_CLOTH, outline=None, rigid_size=64, bottom=123):
+BACK = ('#8e96a3', .5, (1.4, 1.8))      # the grey rim behind a white cloth, so it reads on a white page
+
+
+def on_pole(art, elements, cloth=POLE_CLOTH, outline=None, rigid_size=64, bottom=123, **kw):
     """Pole, then the cloth (design and shading). The cloth is drawn after the pole: its hoist covers the pole's
     edge a little, as a sleeve would."""
-    return pole(art, bottom=bottom) + cloth.flag(art, elements, outline_local=outline, rigid_size=rigid_size)
+    return pole(art, bottom=bottom) + cloth.flag(art, elements, outline_local=outline, rigid_size=rigid_size, **kw)
 
 
 def field(c, w=108, h=72):
@@ -45,20 +48,20 @@ def stripes(cols, w=108, h=72):
 
 def chequered(art):
     """🏁 a chequered racing flag: 6 x 4 squares, black and white."""
-    out = field('#f4f4f1')
-    nu, nv = 6, 4
+    out = field('#f6f6f3')
+    nu, nv = 5, 4           # five by four: big checks that still read at 20 px
     for i in range(nu):
         for j in range(nv):
             if (i + j) % 2 == 0:
-                out.append(rect(108 * i / nu, 72 * j / nv, 108 / nu, 72 / nv, 0, '#26272d'))
+                out.append(rect(108 * i / nu, 72 * j / nv, 108 / nu, 72 / nv, 0, '#1c1d22'))
     return on_pole(art, out)
 
 
 def triangular(art):
     """🚩 a red triangular flag on a post."""
     tri = [(0, 0), (108, 36), (0, 72)]
-    cloth = Cloth(x0=24.5, y0=13, W=90, H=60, w=108, h=72)
-    return on_pole(art, [path(poly_d(tri), '#ec2f45')], cloth, outline=tri)
+    cloth = Cloth(x0=24.5, y0=12, W=96, H=68, w=108, h=72, taper=.02)
+    return on_pole(art, [path(poly_d(tri), '#e8253b')], cloth, outline=tri)
 
 
 def black(art):
@@ -66,15 +69,15 @@ def black(art):
 
 
 def white(art):
-    return on_pole(art, field('#f5f5f2'))
+    return on_pole(art, field('#f3f3f0'), back=BACK)
 
 
 def rainbow(art):
-    return on_pole(art, stripes(['#e8403b', '#f68b2a', '#fcd23b', '#35a84d', '#2f6fd0', '#7a46b0']))
+    return on_pole(art, stripes(['#e40303', '#ff8c00', '#ffd800', '#008026', '#004dff', '#750787']), strength=.75)
 
 
 def transgender(art):
-    return on_pole(art, stripes(['#5bcefa', '#f5a9b8', '#ffffff', '#f5a9b8', '#5bcefa']))
+    return on_pole(art, stripes(['#4cc5f7', '#f39fb2', '#ffffff', '#f39fb2', '#4cc5f7']), strength=.75, back=BACK)
 
 
 def pirate(art):
@@ -93,21 +96,21 @@ def pirate(art):
             ellipse(cx - 6.2, cy - 2, 4.8, 5.4, bk), ellipse(cx + 6.2, cy - 2, 4.8, 5.4, bk),
             path(f'M{cx} {cy + 4}L{cx + 2.6} {cy + 9}H{cx - 2.6}Z', bk),
             rect(cx - 3.7, cy + 12, 1.8, 6.5, .9, bk), rect(cx + 1.9, cy + 12, 1.8, 6.5, .9, bk)]
-    return on_pole(art, out, rigid_size=110)
+    return on_pole(art, out, rigid_size=130, emblem_scale=1.2)
 
 
 def crossed(art):
     """🎌 two Japanese flags on crossed poles, flying outwards (each lit from the top left)."""
     out = []
-    jp = [rect(0, 0, 108, 72, 0, '#f6f6f2'), circle(54, 36, 21.5, '#bc002d')]
+    jp = [rect(0, 0, 108, 72, 0, '#f3f3f0'), circle(54, 36, 24, '#c8102e')]
     for side in (-1, 1):
-        # the pole in its own frame: upright, foot at (0, 0), top at (0, -100); the cloth flies away from the centre
-        cloth = Cloth(x0=side * 3, y0=-98, W=side * 50, H=34, w=108, h=72)
+        # the pole in its own frame: upright, foot at (0, 0), top at (0, -92); the cloth flies away from the centre
+        cloth = Cloth(x0=side * 3, y0=-90, W=side * 46, H=33, w=108, h=72)
         tube = art.tube(METAL, 0, 0, 1, 0)
         gold = art.ball(GOLD, .36, .3, .75)
-        parts = [rect(-2.6, -101, 5.2, 104, 2.6, tube)] + cloth.flag(art, jp)
-        parts += [circle(0, -102, 4.2, gold), circle(-1.5, -103.6, 1, WHITE, .75)]
-        out.append(group(parts, f'translate({64 - side * 30} 121) rotate({side * 24})'))
+        parts = [rect(-2.8, -93, 5.6, 96, 2.8, tube)] + cloth.flag(art, jp, back=('#8e96a3', .5, (side * 1.2, 1.6)))
+        parts += [circle(0, -94, 4.6, gold), circle(-1.6, -95.6, 1.1, WHITE, .75)]
+        out.append(group(parts, f'translate({64 - side * 10} 122) rotate({side * 16})'))
     return out
 
 

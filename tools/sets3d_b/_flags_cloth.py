@@ -429,7 +429,8 @@ class Cloth:
         bx, by = self.map(c[0], c[1] + e)
         return (cx, cy), ((ax - cx) / e, (ay - cy) / e, (bx - cx) / e, (by - cy) / e)
 
-    def design(self, elements, clip=None, rigid=True, rigid_size=64):
+    def design(self, elements, clip=None, rigid=True, rigid_size=64, one_emblem=False, emblem_scale=1.0,
+               emblem_region=None):
         """The flat design mapped onto the cloth (each element clipped to the field, or to `clip`, a convex ring).
 
         What touches the edge of the field (stripes, crosses, triangles, cantons) bends with the cloth point by
@@ -466,7 +467,7 @@ class Cloth:
         for ii, i in enumerate(fl):
             for j in fl[ii + 1:]:
                 a, b = els[i][4], els[j][4]
-                if a[0] - .8 < b[2] and b[0] - .8 < a[2] and a[1] - .8 < b[3] and b[1] - .8 < a[3]:
+                if one_emblem or (a[0] - .8 < b[2] and b[0] - .8 < a[2] and a[1] - .8 < b[3] and b[1] - .8 < a[3]):
                     parent[root(j)] = root(i)
         boxes = {}
         for i in fl:
@@ -474,6 +475,23 @@ class Cloth:
             b = els[i][4]
             o = boxes.get(k, b)
             boxes[k] = (min(o[0], b[0]), min(o[1], b[1]), max(o[2], b[2]), max(o[3], b[3]))
+        if emblem_scale != 1:
+            # the emblem made more evident: each floating emblem grows about its own centre
+            def grows(b):
+                cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+                r = emblem_region
+                return r is None or (r[0] <= cx <= r[2] and r[1] <= cy <= r[3])
+            for i in fl:
+                b = boxes[root(i)]
+                if not grows(b):
+                    continue
+                cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+                els[i][3] = [[(cx + (x - cx) * emblem_scale, cy + (y - cy) * emblem_scale) for x, y in r] for r in els[i][3]]
+            for k, b in list(boxes.items()):
+                if not grows(b):
+                    continue
+                cx, cy, hw, hh = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, (b[2] - b[0]) / 2, (b[3] - b[1]) / 2
+                boxes[k] = (cx - hw * emblem_scale, cy - hh * emblem_scale, cx + hw * emblem_scale, cy + hh * emblem_scale)
         maps = {}
         for k, b in boxes.items():
             size = max(b[2] - b[0], (b[3] - b[1]) * self.w / self.h * .7)
@@ -537,10 +555,16 @@ class Cloth:
         out.append(glass(art, shape, '#ffffff', hl=.12, rim=0, edge=0, dots=0))
         return out
 
-    def flag(self, art, elements, strength=1.0, outline_local=None, rigid_size=64):
+    def flag(self, art, elements, strength=1.0, outline_local=None, rigid_size=64, one_emblem=False, emblem_scale=1.0,
+             back=None, emblem_region=None):
         """The finished cloth: the design, then the shading. outline_local: a non-rectangular field (Nepal)."""
-        out = self.design(elements, rigid_size=rigid_size)
+        out = self.design(elements, rigid_size=rigid_size, one_emblem=one_emblem, emblem_scale=emblem_scale,
+                          emblem_region=emblem_region)
         shape = self.ring(outline_local) if outline_local else None
+        if back:
+            # a light cloth on a light page: the edge of the cloth seen from behind, a soft grey rim (offset copy)
+            col, op, (dx, dy) = back
+            out.insert(0, path(d_of([[(x + dx, y + dy) for x, y in (shape or self.outline())]]), col, op))
         return out + self.shading(art, shape, strength)
 
 

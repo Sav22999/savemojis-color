@@ -219,3 +219,273 @@ def bhutan_dragon(c='#f7f6f2', jewel='#e8572a'):
     mane = [(-3, -5.6), (-7.6, -9.6), (-6.4, -5), (-11, -6.2), (-6.2, -1.4), (-3, -1)]
     out += [P(head, c, hx, hy, 1.2), P(mane, c, hx, hy, 1.2), circle(hx + 4.8, hy - 4.8, 1.2, jewel)]
     return out
+
+
+# ---------------------------------------------------------------- 🇸🇦 the shahada (stylised script) and the sword
+
+def _stroke(x0, y0, x1, y1, w0, w1, c):
+    """A tapered pen stroke from (x0, y0) (width w0) to (x1, y1) (width w1), rounded ends."""
+    L = math.hypot(x1 - x0, y1 - y0) or 1
+    nx, ny = -(y1 - y0) / L, (x1 - x0) / L
+    pts = [(x0 + nx * w0 / 2, y0 + ny * w0 / 2), (x1 + nx * w1 / 2, y1 + ny * w1 / 2),
+           (x1 - nx * w1 / 2, y1 - ny * w1 / 2), (x0 - nx * w0 / 2, y0 - ny * w0 / 2)]
+    return [path(poly_d(pts), c), circle(x0, y0, w0 / 2, c), circle(x1, y1, w1 / 2, c)]
+
+
+def _curve(pts, w0, w1, c, n=16):
+    """A pen stroke along a smooth curve (quadratic Béziers through the points), width w0 -> w1."""
+    from kit3d_b import smooth_pts
+    line = smooth_pts(pts, per=max(2, n // max(1, len(pts) - 1)), closed=False)
+    left, right = [], []
+    m = len(line)
+    for i, (x, y) in enumerate(line):
+        a, b = line[max(i - 1, 0)], line[min(i + 1, m - 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(dx, dy) or 1
+        w = (w0 + (w1 - w0) * i / (m - 1)) / 2
+        left.append((x - dy / L * w, y + dx / L * w))
+        right.append((x + dy / L * w, y - dx / L * w))
+    return [path(poly_d(left + right[::-1]), c), circle(*line[0], w0 / 2, c), circle(*line[-1], max(.3, w1 / 2), c)]
+
+
+def saudi_arms(c='#ffffff'):
+    """Not real lettering: a Thuluth-like line (tall leaning alifs and lams on a flowing baseline, loops, a long
+    sweeping tail, a few diamond dots) 24/48 of the width long, over the curved sword pointing left (hilt right)."""
+    out = []
+    # the baseline, flowing right to left with small dips
+    out += _curve([(80.5, 33), (74, 32.2), (68, 33.6), (62, 32), (56, 33.4), (49, 31.8), (42, 33.2), (35, 32.4), (28.5, 33)],
+                  2.6, 1.8, c)
+    # tall letters (alif, lam), leaning slightly, of different heights
+    for x, top in ((79.5, 17.5), (76, 19.5), (71.6, 17), (67.8, 21), (59.6, 17.5), (56.6, 19), (47.4, 18), (44, 21.5),
+                   (37.6, 18.5), (33.2, 20)):
+        out += _stroke(x, 32.6, x - 1.6, top, 2.5, 1.2, c)
+    # lam hooks and short teeth
+    out += _curve([(71.6, 32.6), (73.6, 35.2), (76.4, 34.6)], 1.8, 1, c)
+    for x in (63.6, 52.4, 40.6):
+        out += _stroke(x, 32.6, x - .6, 27.6, 2.2, 1.6, c)
+    # loops (ha, mim)
+    out += [ellipse(64, 28.4, 2.6, 2.2, c), ellipse(64, 28.4, 1.1, .9, '#006c35'),
+            ellipse(30.8, 34.8, 2.4, 2, c), ellipse(30.8, 34.8, 1, .8, '#006c35')]
+    # the long sweeping tail under the line
+    out += _curve([(55, 33), (52, 37.4), (45, 39), (37, 38.4), (30.5, 36.8)], 2.4, .8, c)
+    # diamond dots
+    for x, y in ((62, 23.5), (51, 24), (41.5, 25.5), (30, 26.5)):
+        out.append(path(poly_d([(x, y - 1.3), (x + 1.1, y), (x, y + 1.3), (x - 1.1, y)]), c))
+    # the sword: blade curving up at the tip on the left, the guard, the grip, the pommel, the dot by the handle
+    blade = [(32.6, 46.4), (36.4, 49.2), (42, 50.4), (68.6, 50.2), (68.6, 53.6), (42, 53.6), (35.8, 52.6), (32.2, 49.6)]
+    out += [path(poly_d(blade), c), rect(68.4, 47.4, 2.4, 9, 1.2, c), rect(70.4, 50.7, 6.4, 2.4, 1, c),
+            circle(77.4, 51.9, 1.7, c), circle(81, 51.9, 1, c)]
+    return out
+
+
+# ---------------------------------------------------------------- bolder emblems (review round: readable at 20 px)
+
+def _wreath(cx, cy, r, t, c_left, c_right, a0=22, a1=158, leaves=5, leaf=(3.6, 1.9)):
+    """A thick U-shaped wreath round the bottom: two bands (left, right) with leaf bumps on the outside."""
+    out = K.arc(cx, cy, r, t, 90, 90 + (a1 - 90), c_left) + K.arc(cx, cy, r, t, a0, 90, c_right)
+    for side, c in ((1, c_left), (-1, c_right)):
+        for k in range(leaves):
+            a = 90 + side * (14 + (a1 - 90 - 14) * k / (leaves - 1))
+            px, py = cx + (r + t * .55) * math.cos(math.radians(a)), cy + (r + t * .55) * math.sin(math.radians(a))
+            out.append(ellipse(px, py, leaf[0], leaf[1], c, rot=a + 90 + side * 35))
+    return out
+
+
+def mexico_bold(cx=54, cy=38):
+    """The eagle on the nopal in the wreath, bigger and with fewer, bolder parts."""
+    out = _wreath(cx, cy + 1, 14.5, 3.4, '#2f6f2b', '#4a9a3a', a0=-8, a1=188, leaves=5)
+    out.append(ellipse(cx, cy + 15.6, 4.6, 2, '#ce1126'))
+    out += [ellipse(cx, cy + 11.6, 8, 2.2, '#3a8fc4'),
+            ellipse(cx, cy + 8.4, 4.8, 3.6, '#3d9a46'), ellipse(cx - 4.8, cy + 4.4, 3.2, 4, '#3d9a46', rot=-25),
+            ellipse(cx + 4.8, cy + 4.4, 3.2, 4, '#3d9a46', rot=25), circle(cx - 7, cy + 1.6, 1.3, '#d6202b'),
+            circle(cx + 7.2, cy + 1.8, 1.3, '#d6202b')]
+    brown, dark = '#86501f', '#55300f'
+    s, ox, oy = 1.42, cx, cy + 1.5
+    wing_back = [(1, -4), (4, -11), (8, -16.5), (11.5, -18.5), (10.5, -14.5), (13, -14.8), (10.6, -10.6), (12.6, -10),
+                 (8.4, -5.6), (9.6, -4.4), (5, -1)]
+    wing_front = [(-1.5, -4.5), (-4.5, -11), (-6, -16), (-3.4, -13.6), (-3.2, -17.4), (-.8, -12.6), (.2, -15.4),
+                  (1.4, -9), (2, -3)]
+    body = [(-4.8, -8.6), (-2.6, -10), (0, -8.4), (2.6, -4.6), (4.6, -.6), (7.8, 3.6), (4.4, 2.6), (2.6, 3.4),
+            (-.6, 2.2), (-3, -1.4), (-4, -5)]
+    out += [P(wing_back, dark, ox, oy, s), P(body, brown, ox, oy, s), P(wing_front, brown, ox, oy, s),
+            circle(ox - 4.4 * s, oy - 9.4 * s, 2.5 * s, brown),
+            P([(-6, -10.8), (-9.6, -9.2), (-6.2, -8.2)], '#f0b020', ox, oy, s)]
+    snake = [(-9, -9), (-10.4, -6.6), (-9, -4.6), (-10.8, -2.4), (-9.4, -.4)]
+    out += _curve([(ox + x * s, oy + y * s) for x, y in snake], 1.9, 1.2, '#3a8a2e')
+    return out
+
+
+def guatemala_bold(cx=54, cy=38):
+    """The quetzal on the scroll over crossed rifles and swords, in the laurel: bigger, fewer parts."""
+    out = _wreath(cx, cy, 14.5, 3, '#3d8c3a', '#3d8c3a', a0=-35, a1=215, leaves=6, leaf=(3.4, 1.7))
+    out += K.seg(cx - 12, cy + 11, cx + 12, cy - 11, 2.6, '#7d8693') + K.seg(cx + 12, cy + 11, cx - 12, cy - 11, 2.6, '#7d8693')
+    out += K.seg(cx - 10, cy + 12, cx + 9, cy - 7, 1.6, '#d9a520') + K.seg(cx + 10, cy + 12, cx - 9, cy - 7, 1.6, '#d9a520')
+    out += [rect(cx - 8, cy - 2.6, 16, 9, 1.8, '#f2e6c0'), rect(cx - 9.4, cy - 3.4, 3, 10.6, 1.5, '#dccb94'),
+            rect(cx + 6.4, cy - 3.4, 3, 10.6, 1.5, '#dccb94')]
+    out += [P([(cx - 1.4, cy - 4), (cx - 6, cy + 5), (cx - 10.6, cy + 13), (cx - 6.6, cy + 4.6), (cx - 3.4, cy - 6)], '#1f8a43'),
+            ellipse(cx + 1.4, cy - 7.4, 4.4, 5.6, '#2e9e4f', rot=-20), circle(cx + 3.2, cy - 13, 3, '#2e9e4f'),
+            ellipse(cx + 2.6, cy - 5.6, 2.4, 3.4, '#d6202b', rot=-20),
+            P([(cx + 5.8, cy - 13.8), (cx + 8.4, cy - 12.6), (cx + 5.8, cy - 11.8)], '#f0b020'),
+            circle(cx + 3.6, cy - 13.6, .8, '#1b1b1f')]
+    return out
+
+
+# ---------------------------------------------------------------- 🇧🇹 the Druk, second version (review round)
+
+def bhutan_druk(c='#f7f6f2', shade='#d8d3c8', jewel='#e8572a'):
+    """A thick S-shaped body along the diagonal, the belly a tone darker, four bent legs with three claws each holding
+    a jewel, flame-like crests along the back, a flame tuft at the tail, the head at the top right with open jaws,
+    horns, a whisker and the mane."""
+    def spine(t):
+        return 13 + 70 * t, 62 - 44 * t + 5 * math.sin(t * math.pi * 2)
+
+    def width(t):
+        return 3.5 + 11 * math.sin(min(1, t * 1.6) * math.pi * .5) - 3.5 * max(0, t - .82) / .18
+
+    def frame(t):
+        (x, y) = spine(t)
+        a, b = spine(max(0, t - .01)), spine(min(1, t + .01))
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(dx, dy) or 1
+        return x, y, dx / L, dy / L                     # point and unit tangent (normal = (dy, -dx) points up)
+
+    n = 32
+    up, down = [], []
+    for i in range(n + 1):
+        x, y, tx, ty = frame(i / n)
+        w = width(i / n) / 2
+        up.append((x + ty * w, y - tx * w))
+        down.append((x - ty * w, y + tx * w))
+    out = []
+    # crests along the back, behind the body
+    for t in (.2, .32, .44, .56, .68, .78):
+        x, y, tx, ty = frame(t)
+        w = width(t) / 2
+        bx, by = x + ty * w * .8, y - tx * w * .8
+        out.append(P([(bx + tx * 3, by + ty * 3), (bx + ty * 6.5 - tx * 4, by - tx * 6.5 - ty * 4), (bx - tx * 3.4, by - ty * 3.4)], c))
+    # legs: upper leg down, forearm forward, three claws round a jewel
+    for t, (ax, ay), (fx, fy) in ((.24, (-1, 7), (5, 2)), (.4, (1, 7.5), (5, 1)), (.6, (2, 7), (5, 0)), (.76, (3, 6.5), (5, -1))):
+        x, y, tx, ty = frame(t)
+        ex, ey = x + ax, y + ay
+        hx, hy = ex + fx, ey + fy
+        out += _stroke(x, y, ex, ey, 4, 3.2, c) + _stroke(ex, ey, hx, hy, 3.2, 2.4, c)
+        out += [circle(hx + 1.8, hy + .4, 2.4, jewel), circle(hx + 1.4, hy - .2, .8, '#ffffff', .8)]
+        for k in (-1, 0, 1):
+            out += _stroke(hx, hy, hx + 2.6, hy + k * 1.9, 1.3, .5, c)
+    out.append(path(poly_d(up + down[::-1]), c))
+    # the belly, a tone darker, along the lower edge
+    belly = [((x0 * .55 + x1 * .45), (y0 * .55 + y1 * .45)) for (x0, y0), (x1, y1) in zip(up, down)]
+    out.append(path(poly_d(belly[3:-4] + down[3:-4][::-1]), shade))
+    # the tail tuft
+    tx0, ty0 = spine(0)
+    out.append(P([(tx0 + 1, ty0 - 1), (tx0 - 6, ty0 - 4), (tx0 - 3, ty0 + .5), (tx0 - 7, ty0 + 3.5), (tx0 + 1, ty0 + 2)], c))
+    # the head
+    hx, hy = spine(1)
+    s = 1.3
+    head = [(-4, -4.6), (0, -6.6), (4.6, -6.4), (10.4, -6.2), (8.4, -3.8), (11.6, -2.6), (11.6, -1.2), (7, -.6),
+            (11, 1.6), (10, 3), (5, 2.6), (0, 4), (-4, 3)]
+    mane = [(-2.6, -5.4), (-8, -10), (-6.4, -5.2), (-12, -6.4), (-6.6, -1.4), (-11, 1.6), (-5, 1.2), (-3, -1)]
+    horn = [(1, -6), (-1.4, -11.6), (3.4, -6.6)]
+    out += [P(mane, c, hx, hy, s), P(horn, c, hx, hy, s), P(head, c, hx, hy, s),
+            circle(hx + 4.8 * s, hy - 4 * s, 1.1, jewel),
+            P([(7.4, -.8), (11, -2.2), (7, -1.8)], jewel, hx, hy, s)]
+    out += _curve([(hx + 9 * s, hy - 5.4 * s), (hx + 12 * s, hy - 8 * s), (hx + 15 * s, hy - 7 * s)], 1.1, .4, c)
+    return out
+
+
+# ---------------------------------------------------------------- 🇧🇳 the national emblem, in red
+
+def brunei_arms(cx=54, cy=38, c='#cf1126'):
+    out = []
+    # the hands raised on both sides
+    for side in (-1, 1):
+        x = cx + side * 15
+        out += [ellipse(x, cy + 3, 3, 5.6, c, rot=side * 12),
+                rect(x - 2.6 + side * .6, cy - 5, 1.6, 6, .8, c), rect(x - .8 + side * .6, cy - 6.4, 1.6, 7, .8, c),
+                rect(x + 1 + side * .6, cy - 5.4, 1.6, 6, .8, c), ellipse(x - side * 3.2, cy + 1, 1.2, 2.6, c, rot=-side * 40)]
+    # the crescent, horns up, with the motto ribbon under it
+    out += K.crescent(cx, cy + 6, 12, c, .36, .8, -90)
+    out += K.arc(cx, cy + 4, 16, 2.4, 50, 130, c)
+    # the mast, the wings (four feathers each side), the parasol and the flag
+    out.append(rect(cx - 1.3, cy - 17, 2.6, 24, 1, c))
+    for side in (-1, 1):
+        for k in range(4):
+            a = math.radians(-90 + side * (35 + 16 * k))
+            ex, ey = cx + 11 * math.cos(a), cy - 4 + 9 * math.sin(a)
+            out += _stroke(cx + side * 1.5, cy - 2 + k * .6, ex, ey, 2.6, 1.6, c)
+    out += [P([(-7, -12), (-5.6, -15.4), (0, -17.4), (5.6, -15.4), (7, -12)], c, cx, cy),
+            rect(cx - 7.4, cy - 12.6, 14.8, 1.8, .8, c),
+            P([(1.3, -21), (8, -20.4), (5.6, -19), (8, -17.6), (1.3, -17.6)], c, cx, cy)]
+    return out
+
+
+# ---------------------------------------------------------------- 🇺🇳 the world map in the olive branches
+
+def un_arms(cx=54, cy=36, c='#ffffff'):
+    out = K.ring(cx, cy, 12.4, 10.6, c) + K.ring(cx, cy, 7.6, 6.8, c) + K.ring(cx, cy, 3.6, 2.9, c)
+    for a in (0, 45, 90, 135):
+        x0, y0 = K.polar(cx, cy, 11, a)
+        x1, y1 = K.polar(cx, cy, 11, a + 180)
+        out += K.seg(x0, y0, x1, y1, .8, c)
+    # the continents round the pole (North America left, Europe and Africa below, Asia right, Australia, S. America)
+    for x, y, rx, ry, r in ((-5.6, -2.4, 3.6, 2.6, -30), (-6.2, 5.6, 1.8, 3, 30), (1.4, 6, 2.6, 3.8, 0),
+                            (5.6, -1, 4, 3, 20), (2, -5.6, 3, 1.8, 0), (8.4, -6.4, 1.8, 1.3, 0)):
+        out.append(ellipse(cx + x, cy + y, rx, ry, c, rot=r))
+    # the olive branches
+    for side in (-1, 1):
+        out += _curve([(cx + side * 3, cy + 17.4), (cx + side * 12.6, cy + 12), (cx + side * 16.6, cy + 1), (cx + side * 14.6, cy - 10)],
+                      1.3, .8, c)
+        for k in range(6):
+            a = math.radians(90 + side * (28 + 26 * k))
+            px, py = cx + 16.2 * math.cos(a), cy + 1 + 15.6 * math.sin(a)
+            out.append(ellipse(px, py, 3, 1.4, c, rot=math.degrees(a) + side * 50))
+    return out
+
+
+# ---------------------------------------------------------------- 🇵🇲 the ship on the sea, the three hoist panels
+
+def _lion(x, y, c):
+    """A tiny gold lion passant facing the hoist (Normandy), simplified to body, head, mane, legs and tail."""
+    return [rect(x - 6, y - 2.2, 12, 4.4, 2.2, c), circle(x - 6.4, y - 2.4, 2.8, c),
+            rect(x - 5.4, y, 1.8, 4.6, .8, c), rect(x + 3.6, y, 1.8, 4.6, .8, c)] + _curve([(x + 5.6, y - 1), (x + 8.4, y - 3.4), (x + 7.6, y - 6.4)], 1.3, .8, c)
+
+
+def saint_pierre():
+    gold, mast = '#f7c62f', '#b8820f'
+    out = [rect(0, 0, 108, 76, 0, '#3d86d9')]
+    out += K.wave_band(-2, 110, 62, 1.8, 5, '#ffffff', 3) + K.wave_band(-2, 110, 71.5, 1.8, 4.6, '#ffffff', 3)
+    # the ship (La Grande Hermine): two masts, big sails, the hull, a red pennant
+    out += [rect(64.6, 9, 2.2, 42, 1, mast), rect(56.6, 15, 2, 36, 1, mast),
+            P([(67.6, 11), (67.6, 47), (92, 47)], gold), P([(55.6, 16), (55.6, 47), (38, 47)], gold),
+            P([(59.6, 18), (59.6, 47), (64, 47), (64, 22)], '#ffe27a'),
+            P([(36, 49), (98, 49), (90, 58.6), (44, 58.6)], gold), rect(40, 52.4, 54, 1.6, .8, mast),
+            P([(66.8, 8), (74, 9.6), (66.8, 11.2)], '#d52b1e')]
+    # the hoist: Basque (red, green saltire, white cross), Breton (ermine), Norman (two gold lions)
+    hb = K.rect_pts(0, 0, 27, 25.4)
+    out += K.box(0, 0, 27, 25.4, '#d52b1e') + K.bar(0, 0, 27, 25.4, 4.4, '#009b48', hb, 4) \
+        + K.bar(27, 0, 0, 25.4, 4.4, '#009b48', hb, 4) + K.box(11.7, 0, 3.6, 25.4, '#ffffff') + K.box(0, 10.9, 27, 3.6, '#ffffff')
+    out += K.box(0, 25.4, 27, 25.4, '#ffffff')
+    for x, y in ((7, 30.6), (20, 30.6), (13.5, 38), (7, 45.4), (20, 45.4)):
+        out += [circle(x, y, 1.5, '#111111'), P([(x - 1.9, y + .6), (x + 1.9, y + .6), (x, y + 4.6)], '#111111')]
+    out += K.box(0, 50.8, 27, 25.2, '#d52b1e') + _lion(13.5, 57.4, gold) + _lion(13.5, 68.4, gold)
+    return out
+
+
+# ---------------------------------------------------------------- 🇦🇮 the three dolphins on the white shield
+
+def anguilla_badge(cx=81, cy=38):
+    w, h = 24, 29
+    out = K.shield(cx, cy, w + 3, h + 3, '#ffffff')
+    out += K.inshield(cx, cy, w, h, [(K.rect_pts(cx - w / 2 - 1, cy - h / 2 - 1, w + 2, h + 2), '#ffffff'),
+                                     (K.rect_pts(cx - w / 2 - 1, cy + 5, w + 2, 12), '#16a0d6')])
+    out += K.wave_band(cx - 11, cx + 11, cy + 8.6, .8, 1.4, '#ffffff', 2, 16, [K.shield_pts(cx, cy, w, h)])
+    # three orange dolphins leaping in a ring, each a curved body with a forked tail
+    for k in range(3):
+        a0 = -150 + 120 * k
+        pts = [K.polar(cx, cy - 3.5, 6.4, a0 + d) for d in (0, 30, 60, 85)]
+        out += _curve(pts, 1.2, 3.4, '#f28c1c')
+        hx, hy = K.polar(cx, cy - 3.5, 6.4, a0)
+        tx, ty = K.polar(cx, cy - 3.5, 6.4, a0 - 8)
+        out.append(P([(hx, hy), (tx + (tx - hx) * 1.4 + (hy - ty) * 1.6, ty + (ty - hy) * 1.4 - (hx - tx) * 1.6),
+                      (tx + (tx - hx) * 1.4 - (hy - ty) * 1.6, ty + (ty - hy) * 1.4 + (hx - tx) * 1.6)], '#f28c1c'))
+    return out

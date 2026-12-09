@@ -26,9 +26,29 @@ def fixes():
     return out
 
 
+FLY = (56, 0, 108, 76)     # the fly half: only the badge grows, never the pieces of the Union Jack
+
+# the essential element made more evident (bigger, within the real proportions): emblem scale per flag
+SCALE = {
+    'CA': 1.38,     # the maple leaf filling the white square, as on the real flag
+    'TR': 1.1,      # crescent and star
+    'IL': 1.12,     # the star of David
+    'LB': 1.3,      # the cedar as tall as the white band
+    'CY': 1.3,      # the island and the olive branches
+    'KH': 1.08,     # Angkor Wat
+    'AR': 1.15, 'NE': 1.12, 'MT': 1.3, 'SO': 1.15, 'SN': 1.15, 'GH': 1.12, 'GE': 1.1, 'KZ': 1.08, 'ET': 1.12,
+    'CL': 1.1, 'BF': 1.1, 'CM': 1.15, 'CU': 1.1, 'PR': 1.1,
+    # the badges of the British ensigns, at about the real size (half the height or more)
+    **{c: (1.3, FLY) for c in ('AC', 'BM', 'KY', 'VG', 'FK', 'MS', 'PN', 'SH', 'TA', 'TC', 'GS')},
+    'FJ': (1.2, FLY),
+}
+
+
 def country(code):
     def draw(art):
-        return FLAG.flag(art, flat_layers(code))
+        k = SCALE.get(code, 1.0)
+        k, region = k if isinstance(k, tuple) else (k, None)
+        return FLAG.flag(art, flat_layers(code), emblem_scale=k, emblem_region=region)
     return draw
 
 

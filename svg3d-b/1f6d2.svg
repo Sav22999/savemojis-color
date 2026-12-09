@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs><radialGradient id="g1f6d2_1" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#3a2a1a" stop-opacity="0.25"/><stop offset="0.55" stop-color="#3a2a1a" stop-opacity="0.14"/><stop offset="1" stop-color="#3a2a1a" stop-opacity="0"/></radialGradient><linearGradient id="g1f6d2_2" x1="6" y1="17.27" x2="30" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ec5159"/><stop offset="1" stop-color="#cb101a"/></linearGradient><linearGradient id="g1f6d2_3" x1="28" y1="30" x2="118" y2="78" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#dbdfe6"/><stop offset="1" stop-color="#9099a6"/></linearGradient><linearGradient id="g1f6d2_4" x1="40" y1="78" x2="110" y2="96" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#dbdfe6"/><stop offset="1" stop-color="#9099a6"/></linearGradient><radialGradient id="g1f6d2_5" cx="0.4" cy="0.35" r="0.65"><stop offset="0" stop-color="#5a5f68"/><stop offset="0.7" stop-color="#2a2d33"/><stop offset="1" stop-color="#141518"/></radialGradient><radialGradient id="g1f6d2_6" cx="0.38" cy="0.32" r="0.72"><stop offset="0" stop-color="#dfe2e7"/><stop offset="0.25" stop-color="#dbdfe6"/><stop offset="0.55" stop-color="#b8bfca"/><stop offset="0.85" stop-color="#9099a6"/><stop offset="0.97" stop-color="#686f7d"/><stop offset="1" stop-color="#a1a9b6"/></radialGradient></defs>
+  <ellipse cx="66" cy="120" rx="52" ry="4" fill="url(#g1f6d2_1)"/>
+  <path d="M6.2 20.5L7.2 20.4L8.5 20.2L9.9 20L11.5 19.9L13 19.8L14.5 19.8L15.9 20L17 20.3L18.3 21L19.8 22L21.4 23.4L23.1 24.8L24.6 26.4L26.1 27.8L27.4 29L28.3 29.9L31.7 26.1L30.8 25.3L29.6 24.2L28.1 22.7L26.4 21.2L24.6 19.6L22.8 18L20.9 16.7L19 15.7L16.9 15.1L14.9 14.8L12.9 14.8L11 14.9L9.3 15.1L7.8 15.3L6.7 15.4L5.8 15.5Z" fill="url(#g1f6d2_2)"/>
+  <path d="M6.2 20.3L7.2 20.3L8.5 20.1L9.9 19.9L11.5 19.7L13 19.6L14.6 19.6L15.9 19.8L17.1 20.2L18.3 20.8L19.9 21.9L21.5 23.2L23.2 24.7L24.8 26.2L26.2 27.6L27.5 28.9L28.4 29.7L29.7 28.3L28.8 27.5L27.5 26.3L26.1 24.9L24.4 23.3L22.7 21.8L21 20.4L19.4 19.2L17.8 18.4L16.3 18L14.7 17.8L13 17.7L11.3 17.8L9.7 18L8.2 18.2L7 18.4L6 18.4Z" fill="#a80e16" fill-opacity="0.4"/>
+  <path d="M6 17.6L6.9 17.6L8.1 17.4L9.6 17.2L11.2 17L13 16.9L14.7 16.9L16.5 17.2L18.1 17.7L19.8 18.5L21.5 19.8L23.3 21.2L25 22.7L26.6 24.3L28.1 25.7L29.3 26.9L30.2 27.7L31.1 26.8L30.2 26L29 24.8L27.5 23.4L25.9 21.8L24.1 20.2L22.3 18.7L20.4 17.4L18.6 16.5L16.8 15.9L14.8 15.7L12.9 15.6L11.1 15.7L9.4 15.9L7.9 16.1L6.8 16.3L5.9 16.4Z" fill="#ffffff" fill-opacity="0.5"/>
+  <path d="M38.3 30.2L47 78.2L49 77.8L40.2 29.8Z" fill="#5e6672"/>
+  <path d="M49.5 30.1L55 78.1L57 77.9L51.5 29.9Z" fill="#5e6672"/>
+  <path d="M60.8 30.1L63 78L65 78L62.8 29.9Z" fill="#5e6672"/>
+  <path d="M72 30L71 78L73 78L74 30Z" fill="#5e6672"/>
+  <path d="M83.2 29.9L79 77.9L81 78.1L85.2 30.1Z" fill="#5e6672"/>
+  <path d="M94.5 29.9L87 77.8L89 78.2L96.5 30.1Z" fill="#5e6672"/>
+  <path d="M105.8 29.8L95 77.8L97 78.2L107.7 30.2Z" fill="#5e6672"/>
+  <path d="M31 43L114.5 43L114.5 41L31 41Z" fill="#5e6672"/>
+  <path d="M34 55L111 55L111 53L34 53Z" fill="#5e6672"/>
+  <path d="M37 67L107.5 67L107.5 65L37 65Z" fill="#5e6672"/>
+  <path d="M28 32.3L116.8 31.9L102.8 76L41.2 76.1L29.2 32L118 32.3L118 27.7L26.8 28L38.8 79.9L105.2 80L119.2 28.1L28 27.7Z" fill="url(#g1f6d2_3)"/>
+  <path d="M28 32.2L116.8 31.8L104.2 78.3L39.8 78.3L29.1 31.8L118 32.2L118 30.4L28.2 30.4L38.9 79.8L105.1 79.8L117.8 30.4L28 30.4Z" fill="#686f7d" fill-opacity="0.4"/>
+  <path d="M28 29.7L118.2 29.7L103.2 76.7L40.8 76.7L27.8 29.7L118 29.7L118 28.5L27.2 28.7L40.2 77.7L103.8 77.7L118.8 28.7L28 28.5Z" fill="#ffffff" fill-opacity="0.5"/>
+  <path d="M37.8 78.5L43.4 98.2L110 98.3L110 93.7L44.6 93.8L42.2 77.5Z" fill="url(#g1f6d2_4)"/>
+  <path d="M40.4 77.8L43.4 98.1L110 98.2L110 96.4L43.9 96.4L42.1 77.6Z" fill="#686f7d" fill-opacity="0.4"/>
+  <path d="M38.5 78.4L44.1 95.7L110 95.7L110 94.5L44.4 94.5L39.7 78Z" fill="#ffffff" fill-opacity="0.5"/>
+  <circle cx="48" cy="108" r="8" fill="url(#g1f6d2_5)"/>
+  <circle cx="48" cy="108" r="3" fill="url(#g1f6d2_6)"/>
+  <circle cx="102" cy="108" r="8" fill="url(#g1f6d2_5)"/>
+  <circle cx="102" cy="108" r="3" fill="url(#g1f6d2_6)"/>
+</svg>

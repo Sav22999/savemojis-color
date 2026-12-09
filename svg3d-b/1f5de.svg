@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs><radialGradient id="g1f5de_1" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#3a2a1a" stop-opacity="0.22"/><stop offset="0.55" stop-color="#3a2a1a" stop-opacity="0.12"/><stop offset="1" stop-color="#3a2a1a" stop-opacity="0"/></radialGradient><linearGradient id="g1f5de_2" x1="51.45" y1="46.67" x2="74.55" y2="79.33" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fcfbf9"/><stop offset="0.22" stop-color="#fbfaf7"/><stop offset="0.48" stop-color="#f7f4ee"/><stop offset="0.84" stop-color="#e9e4d9"/><stop offset="0.96" stop-color="#cdc5b7"/><stop offset="1" stop-color="#dcd5c7"/></linearGradient><linearGradient id="g1f5de_3" x1="90" y1="14" x2="118" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c8bca8"/></linearGradient><linearGradient id="g1f5de_4" x1="40" y1="40" x2="80" y2="80" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff6a5a"/><stop offset="1" stop-color="#b81a2a"/></linearGradient></defs>
+  <ellipse cx="64" cy="112" rx="50" ry="5" fill="url(#g1f5de_1)"/>
+  <path d="M33.5 108.3L115.5 50.3A20 20 0 0 0 92.5 17.7L10.4 75.7A20 20 0 0 0 33.5 108.3Z" fill="url(#g1f5de_2)"/>
+  <path d="M29.7 61.1L51.7 92.1L53.3 90.9L31.3 59.9Z" fill="#a8a29a" fill-opacity="0.5"/>
+  <path d="M42 52.4L64 83.4L65.6 82.2L43.6 51.2Z" fill="#a8a29a" fill-opacity="0.5"/>
+  <path d="M54.3 43.7L76.3 74.7L77.9 73.5L55.9 42.5Z" fill="#a8a29a" fill-opacity="0.5"/>
+  <path d="M66.6 35L88.6 66L90.2 64.8L68.2 33.8Z" fill="#a8a29a" fill-opacity="0.5"/>
+  <ellipse cx="104" cy="34" rx="13" ry="20" fill="url(#g1f5de_3)" transform="rotate(36 104 34)"/>
+  <ellipse cx="104" cy="34" rx="8.4" ry="14" fill="#a8a29a" fill-opacity="0.35" transform="rotate(36 104 34)"/>
+  <ellipse cx="104" cy="34" rx="5.4" ry="9" fill="#a8a29a" fill-opacity="0.35" transform="rotate(36 104 34)"/>
+  <ellipse cx="104" cy="34" rx="2.4" ry="4" fill="#a8a29a" fill-opacity="0.35" transform="rotate(36 104 34)"/>
+  <path d="M47.1 47L72.2 82L77.8 78L52.9 43Z" fill="url(#g1f5de_4)"/>
+</svg>

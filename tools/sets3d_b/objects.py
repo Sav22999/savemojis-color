@@ -1,0 +1,50 @@
+"""SavEmojis Color 3D (style B) — the group "Objects" of data/emoji-test.txt: clothing, sound, music, instruments,
+phones, computers, light and video, books and paper, money, mail, writing, office, locks, tools, science, medical,
+household and other objects.
+
+`drawings()` returns {file name: list of SVG elements}, like sample.py. The approved sample emojis of this group
+(💡 📱 💎) are reused as they are; every other one is drawn individually, from the real object, in the modules
+_objects_*.py, which share the materials and helpers of _objects_k.py. The style is in STYLE3D-B.md.
+"""
+
+import importlib
+import sys
+
+from kit3d_b import Art
+from sets3d_b import _things3d, _symbols3d
+from sets3d_b._objects_k import compact
+
+MODULES = ('_objects_wear', '_objects_wear2', '_objects_sound', '_objects_music', '_objects_tech', '_objects_light', '_objects_paper',
+           '_objects_money', '_objects_mail', '_objects_office', '_objects_lock', '_objects_tools', '_objects_tools2',
+           '_objects_science', '_objects_house', '_objects_house2', '_objects_other')
+
+
+def makers():
+    out = {}
+    for mod in MODULES:
+        try:
+            m = importlib.import_module(f'sets3d_b.{mod}')
+        except ModuleNotFoundError as e:
+            if e.name != f'sets3d_b.{mod}':
+                raise
+            continue
+        except Exception as e:          # a module being edited must not stop the others
+            print(f'objects: {mod} skipped: {e!r}', file=sys.stderr)
+            continue
+        out.update(m.DRAW)
+    # the approved sample drawings, unchanged
+    out['1f4a1'] = _things3d.DRAW['1f4a1']
+    out['1f4f1'] = _things3d.DRAW['1f4f1']
+    out['1f48e'] = _symbols3d.DRAW['1f48e']
+    return out
+
+
+def drawings():
+    result = {}
+    for name, fn in makers().items():
+        art = Art(name)
+        try:
+            result[name] = compact(art.done(fn(art)))
+        except Exception as e:
+            print(f'objects: {name} failed: {e!r}', file=sys.stderr)
+    return result

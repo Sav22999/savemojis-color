@@ -209,6 +209,49 @@ def traffic_light(art, vertical=True):
     return out
 
 
+def stop_word(x0, top, w, h, t, gap):
+    """The word STOP as four filled letter shapes (path data; O and P carry their counters, filled even-odd): bold
+    condensed sans, each letter w wide and h tall with stroke t, gap between letters."""
+    bot = top + h
+    out = []
+
+    def outline(c):                       # a centre line made into a band of width t
+        L, R = [], []
+        for k, (x, y) in enumerate(c):
+            ax, ay = c[max(k - 1, 0)]
+            bx, by = c[min(k + 1, len(c) - 1)]
+            dx, dy = bx - ax, by - ay
+            n = math.hypot(dx, dy) or 1
+            nx, ny = -dy / n * t / 2, dx / n * t / 2
+            L.append((x + nx, y + ny))
+            R.append((x - nx, y - ny))
+        return L + R[::-1]
+    # S: two even bowls on one spine
+    xc = x0 + w / 2
+    rx, ry = (w - t) / 2, (h / 2 - t / 2) / 2
+    yt, yb = top + t / 2 + ry, bot - t / 2 - ry
+    c = [(xc + rx * math.cos(math.radians(a)), yt - ry * math.sin(math.radians(a))) for a in range(28, 271, 9)]
+    c += [(xc + rx * math.cos(math.radians(a)), yb - ry * math.sin(math.radians(a))) for a in range(81, -209, -9)]
+    out.append(poly_d(outline(c)))
+    # T
+    x = x0 + w + gap
+    m = x + w / 2
+    out.append(poly_d([(x, top), (x + w, top), (x + w, top + t), (m + t / 2, top + t), (m + t / 2, bot), (m - t / 2, bot),
+                       (m - t / 2, top + t), (x, top + t)]))
+    # O: a tall rounded oval with its counter
+    x += w + gap
+    out.append(poly_d(rrect_pts(x - .3, top - .4, w + .6, h + .8, (w + .6) / 2 * .98))
+               + poly_d(rrect_pts(x + t, top + t, w - 2 * t, h - 2 * t, (w - 2 * t) / 2 * .98)[::-1]))
+    # P: the stem and the bowl, with the bowl's counter
+    x += w + gap
+    rb = h * .3
+    cx_ = x + w - rb
+    outer = [(x, top), (cx_, top)] + [polar(cx_, top + rb, rb, a) for a in range(-90, 91, 10)] + [(x + t, top + 2 * rb), (x + t, bot), (x, bot)]
+    inner = [(x + t, top + t), (cx_, top + t)] + [polar(cx_, top + rb, rb - t, a) for a in range(-90, 91, 15)] + [(x + t, top + 2 * rb - t)]
+    out.append(poly_d(outer) + poly_d(inner))
+    return out
+
+
 def stop_sign(art):
     """🛑 a stop sign: the red octagon with its white border, STOP in white letters, on a short grey post."""
     out = [contact_shadow(art, 66, 124, 20, 3, .25), pole(art, 64, 100, 124, 4)]
@@ -218,21 +261,13 @@ def stop_sign(art):
     out.append(path(poly_d(rounded_pts(octa(58), 6, 3)), art.lin([(0, '#ffffff'), (1, '#cfd5de')], 0, 0, 1, 1)))
     inner = rounded_pts(octa(52), 5, 3)
     out.append(path(poly_d(inner), art.ball(red, .38, .3, .8)))
-    # the letters: thick white strokes (each stroke its own path, one shared gradient)
-    t = 6.6
-    top, bot = 47, 73
-    r = (bot - top) / 4
-    strokes = [band_d(30, top + r, r, t, 90, 330), band_d(30, bot - r, r, t, -90, 150),
-               capsule_d((42, top), (56, top), t / 2), capsule_d((49, top), (49, bot), t / 2),
-               'M60 60a9 13 0 1 0 18 0a9 13 0 1 0 -18 0Z' + f'M{num(60 + t)} 60a{num(9 - t)} {num(13 - t)} 0 1 1 {num(2 * (9 - t))} 0'
-               f'a{num(9 - t)} {num(13 - t)} 0 1 1 {num(-2 * (9 - t))} 0Z',
-               capsule_d((86, top), (86, bot), t / 2), band_d(92, top + 7, 7, t, -90, 90),
-               capsule_d((86, top), (92, top), t / 2), capsule_d((86, top + 14), (92, top + 14), t / 2)]
-    white = art.lin([(0, '#ffffff'), (1, '#e2e6ec')], 0, top - 4, 0, bot + 4, user=True)
-    for d in strokes:
-        out.append(path(d, '#6a0a14', .25, transform='translate(.8 1.4)'))
-    for d in strokes:
-        out.append(path(d, white))
+    # STOP: one word in a bold condensed sans, the four letters the same cap height and stroke, evenly spaced
+    letters = stop_word(26.9, 46.0, 15.4, 28.0, 5.4, 4.2)
+    white = art.lin([(0, '#ffffff'), (1, '#e2e6ec')], 0, 44, 0, 76, user=True)
+    for d in letters:
+        out.append(path(d, '#6a0a14', .28, transform='translate(.8 1.4)', evenodd=True))
+    for d in letters:
+        out.append(path(d, white, evenodd=True))
     out.append(glass(art, inner, '#ff9a8a', hl=.5, dots=0))
     return out
 

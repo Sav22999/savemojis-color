@@ -44,7 +44,7 @@ def student(art, tone, g):
     """🧑‍🎓 a graduate: the black gown with a white collar and the mortarboard with its gold tassel."""
     who = W(tone, g, 'wb')
     gown = collar(art, '#ffffff', y=88)
-    return bust(art, who, '#2e313c', kind='none', over_body=gown, on_head=mortarboard(art, 30))
+    return bust(art, who, '#2e313c', kind='none', over_body=gown, on_head=[big(mortarboard(art, 30), 1.22, 64, 32)])
 
 
 @reg('1f3eb')
@@ -104,7 +104,7 @@ def cook(art, tone, g):
     over = [path(cd([(52, 90), (64, 102), (76, 90), (72, 98), (64, 106), (56, 98)], k=.7), art.ball(ramp('#e2383a'), .4, .3, .9))]
     over += pcrease(art, [(64, 104), (80, 116), (84, 134)], 1.6, '#b8c0cc', .45)
     over += buttons(art, [58, 72], [114, 126], 2.2, ramp('#c9ced6'))
-    return bust(art, who, '#f6f7fa', kind='none', over_body=over, on_head=toque(art, 34), front=frying_pan(art, 102, 116, .9))
+    return bust(art, who, '#f6f7fa', kind='none', over_body=over, on_head=[big(toque(art, 34), 1.1, 64, 34)], front=frying_pan(art, 100, 114, 1.2))
 
 
 @reg('1f527')
@@ -116,7 +116,7 @@ def mechanic(art, tone, g):
     body_ = arm_body(art, who, '#3a5a8c', arms, kind='none')
     over = collar(art, '#3a5a8c', y=88) + [path(pd([(42, 104), (54, 104), (54, 112), (42, 112)]), '#2a4470', .55)]
     over += pcrease(art, [(64, 98), (64, 134)], 1.6, '#22385c', .4)
-    hold = wrench(art, 98, 92, -30, 1.05) + hand(art, m, 'fist', 104, 116, 0, 1.0)
+    hold = wrench(art, 94, 86, -30, 1.35) + hand(art, m, 'fist', 104, 116, 0, 1.05)
     return bust(art, who, body_parts=body_, over_body=over, front=hold)
 
 
@@ -179,7 +179,7 @@ def singer(art, tone, g):
     arms = [([(104, 112), (118, 134), (90, 104)], 9.5, 7.4)]
     body_ = arm_body(art, who, '#2e313c', arms, kind='none')
     over = lapels(art, '#2e313c', '#9a6be0', deep=110) + star_badge(art, 42, 112, 6)
-    hold = microphone(art, 84, 86, -30, 1.0) + hand(art, m, 'fist', 90, 100, -30, 1.0)
+    hold = microphone(art, 82, 82, -30, 1.35) + hand(art, m, 'fist', 90, 100, -30, 1.1)
     return bust(art, who, body_parts=body_, over_body=over, face=('closed', 'calm', 'open'), front=hold)
 
 
@@ -213,7 +213,7 @@ def astronaut(art, tone, g):
     ring = [path(cd(circle_pts(64, 56, 50, 32)) + cd(ellipse_pts(64, 58, 38, 38, 32)), art.ball(wsuit, .38, .3, .85), evenodd=True)]
     ring += pglass(art, circle_pts(64, 56, 50, 32), '#ffffff', hl=.45, edge=.3)
     ring.append(path(cd(ellipse_pts(64, 58, 38.5, 38.5, 32)) + cd(ellipse_pts(64, 58, 36.5, 36.5, 32)), '#9aa4b2', evenodd=True))
-    glass_ = [path(cd(visor_hole), '#bfe4ff', .12), path(pd([(36, 44), (48, 28), (56, 26), (40, 50)]), WHITE, .4)]
+    glass_ = [path(cd(visor_hole), '#bfe4ff', .05), path(pd([(34, 42), (42, 30), (46, 30), (37, 44)]), WHITE, .35)]
     over = [rect(36, 104, 56, 30, 6, art.lin([(0, '#dfe4ea'), (1, '#c4ccd6')]))]
     over.append(circle(78, 116, 6.5, art.ball(ramp('#3a6ad0'), .35, .3, .8)))
     over.append(circle(78, 116, 2.4, '#ffffff'))
@@ -244,7 +244,7 @@ def police(art, tone, g):
     over = collar(art, '#2a3f70', y=88) + buttons(art, [64], [104, 116, 128], 2, ramp('#c9ced6'))
     for s in (-1, 1):
         over.append(path(cd([(64 + s * 28, 95), (64 + s * 42, 99), (64 + s * 41, 103), (64 + s * 27, 99)], k=.5), '#1f2f56'))
-    over += star_badge(art, 82, 110, 6.5)
+    over += star_badge(art, 82, 110, 9)
     return bust(art, who, '#2f4b86', kind='none', over_body=over, on_head=peaked_cap(art, '#2a3f70', '#1a2440', '#16181e', True, 38, 34))
 
 
@@ -326,7 +326,7 @@ def person_crown(art, tone, g):
     over = ermine(art, [(28, 96), (44, 89), (64, 100), (84, 89), (100, 96), (96, 106), (64, 112), (32, 106)])
     for x, y in ((40, 99), (52, 104), (64, 107), (76, 104), (88, 99)):
         over.append(path(cd([(x, y - 2), (x + 1.4, y + 1), (x, y + 2.6), (x - 1.4, y + 1)], k=.7), '#22262f'))
-    return bust(art, who, '#b0243a', kind='none', over_body=over, on_head=crown(art, 22, 27, 19))
+    return bust(art, who, '#b0243a', kind='none', over_body=over, on_head=crown(art, 20, 32, 23))
 
 
 @reg('1f934')
@@ -339,7 +339,7 @@ def prince(art, tone, g):
         ep = [(64 + s * 26, 94), (64 + s * 44, 98), (64 + s * 46, 104), (64 + s * 26, 100)]
         over += vol(art, ep if s > 0 else ep[::-1], GOLD_M, '#fff2a0', .4, .3, .9, edge=.3, hl=.3, k=.6)
     over += buttons(art, [56], [108, 118, 128], 2.2)
-    return bust(art, who, '#2f4b86', kind='none', over_body=over, on_head=crown(art, 20, 22, 15))
+    return bust(art, who, '#2f4b86', kind='none', over_body=over, on_head=crown(art, 22, 27, 19))
 
 
 @reg('1f478')
@@ -422,16 +422,40 @@ def veil(art, tone, g):
 # ---------------------------------------------------------------- pregnancy and babies
 
 def pregnant_figure(art, who, top):
-    """A three-quarter view from the head to the hips: the round belly in profile to the right, one hand resting on
-    top of it, the other under it."""
-    from sets3d_b._people_figure import Pose, figure
-    pose = Pose(neck=(60, 40), pelvis=(60, 98), sw=14, ww=11, hw=13, turn=.6, near=1, chest=1, belly=13,
-                arms=[(-1, (46, 72), (70, 76), 'open', 'front'), (1, (78, 64), (80, 98), 'open')],
-                legs=[(-1, (52, 128), (52, 150), None), (1, (68, 128), (68, 150), None)])
+    """Head to hips, a little turned: the round belly pushing the shirt out in front, one hand resting on top of the
+    belly, the other holding it from below; a calm happy face. The shirt and the belly are one piece of cloth."""
+    from sets3d_b._people_gestures import limb_shadow
+    from sets3d_b._people_engine import SHIRT, neck as _neck
     c = cloth(top)
-    bump = vol(art, ellipse_pts(69, 86, 15, 14, 20), c, lighter(c['base'], .45), .4, .3, .85, edge=.35, hl=.35)
-    bump += pcrease(art, [(56, 96), (66, 101), (78, 98)], 2.2, c['deep'], .3)
-    return [tr(figure(art, who, pose, top=top, bottom='#4e77b8', shoes=None, head_s=.5, top_extra=bump), -12, 4, 1.22)]
+    m = who.m
+    # the torso a little turned (narrower) and long enough for the belly, which is a bulge of the same shirt pushing
+    # out to the right: ONE silhouette. The head is the bust head, a little smaller, on top.
+    torso = ('spoly', ((48, 76), (60, 79), (72, 76), (86, 82), (92, 92), (88, 104), (86, 150), (28, 150), (24, 110), (26, 88),
+                       (34, 80)))
+    belly = ('ell', 94, 124, 27, 23, -8)
+    regs = outline((torso, belly), 2.6, .45)
+    body_ = []
+    for reg_ in regs:
+        body_ += vol(art, list(reg_[0]), c, lighter(c['base'], .4), .34, .15, .95, edge=.35, hl=0, bs=True,
+                     holes=[list(h) for h in reg_[1]])
+    # the round of the belly: a soft light on its top and the shade underneath (part of the cloth, no separate lump)
+    body_.append(ellipse(102, 112, 14, 9, art.fade('#ffffff', .3), rot=-30))
+    body_ += pcrease(art, [(76, 144), (98, 147), (118, 134)], 4.4, c['deep'], .4)
+    body_ += pcrease(art, [(54, 80), (62, 84), (72, 80)], 2.2, deeper(c['base'], .35), .45, soft=False)
+    # the arms: the far one comes down and round under the belly, the near one rests on top of it
+    sl = []
+    arm_a = [(32, 88), (26, 116), (42, 138), (68, 144)]
+    arm_b = [(86, 88), (94, 104), (100, 104)]
+    for pts in (arm_a, arm_b):
+        reg_ = biggest(outline((('line', tuple(pts), 8, 6.6),), 1.4, .45))
+        sl += limb_shadow(art, pts[-2], pts[-1], 6.4, c['deep'], .3)
+        sl += vol(art, list(reg_[0]), c, lighter(c['base'], .4), .38, .2, .9, edge=.35, hl=0, bs=True)
+    hands = hand(art, m, 'back', 78, 143, -84, .8, spread=.2) + hand(art, m, 'back', 106, 101, -62, .8, spread=.2)
+    back, hd = head(art, who, 'serene', turn=.3)
+    nk = _neck(art, who)
+    hp = lambda parts: [tr(parts, 60 - 64 * .8, 74 - 92 * .8, .8)]
+    parts = hp(back) + hp(nk) + body_ + sl + hands + hp(hd)
+    return [tr(parts, 5, 0, .86)]
 
 
 @reg('1f930')

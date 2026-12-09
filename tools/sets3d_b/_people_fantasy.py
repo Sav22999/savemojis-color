@@ -37,11 +37,18 @@ def wings(art, color='#ffffff', tint='#d8e8ff', op=1.0, y=70, span=1.0, kind='fe
             for a, b, c, d in ((40, 4, 56, -8), (40, 16, 54, 8), (40, 26, 50, 22)):
                 out += pcrease(art, [P(a, b), P((a + c) / 2, (b + d) / 2 + 1), P(c, d)], 1.6, '#b8c4d4', .45)
         else:
-            up = [P(22, 12), P(30, -10), P(46, -26), P(60, -24), P(58, -8), P(44, 6), P(30, 14)]
-            lo = [P(24, 18), P(40, 18), P(52, 30), P(46, 40), P(32, 36)]
+            # sheer but clearly seen: a tinted membrane with a darker rim and veins, a soft shine
+            up = [P(20, 10), P(28, -14), P(42, -34), P(60, -38), P(64, -22), P(56, -4), P(40, 8), P(26, 14)]
+            lo = [P(22, 18), P(40, 16), P(56, 26), P(56, 40), P(44, 46), P(30, 38)]
+            rim = deeper(tint, .35)
             for pts in (up, lo):
-                out.append(path(cd(pts if s > 0 else pts[::-1]), art.lin([(0, '#ffffff', .75 * op), (1, tint, .55 * op)], 0, 0, 1, 1)))
-                out += pcrease(art, [pts[0], lerp(pts[0], pts[3], .5), pts[3]], 1.2, deeper(tint, .2), .5)
+                q = pts if s > 0 else pts[::-1]
+                c = sum(p[0] for p in q) / len(q), sum(p[1] for p in q) / len(q)
+                big_ = [(c[0] + (x - c[0]) * 1.07, c[1] + (y - c[1]) * 1.07) for x, y in q]
+                out.append(path(cd(big_), rim, .8))
+                out.append(path(cd(q), art.lin([(0, '#ffffff', .95), (.5, tint, .9), (1, deeper(tint, .1), .9)], 0, 0, 1, 1)))
+                out += pcrease(art, [pts[0], lerp(pts[0], pts[3], .5), pts[3]], 1.4, rim, .7, soft=False)
+                out += pcrease(art, [pts[0], lerp(pts[0], pts[2], .5), pts[2]], 1.1, rim, .5, soft=False)
     return out
 
 
@@ -150,7 +157,7 @@ def mage(art, tone, g):
     staff.append(glow(art, 110, 62, 13, '#8fd4ff', .6))
     staff.append(circle(110, 63, 6, art.ball(ramp('#4ab8ff'), .35, .3, .8)))
     staff.append(circle(108, 61, 1.6, WHITE, .9))
-    return bust(art, who, '#6a4ad0', kind='v', on_head=wizard_hat(art, '#5a3ab8', 30), front=staff)
+    return bust(art, who, '#6a4ad0', kind='v', on_head=[big(wizard_hat(art, '#5a3ab8', 30), 1.15, 64, 32)], front=staff)
 
 
 @reg('1f9da')
@@ -166,7 +173,7 @@ def fairy(art, tone, g):
     for x, y, r in ((108, 34, 6), (100, 18, 3.6), (116, 52, 3)):
         spark.append(path(pd([(x, y - r), (x + r * .25, y - r * .25), (x + r, y), (x + r * .25, y + r * .25), (x, y + r), (x - r * .25, y + r * .25),
                               (x - r, y), (x - r * .25, y - r * .25)]), '#ffe25a'))
-    return bust(art, who, '#5ac06a', kind='v', behind=wings(art, '#ffffff', '#b8f0e0', kind='sheer', y=78, span=1.05),
+    return bust(art, who, '#5ac06a', kind='v', behind=wings(art, '#ffffff', '#9fe0f0', kind='sheer', y=82, span=.92),
                 on_head=flowers, front=spark)
 
 
@@ -176,7 +183,7 @@ def vampire(art, tone, g):
     shirt, pointed fangs in a sly smile."""
     g = g or 'n'
     who = W(tone, g, 'wb', color='black')
-    fangs = [path(pd([(58.5, 77), (61, 77.6), (60, 82.5)]), '#ffffff'), path(pd([(67, 77.6), (69.5, 77), (68, 82.5)]), '#ffffff')]
+    fangs = [path(pd([(57.5, 76.6), (61.5, 77.4), (59.6, 85.5)]), '#ffffff'), path(pd([(66.5, 77.4), (70.5, 76.6), (68.4, 85.5)]), '#ffffff')]
     peak = []
     if g != 'w':
         who.hair = 'none'
@@ -190,36 +197,67 @@ def vampire(art, tone, g):
                 extra_face=fangs + peak, face=('open', 'frown', 'smile'))
 
 
+def fish_tail(art, color, base=(70, 132), up=((84, 108), (100, 84), (102, 58)), fluke=(102, 44)):
+    """A fish tail rising out of the water: a tapering scaly body curving up, ending in a big forked fluke."""
+    t = ramp(color)
+    pts = [base] + list(up)
+    curve = smooth_pts(pts, 6, closed=False)
+    n = len(curve)
+    left, right = [], []
+    for i, (x, y) in enumerate(curve):
+        u = i / (n - 1)
+        hw = 15 * (1 - u) + 4 * u
+        a, b = curve[max(i - 1, 0)], curve[min(i + 1, n - 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(dx, dy) or 1
+        left.append((x - dy / L * hw, y + dx / L * hw))
+        right.append((x + dy / L * hw, y - dx / L * hw))
+    body_ = left + right[::-1]
+    fx, fy = fluke
+    fl = [(fx - 3, fy + 16), (fx - 22, fy - 2), (fx - 26, fy - 16), (fx - 12, fy - 8), (fx, fy - 2), (fx + 10, fy - 14),
+          (fx + 21, fy - 19), (fx + 17, fy - 2), (fx + 5, fy + 16)]
+    out = vol(art, fl, t, lighter(color, .5), .38, .3, .85, edge=.35, hl=.3)
+    for a_, b_ in (((fx - 2, fy + 10), (fx - 20, fy - 10)), ((fx + 2, fy + 10), (fx + 18, fy - 14)), ((fx, fy + 10), (fx + 2, fy - 2))):
+        out += pcrease(art, [a_, lerp(a_, b_, .5), b_], 1.3, deeper(color, .3), .5, soft=False)
+    out += vol(art, body_, t, lighter(color, .5), .38, .3, .85, edge=.35, hl=.35)
+    # scales: rows of small arcs along the body
+    for i in range(2, n - 2, 2):
+        x, y = curve[i]
+        w = 10 * (1 - i / (n - 1)) + 3
+        for k in (-.5, 0, .5):
+            cx, cy = x + k * w, y + abs(k) * 2
+            out += pcrease(art, [(cx - 3, cy), (cx, cy + 2.4), (cx + 3, cy)], 1.1, deeper(color, .3), .45, soft=False)
+    return out
+
+
 @reg('1f9dc')
 def merperson(art, tone, g):
-    """🧜 a merperson: a fish tail with shimmering scales curling up out of the sea beside the body, long flowing hair
-    (a crown and a trident for the merman), a shell top for the mermaid."""
+    """🧜 a merperson in the sea: the head and shoulders out of the water and, beside, the fish tail rising out of the
+    waves with its scales and its big forked fin; long flowing hair (a crown and a trident for the merman), a shell
+    top for the mermaid."""
     g = g or 'n'
     who = W(tone, g, 'wa', n='long_m', m='long_m')
-    tail_c = {'n': '#2fb5a0', 'm': '#3a8ad8', 'w': '#2fb5a0'}[g]
-    t = ramp(tail_c)
-    tail = [(36, 134), (44, 112), (64, 104), (88, 108), (104, 98), (108, 82), (100, 70), (112, 66), (124, 74), (126, 60), (116, 56),
-            (100, 62), (110, 52), (102, 46), (94, 64), (96, 86), (82, 98), (66, 98), (40, 104), (24, 120), (20, 134)]
-    behind = vol(art, tail, t, lighter(tail_c, .5), .38, .3, .9, edge=.35, hl=.35)
-    for x, y in ((90, 92), (98, 80), (52, 108), (40, 118)):
-        behind += pcrease(art, [(x - 5, y), (x, y + 3), (x + 5, y)], 1.4, deeper(tail_c, .35), .4, soft=False)
-    sea = [path(cd([(0, 120), (20, 116), (40, 121), (64, 117), (88, 121), (108, 116), (128, 120), (128, 128), (0, 128)], k=.8),
-                art.lin([(0, '#6ad0f6', .9), (1, '#2a8ad6', .9)]))]
+    tail_c = {'n': '#22b0a0', 'm': '#2a7ad8', 'w': '#22b0a0'}[g]
+    m = who.m
     over = []
     if g == 'w':
-        for s in (-1, 1):
-            over += vol(art, [(64 + s * 4, 116), (64 + s * 10, 106), (64 + s * 20, 106), (64 + s * 24, 116), (64 + s * 14, 120)],
-                        ramp('#b48aff'), '#e8d8ff', .38, .3, .85, edge=.3, hl=.3)
-    on_head = crown(art, 22, 20, 14) if g == 'm' else []
-    front = sea
+        for s_ in (-1, 1):
+            over += vol(art, [(64 + s_ * 4, 116), (64 + s_ * 10, 104), (64 + s_ * 22, 104), (64 + s_ * 27, 116), (64 + s_ * 15, 121)],
+                        ramp('#b48aff'), '#e8d8ff', .38, .3, .85, edge=.3, hl=0)
+    on_head = crown(art, 20, 24, 17) if g == 'm' else []
+    person = bust(art, who, m, kind='none', over_body=over, on_head=on_head)
+    out = fish_tail(art, tail_c)
+    out.append(tr(person, 2, 20, .74))
     if g == 'm':
-        front = [path(pd(strip([(110, 134), (110, 40)], 3.4, .05)), art.tube(GOLD_M, 0, 0, 1, 0))]
-        for dx in (-7, 0, 7):
-            front.append(path(pd([(110 + dx - 2, 44), (110 + dx, 30), (110 + dx + 2, 44)]), art.lin([(0, '#ffe25a'), (1, '#e0960c')])))
-        front.append(path(pd(strip([(102, 44), (118, 44)], 3, .05)), '#e0960c'))
-        front += sea
-    m = who.m
-    return bust(art, who, m, kind='none', behind=behind, over_body=over, on_head=on_head, front=front)
+        out.append(path(pd(strip([(18, 128), (18, 34)], 3.6, .05)), art.tube(GOLD_M, 0, 0, 1, 0)))
+        for dx in (-8, 0, 8):
+            out.append(path(pd([(18 + dx - 2.4, 40), (18 + dx, 22), (18 + dx + 2.4, 40)]), art.lin([(0, '#ffe25a'), (1, '#e0960c')])))
+        out.append(path(pd(strip([(9, 40), (27, 40)], 3.4, .05)), '#e0960c'))
+    out.append(path(cd([(0, 112), (20, 108), (40, 113), (64, 109), (88, 113), (108, 108), (128, 112), (128, 128), (0, 128)], k=.8),
+                    art.lin([(0, '#6ad0f6', .95), (1, '#2a8ad6', .95)])))
+    out += pcrease(art, [(30, 118), (40, 116), (50, 118)], 1.6, '#ffffff', .6, soft=False)
+    out += pcrease(art, [(84, 120), (96, 118), (108, 120)], 1.6, '#ffffff', .6, soft=False)
+    return out
 
 
 @reg('1f9dd')

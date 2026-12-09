@@ -47,7 +47,7 @@ def peaked_cap(art, crown='#2f4b86', band='#1f2f52', visor='#22262f', badge=True
     out += vol(art, [(31, y + 3), (64, y + 5), (97, y + 3), (93, y + 9), (64, y + 13.5), (35, y + 9)], v, '#6a7080', .4, .2, .9,
                edge=.3, hl=.5, dots=1)
     if badge:
-        out += gold_badge(art, 64, y - 6, 5, star=True)
+        out += gold_badge(art, 64, y - 6, 7, star=True)
     return out
 
 

@@ -5,6 +5,8 @@ sleeves), an arm crossing in front of the chest is carved inside it with a soft 
 people hands (_people_hands: one solid each, version A's skin).
 """
 
+import math
+
 from sets3d_b._people_engine import *  # noqa: F401,F403
 from sets3d_b._people_engine import SHIRT
 from sets3d_b._people_figure import _carve
@@ -75,31 +77,61 @@ def pouting(art, tone, g):
 
 # ---------------------------------------------------------------- arms and hands
 
+def limb(art, m, a, b, r0, r1, tint=None):
+    """A forearm (or any limb) as one soft volume from a to b."""
+    reg_ = biggest(outline((('cap', a, b, r0, r1),), 1.0, .4))
+    return vol(art, list(reg_[0]), m, tint or lighter(m['light'], .3), .4, .25, .85, edge=.35, hl=0, bs=True)
+
+
+def limb_shadow(art, a, b, r, color, op=.35):
+    """The soft shadow a limb casts on what lies under it: a crease along its lower edge."""
+    d = (b[0] - a[0], b[1] - a[1])
+    L = math.hypot(*d) or 1
+    n = (-d[1] / L, d[0] / L)
+    if n[1] < 0:
+        n = (-n[0], -n[1])
+    k = r + 1.2
+    return pcrease(art, [(a[0] + n[0] * k, a[1] + n[1] * k), ((a[0] + b[0]) / 2 + n[0] * k, (a[1] + b[1]) / 2 + n[1] * k),
+                         (b[0] + n[0] * k, b[1] + n[1] * k)], 4.2, color, op)
+
+
 @reg('1f645')
 def gesturing_no(art, tone, g):
-    """🙅 NO: the forearms crossed in a big X in front of the chest, the open hands up at the ends (palms out), a
-    firm face."""
+    """🙅 NO: the forearms crossed in a big X in front of the chest (short sleeves: the bare forearms make the X), the
+    open hands up at the ends (palms out), a firm face."""
     who = who_g(tone, g, {'n': 'person', 'm': 'man', 'w': 'wc'})
     m = who.m
     col = GENDER_CLOTH[who.gender]
-    arms = [([(20, 112), (40, 136), (64, 118), (98, 90)], 9.5, 7),      # the left arm, its hand up on the right
-            ([(108, 112), (88, 136), (64, 118), (30, 90)], 9.5, 7)]      # the right arm crossing in front
-    body_ = arm_body(art, who, col, arms, front=(1,))
-    hands = (hand(art, m, 'open', 100, 88, 34, 1.05, spread=.3, deep=.15) +
-             hand(art, m, 'open', 28, 88, -34, 1.05, flip=True, spread=.3))
-    return [tr(compose(art, who, body_, 'focus') + hands, 4, 0, .94)]
+    c = cloth(col)
+    # the upper arms hang from the shoulders inside the sleeves down to the elbows, low at the sides
+    arms = [([(22, 110), (26, 138)], 9.6, 8.6), ([(106, 110), (102, 138)], 9.6, 8.6)]
+    body_ = arm_body(art, who, col, arms)
+    sh = deeper(c['base'], .5)
+    el_l, wr_l = (30, 136), (94, 92)
+    el_r, wr_r = (98, 136), (34, 92)
+    cross = limb(art, m, el_l, wr_l, 7, 5.6)                        # the left forearm, under
+    cross += limb_shadow(art, el_r, wr_r, 6.2, m['deep'], .4)       # the right forearm's shadow on it
+    cross += limb(art, m, el_r, wr_r, 7, 5.6)                       # the right forearm, over
+    cuffs = []
+    for x, y in ((27, 134), (101, 134)):
+        cuffs += vol(art, ellipse_pts(x, y, 9.6, 5.4, 16), c, lighter(col, .4), .4, .3, .85, edge=.3, hl=0)
+    hands = (hand(art, m, 'open', 99, 84, 28, 1.0, spread=.3, deep=.15) +
+             hand(art, m, 'open', 29, 84, -28, 1.0, flip=True, spread=.3))
+    return [tr(compose(art, who, body_ + cuffs, 'focus') + cross + hands, 4, 0, .94)]
 
 
 @reg('1f646')
 def gesturing_ok(art, tone, g):
-    """🙆 OK: both arms raised over the head, bent so that they draw a big O, the hands meeting on top."""
+    """🙆 OK: both arms raised over the head, bent so that they draw a big O, the hands meeting on top, fingertips
+    together."""
     who = who_g(tone, g, {'n': 'person', 'm': 'man', 'w': 'wb'})
     m = who.m
     col = GENDER_CLOTH[who.gender]
-    arms = [([(24, 104), (8, 74), (12, 40), (36, 14), (56, 6)], 9, 6.4),
-            ([(104, 104), (120, 74), (116, 40), (92, 14), (72, 6)], 9, 6.4)]
+    arms = [([(24, 104), (8, 74), (12, 40), (26, 18), (38, 10)], 9.4, 7.2),
+            ([(104, 104), (120, 74), (116, 40), (102, 18), (90, 10)], 9.4, 7.2)]
     body_ = arm_body(art, who, col, arms)
-    hands = (hand(art, m, 'back', 40, 13, 66, .82, spread=0) + hand(art, m, 'back', 88, 13, -66, .82, flip=True, spread=0, deep=.2))
+    # the hands: the backs seen, fingers together, pointing to each other, the fingertips touching over the head
+    hands = (hand(art, m, 'back', 46, 8, 100, .86, spread=0) + hand(art, m, 'back', 82, 8, -100, .86, flip=True, spread=0, deep=.15))
     return [tr(compose(art, who, body_, 'happy') + hands, 8, 14, .875)]
 
 
@@ -112,7 +144,7 @@ def tipping_hand(art, tone, g):
     col = GENDER_CLOTH[who.gender]
     arms = [([(102, 108), (120, 126), (116, 90)], 9.5, 7)]
     body_ = arm_body(art, who, col, arms)
-    hands = hand(art, m, 'up', 113, 88, -18, 1.35)
+    hands = hand(art, m, 'up', 106, 88, -18, 1.55)
     back, hd = head(art, who, 'smile')
     hd = [tr(hd, 0, 0, 1, -8, 64, 92)]
     back = [tr(back, 0, 0, 1, -8, 64, 92)]
@@ -127,7 +159,7 @@ def raising_hand(art, tone, g):
     col = GENDER_CLOTH[who.gender]
     arms = [([(100, 108), (112, 76), (113, 44)], 9.2, 6.6)]
     body_ = arm_body(art, who, col, arms)
-    hands = hand(art, m, 'open', 113, 42, 8, 1.15, spread=.6)
+    hands = hand(art, m, 'open', 113, 38, 8, 1.4, spread=.6)
     return [tr(compose(art, who, body_, 'joy') + hands, -8, 6, .95)]
 
 

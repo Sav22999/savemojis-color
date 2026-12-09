@@ -16,7 +16,7 @@ from sets3d_b._people_kit import _px
 from sets3d_b._people_engine import Who, head, cloth, skin, mouth, neck
 
 EPS = .7                     # outline simplification of figure parts (units)
-HEAD_S = .42                 # the head of a figure is the bust head scaled down
+HEAD_S = .5                  # the head of a figure is the bust head scaled down
 
 
 def V(a, b):
@@ -53,6 +53,7 @@ class Pose:
         self.pp = perp(ax)                            # points to the figure's right on screen when upright: (-ay, ax)
         if self.pp[0] < 0:
             self.pp = (-self.pp[0], -self.pp[1])
+        self.head_given = head is not None
         self.head = head or add(neck, ax, -14)
         self.tilt, self.turn, self.near = tilt, turn, near
         self.sw, self.ww, self.hw = sw, ww, hw
@@ -62,7 +63,8 @@ class Pose:
         return add(add(self.neck, self.pp, s * (self.sw - 3.2)), self.ax, 3.2)
 
     def hip(self, s):
-        return add(add(self.pelvis, self.pp, s * (self.hw - 4.2)), self.ax, -1)
+        # the thigh's outer edge on the line of the hip (no bulge under the hip)
+        return add(add(self.pelvis, self.pp, s * max(2.6, self.hw - THIGH + .8)), self.ax, -1)
 
     def torso_anchors(self, top_only=False):
         n, p, ax, pp = self.neck, self.pelvis, self.ax, self.pp
@@ -77,15 +79,17 @@ class Pose:
 
         def T(a, b):
             return add(add(n, ax, a), pp, b)
-        pts = [T(-1, -4.5), T(1.6, -(sw - 3.6)), T(4.6, -(sw - .6)), T(9, -sw), T(L * .38, -(ww + 1 + cl)),
-               T(L * .62, -(ww + bl)), T(L - 1.5, -hw), T(L + 3, -hw * .8), T(L + 4.5, 0), T(L + 3, hw * .8), T(L - 1.5, hw),
-               T(L * .62, ww + br), T(L * .38, ww + 1 + cr), T(9, sw), T(4.6, sw - .6), T(1.6, sw - 3.6), T(-1, 4.5)]
+        # rounded shoulders sloping from the neck, the chest, a gentle waist, the hips: a soft tapering torso
+        pts = [T(-1.5, -4.2), T(.6, -(sw - 4.5)), T(2.2, -(sw - 1.6)), T(5.2, -sw), T(10, -(sw - .8)),
+               T(L * .42, -(ww + 1.6 + cl)), T(L * .7, -(ww + .4 + bl)), T(L - 1, -hw), T(L + 3.5, -hw * .85), T(L + 5, 0),
+               T(L + 3.5, hw * .85), T(L - 1, hw), T(L * .7, ww + .4 + br), T(L * .42, ww + 1.6 + cr), T(10, sw - .8),
+               T(5.2, sw), T(2.2, sw - 1.6), T(.6, sw - 4.5), T(-1.5, 4.2)]
         return [R(q) for q in pts]
 
 
 # limb radii (units)
-UPPER, FORE, WRIST = 4.5, 3.9, 3.2
-THIGH, KNEE, ANKLE = 6.2, 4.8, 3.6
+UPPER, FORE, WRIST = 4.7, 4.0, 3.2
+THIGH, KNEE, ANKLE = 6.8, 5.0, 3.8
 
 
 def arm_shapes(pose, arm, r=1.0):
@@ -165,8 +169,8 @@ def hand_shape(art, m, wr, el, kind='open', size=1.0, rich=False):
     small bump) or a fist; one gradient."""
     d = unit(V(el, wr))
     n = perp(d)
-    L = 7.2 * size
-    W = 3.5 * size
+    L = 8.4 * size
+    W = 4.0 * size
 
     def P(a, b):
         return wr[0] + d[0] * a + n[0] * b, wr[1] + d[1] * a + n[1] * b
@@ -200,7 +204,7 @@ def shoe_shape(art, an, toe, color='#3a3f4c', size=1.0, sole='#2a2d36'):
 
 def figure(art, who, pose, top='#2fb59a', bottom='#4e77b8', shoes='#3a3f4c', sleeves='long', legs='long',
            face='smile', hands=None, behind=(), front=(), skirt=None, head_extra=(), on_head=(), lean=True,
-           top_extra=(), bottom_extra=(), hide_far_hand=False, collar=None, belt=None, head_s=None):
+           top_extra=(), bottom_extra=(), hide_far_hand=False, collar=None, belt=None, head_s=None, fit=True):
     """A whole figure. sleeves 'long' / 'short' / 'none'; legs 'long' / 'shorts' / 'bare' (a skirt or a dress covers
     them: skirt = (colour, length 0..1) drawn from the waist)."""
     m = who.m
@@ -213,10 +217,13 @@ def figure(art, who, pose, top='#2fb59a', bottom='#4e77b8', shoes='#3a3f4c', sle
     tm = cloth(top)
     bm = cloth(bottom)
     hs = head_s or HEAD_S
+    if not pose.head_given:
+        # the head sits on the neck: the head frame's chin-neck point (64, 90) on the figure's neck
+        pose.head = add(pose.neck, pose.ax, -33 * hs)
 
     # the head: back hair behind everything
     with lod(.5):
-        back, hd = head(art, who, face, lean=lean, extra_face=head_extra, turn=pose.turn)
+        back, hd = head(art, who, face, lean=lean, extra_face=head_extra, turn=pose.turn * .55)
     hx, hy = pose.head
     turn = pose.turn
 
@@ -246,7 +253,7 @@ def figure(art, who, pose, top='#2fb59a', bottom='#4e77b8', shoes='#3a3f4c', sle
             bshapes = [pel] + [s for l_ in pose.legs for s in thigh_shapes(pose, l_, k=.55)]
         else:
             bshapes = [pel]
-        breg = outline_ops(tuple(bshapes), (), all_shapes, 1.1, EPS, grow=.5)
+        breg = outline_ops(tuple(bshapes), (), all_shapes, 1.1, EPS, grow=1.0)
         for reg in breg:
             out += vol(art, list(reg[0]), bm, lighter(bm['base'], .4), .38, .2, .95, edge=.3, hl=.2,
                        holes=[list(h) for h in reg[1]], bs=True)
@@ -270,12 +277,12 @@ def figure(art, who, pose, top='#2fb59a', bottom='#4e77b8', shoes='#3a3f4c', sle
         tshapes = [torso] + [s for a in pose.arms for s in upper_arm_shapes(pose, a)]
     else:
         tshapes = [torso]
-    treg = outline_ops(tuple(tshapes), (), all_shapes, 1.1, EPS, grow=.5)
+    treg = outline_ops(tuple(tshapes), (), all_shapes, 1.1, EPS, grow=1.0)
     for reg in treg:
         out += vol(art, list(reg[0]), tm, lighter(tm['base'], .4), .36, .15, .95, edge=.35, hl=.3,
                    holes=[list(h) for h in reg[1]], bs=True)
     # carving: a near arm in front of the torso
-    na = [a for a in pose.arms if a[0] == pose.near or len(a) > 4 and a[4] == 'front']
+    na = [a for a in pose.arms if a[0] == pose.near or len(a) > 4 and a[4] == 'front' or abs(pose.turn) < .3]
     for a in na:
         a_reg = outline(tuple(arm_shapes(pose, a)), 1.1, EPS)
         col = tm['deep'] if sleeves == 'long' else m['deep']
@@ -304,6 +311,16 @@ def figure(art, who, pose, top='#2fb59a', bottom='#4e77b8', shoes='#3a3f4c', sle
     # the neck and the head
     out += place(hd + list(on_head))
     out += list(front)
+    if fit:
+        # with the emoji's big head the figure may reach over the top: scale it down about its feet (on the ground)
+        tops = [pose.head[1] - 46 * hs] + [a[2][1] - 6 for a in pose.arms]
+        feet = [l_[2] for l_ in pose.legs] + [l_[3] for l_ in pose.legs if len(l_) > 3 and l_[3]]
+        G = max(p[1] for p in feet) + 3
+        top = min(tops)
+        if top < 2 and G > top + 20:
+            k = (G - 2) / (G - top)
+            fx = sum(p[0] for p in feet) / len(feet)
+            out = [group(out, f'translate({num(round(fx * (1 - k), 2))} {num(round(G * (1 - k), 2))}) scale({num(round(k, 3))})')]
     return out
 
 

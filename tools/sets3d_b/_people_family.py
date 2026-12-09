@@ -55,7 +55,7 @@ def holding_hands(art, p1, p2):
     out = [ground_shadow(art, 64, 117, 50, 3.2)]
     for (g, tone), cx, side in ((p1, 38, -1), (p2, 90, 1)):
         who = Who(tone, g, hair=HAIR[(g, 'adult')])
-        out += figure(art, who, hand_pose(cx, side, g), top=TOP[g], bottom='#3b5a8c')
+        out += figure(art, who, hand_pose(cx, side, g), fit=False, top=TOP[g], bottom='#3b5a8c')
     return out
 
 
@@ -93,26 +93,23 @@ def couple(art, p1, p2):
 # ---------------------------------------------------------------- families
 
 def family(art, members):
-    """A family: the adults behind, the children in front, all smiling."""
+    """A family: the adults behind, the children in front and lower, so that every face shows whole (no child's head
+    over a parent's chin), all smiling."""
     adults = [m for m in members if m[1] == 'adult']
     kids = [m for m in members if m[1] == 'child']
     out = []
     na, nk = len(adults), len(kids)
-    ax = {1: [64], 2: [40, 88]}[na] if na else []
-    if na == 1:
-        ax = [44] if nk else [64]
-    s_a = .6 if na == 2 else .64
+    if na == 2:
+        ax, s_a, ay = [38, 90], .56, (10 if nk else 30)
+        kx = {0: [], 1: [64], 2: [40, 88]}[nk]
+        s_k, ky = (.5, 62) if nk == 2 else (.54, 58)
+    else:
+        ax, s_a, ay = ([40] if nk else [64]), .62, 16
+        kx = {0: [], 1: [94], 2: [82, 108]}[nk]
+        s_k, ky = (.48, 62) if nk == 1 else (.42, 70)
     for (g, age, tone), x in zip(adults, ax):
         who = Who(tone, g, hair=HAIR[(g, age)])
-        out.append(tr(bust(art, who, TOP[g], face='happy'), x - 64 * s_a, 18 + (8 if na == 1 else 0), s_a))
-    if na == 1:
-        kx = {1: [92], 2: [80, 106]}[nk]
-        s_k = .44 if nk == 1 else .38
-        ky = 64 if nk == 1 else 72
-    else:
-        kx = {1: [64], 2: [44, 84]}[nk] if nk else []
-        s_k = .44
-        ky = 70
+        out.append(tr(bust(art, who, TOP[g], face='happy'), x - 64 * s_a, ay, s_a))
     for (g, age, tone), x in zip(kids, kx):
         who = Who(tone, g, 'child')
         out.append(tr(bust(art, who, KID_TOP[g], face='happy'), x - 64 * s_k, ky, s_k))
@@ -166,25 +163,50 @@ def speaking_head(art, tone, g):
     return out
 
 
+def mitten(art, m, wr, tip, w, grooves=3):
+    """A silhouette hand seen from the back, fingers together: one rounded shape from the wrist to the fingertips,
+    the finger grooves as faint lines."""
+    d = (tip[0] - wr[0], tip[1] - wr[1])
+    L = math.hypot(*d)
+    u = (d[0] / L, d[1] / L)
+    n = (-u[1], u[0])
+
+    def P(a, b):
+        return wr[0] + u[0] * a + n[0] * b, wr[1] + u[1] * a + n[1] * b
+    pts = [P(0, -w * .45), P(L * .5, -w * .55), P(L * .9, -w * .42), P(L, 0), P(L * .9, w * .42), P(L * .5, w * .55),
+           P(0, w * .45)]
+    out = vol(art, pts, m, '#ffffff', .38, .3, .85, edge=.35, hl=0)
+    for k in range(1, grooves + 1):
+        b = -w * .5 + w * k / (grooves + 1)
+        out += pcrease(art, [P(L * .5, b), P(L * .92, b * .9)], 1.1, m['deep'], .4, soft=False)
+    return out
+
+
 @reg('1fac2')
 def hugging(art, tone, g):
-    """🫂 people hugging: two figures in silhouette embracing, the arms around each other."""
+    """🫂 people hugging: two people in silhouette holding each other close, the heads leaning together; the one in
+    front wraps an arm round the other's back (the hand flat on the back), the other's hand comes over the front
+    one's shoulder from behind."""
     a = dict(SIL)
-    b = dict(hi='#e8e2f6', light='#c0b4de', base='#9a8ac4', shade='#7a6aa8', deep='#5a4c88', bounce='#8a7ab8')
+    b = dict(hi='#ece6f8', light='#c8bce4', base='#a090cc', shade='#8070b0', deep='#5e5090', bounce='#9080c0')
     out = []
-    left = (('ell', 50, 42, 16, 18, 10), ('cap', (52, 56), (52, 74), 7, 7),
-            ('spoly', ((14, 128), (16, 96), (30, 78), (46, 72), (62, 76), (72, 92), (74, 128))))
-    right = (('ell', 80, 46, 16, 18, -10), ('cap', (78, 60), (80, 78), 7, 7),
-             ('spoly', ((56, 128), (56, 98), (66, 82), (84, 76), (102, 80), (114, 98), (116, 128))))
-    for shapes, m in ((right, b), (left, a)):
-        reg_ = biggest(outline(shapes, 2.0, .5))
-        out += vol(art, list(reg_[0]), m, '#f0f4ff', .4, .3, .85, edge=.4, hl=.3, bs=True)
-    arm_r = (('cap', (100, 86), (60, 104), 7, 6.4),)
-    reg_ = biggest(outline(arm_r, 1.2, .5))
-    out += vol(art, list(reg_[0]), b, '#f0f4ff', .4, .3, .85, edge=.35, hl=0, bs=True)
-    arm_l = (('cap', (28, 84), (78, 90), 7, 6.4),)
-    reg_ = biggest(outline(arm_l, 1.2, .5))
-    out += vol(art, list(reg_[0]), a, '#f0f4ff', .4, .3, .85, edge=.35, hl=0, bs=True)
+    left = (('ell', 47, 44, 18, 20, 14), ('cap', (50, 60), (52, 74), 8, 9),
+            ('spoly', ((6, 128), (8, 98), (18, 80), (40, 72), (62, 76), (72, 92), (74, 128))))
+    right = (('ell', 81, 48, 18, 20, -14), ('cap', (78, 64), (78, 78), 8, 9),
+             ('spoly', ((50, 128), (52, 100), (62, 84), (80, 78), (102, 82), (116, 100), (120, 128))))
+    reg_ = biggest(outline(left, 2.0, .5))
+    out += vol(art, list(reg_[0]), a, '#f0f4ff', .4, .3, .85, edge=.4, hl=.3, bs=True)
+    # the hand of the person behind, coming over the front one's shoulder (drawn after the front body)
+    reg_ = biggest(outline(right, 2.0, .5))
+    out += pcrease(art, [(60, 86), (58, 104), (60, 124)], 4, a['deep'], .35)          # shadow of the front body
+    out += vol(art, list(reg_[0]), b, '#f4f0ff', .4, .3, .85, edge=.4, hl=.3, bs=True)
+    out += mitten(art, a, (108, 74), (101, 94), 13)
+    # the front person's arm round the back of the other: from its shoulder across to the far side, the hand flat
+    arm = (('line', ((64, 92), (46, 96), (28, 92)), 8, 6.6),)
+    reg_ = biggest(outline(arm, 1.4, .45))
+    out += pcrease(art, [(62, 101), (44, 104), (28, 100)], 3.4, a['deep'], .4)
+    out += vol(art, list(reg_[0]), b, '#f4f0ff', .4, .3, .85, edge=.35, hl=0, bs=True)
+    out += mitten(art, b, (30, 93), (13, 87), 12)
     return out
 
 

@@ -27,13 +27,15 @@ def stethoscope(art):
     right, the ear tubes on the left."""
     t = DARK
     out = []
-    out += tube_along(art, [(46, 92), (42, 104), (46, 116), (54, 121)], 3.4, t)
-    out += tube_along(art, [(82, 92), (86, 104), (82, 114), (76, 121)], 3.4, t)
-    out += tube_along(art, [(54, 121), (64, 126), (76, 121)], 3.2, t)
-    out.append(circle(72, 125, 6, '#3a2a1a', .25))
-    out.append(circle(71, 124, 5.6, art.ball(METAL, .35, .3, .85)))
-    out.append(circle(71, 124, 3.2, art.ball(ramp('#8a929e'), .6, .6, .9)))
-    out.append(circle(69.4, 122.4, 1.2, WHITE, .9))
+    # bold: a thick tube in strong blue-black and a big shining chest piece (the emoji's sign)
+    t = ramp('#2a3a5a')
+    out += tube_along(art, [(45, 90), (40, 104), (44, 116), (54, 121)], 5, t)
+    out += tube_along(art, [(83, 90), (88, 104), (84, 114), (76, 121)], 5, t)
+    out += tube_along(art, [(54, 121), (64, 125), (74, 121)], 4.6, t)
+    out.append(circle(75, 124, 9, '#3a2a1a', .25))
+    out.append(circle(74, 123, 8.4, art.ball(METAL, .35, .3, .85)))
+    out.append(circle(74, 123, 4.8, art.ball(ramp('#7a828e'), .6, .6, .9)))
+    out.append(circle(71.6, 120.6, 1.8, WHITE, .9))
     return out
 
 

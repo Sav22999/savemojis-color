@@ -455,6 +455,11 @@ def ring_d(cx, cy, r, r2=None):
     return c(r) + (c(r2) if r2 else '')
 
 
+def big(parts, k, cx=64, cy=64):
+    """parts enlarged k times about (cx, cy): the defining prop of an emoji made more evident."""
+    return tr(parts, cx * (1 - k), cy * (1 - k), k)
+
+
 def pcrease(art, pts, w, color, op=.45, soft=True, per=4):
     """A soft tapered crease (kit3d_b.crease) as one or two small lens paths (the wide soft halo only on the bigger
     creases: on thin ones it does not show at emoji sizes)."""
@@ -463,7 +468,7 @@ def pcrease(art, pts, w, color, op=.45, soft=True, per=4):
         if w < 1.7 and op < .6:
             return out
         soft = False
-    if soft and w >= 2.2:
+    if soft and w >= 3.0:
         out.append(path(lens_d(pts, w * 2.6), color, round(op * .3, 2)))
     out.append(path(lens_d(pts, w), color, round(op, 2)))
     return out

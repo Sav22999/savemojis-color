@@ -78,51 +78,76 @@ def water(art, y, op=.92):
 
 @reg('1f93a')
 def fencing(art, tone, g):
-    """🤺 fencing: the white fencing suit, the black mesh mask hiding the face, the lunge forward with the foil
-    pointed ahead, the back arm raised behind."""
+    """🤺 fencing: the white fencing suit, the fencing mask (a dark mesh front, silver rim, white bib), the deep lunge
+    to the left with the foil (its bell guard at the hand) thrust out straight, the back arm raised behind."""
     who = Who(tone, 'n', hair='none')
-    mask = [path(cd([(30, 30), (40, 16), (64, 12), (88, 16), (98, 30), (98, 70), (88, 86), (64, 92), (40, 86), (30, 70)]),
-                 art.ball(ramp('#3a3f4c'), .38, .3, .85))]
-    for x in range(38, 92, 6):
-        mask.append(path(pd(strip([(x, 22), (x, 84)], .7, .01)), '#22262f', .7))
-    mask += vol(art, [(36, 86), (64, 92), (92, 86), (94, 98), (64, 104), (34, 98)], ramp('#f4f6f9'), '#ffffff', .4, .3, .9, edge=.3, hl=.2)
-    pose = Pose(neck=(66, 44), pelvis=(72, 74), sw=10, ww=8, hw=9.4, turn=-1, near=1, tilt=-4,
-                arms=[(-1, (52, 52), (38, 54), 'fist', 'front'), (1, (86, 40), (92, 26), 'open')],
-                legs=[(-1, (52, 90), (40, 112), (30, 114)), (1, (86, 92), (98, 112), (104, 116))])
-    foil = [path(pd(strip([(36, 54), (2, 50)], 1.2, .02)), art.lin([(0, '#f4f6f9'), (1, '#9aa2ae')], 0, 0, 1, 0))]
-    foil.append(path(cd(ellipse_pts(38, 54.5, 2, 5, 12)), art.ball(METAL, .35, .3, .8)))
-    out = [ground_shadow(art, 66, 117, 40, 3.2)]
-    return out + figure(art, who, pose, top='#f4f6f9', bottom='#f4f6f9', shoes='#f4f6f9', on_head=mask, front=foil)
+    mesh = ramp('#4a505c')
+    mask = [path(cd([(28, 34), (36, 16), (64, 10), (92, 16), (100, 34), (100, 66), (90, 84), (64, 90), (38, 84), (28, 66)]),
+                 art.lin([(0, '#d8dde4'), (1, '#9aa2ae')]))]
+    mask += vol(art, [(34, 36), (42, 20), (64, 15), (86, 20), (94, 36), (94, 64), (86, 80), (64, 85), (42, 80), (34, 64)], mesh,
+                '#9aa4b4', .38, .3, .85, edge=.3, hl=.35)
+    for x in range(40, 92, 7):
+        mask.append(path(pd(strip([(x, 20), (x, 82)], .9, .01)), '#2a2e36', .55))
+    for y in range(26, 82, 7):
+        mask.append(path(pd(strip([(36, y), (92, y)], .9, .01)), '#2a2e36', .45))
+    mask += vol(art, [(36, 84), (64, 90), (92, 84), (96, 100), (64, 108), (32, 100)], ramp('#f6f7fa'), '#ffffff', .4, .3, .9, edge=.3,
+                hl=0)
+    pose = Pose(neck=(70, 40), pelvis=(78, 70), sw=10.5, ww=8.4, hw=9.8, turn=-1, near=1, tilt=-6,
+                arms=[(-1, (56, 46), (40, 46), 'fist', 'front'), (1, (92, 34), (100, 18), 'open')],
+                legs=[(-1, (54, 84), (44, 110), (32, 113)), (1, (96, 90), (108, 112), (116, 116))])
+    foil = [path(pd(strip([(38, 46), (2, 44)], 1.8, .02)), art.lin([(0, '#f4f6f9'), (1, '#8a94a2')], 0, 0, 1, 0))]
+    foil += vol(art, ellipse_pts(36, 46, 3, 7, 14), METAL, '#ffffff', .35, .3, .85, edge=.3, hl=.4)
+    out = [ground_shadow(art, 72, 117, 44, 3.2)]
+    out += figure(art, who, pose, fit=False, top='#f4f6f9', bottom='#f4f6f9', shoes='#f4f6f9', on_head=mask, front=foil, head_s=.5)
+    return out
+
+
+def racehorse(art):
+    """A racehorse galloping to the left, ONE solid: the barrel, the deep chest, the round hindquarters, the arched
+    neck, the long head with its muzzle, the legs with their joints (one fore reaching out, one tucked, the hinds
+    pushing off), dark hooves; a dark mane and a flowing tail."""
+    hc = dict(hi='#e8b080', light='#c88550', base='#9a5a2e', shade='#7a4220', deep='#542a12', bounce='#8a4e28')
+    dk = ramp('#3a2414')
+    body_ = (('ell', 70, 70, 27, 14, -4), ('ell', 46, 70, 13, 14.5, 0), ('ell', 94, 67, 15, 15, 0),
+             ('cap', (42, 66), (27, 43), 10.5, 7.2), ('cap', (27, 42), (13, 53), 7, 5), ('ell', 12, 54, 5.6, 5, 30),
+             ('poly', ((26, 36), (30, 26), (33, 36))),
+             ('cap', (46, 80), (34, 94), 5.4, 3.8), ('cap', (34, 94), (19, 98), 3.6, 2.8),
+             ('cap', (54, 81), (58, 98), 5.4, 3.8), ('cap', (58, 98), (49, 107), 3.4, 2.8),
+             ('cap', (98, 76), (110, 92), 7, 4.2), ('cap', (110, 92), (123, 101), 3.8, 2.8),
+             ('cap', (88, 78), (84, 96), 6.6, 4.2), ('cap', (84, 96), (92, 110), 3.8, 2.8))
+    reg_ = biggest(outline(body_, 1.6, .5))
+    out = vol(art, list(reg_[0]), hc, '#ffd8a8', .38, .25, .85, edge=.35, hl=.3, bs=True)
+    # the muscles: shoulder, the line of the belly, the stifle, the jaw
+    out += pcrease(art, [(38, 62), (44, 74), (50, 82)], 2.6, hc['deep'], .35)
+    out += pcrease(art, [(56, 82), (72, 84), (86, 80)], 2.4, hc['deep'], .3)
+    out += pcrease(art, [(84, 60), (90, 72), (92, 80)], 2.6, hc['deep'], .32)
+    out += pcrease(art, [(20, 44), (22, 50), (18, 56)], 1.8, hc['deep'], .4)
+    out.append(ellipse(22, 44, 1.7, 1.9, '#1a0e06'))
+    out.append(circle(21.5, 43.4, .6, WHITE, .9))
+    out.append(ellipse(9, 54, 1.2, 1, '#2a1608', .8))
+    for x, y, r in ((18, 98.5, 3), (48, 107.5, 3), (123.5, 101.5, 3), (92.5, 110.5, 3)):
+        out.append(ellipse(x, y, r, r * .8, art.ball(dk, .35, .3, .8)))
+    mane = [(31, 30), (36, 34), (42, 44), (48, 56), (50, 62), (44, 60), (36, 50), (30, 40)]
+    out = vol(art, [(108, 62), (118, 64), (126, 72), (126, 86), (120, 92), (120, 80), (112, 72)], dk, '#8a6448', .4, .3, .85, edge=.3,
+              hl=.25) + out
+    out += vol(art, mane, dk, '#8a6448', .4, .3, .85, edge=.3, hl=.2)
+    return out
 
 
 @reg('1f3c7')
 def horse_racing(art, tone, g):
-    """🏇 horse racing: a galloping brown racehorse seen from the side, the jockey crouched high in the saddle in
-    bright silks and helmet."""
-    out = [ground_shadow(art, 64, 120, 50, 3.4)]
-    hc = ramp('#9a5a2e')
-    body_ = (('ell', 64, 76, 30, 14, -4), ('cap', (30, 74), (14, 48), 8.5, 6), ('ell', 12, 46, 9, 6.4, -30),
-             ('cap', (40, 82), (28, 100), 5, 3.6), ('cap', (28, 100), (14, 104), 3.6, 3),
-             ('cap', (48, 84), (46, 104), 5, 3.6), ('cap', (46, 104), (40, 116), 3.6, 3),
-             ('cap', (86, 82), (98, 100), 6, 3.6), ('cap', (98, 100), (110, 108), 3.6, 3),
-             ('cap', (80, 84), (78, 104), 6, 3.6), ('cap', (78, 104), (86, 116), 3.6, 3))
-    reg_ = biggest(outline(body_, 1.2, .5))
-    out += vol(art, list(reg_[0]), hc, '#ffc890', .38, .25, .85, edge=.35, hl=.3, bs=True)
-    mane = [(28, 60), (18, 42), (22, 38), (34, 54), (42, 64)]
-    out += vol(art, mane, ramp('#3a2010'), '#8a6040', .4, .3, .85, edge=.3, hl=.2)
-    out += vol(art, [(92, 70), (110, 64), (122, 76), (118, 90), (106, 80)], ramp('#3a2010'), '#8a6040', .4, .3, .85, edge=.3, hl=.2)
-    out.append(circle(12, 44, 1.6, '#22262f'))
-    out += vol(art, [(14, 34), (16, 26), (20, 34)], hc, '#ffc890', .4, .3, .85, edge=.3, hl=0)
-    out += vol(art, [(56, 64), (78, 62), (80, 72), (58, 74)], ramp('#f4f6f9'), '#ffffff', .4, .3, .9, edge=.3, hl=.2)
-    for x, y in ((14, 104), (40, 116), (110, 108), (86, 116)):
-        out.append(ellipse(x, y, 3.4, 2, '#3a3f4c'))
+    """🏇 horse racing: a galloping brown racehorse seen from the side, the jockey crouched high over its neck in
+    bright silks, a helmet and white breeches, holding the reins."""
+    out = [ground_shadow(art, 66, 116, 50, 3.2)]
+    out += racehorse(art)
+    out += vol(art, [(62, 56), (84, 54), (86, 66), (64, 68)], ramp('#f4f6f9'), '#ffffff', .4, .3, .9, edge=.3, hl=0, k=.6)
     who = Who(tone, 'n', hair='none')
-    pose = Pose(neck=(54, 34), pelvis=(70, 52), sw=8.6, ww=7, hw=8, turn=-1, near=1, tilt=-20,
-                arms=[(-1, (44, 46), (32, 54), 'fist'), (1, (56, 48), (36, 56), 'fist')],
-                legs=[(-1, (60, 62), (70, 72), (64, 74)), (1, (62, 64), (72, 74), (66, 76))])
-    silks = [(c) for c in ('#ffc21a',)]
-    out += figure(art, who, pose, top='#e2343a', bottom='#f4f6f9', shoes='#22262f', on_head=helmet(art, '#ffc21a', 36))
-    out.append(path(pd(strip([(32, 54), (14, 50)], 1.2, .02)), '#3a2010'))
+    pose = Pose(neck=(52, 30), pelvis=(76, 46), sw=8.6, ww=7, hw=8, turn=-1, near=1, tilt=-28,
+                arms=[(-1, (42, 40), (30, 50), 'fist'), (1, (48, 42), (32, 52), 'fist')],
+                legs=[(-1, (60, 52), (70, 62), (63, 64)), (1, (62, 54), (72, 64), (65, 66))])
+    out += figure(art, who, pose, fit=False, top='#e2343a', bottom='#f4f6f9', shoes='#22262f', on_head=helmet(art, '#ffc21a', 36),
+                  head_s=.46)
+    out += pcrease(art, [(30, 51), (22, 50), (16, 52)], 1.4, '#3a2010', .9, soft=False)
     return out
 
 
@@ -142,7 +167,7 @@ def skier(art, tone, g):
     for x0, y0 in ((38, 66), (46, 70)):
         out.append(path(pd(strip([(x0, y0), (x0 + 50, y0 + 24)], 1.4, .02)), '#5d6573'))
     hat = helmet(art, '#3a7ae0', 36) + goggles(art, 56, '#ffb020')
-    return out + figure(art, who, pose, top='#e2343a', bottom='#22262f', shoes='#3a3f4c', on_head=hat, face='small')
+    return out + figure(art, who, pose, fit=False, top='#e2343a', bottom='#22262f', shoes='#3a3f4c', on_head=hat, face='small')
 
 
 @reg('1f3c2')
@@ -158,7 +183,7 @@ def snowboarder(art, tone, g):
         out.append(circle(x, y, r, '#ffffff', .95))
     out += vol(art, [(30, 104), (100, 100), (106, 104), (100, 109), (30, 112), (24, 108)], ramp('#7a4ad0'), '#d8c0ff', .4, .3, .9, edge=.3, hl=.4)
     hat = beanie(art, '#ff8a2b', 36) + goggles(art, 56, '#2a8ad6')
-    return out + figure(art, who, pose, top='#2fb57a', bottom='#3a3f4c', shoes='#22262f', on_head=hat, face='small')
+    return out + figure(art, who, pose, fit=False, top='#2fb57a', bottom='#3a3f4c', shoes='#22262f', on_head=hat, face='small')
 
 
 @reg('1f3cc')
@@ -170,10 +195,10 @@ def golfing(art, tone, g):
     pose = Pose(neck=(62, 38), pelvis=(66, 70), sw=10.5, ww=8, hw=9.4, turn=-.6, near=1, tilt=-6,
                 arms=[(-1, (68, 46), (82, 36), 'fist', 'front'), (1, (78, 48), (84, 38), 'fist')],
                 legs=[(-1, (58, 92), (54, 112), (47, 116)), (1, (72, 92), (76, 112), (83, 116))])
-    club = [path(pd(strip([(84, 36), (108, 8)], 1.6, .02)), '#5d6573'), path(cd([(104, 10), (114, 2), (120, 6), (110, 14)], k=.7), art.ball(METAL, .35, .3, .8))]
+    club = [path(pd(strip([(84, 36), (106, 10)], 2.4, .02)), '#3d4553'), path(cd([(101, 12), (114, 1), (122, 6), (110, 17)], k=.7), art.ball(METAL, .35, .3, .8))]
     out = [path(cd([(-2, 116), (64, 113), (130, 116), (130, 130), (-2, 130)], k=.6), art.lin([(0, '#7ad25a'), (1, '#3a9a3a')]))]
     out.append(path(pd([(36, 117), (38, 117), (37.4, 112), (36.6, 112)]), '#ffffff'))
-    out.append(circle(37, 109.6, 2.8, art.ball(ramp('#ffffff'), .35, .3, .8)))
+    out.append(circle(37, 108.6, 4, art.ball(ramp('#f4f6f9'), .35, .3, .8)))
     cap = peaked_cap(art, '#f4f6f9', '#d8dde4', '#d8dde4', badge=False)
     return out + figure(art, who, pose, top='#ffc21a', bottom='#5d6573', shoes='#f4f6f9', sleeves='short', on_head=cap,
                         front=club)
@@ -193,7 +218,7 @@ def surfing(art, tone, g):
                 legs=[(-1, (64, 78), (66, 94), (60, 96)), (1, (90, 80), (94, 96), (98, 98))])
     out += vol(art, [(40, 98), (90, 92), (116, 96), (110, 102), (60, 106), (36, 104)], ramp('#ff8a2b'), '#ffe0b0', .4, .3, .9,
                edge=.3, hl=.4)
-    out += figure(art, who, pose, top=TOPS[g], bottom='#2a8ad6', shoes=None, sleeves='short', legs='shorts')
+    out += figure(art, who, pose, fit=False, top=TOPS[g], bottom='#2a8ad6', shoes=None, sleeves='short', legs='shorts')
     out += water(art, 106, .8)[:1]
     return out
 
@@ -206,7 +231,7 @@ def rowing(art, tone, g):
     pose = Pose(neck=(68, 42), pelvis=(74, 74), sw=10.5, ww=8, hw=9.4, turn=-1, near=1, tilt=6,
                 arms=[(-1, (58, 60), (48, 66), 'fist'), (1, (78, 62), (56, 70), 'fist')],
                 legs=[(-1, (52, 70), (42, 86), (36, 88)), (1, (54, 72), (44, 88), (38, 90))])
-    out = figure(art, who, pose, top=TOPS[g], bottom=JEANS_, shoes=None, sleeves='short')
+    out = figure(art, who, pose, fit=False, top=TOPS[g], bottom=JEANS_, shoes=None, sleeves='short')
     oar = [path(pd(strip([(50, 66), (110, 108)], 2.2, .02)), art.tube(WOOD, 0, 0, 1, 0)),
            path(cd([(104, 102), (124, 112), (122, 118), (102, 110)], k=.7), art.ball(WOOD, .35, .3, .8))]
     boat = vol(art, [(4, 82), (124, 82), (114, 100), (96, 106), (30, 106), (14, 100)], ramp('#b8743a'), '#ffd8a0', .4, .25, .9,
@@ -249,8 +274,8 @@ def bouncing_ball(art, tone, g):
                 arms=[(-1, (50, 54), (40, 68), 'open'), (1, (78, 52), (86, 62), 'fist')],
                 legs=[(-1, (58, 88), (46, 104), (38, 108)), (1, (74, 90), (80, 108), (88, 112))])
     out = [ground_shadow(art, 62, 117, 34, 3)]
-    out += figure(art, who, pose, top='#ff8a2b', bottom='#ff8a2b', shoes='#f4f6f9', sleeves='none', legs='shorts')
-    out += ball(art, 32, 96, 10, '#ff8a2b')
+    out += figure(art, who, pose, fit=False, top='#ff8a2b', bottom='#ff8a2b', shoes='#f4f6f9', sleeves='none', legs='shorts')
+    out += ball(art, 30, 96, 13, '#ff8a2b')
     out.append(ellipse(32, 117, 8, 2, '#000000', .15))
     return out
 
@@ -265,10 +290,10 @@ def lifting(art, tone, g):
                 arms=[(-1, (44, 34), (38, 18), 'fist'), (1, (84, 34), (90, 18), 'fist')],
                 legs=[(-1, (52, 96), (48, 114), (42, 118)), (1, (76, 96), (80, 114), (86, 118))])
     out = [ground_shadow(art, 64, 119, 34, 3)]
-    out += figure(art, who, pose, top='#e2343a', bottom='#22262f', shoes='#3a3f4c', sleeves='none', legs='shorts', face='focus')
+    out += figure(art, who, pose, fit=False, top='#e2343a', bottom='#22262f', shoes='#3a3f4c', sleeves='none', legs='shorts', face='focus')
     out.append(path(pd(strip([(6, 17), (122, 17)], 2.6, .02)), art.tube(METAL, 0, 0, 1, 0)))
     for x in (14, 114):
-        out += vol(art, [(x - 5, 2), (x + 5, 2), (x + 5, 32), (x - 5, 32)], ramp('#2a2d36'), '#6a7080', .4, .3, .9, edge=.3, hl=.3, k=.6)
+        out += vol(art, [(x - 7, 0), (x + 7, 0), (x + 7, 34), (x - 7, 34)], ramp('#2a2d36'), '#6a7080', .4, .3, .9, edge=.3, hl=.3, k=.6)
     return out
 
 
@@ -300,7 +325,7 @@ def biking(art, tone, g):
     who = who_of(tone, g, 'pony')
     out = [ground_shadow(art, 64, 119, 52, 3)]
     out += bicycle(art, '#e2343a')
-    out += figure(art, who, rider_pose(-2), top=TOPS[g], bottom='#22262f', shoes='#3a3f4c', sleeves='short', legs='shorts',
+    out += figure(art, who, rider_pose(-2), fit=False, top=TOPS[g], bottom='#22262f', shoes='#3a3f4c', sleeves='short', legs='shorts',
                   on_head=helmet(art, '#ffc21a', 36), face='focus')
     return out
 
@@ -314,7 +339,7 @@ def mountain_biking(art, tone, g):
     for x, y, r in ((12, 114, 4), (118, 112, 3.4)):
         out.append(ellipse(x, y, r * 1.4, r, art.ball(ramp('#9aa2ae'), .35, .3, .8)))
     out += bicycle(art, '#2fb57a', mtb=True)
-    out += figure(art, who, rider_pose(-2), top='#ff8a2b', bottom='#3a3f4c', shoes='#3a3f4c', sleeves='short', legs='shorts',
+    out += figure(art, who, rider_pose(-2), fit=False, top='#ff8a2b', bottom='#3a3f4c', shoes='#3a3f4c', sleeves='short', legs='shorts',
                   on_head=helmet(art, '#3a7ae0', 36, visor='#2a2d36'), face='focus')
     return out
 
@@ -328,7 +353,7 @@ def cartwheel(art, tone, g):
                 arms=[(-1, (50, 100), (46, 116), 'open'), (1, (76, 98), (88, 108), 'open')],
                 legs=[(-1, (54, 32), (40, 14), (34, 8)), (1, (80, 36), (96, 22), (102, 16))])
     out = [ground_shadow(art, 62, 119, 26, 2.6)]
-    return out + figure(art, who, pose, top=TOPS[g], bottom='#3a3f4c', shoes='#f4f6f9', sleeves='short')
+    return out + figure(art, who, pose, fit=False, top=TOPS[g], bottom='#3a3f4c', shoes='#f4f6f9', sleeves='short')
 
 
 @reg('1f93c')
@@ -343,7 +368,7 @@ def wrestling(art, tone, g, tone2=None):
         pose = Pose(neck=(64 + s * 18, 42), pelvis=(64 + s * 26, 72), sw=10, ww=8, hw=9.4, turn=-s, near=1 if s < 0 else -1, tilt=s * 12,
                     arms=[(-s, (64 + s * 8, 50), (64 - s * 4, 42), 'fist', 'front'), (s, (64 + s * 10, 60), (64 - s * 2, 58), 'fist')],
                     legs=[(-s, (64 + s * 18, 92), (64 + s * 12, 114), (64 + s * 4, 116)), (s, (64 + s * 32, 92), (64 + s * 38, 112), (64 + s * 30, 116))])
-        fig = figure(art, who, pose, top=col, bottom=col, shoes='#3a3f4c', sleeves='none', legs='shorts', face='focus')
+        fig = figure(art, who, pose, fit=False, top=col, bottom=col, shoes='#3a3f4c', sleeves='none', legs='shorts', face='focus')
         out += fig
     return out
 
@@ -360,7 +385,7 @@ def water_polo(art, tone, g):
     shapes = (('cap', (84, 102), (98, 64), 6.4, 5), ('cap', (98, 64), (100, 40), 5, 4.2), ('ell', 100, 36, 5.6, 6, 0))
     reg_ = biggest(outline(shapes, 1.1, .5))
     out += vol(art, list(reg_[0]), m, lighter(m['light'], .3), .4, .25, .9, edge=.35, hl=0, bs=True)
-    out += ball(art, 102, 22, 10, '#ffd23a', '#2a5ad0', 'polo')
+    out += ball(art, 102, 20, 13, '#ffd23a', '#2a5ad0', 'polo')
     capc = {'n': '#2fb59a', 'm': '#3a7ae0', 'w': '#e8577a'}[g]
     parts = bust(art, who, m, kind='none', on_head=cap_swim(art, capc), face='focus')
     out.append(tr(parts, 6, 16, .82))
@@ -378,8 +403,8 @@ def handball(art, tone, g):
                 arms=[(-1, (46, 48), (36, 42), 'open'), (1, (82, 38), (92, 22), 'open')],
                 legs=[(-1, (54, 82), (58, 100), (50, 104)), (1, (74, 90), (84, 106), (92, 108))])
     out = [ground_shadow(art, 66, 120, 24, 2.4, .15)]
-    out += figure(art, who, pose, top='#3a7ae0', bottom='#22262f', shoes='#f4f6f9', sleeves='short', legs='shorts', face='focus')
-    out += ball(art, 96, 14, 8, '#ffd23a', '#e2343a', 'polo')
+    out += figure(art, who, pose, fit=False, top='#3a7ae0', bottom='#22262f', shoes='#f4f6f9', sleeves='short', legs='shorts', face='focus')
+    out += ball(art, 98, 15, 11, '#ffd23a', '#e2343a', 'polo')
     return out
 
 
@@ -392,67 +417,109 @@ def juggling(art, tone, g):
                 arms=[(-1, (46, 62), (38, 52), 'open'), (1, (82, 62), (90, 52), 'open')],
                 legs=[(-1, (57, 96), (56, 114), (51, 118)), (1, (71, 96), (72, 114), (77, 118))])
     out = [ground_shadow(art, 64, 119, 26, 3)]
-    out += figure(art, who, pose, top='#9a4ad0', bottom='#3a3f4c', face='happy')
-    for x, y, c in ((30, 30, '#e2343a'), (64, 8, '#ffc21a'), (98, 28, '#2fb57a')):
-        out.append(circle(x, y, 7, art.ball(ramp(c), .35, .3, .8)))
-        out.append(circle(x - 2.4, y - 2.6, 1.6, WHITE, .7))
+    out += figure(art, who, pose, fit=False, top='#9a4ad0', bottom='#3a3f4c', face='happy')
+    for x, y, c in ((20, 44, '#e2343a'), (36, 14, '#ffc21a'), (106, 34, '#2fb57a')):
+        out.append(circle(x, y, 9.5, art.ball(ramp(c), .35, .3, .8)))
+        out.append(circle(x - 3.2, y - 3.4, 2.2, WHITE, .7))
     return out
 
 
 @reg('1f9d8')
 def lotus(art, tone, g):
-    """🧘 in lotus position: sitting cross-legged facing us, the back straight, the hands resting on the knees in a
-    mudra, eyes closed in calm."""
+    """🧘 in lotus position: sitting facing us, the back straight, the knees wide apart, the two shins clearly
+    crossed in front (one over the other, the feet resting soles up on the opposite thighs), the hands on the knees,
+    the eyes closed in calm, on a mat."""
+    from sets3d_b._people_gestures import limb_shadow
     g = g or 'n'
     who = who_of(tone, g, 'bun')
-    pose = Pose(neck=(64, 44), pelvis=(64, 80), sw=11.5, ww=8.6, hw=10.5, turn=0, near=1,
-                arms=[(-1, (46, 72), (34, 94), 'open'), (1, (82, 72), (94, 94), 'open')],
-                legs=[(-1, (30, 100), (70, 106), None), (1, (98, 100), (58, 108), None)])
-    out = [ground_shadow(art, 64, 114, 40, 3.4)]
-    out += vol(art, [(20, 112), (64, 106), (108, 112), (104, 120), (64, 124), (24, 120)], ramp('#8a5ad0'), '#d8c0ff', .4, .3, .9,
-               edge=.3, hl=.2)
-    return out + figure(art, who, pose, top='#2fb59a', bottom='#f4f6f9', shoes=None, face='serene')
+    m = who.m
+    pants = '#5a6ac8'
+    pc = cloth(pants)
+    pose = Pose(neck=(64, 42), pelvis=(64, 80), sw=11.5, ww=8.6, hw=11, turn=0, near=1,
+                arms=[(-1, (44, 66), (30, 92), 'open'), (1, (84, 66), (98, 92), 'open')],
+                legs=[(-1, (28, 100), (29, 101), None), (1, (100, 100), (99, 101), None)])
+    out = [ground_shadow(art, 64, 116, 44, 3.4)]
+    out += vol(art, [(14, 112), (64, 106), (114, 112), (110, 120), (64, 124), (18, 120)], ramp('#a88ad8'), '#e0d4f4', .4, .3, .9,
+               edge=.3, hl=0)
+    shins = []
+    # the far shin (from the left knee to the right ankle), then the near one over it, each with its shadow
+    a1, b1 = (28, 102), (80, 108)
+    a2, b2 = (100, 102), (48, 110)
+    reg1 = biggest(outline((('cap', a1, b1, 6.4, 4.6),), 1.0, .4))
+    shins += vol(art, list(reg1[0]), pc, lighter(pants, .4), .4, .25, .85, edge=.35, hl=0, bs=True)
+    shins += vol(art, [(80, 101), (92, 99), (98, 103), (90, 108), (80, 110)], m, lighter(m['light'], .3), .4, .3, .85, edge=.3, hl=0)
+    shins += limb_shadow(art, a2, b2, 5.6, pc['deep'], .45)
+    reg2 = biggest(outline((('cap', a2, b2, 6.4, 4.6),), 1.0, .4))
+    shins += vol(art, list(reg2[0]), pc, lighter(pants, .4), .4, .25, .85, edge=.35, hl=0, bs=True)
+    shins += vol(art, [(48, 103), (36, 101), (30, 105), (38, 110), (48, 112)], m, lighter(m['light'], .3), .4, .3, .85, edge=.3, hl=0)
+    out += figure(art, who, pose, fit=False, top='#2fb59a', bottom=pants, shoes=None, face='serene', bottom_extra=[], front=[])
+    # the shins in front of the thighs, the hands back on top of the knees
+    out += shins
+    out += hand_shape(art, m, (30, 92), (44, 66), 'open', 1.0) + hand_shape(art, m, (98, 92), (84, 66), 'open', 1.0)
+    return out
 
 
 @reg('1f6c0')
 def bath(art, tone, g):
-    """🛀 taking a bath: lying back in a white tub full of foam bubbles, the head and a hand out of the water."""
+    """🛀 taking a bath: lying back in a white tub, the head resting on the rim at one end, one arm draped over the
+    side, the knees showing out of the foamy water at the other end; bubbles."""
+    from sets3d_b._people_gestures import limb
     who = Who(tone, 'n', hair='person')
+    m = who.m
+    tub = ramp('#f4f6f9')
+    out = []
+    # the inside of the tub (its far wall) and its rim
+    out.append(path(cd(ellipse_pts(64, 70, 55, 11, 28)), art.lin([(0, '#c8d2de'), (1, '#e8edf3')])))
+    # the head lying back against the rim at the left end, the knees at the right end
     with lod(.6):
-        parts = bust(art, who, who.m, kind='none', face='serene')
-    out = [tr(parts, 14, 6, .62)]
-    out += vol(art, [(10, 70), (118, 70), (114, 104), (100, 112), (28, 112), (14, 104)], ramp('#f4f6f9'), '#ffffff', .4, .25, .9,
-               edge=.3, hl=.3)
-    for x in (24, 104):
-        out += vol(art, [(x - 4, 110), (x + 4, 110), (x + 3, 120), (x - 3, 120)], GOLD_M, '#fff2a0', .4, .3, .9, edge=.3, hl=.2, k=.6)
-    out.append(path(cd(ellipse_pts(64, 72, 52, 6, 20)), art.lin([(0, '#bfe8fb'), (1, '#7ccaf2')])))
-    for x, y, r in ((22, 70, 8), (34, 64, 9), (90, 64, 9), (104, 68, 8), (114, 66, 6), (78, 68, 7), (48, 70, 6)):
+        back, hd = head(art, who, 'serene')
+    out.append(tr(back + hd, 30 - 64 * .46, 47 - 56 * .46, .46, rot=-16, cx=64 * .46, cy=56 * .46))
+    for x, y in ((90, 66), (102, 64)):
+        out += vol(art, ellipse_pts(x, y, 9, 7, 16), m, lighter(m['light'], .3), .4, .3, .85, edge=.35, hl=0)
+    # the water and its foam
+    out.append(path(cd(ellipse_pts(64, 72, 50, 6.5, 24)), art.lin([(0, '#cdeefc'), (1, '#8fd2f2')])))
+    for x, y, r in ((24, 72, 6), (44, 74, 7), (58, 71, 5), (76, 74, 7), (112, 72, 6), (96, 72, 5), (66, 76, 4)):
         out.append(circle(x, y, r, art.ball(ramp('#eef6fc'), .35, .3, .85)))
-        out.append(circle(x - r * .35, y - r * .4, r * .2, '#ffffff', .9))
-    out += vol(art, [(10, 70), (118, 70), (118, 76), (10, 76)], ramp('#e8edf3'), '#ffffff', .4, .3, .9, edge=.3, hl=.2, k=.6)
-    out.append(path(pd(strip([(112, 70), (112, 36), (100, 30)], 3, .05)), art.tube(METAL, 0, 0, 1, 0)))
-    for x, y in ((100, 40), (104, 48)):
+        out.append(circle(x - r * .35, y - r * .4, r * .22, '#ffffff', .9))
+    # the front wall of the tub, its rolled rim, the feet
+    out += vol(art, [(8, 72), (120, 72), (116, 100), (100, 110), (28, 110), (12, 100)], tub, '#ffffff', .4, .25, .9, edge=.3, hl=.3)
+    out += vol(art, [(8, 70), (120, 70), (121, 76), (64, 80), (7, 76)], ramp('#e8edf3'), '#ffffff', .4, .3, .9, edge=.3, hl=0)
+    for x in (26, 102):
+        out += vol(art, [(x - 4, 108), (x + 4, 108), (x + 3, 119), (x - 3, 119)], GOLD_M, '#fff2a0', .4, .3, .9, edge=.3, hl=0, k=.6)
+    # the arm draped over the side
+    out += limb(art, m, (44, 70), (52, 84), 4.6, 3.8)
+    out += hand_shape(art, m, (52, 86), (44, 70), 'open', 1.15)
+    # the tap
+    out.append(path(pd(strip([(116, 70), (116, 40), (104, 34)], 3.2, .05)), art.tube(METAL, 0, 0, 1, 0)))
+    for x, y in ((104, 42), (106, 50)):
         out.append(circle(x, y, 2, '#8fd0f5', .8))
     return out
 
 
 @reg('1f6cc')
 def in_bed(art, tone, g):
-    """🛌 in bed: asleep under a blue blanket, the head on a white pillow, eyes closed."""
+    """🛌 in bed: lying asleep on one side, the head sideways on a white pillow, the blanket pulled up to the
+    shoulder, a hand on top of it; a wooden bed, Zs rising."""
     who = Who(tone, 'n', hair='person')
+    m = who.m
     out = []
-    out += vol(art, [(4, 60), (14, 52), (20, 60), (20, 112), (8, 112)], ramp('#b8743a'), '#ffd8a0', .4, .3, .9, edge=.3, hl=.3, k=.6)
-    out += vol(art, [(14, 82), (122, 82), (124, 104), (14, 104)], ramp('#e8edf3'), '#ffffff', .4, .3, .9, edge=.3, hl=.2, k=.6)
-    out += vol(art, [(18, 60), (50, 58), (54, 76), (20, 80)], ramp('#ffffff'), '#ffffff', .4, .3, .9, edge=.3, hl=.3)
+    out += vol(art, [(4, 52), (12, 44), (20, 52), (20, 114), (6, 114)], ramp('#b8743a'), '#ffd8a0', .4, .3, .9, edge=.3, hl=0, k=.6)
+    out += vol(art, [(14, 84), (124, 84), (124, 104), (14, 104)], ramp('#e8edf3'), '#ffffff', .4, .3, .9, edge=.3, hl=0, k=.6)
+    out += vol(art, [(16, 66), (34, 60), (54, 64), (56, 82), (34, 86), (16, 84)], ramp('#ffffff'), '#ffffff', .4, .3, .9, edge=.3, hl=0)
+    out += pcrease(art, [(22, 80), (36, 82), (52, 80)], 2.6, '#aab4c2', .4)
+    # the head lying sideways on the pillow (the face to us, turned on its side)
     with lod(.6):
-        parts = bust(art, who, who.m, kind='none', face='sleep')
-    out.append(group([tr(parts, 0, 0, 1)], 'translate(10 30) rotate(-14) scale(.46)'))
-    out += vol(art, [(42, 74), (70, 66), (100, 68), (124, 74), (124, 100), (40, 100)], ramp('#3a7ae0'), '#b8d4ff', .4, .25, .9,
-               edge=.3, hl=.3)
-    out += pcrease(art, [(46, 78), (80, 76), (120, 80)], 2, '#ffffff', .6, soft=False)
-    out += vol(art, [(6, 104), (124, 104), (124, 116), (6, 116)], ramp('#9a5a2e'), '#ffd8a0', .4, .3, .9, edge=.3, hl=.2, k=.6)
-    out.append(path(pd(strip([(14, 116), (14, 124)], 4, .02)), '#7a4418'))
-    out.append(path(pd(strip([(116, 116), (116, 124)], 4, .02)), '#7a4418'))
-    for x, y, s in ((60, 40, 7), (72, 28, 5.5), (82, 18, 4.4)):
-        out.append(path(pd(strip([(x, y), (x + s, y), (x, y + s), (x + s, y + s)], 1.4, .02)), '#7a8aa0'))
+        back, hd = head(art, who, 'sleep')
+    out.append(tr(back + hd, 34 - 64 * .46, 60 - 56 * .46, .46, rot=-62, cx=64 * .46, cy=56 * .46))
+    # the blanket over the body, its edge folded down at the shoulder, the hand on it
+    bl = [(46, 70), (60, 64), (86, 62), (110, 66), (124, 74), (124, 102), (40, 102), (42, 84)]
+    out += vol(art, bl, ramp('#3a7ae0'), '#b8d4ff', .4, .25, .9, edge=.3, hl=.3)
+    out += vol(art, [(46, 70), (60, 64), (66, 68), (58, 86), (44, 88), (42, 80)], ramp('#f4f6f9'), '#ffffff', .4, .3, .9, edge=.3, hl=0)
+    out += pcrease(art, [(64, 70), (86, 74), (118, 76)], 2.6, '#2a5ab0', .35)
+    out += hand_shape(art, m, (70, 76), (84, 80), 'open', 1.2)
+    out += vol(art, [(6, 102), (124, 102), (124, 114), (6, 114)], ramp('#9a5a2e'), '#ffd8a0', .4, .3, .9, edge=.3, hl=0, k=.6)
+    out.append(path(pd(strip([(14, 114), (14, 122)], 4, .02)), '#7a4418'))
+    out.append(path(pd(strip([(116, 114), (116, 122)], 4, .02)), '#7a4418'))
+    for x, y, sz in ((62, 40, 8), (76, 26, 6.4), (88, 14, 5)):
+        out.append(path(pd(strip([(x, y), (x + sz, y), (x, y + sz), (x + sz, y + sz)], 1.6, .02)), '#7a8aa0'))
     return out

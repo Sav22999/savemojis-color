@@ -48,8 +48,8 @@ def standing(art, tone, g):
     g = g or 'n'
     who = who_of(tone, g, 'wb')
     pose = Pose(neck=(64, 37), pelvis=(64, 71), sw=12.5, ww=9, hw=10.5, turn=0, near=1,
-                arms=[(-1, (50.5, 55), (49.5, 71), 'open'), (1, (77.5, 55), (78.5, 71), 'open')],
-                legs=[(-1, (57.5, 93), (57.5, 112), (53, 116)), (1, (70.5, 93), (70.5, 112), (75, 116))])
+                arms=[(-1, (47.5, 56), (46, 72), 'open'), (1, (80.5, 56), (82, 72), 'open')],
+                legs=[(-1, (58, 93), (58.5, 112), (54, 116)), (1, (70, 93), (69.5, 112), (74, 116))])
     return [ground_shadow(art, 64, 117, 24, 3)] + figure(art, who, pose, top=TOPS[g], bottom=JEANS)
 
 
@@ -123,7 +123,7 @@ def motor_wheelchair(art, tone, g):
     out += vol(art, [(56, 84), (98, 84), (100, 96), (54, 96)], ramp('#2a2d36'), '#6a7080', .4, .3, .9, edge=.3, hl=.2, k=.5)
     out += vol(art, [(58, 66), (94, 64), (96, 76), (58, 78)], ramp('#454b58'), '#8a90a0', .4, .3, .9, edge=.3, hl=.25, k=.5)
     out += vol(art, [(86, 30), (94, 30), (96, 72), (88, 74)], ramp('#454b58'), '#8a90a0', .35, .2, .9, edge=.3, hl=.25, k=.5)
-    out += figure(art, who, pose, top=TOPS[g], bottom=JEANS)
+    out += figure(art, who, pose, fit=False, top=TOPS[g], bottom=JEANS, head_s=.46)
     out.append(path(pd(strip([(52, 64), (50, 72), (54, 80)], 2.4, .05)), '#22262f'))
     out.append(circle(52, 62, 2.6, '#e2343a'))
     out += vol(art, [(44, 76), (58, 76), (60, 80), (44, 80)], frame, '#9ac0ff', .4, .3, .9, edge=.3, hl=.2, k=.5)
@@ -142,7 +142,7 @@ def manual_wheelchair(art, tone, g):
     out = [ground_shadow(art, 64, 119, 38, 3.4)]
     out += vol(art, [(84, 30), (91, 30), (94, 72), (87, 74)], ramp('#454b58'), '#8a90a0', .35, .2, .9, edge=.3, hl=.25, k=.5)
     out += vol(art, [(56, 66), (92, 64), (94, 74), (56, 76)], ramp('#454b58'), '#8a90a0', .4, .3, .9, edge=.3, hl=.25, k=.5)
-    out += figure(art, who, pose, top=TOPS[g], bottom=JEANS)
+    out += figure(art, who, pose, fit=False, top=TOPS[g], bottom=JEANS, head_s=.46)
     out += wheel(art, 78, 94, 24, rim=METAL, spokes=6)
     out.append(path(ring_d(78, 94, 18.5, 16.6), '#c9ced6', evenodd=True))
     out += hand(art, who.m, 'fist', 72, 78, 30, .5)
@@ -265,7 +265,7 @@ def climbing(art, tone, g):
     pose = Pose(neck=(66, 40), pelvis=(70, 72), sw=10, ww=8, hw=9, turn=.8, near=1, tilt=8,
                 arms=[(-1, (68, 22), (82, 12), 'fist'), (1, (82, 52), (90, 50), 'fist')],
                 legs=[(-1, (64, 92), (86, 90), (92, 90)), (1, (78, 96), (84, 114), (92, 108))])
-    return wall + figure(art, who, pose, top='#ff8a2b', bottom='#5d6573', belt='#22262f')
+    return wall + figure(art, who, pose, fit=False, top='#ff8a2b', bottom='#5d6573', belt='#22262f')
 
 
 @reg('1f486')

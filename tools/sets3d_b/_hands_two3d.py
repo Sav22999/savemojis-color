@@ -54,24 +54,26 @@ def open_hands(art, tone_, mode='full'):
 
 
 def palms_up(art, tone_, mode='full'):
-    """🤲 palms up together (cupped hands held out, to receive or to pray): both hands side by side and TOUCHING
-    along the little-finger edges, seen from above with the palms up (so they look shorter, foreshortened), the
-    fingers together and a little cupped, the thumbs lying flat out to the sides; no dashes. (🙌: raised palms,
-    spread fingers, thumbs up and out, joy dashes; 👐: a wide V.)"""
+    """🤲 palms up together (the cupped hands of prayer, of dua, of receiving): both hands held out PALMS UP, tipped
+    toward the viewer, pressed together along the little-finger edges into one shallow cup: we look into the palms
+    (the hollow of the cup in shade), the fingers together and short (they curve up toward us, their pads lit at
+    the top), the outer edges raised so the pair makes a bowl, the thumbs pointing out and up. (🙌: two tall raised
+    hands, spread fingers, joy dashes; 👐: a wide open V.)"""
     out = []
-    f = {'i': ('up', -1, .84), 'm': ('up', 0, .86), 'r': ('up', 1, .84), 'l': ('up', 2, .8)}
-    th = dict(base=(-21, 32), joint=(-37, 24), tip=(-50, 19), wb=22, wj=13.8, wt=14.4, back=-1, bump=.5, dent=.3)
+    f = {'i': ('up', -3, .7), 'm': ('up', -1, .74), 'r': ('up', 1, .72), 'l': ('up', 3, .66)}
+    th = dict(base=(-20, 30), joint=(-34, 14), tip=(-42, 0), wb=22, wj=13.6, wt=14.2, back=-1, bump=.5, dent=.3)
 
-    def cup(h, shape):            # the cupped palm: a soft hollow low in the palm, the fingertips curling (lit)
-        out = h.b(4, 22, 24, 24, 0, .22)                 # the hollow of the cupped palm
+    def cup(h, shape):
+        out = h.b(2, 26, 22, 20, 0, .3)                  # the hollow of the cupped palm
+        out += h.g([(-18, 4), (-2, 8), (14, 8), (26, 6)], 5, .45, taper=(.2, .2))   # the fingers bending up
         for k in 'imrl':
-            x, y = fpt(shape.parts[k], .9)
-            out += h.l(x, y + 2, 4.6, 2.6, 0, .45)        # the fingertips curling up toward us
+            x, y = fpt(shape.parts[k], .88)
+            out += h.l(x, y, 4.8, 3.6, 0, .55)            # the pads of the fingertips curving up toward us
         return out
-    for flip, x in ((True, 84), (False, 44)):
-        h, o = open_hand(art, tone_, mode, f, th, place=Place(x, 66, .72, 8 if flip else -8, flip=flip, sy=.74),
+    for flip, x in ((True, 80.4), (False, 47.6)):
+        h, o = open_hand(art, tone_, mode, f, th, place=Place(x, 66, .76, -20 if flip else 20, flip=flip, sy=.66),
                          extra=cup)
-        out += finish(h, o, dots=0 if flip else .7)
+        out += finish(h, o)
     return out
 
 

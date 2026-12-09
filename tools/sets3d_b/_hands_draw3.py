@@ -271,51 +271,52 @@ def finger_heart(art, tone, mode='full'):
 
 # ----------------------------------------------------------------------------------------------- 🫵
 
+AT_FIST = [(66, 40), (70, 28), (80, 21), (94, 19), (106, 23), (113, 33), (115, 47), (113, 62), (107, 73),
+           (98, 80), (86, 83), (74, 82), (64, 76), (60, 64), (61, 50)]
+
+
 def at_viewer(art, tone, mode='full'):
-    """🫵 index pointing at the viewer, head-on (the poster): the back of the fist toward us, the row of knuckles of
-    the curled middle, ring and little finger on top and behind, the thumb tucked along the left side, and the index
-    coming straight at the camera, so strongly foreshortened that it is a big round fingertip just below the middle,
-    larger than the knuckles: the nail on its upper part (the back of the finger), the round pad under it lit, a deep
-    soft shadow round it where it stands off the fist. One solid: the fingertip is the hand's own gradient painted in
-    front (the "front part")."""
-    import math
+    """🫵 index pointing at the viewer, in a 3/4 view (as the major vendors draw it): the fist up on the right,
+    seen mostly from the back and the side (the knuckles along its top, the curled middle, ring and little fingers
+    stacked down its front, the thumb tucked along its lower side), the wrist going back up to a cuff at the top
+    right; the index comes out of the fist toward the lower left and TOWARD the viewer, foreshortened to about 60 %
+    of its length but still a clear tapering tube that grows a little toward its end (nearer), the nail on top near
+    the tip and the big round pad, the nearest and brightest point, ending a little left of and below the centre.
+    One solid: fist, wrist, thumb and index are one outline; the carving says the rest."""
     m = skin_ramp(tone)
-    cx, cy, r = 60, 82, 28
-    fist = union(ellipse_pts(72, 54, 36, 26, 20, 0), ellipse_pts(54, 30, 14, 13, 14, 0),
-                 ellipse_pts(75, 25, 14, 13, 14, 0), ellipse_pts(95, 32, 13, 12, 14, 0))
-    tip = ellipse_pts(cx, cy, r, r - 1, 22, 0)
-    thumb = capsule_side([(42, 50), (33, 64), (37, 80)], 14, 17)
-    loc = thin(union(fist, tip, thumb), .4)
-    h = PH(art, loc, ID, m, mode, light=(.42, .66), r=.72)        # the light's centre on the near fingertip
-    out = keep(mode, [contact_shadow(art, 62, 118, 30, 3, .2)])
-    out += h.body()
-    # the knuckles of the curled fingers, behind, each a lit bump, grooves between them running down
-    for x, y in ((54, 25), (75, 20), (95, 28)):
-        out += h.l(x, y, 5, 3.6, 0, .45)
-    for x0 in (64.6, 85.6):
-        out += h.g([(x0, 22), (x0 + 1, 36), (x0 + 3, 52)], 4.4, .65, taper=(.1, .3))
-    out += h.b(100, 60, 8, 14, -20, .25)
-    # the thumb along the left: its inner edge in shade
-    out += h.l(30, 66, 3, 9, 0, .4)
-    out += h.b(74, 44, 40, 28, 0, .42)                                          # the fist, pushed back, darker
-    # the index: a foreshortened cylinder from its knuckle (behind, small) to the big near end; its shadows on the
-    # fist along both sides, then the finger in front (the hand's own gradient), two joint creases across its back
-    finger = union(tip, [(cx - 13, 30), (cx + 13, 30), (cx + 24, cy - 6), (cx - 24, cy - 6)])
-    for sgn in (-1, 1):
-        out += h.g([(cx + sgn * 16, 32), (cx + sgn * 22, 48), (cx + sgn * 29, 66), (cx + sgn * 30, 82)], 9, .85,
-                   taper=(.3, .2))
-    out += h.front(finger)
-    out += h.l(cx, 34, 8, 4, 0, .45)                                            # its knuckle
-    for y, w in ((44, 14), (56, 18)):
-        out += h.g([(cx - w, y + 2), (cx, y - 1.2), (cx + w, y + 2)], 2.6, .35, taper=(.3, .3))
-    out += h.l(cx - 13, 52, 3, 10, 10, .35)
-    out += h.b(cx, cy + 16, 18, 7, 0, .3)                                       # the underside of the tip
-    out += h.g([(cx - 16, cy - 15), (cx, cy - 23.4), (cx + 16, cy - 15)], 3.4, .5, taper=(.2, .2))  # the cuticle
-    out += h.n(cx, cy - 13, 15, 9.4, 0, .9, .35)                                # the nail, on top
-    out += h.l(cx, cy - 8.6, 11, 2, 0, .55)                                     # its free edge
-    out += h.l(cx - 4, cy + 6, 10, 7, -10, .45)                                 # the pad, round and lit
+    ax = [(70, 60), (60, 69), (50, 78)]                          # the index: knuckle -> tip (toward the viewer)
+    index = capsule_side(ax, 30, 22)                             # it grows toward its end: nearer
+    tipc = ellipse_pts(42, 85, 17.4, 17, 20, 0)                  # the round near end, seen almost end-on
+    wrist = capsule_side([(98, 34), (110, 18), (118, 6)], 30, 32)
+    thumb = capsule_side([(104, 74), (88, 80), (72, 78)], 14, 16)
+    loc = thin(union(smooth_pts(AT_FIST, 4), wrist, index, tipc, thumb), .4)
+    h = PH(art, loc, ID, m, mode, light=(.4, .5), r=.8)
+    out = h.body()
+    if mode != 'full':
+        return out + keep(mode, cuff_lite(art, 100, -2, 128, 12, side='top'))
+    # the fist: the knuckles along its top, the curled fingers stacked down its front (grooves between), its far
+    # side turning away (shade), the thumb's edge along the bottom
+    for x, y in ((76, 30), (90, 25), (104, 29)):
+        out += h.l(x, y, 5.4, 3.6, -12, .5)
+    for pts in ([(84, 33), (85, 48), (82, 62)], [(98, 33), (100, 48), (98, 64)]):
+        out += h.g(pts, 4.2, .6, taper=(.15, .3))
+    for x, y in ((76, 50), (91, 48), (105, 50)):
+        out += h.l(x, y, 3.4, 8, 0, .3)
+    out += h.b(110, 56, 5, 16, 0, .25)
+    out += h.g([(70, 74), (86, 75), (102, 70)], 4.6, .55, taper=(.2, .2))      # the thumb along the bottom
+    out += h.n(74.6, 76, 3.4, 3, 80, .9, .3)
+    # the index: the shade where it leaves the fist, its tube lit along the top, shaded underneath, one joint crease,
+    # the nail on top near the tip, the round pad: the brightest point
+    out += h.g([(62, 54), (66, 66), (72, 70)], 6, .55, taper=(.2, .2))
+    out += h.l(56, 62, 12, 3.6, -40, .5)
+    out += h.g(_off(ax, 11), 6, .5, taper=(.2, .3))
+    out += h.g([(54, 61), (60, 68), (66, 76)], 3.2, .4, taper=(.3, .3))       # the joint crease
+    rim = ellipse_pts(46.4, 74.8, 11.4, 8.6, 16, -36)
+    out += h.g(rim + rim[:1], 3, .55, taper=(0, 0))                            # the groove round the nail
+    out += h.n(46.4, 74.8, 10.4, 7.6, -36, 1, 0)                               # the nail on top of the end
+    out += h.l(39, 91, 10, 8.4, -30, .65)                                      # the pad: the nearest, brightest
     out = finish(h, out, hl=.08)
-    return out
+    return out + keep(mode, [group(cuff_lite(art, 96, 2, 132, 16, side='top'), 'rotate(36 114 9)')])
 
 
 # ----------------------------------------------------------------------------------------------- 🫹 🫺 (thumb signs)
@@ -428,8 +429,7 @@ def nail_polish(art, tone, mode='full'):
             kind, base, ang, L, w = part
             nx, ny = P.p(*fpt(part, .9 - 3.4 / L, -w * .04))
             rx, ry, a = w * .36 * P.k, w * .46 * P.k, P.a(ang)
-            out += [ellipse(nx, ny, rx, ry, fill, 1, a), ellipse(nx - rx * .3, ny - ry * .35, rx * .3, ry * .35,
-                                                                 '#ffffff', .6, a)]
+            out += [ellipse(nx, ny, rx, ry, fill, 1, a)]
         t = P.thumb(**th)
         px, py = t.point(.88, t.back, t.wj * .36)
         ux, uy = t.tangent(.9)

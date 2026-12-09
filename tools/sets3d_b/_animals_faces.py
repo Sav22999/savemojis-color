@@ -1,0 +1,555 @@
+"""SavEmojis Color 3D (style B) — the animal faces: one family of 3D heads, seen from the front like the approved 🐶 🐱
+🦊 (head and ears are ONE silhouette with one volume; muzzles, masks and stripes are soft tone areas inside it)."""
+
+from sets3d_b._animals_k import *  # noqa: F401,F403
+
+
+def _ear_inner(art, cx, cy, rx, ry, color, rot=0):
+    return [blob(art, cx, cy, rx, ry, color, .95, rot, .7)]
+
+
+# ---------------------------------------------------------------- monkey
+
+def monkey_face(art):
+    fur = mat('#94592f', hi='#d9a273')
+    skin = mat('#f2c596', hi='#fff1dc')
+    head = [(64, 18), (86, 22), (100, 36), (105, 52), (113, 50), (122, 58), (122, 72), (114, 82), (104, 82), (98, 98),
+            (84, 111), (64, 115), (44, 111), (30, 98), (24, 82), (14, 82), (6, 72), (6, 58), (15, 50), (23, 52), (28, 36),
+            (42, 22)]
+    out = solid(art, head, fur, (.42, .28), .8, '#e0a070')
+    # the hair tuft on top and the shade where the ears turn into the head
+    out.append(flat(art, [(56, 22), (60, 13), (66, 10), (70, 14), (66, 15), (68, 21)], fur['base']))
+    for s in (-1, 1):
+        out += _ear_inner(art, 64 + s * 50, 66, 6.5, 9, skin['shade'])
+        out.append(blob(art, 64 + s * 41, 68, 4, 12, fur['deep'], .35))
+    # the bare face: two eye discs merged with the muzzle (one heart-shaped area)
+    face = [(64, 44), (72, 34), (86, 33), (95, 43), (95, 58), (90, 69), (93, 83), (86, 100), (64, 108), (42, 100), (35, 83),
+            (38, 69), (33, 58), (33, 43), (42, 33), (56, 34)]
+    out += solid(art, face, skin, (.42, .3), .8, '#ffe2c0', hl=.3)
+    out.append(blob(art, 64, 70, 16, 6, skin['deep'], .25))               # under the brow ridge
+    out += animal_eye(art, 50, 56, 6, 7.5) + animal_eye(art, 78, 56, 6, 7.5)
+    out += [ellipse(59.5, 79, 2.4, 1.8, '#6a3418'), ellipse(68.5, 79, 2.4, 1.8, '#6a3418')]
+    out.append(blob(art, 64, 76, 9, 4, WHITE, .35))
+    out.append(path(band_d(64, 80, 14, 3.6, 35, 145), art.lin([(0, '#7a3a1a'), (1, '#4a1e0a')])))
+    out.append(blob(art, 64, 99, 12, 4, skin['deep'], .25))
+    return out
+
+
+# ---------------------------------------------------------------- wolf
+
+def wolf_face(art):
+    fur = mat('#8b95a6', hi='#d6dce6')
+    white = mat('#f2f4f7', hi='#ffffff')
+    out = []
+    head = [(64, 34), (82, 36), (92, 26), (104, 10), (110, 12), (112, 30), (110, 50), (118, 62), (125, 72), (116, 76),
+            (120, 84), (108, 86), (98, 98), (80, 110), (64, 118), (48, 110), (30, 98), (20, 86), (8, 84), (12, 76), (3, 72),
+            (10, 62), (18, 50), (16, 30), (18, 12), (24, 10), (36, 26), (46, 36)]
+    out += solid(art, head, fur, (.42, .3), .8, '#c8d4e6')
+    for s in (-1, 1):
+        inner = X([(84, 38), (94, 28), (103, 18), (106, 30), (106, 46), (96, 42)], s)
+        out.append(flat(art, inner, art.lin([(0, '#3a3e48'), (.45, '#d9dee6'), (1, '#eef1f5')], .6, 0, .3, 1)))
+        # the dark saddle at the back of the ear, white brow patch, white cheek ruff
+        out.append(flat(art, X([(80, 50), (88, 44), (96, 48), (90, 54)], s), white['base'], .9))
+        ruff = X([(116, 75), (104, 74), (90, 78), (80, 88), (72, 100), (68, 112), (78, 106), (86, 100), (96, 96), (106, 89),
+                  (112, 84), (110, 79)], s)
+        out.append(path(sd(ruff, .85), art.ball(white, .4 if s < 0 else .6, .3, .85)))
+    out.append(flat(art, [(64, 40), (70, 46), (68, 64), (64, 70), (60, 64), (58, 46)], '#5f6878', .55))      # forehead
+    muzzle = [(64, 70), (75, 76), (80, 92), (76, 106), (64, 114), (52, 106), (48, 92), (53, 76)]
+    out.append(path(sd(muzzle), art.ball(white, .42, .3, .8)))
+    out += round_eye(art, 46, 62, 6.2, '#d8960e', '#ffd25a', .45, 5.6)
+    out += round_eye(art, 82, 62, 6.2, '#d8960e', '#ffd25a', .45, 5.6)
+    out += [path(sd([(37, 56), (46, 54), (55, 58), (46, 57)]), '#2a2e38', .8),
+            path(sd([(91, 56), (82, 54), (73, 58), (82, 57)]), '#2a2e38', .8)]
+    out += nose_black(art, 64, 96, 8, 7)
+    out += w_mouth(art, 64, 106, 4.5, 2.2)
+    return out
+
+
+# ---------------------------------------------------------------- raccoon
+
+def raccoon_face(art):
+    fur = mat('#9ea3ad', hi='#e2e5ea')
+    white = mat('#f6f6f7', hi='#ffffff')
+    out = []
+    head = [(64, 30), (80, 31), (88, 22), (98, 14), (106, 18), (108, 32), (106, 44), (116, 58), (124, 70), (116, 74),
+            (118, 82), (104, 86), (92, 102), (76, 112), (64, 114), (52, 112), (36, 102), (24, 86), (10, 82), (12, 74),
+            (4, 70), (12, 58), (22, 44), (20, 32), (22, 18), (30, 14), (40, 22), (48, 31)]
+    out += solid(art, head, fur, (.42, .3), .8, '#d4dae6')
+    for s in (-1, 1):
+        out.append(flat(art, X([(88, 32), (96, 22), (102, 22), (103, 34), (98, 40)], s), '#3c3e46'))
+        out.append(flat(art, X([(86, 32), (94, 20), (101, 17), (106, 22), (106, 32)], s), white['base'], .0))
+        # white ear rim, the white brow, the black mask across the eye and the white cheek tufts
+        out.append(path(sd(X([(90, 24), (98, 16), (105, 19), (106, 30), (103, 22), (97, 21)], s)), white['base']))
+        out.append(path(sd(X([(70, 46), (84, 40), (96, 44), (88, 48), (76, 50)], s)), white['base']))
+        out.append(path(sd(X([(68, 60), (74, 54), (88, 52), (104, 60), (112, 72), (98, 74), (86, 74), (74, 72)], s)),
+                        art.lin([(0, '#4a4c56'), (1, '#1e1f26')])))
+        out.append(path(sd(X([(112, 74), (104, 76), (94, 80), (86, 88), (98, 88), (106, 84), (114, 80)], s)), white['base']))
+    out.append(flat(art, [(64, 34), (69, 40), (68, 62), (64, 66), (60, 62), (59, 40)], '#4a4c56', .75))
+    muzzle = [(64, 68), (76, 72), (84, 86), (80, 102), (64, 110), (48, 102), (44, 86), (52, 72)]
+    out.append(path(sd(muzzle), art.ball(white, .42, .3, .8)))
+    out += animal_eye(art, 46, 63, 5, 5.8) + animal_eye(art, 82, 63, 5, 5.8)
+    out += nose_black(art, 64, 88, 8, 6.5)
+    out += w_mouth(art, 64, 97, 4.5, 2.2)
+    return out
+
+
+# ---------------------------------------------------------------- lion
+
+def lion_face(art):
+    mane = mat('#b85a1a', hi='#eaa058')
+    inner_mane = mat('#d98a32', hi='#ffc878')
+    fur = mat('#eeb24e', hi='#ffe3a0')
+    cream = mat('#fbedd6', hi='#ffffff')
+    out = []
+    # the mane: one shaggy mass, irregular rounded locks (never a regular gear), darker towards its outer edge
+    def lobes(cx, cy, radii, a0, notch):
+        pts = []
+        step = 360 / len(radii)
+        for i, r in enumerate(radii):
+            a = a0 + i * step
+            pts += [polar(cx, cy, r - 2, a - step * .3), polar(cx, cy, r, a), polar(cx, cy, r - 2, a + step * .3),
+                    polar(cx, cy, r - notch - (i % 3), a + step * .5)]
+        return pts
+    locks = lobes(64, 68, [58, 55, 60, 56, 58, 54, 59, 55, 58, 55, 60, 56, 57, 54], -90, 7)
+    out += solid(art, locks, mane, (.42, .32), .78, '#f09a50', hl=.3)
+    out.append(rtone(art, locks, '#6a2a06', .45, (64, 70), 60, mid=.8))
+    inner = lobes(64, 66, [47, 45, 48, 45, 47, 45, 48, 45, 47, 45], -72, 5)
+    out.append(path(sd(inner), art.ball(inner_mane, .4, .3, .8)))
+    for s in (-1, 1):
+        ear = X([(82, 32), (88, 22), (98, 20), (104, 28), (102, 38), (92, 40)], s)
+        out += solid(art, ear, fur, (.4, .3), .8, glass=False)
+        out.append(blob(art, 64 + s * 31, 29.5, 5, 5, '#9a4e18', .8))
+    out.append(blob(art, 66, 76, 40, 42, '#5a2404', .4, mid=.75))     # the face's soft shadow on the mane
+    face = [(64, 34), (84, 36), (97, 48), (100, 66), (96, 86), (84, 102), (64, 108), (44, 102), (32, 86), (28, 66),
+            (31, 48), (44, 36)]
+    out += solid(art, face, fur, (.42, .3), .8, '#ffd890')
+    out.append(flat(art, [(64, 46), (70, 54), (72, 72), (64, 76), (56, 72), (58, 54)], fur['light'], .55))
+    for s in (-1, 1):
+        out.append(path(sd(X([(64, 82), (71, 76), (82, 77), (89, 86), (85, 96), (72, 98), (64, 93)], s)),
+                        art.ball(cream, .4 if s < 0 else .6, .3, .9)))
+    out.append(blob(art, 64, 101, 10, 5, cream['base'], .9))
+    out += round_eye(art, 47, 61, 5.8, '#c97a12', '#ffcf5a', .42, 5.2)
+    out += round_eye(art, 81, 61, 5.8, '#c97a12', '#ffcf5a', .42, 5.2)
+    out += [ellipse(47, 53.5, 7, 2.4, '#a8601c', .7, -8), ellipse(81, 53.5, 7, 2.4, '#a8601c', .7, 8)]
+    nose = [(55, 72), (64, 70), (73, 72), (69, 80), (64, 83), (59, 80)]
+    out.append(path(sd(nose), art.rad([(0, '#d08a82'), (.5, '#9a4a46'), (1, '#5a2420')], .4, .3, .8)))
+    out.append(ellipse(60.5, 73.5, 2.8, 1.2, WHITE, .55))
+    out.append(rect(63.2, 82, 1.6, 5, 0, '#4a2010'))
+    out += [path(band_d(58.5, 87, 5.5, 2, 20, 160), '#4a2010'), path(band_d(69.5, 87, 5.5, 2, 20, 160), '#4a2010')]
+    return out
+
+
+# ---------------------------------------------------------------- tiger
+
+def tiger_face(art):
+    fur = mat('#f2862a', hi='#ffc68a')
+    white = mat('#fbf6ef', hi='#ffffff')
+    ink = art.lin([(0, '#2a1d18'), (1, '#140c08')])
+    out = []
+    head = [(64, 30), (84, 32), (94, 24), (104, 22), (110, 30), (108, 42), (116, 56), (124, 70), (116, 74), (120, 84),
+            (106, 88), (94, 104), (78, 114), (64, 116), (50, 114), (34, 104), (22, 88), (8, 84), (12, 74), (4, 70), (12, 56),
+            (20, 42), (18, 30), (24, 22), (34, 24), (44, 32)]
+    out += solid(art, head, fur, (.42, .3), .8, '#ffb070')
+    for s in (-1, 1):
+        # the ear seen from the front: a dark rim, the fluffy cream inside
+        out.append(tone(art, X([(90, 31), (95, 23), (104, 21), (110, 29), (108, 42), (98, 40)], s),
+                        [(0, '#2a1d18'), (.3, '#2a1d18', .9), (.55, '#2a1d18', 0)], X([(106, 20)], s)[0], X([(96, 38)], s)[0]))
+        out.append(path(sd(X([(93, 33), (97, 27), (103, 26), (105, 33), (102, 39), (96, 38)], s)),
+                        art.rad([(0, '#ffffff'), (.6, '#fbefe0'), (1, '#f2c8a0')], .45, .55, .6)))
+        # white cheek ruffs and brow patches
+        out.append(path(sd(X([(116, 74), (102, 72), (88, 78), (78, 90), (70, 104), (68, 114), (80, 108), (92, 100),
+                               (104, 90), (114, 84)], s), .85), art.ball(white, .4 if s < 0 else .6, .3, .9)))
+        out.append(flat(art, X([(70, 50), (80, 46), (90, 48), (84, 53), (74, 54)], s), white['base']))
+        # cheek stripes and side-of-head stripes
+        out.append(strip(art, X([(116, 73), (106, 76), (98, 78)], s), 3.6, .8, ink))
+        out.append(strip(art, X([(113, 83), (106, 85), (100, 89)], s), 3.4, .8, ink))
+        out.append(strip(art, X([(110, 51), (103, 53), (96, 56)], s), 3.4, .8, ink))
+        out.append(strip(art, X([(104, 40), (96, 44), (90, 46)], s), 3, .8, ink))
+        out.append(strip(art, X([(76, 33), (74, 40), (70, 44)], s), 3.2, .8, ink))
+    # forehead stripes
+    out.append(strip(art, [(64, 31), (64, 40)], 3.6, 1, ink))
+    for y in (37, 43):
+        out.append(path(sd([(56, y), (64, y - 2.5), (72, y), (64, y + 1.5)]), ink))
+    muzzle = [(64, 70), (76, 74), (84, 88), (80, 102), (64, 110), (48, 102), (44, 88), (52, 74)]
+    out.append(path(sd(muzzle), art.ball(white, .42, .3, .8)))
+    out += round_eye(art, 47, 63, 5.8, '#d9a01a', '#ffe070', .42, 5.2)
+    out += round_eye(art, 81, 63, 5.8, '#d9a01a', '#ffe070', .42, 5.2)
+    out += pink_nose(art, 64, 82, 7.5, 7, ('#f8b4b0', '#d87a7a', '#a04a4a'))
+    out += w_mouth(art, 64, 93, 5, 2.2, ('#4a2a20', '#2a1810'))
+    return out
+
+
+# ---------------------------------------------------------------- bears
+
+def _bear(art, fur, inner, muzzle, glass_tint):
+    out = []
+    head = [(64, 28), (82, 29), (90, 22), (98, 14), (110, 14), (118, 24), (118, 36), (112, 45), (117, 60), (116, 80),
+            (106, 102), (86, 114), (64, 117), (42, 114), (22, 102), (12, 80), (11, 60), (16, 45), (10, 36), (10, 24),
+            (18, 14), (30, 14), (38, 22), (46, 29)]
+    out += solid(art, head, fur, (.42, .3), .8, glass_tint)
+    for s in (-1, 1):
+        out.append(blob(art, 64 + s * 40, 27, 8, 8, inner, .95, mid=.65))
+        out.append(blob(art, 64 + s * 36, 41, 10, 3, fur['deep'], .3, s * -30))
+    mz = [(64, 74), (80, 76), (90, 88), (86, 102), (64, 109), (42, 102), (38, 88), (48, 76)]
+    out += solid(art, mz, muzzle, (.42, .28), .8, glass=False)
+    return out
+
+
+def bear_face(art):
+    fur = mat('#a0623a', hi='#d9a676')
+    out = _bear(art, fur, '#d9a072', mat('#e4b98a', hi='#fbe6cc'), '#d8a070')
+    out += animal_eye(art, 45, 62, 5.6, 6.4) + animal_eye(art, 83, 62, 5.6, 6.4)
+    out += nose_black(art, 64, 85, 9.5, 8)
+    out += w_mouth(art, 64, 96, 5.5, 2.4, ('#5a2e14', '#2a1406'))
+    return out
+
+
+def polar_bear(art):
+    fur = dict(WHITE_FUR, base='#efe9da', shade='#cbc2ae', deep='#9a8f78')
+    out = [shadow(art, 64, 120, 40, 5, .2)]
+    out += _bear(art, fur, '#b0a690', dict(WHITE_FUR, base='#fcfbf7', shade='#e2dccf', deep='#bdb3a0'), '#e8f2ff')
+    out.append(blob(art, 64, 108, 22, 4, '#8a7f68', .35))
+    out.append(blob(art, 64, 74, 22, 4, '#8a7f68', .2))
+    out += animal_eye(art, 45, 62, 5.2, 6) + animal_eye(art, 83, 62, 5.2, 6)
+    out += nose_black(art, 64, 85, 9.5, 8)
+    out += w_mouth(art, 64, 96, 5.5, 2.4, ('#3a3a3a', '#1a1a1a'))
+    return out
+
+
+def koala(art):
+    fur = mat('#9ba1aa', hi='#dde1e7')
+    out = []
+    # big fluffy ears: rounded with a tufted rim, one silhouette with the head
+    head = [(64, 34), (78, 34), (84, 26), (88, 14), (98, 6), (110, 6), (120, 14), (124, 26), (122, 40), (114, 50),
+            (110, 54), (112, 70), (106, 92), (88, 108), (64, 113), (40, 108), (22, 92), (16, 70), (18, 54), (14, 50), (6, 40),
+            (4, 26), (8, 14), (18, 6), (30, 6), (40, 14), (44, 26), (50, 34)]
+    out += solid(art, head, fur, (.42, .3), .8, '#d4dcea')
+    for s in (-1, 1):
+        tuft = X([(92, 30), (94, 18), (102, 12), (112, 14), (118, 22), (119, 32), (114, 42), (106, 46), (98, 42)], s)
+        out.append(path(sd(tuft), art.rad([(0, '#ffffff'), (.6, '#f2f2f4'), (1, '#d8dbe0', 0)], .5, .45, .6)))
+        out.append(blob(art, 64 + s * 40, 30, 7, 9, '#6e747e', .35))
+    out.append(blob(art, 64, 100, 24, 9, '#eef0f3', .9))           # pale chin
+    out += animal_eye(art, 44, 64, 4.8, 5.6) + animal_eye(art, 84, 64, 4.8, 5.6)
+    nose = [(64, 58), (72, 60), (76, 72), (75, 86), (64, 93), (53, 86), (52, 72), (56, 60)]
+    out.append(path(sd(nose), art.rad([(0, '#6a6a72'), (.4, '#2c2c32'), (1, '#0e0e12')], .4, .3, .75)))
+    out.append(ellipse(60, 66, 3.2, 6, WHITE, .4, 8))
+    out.append(path(band_d(64, 92, 6, 2.2, 30, 150), '#3a3a40'))
+    return out
+
+
+def panda(art):
+    white = WHITE_FUR
+    black = mat('#2a2b30', hi='#6a6e7a')
+    out = []
+    for s in (-1, 1):
+        ear = X([(84, 30), (90, 18), (102, 12), (114, 16), (118, 28), (114, 40), (104, 44)], s)
+        out += solid(art, ear, black, (.4, .3), .8, glass=False)
+    head = [(64, 26), (90, 30), (108, 46), (116, 68), (110, 92), (90, 110), (64, 116), (38, 110), (18, 92), (12, 68),
+            (20, 46), (38, 30)]
+    out += solid(art, head, white, (.42, .3), .8, '#e8f0ff')
+    for s in (-1, 1):
+        patch = X([(70, 60), (78, 50), (90, 48), (98, 56), (96, 70), (86, 80), (74, 80), (69, 72)], s)
+        out.append(path(sd(patch), art.ball(black, .4 if s < 0 else .6, .35, .8)))
+    out += animal_eye(art, 48, 63, 4.6, 5.2) + animal_eye(art, 80, 63, 4.6, 5.2)
+    out.append(blob(art, 64, 92, 20, 12, white['shade'], .3))
+    out += nose_black(art, 64, 86, 8, 6.5)
+    out += w_mouth(art, 64, 96, 4.5, 2.2, ('#3a3a3a', '#1a1a1a'))
+    return out
+
+
+# ---------------------------------------------------------------- rodents and rabbit
+
+def mouse_face(art):
+    fur = mat('#b4b0b6', hi='#eceaee')
+    out = []
+    head = [(64, 44), (76, 42), (80, 30), (88, 16), (104, 8), (118, 12), (124, 26), (120, 42), (108, 50), (98, 50),
+            (104, 64), (100, 82), (88, 98), (64, 112), (40, 98), (28, 82), (24, 64), (30, 50), (20, 50), (8, 42), (4, 26),
+            (10, 12), (24, 8), (40, 16), (48, 30), (52, 42)]
+    out += solid(art, head, fur, (.42, .32), .8, '#e0dcef')
+    for s in (-1, 1):
+        inner = X([(86, 36), (90, 22), (102, 15), (114, 18), (117, 28), (113, 38), (102, 43), (92, 44)], s)
+        out.append(path(sd(inner), art.rad([(0, '#ffc4cc'), (.6, '#f7a2b0'), (1, '#e88496')], .45, .55, .6)))
+        out.append(blob(art, 64 + s * 30, 48, 10, 4, fur['deep'], .35, s * -25))
+    out.append(path(sd([(64, 70), (78, 76), (84, 90), (76, 104), (64, 110), (52, 104), (44, 90), (50, 76)]),
+                    art.ball(mat('#f4f2f4', hi='#ffffff'), .42, .3, .8)))
+    out += animal_eye(art, 48, 70, 5.4, 6.6) + animal_eye(art, 80, 70, 5.4, 6.6)
+    out += pink_nose(art, 64, 90, 6, 5.5)
+    out += whiskers(art, 64, 92, 20, 50, '#ffffff', '#6a6070', (-5, 4), 6, 1.4)
+    out.append(rect(63.3, 94, 1.4, 4, 0, '#7a4a5a'))
+    out += [path(band_d(60, 97, 4, 1.8, 20, 160), '#7a4a5a'), path(band_d(68, 97, 4, 1.8, 20, 160), '#7a4a5a')]
+    return out
+
+
+def hamster(art):
+    fur = mat('#e9a152', hi='#ffd9a0')
+    white = mat('#fbf4ea', hi='#ffffff')
+    out = []
+    head = [(64, 28), (80, 29), (88, 22), (98, 20), (104, 28), (104, 36), (114, 52), (120, 72), (114, 94), (94, 110),
+            (64, 116), (34, 110), (14, 94), (8, 72), (14, 52), (24, 36), (24, 28), (30, 20), (40, 22), (48, 29)]
+    out += solid(art, head, fur, (.42, .3), .8, '#ffc890')
+    for s in (-1, 1):
+        out.append(blob(art, 64 + s * 33, 28, 4.5, 4.5, '#f2a0a8', .95, mid=.7))
+    # the white lower face with the chubby cheek pouches (one soft area)
+    low = [(64, 64), (78, 60), (96, 66), (114, 76), (114, 94), (94, 110), (64, 116), (34, 110), (14, 94), (14, 76), (32, 66),
+           (50, 60)]
+    out.append(path(sd(low), art.ball(white, .42, .2, .85)))
+    out.append(flat(art, [(64, 34), (68, 40), (67, 58), (64, 62), (61, 58), (60, 40)], '#fff2dc', .6))
+    out += animal_eye(art, 44, 58, 5.6, 6.4) + animal_eye(art, 84, 58, 5.6, 6.4)
+    for s in (-1, 1):
+        out.append(blob(art, 64 + s * 32, 80, 9, 5, '#ff9a9a', .35))
+    out += pink_nose(art, 64, 76, 5, 4)
+    out.append(rect(63.3, 79, 1.4, 4, 0, '#8a4a3a'))
+    out += [path(band_d(60.5, 82, 3.5, 1.8, 20, 160), '#8a4a3a'), path(band_d(67.5, 82, 3.5, 1.8, 20, 160), '#8a4a3a')]
+    return out
+
+
+def rabbit_face(art):
+    fur = WHITE_FUR
+    out = []
+    head = [(64, 48), (74, 47), (78, 34), (82, 16), (90, 4), (98, 4), (102, 14), (100, 32), (92, 50), (104, 62), (108, 80),
+            (100, 98), (84, 110), (64, 114), (44, 110), (28, 98), (20, 80), (24, 62), (36, 50), (28, 32), (26, 14), (30, 4),
+            (38, 4), (46, 16), (50, 34), (54, 47)]
+    out += solid(art, head, fur, (.42, .38), .8, '#eef0ff')
+    for s in (-1, 1):
+        inner = X([(82, 44), (84, 28), (88, 13), (93, 9), (96, 16), (95, 32), (89, 46)], s)
+        out.append(path(sd(inner), art.lin([(0, '#ffd0d8'), (.5, '#f7a8b6'), (1, '#e8909f')], .5, 0, .5, 1)))
+        out.append(blob(art, 64 + s * 22, 52, 9, 4, fur['deep'], .3, s * -30))
+    out.append(blob(art, 64, 92, 22, 14, fur['shade'], .25))
+    out += animal_eye(art, 46, 74, 5.4, 6.6) + animal_eye(art, 82, 74, 5.4, 6.6)
+    for s in (-1, 1):
+        out.append(blob(art, 64 + s * 28, 90, 8, 5, '#ff9aaa', .35))
+    out += pink_nose(art, 64, 88, 5.5, 4.6)
+    out.append(rect(63.3, 91, 1.4, 4, 0, '#8a5a60'))
+    out += [path(band_d(60, 94, 4, 1.8, 20, 160), '#8a5a60'), path(band_d(68, 94, 4, 1.8, 20, 160), '#8a5a60')]
+    out += whiskers(art, 64, 89, 18, 46, '#c8beb6', '#ffffff', (-4, 4), 6, 1.3)
+    return out
+
+
+# ---------------------------------------------------------------- horse, donkey, moose
+
+def horse_face(art):
+    """The head and neck in three-quarter profile, looking left: long face, big round jowl, mane along the neck."""
+    coat_ = mat('#a8652e', hi='#e2a468')
+    mane = mat('#3e2618', hi='#7a5038')
+    out = []
+    head = [(64, 7), (61, 18), (52, 27), (40, 43), (29, 60), (21, 76), (14, 89), (14, 99), (22, 106), (33, 105), (44, 98),
+            (56, 92), (68, 86), (76, 92), (84, 108), (88, 124), (122, 124), (120, 96), (110, 62), (96, 34), (84, 20),
+            (80, 8), (74, 4), (72, 14), (68, 4)]
+    out.append(shadow(art, 104, 124, 22, 3, .2))
+    out += solid(art, head, coat_, (.38, .3), .85, '#f0b070')
+    # the jowl as a soft round volume, the shade under it, the far ear deeper
+    out.append(rtone(art, head, '#ffd6a0', .35, (60, 66), 16))
+    out.append(rtone(art, head, '#5a2a0a', .4, (74, 90), 20))
+    out.append(flat(art, [(66, 8), (64, 18), (70, 18), (69, 9)], coat_['deep'], .5))
+    # white blaze from the forehead to the nose
+    blaze = [(56, 30), (60, 32), (46, 52), (30, 78), (22, 92), (18, 92), (24, 78), (40, 52)]
+    out.append(path(sd(blaze), art.lin([(0, '#fff8ee'), (1, '#f0e2d0')])))
+    # mane: forelock and the mane along the crest, falling to the right
+    out += solid(art, [(70, 12), (58, 20), (52, 30), (60, 26), (66, 24), (74, 18)], mane, (.4, .3), .9, glass=False)
+    crest = [(76, 12), (88, 22), (100, 36), (110, 54), (118, 72), (124, 96), (124, 112), (118, 104), (114, 86), (108, 66),
+             (98, 46), (88, 32), (80, 24)]
+    out += solid(art, crest, mane, (.4, .3), .9, '#8a6a58', hl=.3)
+    out += animal_eye(art, 48, 42, 4.6, 5)
+    out.append(blob(art, 47, 37, 6, 2.5, '#5a2a0a', .4, -30))
+    out.append(path(sd([(17, 89), (22, 85), (25, 89), (21, 93)]), '#2a140a'))
+    out.append(path(sd([(20, 103), (27, 101), (34, 102), (27, 103)]), '#4a2410', .7))
+    return out
+
+
+def donkey_face(art):
+    coat_ = mat('#8f8a86', hi='#d0ccc8')
+    pale = mat('#ece8e2', hi='#ffffff')
+    out = []
+    head = [(64, 32), (76, 32), (84, 24), (94, 10), (106, 2), (112, 5), (108, 20), (98, 38), (95, 56), (92, 72), (88, 88),
+            (90, 102), (84, 116), (64, 123), (44, 116), (38, 102), (40, 88), (36, 72), (33, 56), (30, 38), (20, 20), (16, 5),
+            (22, 2), (34, 10), (44, 24), (52, 32)]
+    out += solid(art, head, coat_, (.42, .3), .8, '#d8d4e0')
+    for s in (-1, 1):
+        inner = X([(84, 30), (92, 18), (103, 8), (106, 10), (102, 22), (94, 34)], s)
+        out.append(tone(art, inner, [(0, '#2a2420'), (.3, '#4a403a'), (.5, '#f2ece6'), (1, '#e6dcd2')],
+                        X([(106, 4)], s)[0], X([(88, 32)], s)[0]))
+        out.append(blob(art, 64 + s * 21, 60, 7, 7, pale['base'], .85, mid=.6))
+    out += solid(art, [(64, 24), (70, 28), (74, 36), (70, 44), (66, 40), (62, 46), (58, 40), (54, 44), (55, 34), (58, 28)],
+                 mat('#4a3e36', hi='#8a7a70'), glass=False)
+    muzzle = [(64, 84), (80, 86), (90, 98), (86, 114), (64, 122), (42, 114), (38, 98), (48, 86)]
+    out.append(path(sd(muzzle), art.ball(pale, .42, .3, .8)))
+    out += animal_eye(art, 43, 60, 4.6, 5.4) + animal_eye(art, 85, 60, 4.6, 5.4)
+    for s in (-1, 1):
+        out.append(path(sd(X([(70, 98), (76, 96), (78, 102), (73, 104)], s)), '#3a302a'))
+    out.append(path(band_d(64, 104, 9, 2.2, 40, 140), '#5a4a42'))
+    return out
+
+
+def moose(art):
+    coat_ = mat('#6a4128', hi='#a87a58')
+    antler = mat('#d9c09a', hi='#fff2da')
+    out = []
+    for s in (-1, 1):
+        a = X([(70, 34), (84, 30), (96, 32), (102, 22), (106, 26), (110, 14), (114, 20), (118, 10), (121, 18), (124, 28),
+               (124, 42), (116, 52), (104, 54), (90, 48), (78, 42)], s)
+        out += solid(art, a, antler, (.4 if s < 0 else .6, .3), .85, '#fff0d0', hl=.35)
+        out.append(blob(art, 64 + s * 46, 44, 12, 5, '#8a6a40', .35, s * -12))
+    head = [(64, 30), (78, 32), (86, 44), (98, 46), (108, 52), (100, 58), (88, 58), (86, 72), (90, 88), (92, 104),
+            (84, 116), (70, 118), (68, 124), (60, 124), (58, 118), (44, 116), (36, 104), (38, 88), (42, 72), (40, 58), (28, 58),
+            (20, 52), (30, 46), (42, 44), (50, 32)]
+    out += solid(art, head, coat_, (.42, .3), .8, '#c89a78')
+    for s in (-1, 1):
+        out.append(blob(art, 64 + s * 32, 52, 7, 3, '#e0b090', .5, s * 10))
+    # the big overhanging nose, a little lighter, with its nostrils
+    out.append(rtone(art, head, '#c89470', .5, (64, 100), 22, sy=.8))
+    out += animal_eye(art, 49, 64, 4.4, 5) + animal_eye(art, 79, 64, 4.4, 5)
+    for s in (-1, 1):
+        out.append(path(sd(X([(68, 102), (75, 98), (79, 104), (73, 108)], s)), '#2a160a'))
+    out.append(path(band_d(64, 108, 9, 2, 40, 140), '#3a200e'))
+    return out
+
+
+# ---------------------------------------------------------------- cow and pig
+
+def cow_face(art):
+    white = WHITE_FUR
+    black = mat('#2e2a2a', hi='#6a6262')
+    pinkm = mat('#f7aab4', hi='#ffe0e4')
+    horn = mat('#efe2c4', hi='#ffffff')
+    out = []
+    for s in (-1, 1):
+        out += solid(art, X([(80, 30), (88, 22), (94, 12), (98, 8), (100, 14), (96, 26), (88, 36)], s), horn, (.4, .3), .85,
+                     glass=False)
+    head = [(64, 26), (82, 28), (92, 36), (104, 36), (120, 40), (122, 50), (110, 56), (96, 58), (94, 72), (100, 88),
+            (98, 106), (84, 116), (64, 119), (44, 116), (30, 106), (28, 88), (34, 72), (32, 58), (18, 56), (6, 50), (8, 40),
+            (24, 36), (36, 36), (46, 28)]
+    out += solid(art, head, white, (.42, .3), .8, '#eef2ff')
+    for s in (-1, 1):
+        out.append(blob(art, 64 + s * 47, 47, 9, 4, '#f2a2ae', .9, mid=.6))
+    # the black patches: one over an eye and an ear, one on the other side of the forehead
+    out.append(path(sd([(80, 30), (94, 36), (112, 38), (118, 48), (100, 56), (94, 70), (82, 72), (74, 62), (74, 46)]),
+                    art.ball(black, .4, .3, .85)))
+    out.append(path(sd([(44, 28), (54, 28), (56, 38), (48, 46), (38, 42), (36, 34)]), art.ball(black, .4, .3, .85)))
+    out.append(path(sd([(28, 37), (10, 40), (7, 49), (18, 55), (31, 56), (36, 48)]), art.ball(black, .4, .3, .85)))
+    muzzle = [(64, 78), (88, 80), (100, 92), (96, 108), (80, 116), (64, 117), (48, 116), (32, 108), (28, 92), (40, 80)]
+    out += solid(art, muzzle, pinkm, (.42, .25), .85, '#ffd8e0', hl=.35)
+    for s in (-1, 1):
+        out.append(path(sd(X([(74, 92), (82, 89), (87, 96), (80, 100)], s)), '#a8505e'))
+    out += animal_eye(art, 46, 60, 5.2, 6) + animal_eye(art, 82, 60, 5.2, 6)
+    return out
+
+
+def _snout(art, cx, cy, rx, ry, m):
+    out = [blob(art, cx + 2, cy + 4, rx * 1.15, ry * 1.25, m['deep'], .45)]
+    out.append(ellipse(cx, cy, rx, ry, art.ball(m, .42, .3, .8)))
+    out.append(ellipse(cx, cy - ry * .15, rx * .78, ry * .62, art.rad([(0, lighter(m['light'], .3), .7), (1, m['base'], 0)])))
+    for s in (-1, 1):
+        nx = cx + s * rx * .36
+        out.append(ellipse(nx, cy + ry * .05, rx * .15, ry * .3, art.rad([(0, '#5a1428'), (.7, '#8a2a40'), (1, m['shade'])],
+                                                                          .5, .4, .6), rot=s * -12))
+    return out
+
+
+def pig_face(art):
+    pink = mat('#f7a8b8', hi='#ffe2e8')
+    out = []
+    head = [(64, 26), (80, 27), (90, 16), (104, 8), (110, 14), (110, 30), (106, 42), (114, 62), (112, 86), (98, 104),
+            (64, 114), (30, 104), (16, 86), (14, 62), (22, 42), (18, 30), (18, 14), (24, 8), (38, 16), (48, 27)]
+    out += solid(art, head, pink, (.42, .3), .8, '#ffd0dc')
+    for s in (-1, 1):
+        # the ears fold forward: their tips a tone deeper, a soft shadow under the fold
+        out.append(tone(art, X([(86, 28), (94, 18), (104, 12), (108, 18), (106, 32), (98, 40)], s),
+                        [(0, pink['shade'], .9), (1, pink['shade'], 0)], X([(106, 12)], s)[0], X([(94, 36)], s)[0]))
+        out.append(blob(art, 64 + s * 34, 42, 10, 3, pink['deep'], .35, s * -25))
+        out.append(blob(art, 64 + s * 34, 84, 9, 5, '#ff7a8a', .3))
+    out += animal_eye(art, 44, 58, 4.8, 5.6) + animal_eye(art, 84, 58, 4.8, 5.6)
+    out += _snout(art, 64, 80, 21, 15, mat('#f58aa2', hi='#ffd6e0'))
+    out.append(path(band_d(64, 96, 8, 2, 40, 140), '#a0405a'))
+    return out
+
+
+def pig_nose(art):
+    m = mat('#f58aa2', hi='#ffd6e0')
+    out = [shadow(art, 64, 108, 42, 6, .2)]
+    # the snout seen from the front: a thick disc, its rim showing below
+    out.append(ellipse(64, 70, 50, 38, art.ball(dict(m, base='#e87892'), .42, .25, .8)))
+    out.append(ellipse(64, 63, 47, 33, art.ball(m, .42, .3, .8)))
+    out.append(ellipse(56, 52, 30, 14, art.fade('#ffffff', .4)))
+    for s in (-1, 1):
+        nx = 64 + s * 17
+        out.append(ellipse(nx + 1, 66, 9.5, 15, art.fade('#ffffff', .35), rot=s * -10))
+        out.append(ellipse(nx, 64, 8, 13.5, art.rad([(0, '#4a0e20'), (.6, '#7a2238'), (1, '#c25470')], .5, .35, .6),
+                           rot=s * -10))
+    return out
+
+
+# ---------------------------------------------------------------- frog and dragon
+
+def frog_face(art):
+    green = mat('#5cb83a', hi='#c4ec8a')
+    out = []
+    head = [(64, 40), (78, 38), (84, 22), (96, 14), (110, 18), (116, 32), (114, 44), (122, 62), (118, 86), (100, 104),
+            (64, 112), (28, 104), (10, 86), (6, 62), (14, 44), (12, 32), (18, 18), (32, 14), (44, 22), (50, 38)]
+    out += solid(art, head, green, (.42, .3), .82, '#c8f09a', hl=.45, dots=1)
+    out.append(path(sd([(64, 84), (96, 80), (112, 88), (100, 104), (64, 112), (28, 104), (16, 88), (32, 80)]),
+                    art.lin([(0, '#e6f5b8', 0), (.4, '#e6f5b8', .9), (1, '#cfe598')])))
+    for s in (-1, 1):
+        cx = 64 + s * 33
+        # the eye bulges out of the green dome: a golden iris with a wide horizontal pupil, the lid crease above
+        out.append(circle(cx, 32, 11, art.fade('#1e4a10', .4)))
+        out.append(circle(cx, 31.5, 9.5, art.rad([(0, '#ffe27a'), (.6, '#d4a020'), (1, '#6a4a08')], .45, .6, .6)))
+        out.append(ellipse(cx, 32, 7, 4.2, '#140c04'))
+        out.append(path(band_d(cx, 33, 10.5, 2.2, 205, 335), '#3a8a22', .9))
+        out += [glint(cx - 3.5, 28, 2.6), glint(cx + 3.5, 35, 1.1, .7)]
+        out.append(blob(art, 64 + s * 9, 64, 2.2, 1.6, '#2a5a14', .8))
+        out.append(blob(art, 64 + s * 30, 74, 9, 5, '#ff8a8a', .3))
+    out.append(path(sd([(26, 72), (44, 82), (64, 84), (84, 82), (102, 72), (84, 86), (64, 88), (44, 86)], k=.8),
+                    '#2e6a18'))
+    return out
+
+
+def dragon_face(art):
+    scale = mat('#3cae4a', hi='#b8ec8a')
+    cream = mat('#f4e2a8', hi='#fffbe6')
+    horn = mat('#f2d58a', hi='#fff6d8')
+    out = []
+    for s in (-1, 1):
+        out += solid(art, X([(80, 30), (88, 18), (98, 8), (108, 4), (104, 12), (96, 24), (90, 38)], s), horn, (.4, .3), .85,
+                     glass=False)
+    head = [(64, 26), (84, 28), (100, 38), (110, 48), (124, 52), (114, 60), (122, 70), (110, 74), (104, 82), (96, 100),
+            (86, 114), (64, 120), (42, 114), (32, 100), (24, 82), (18, 74), (6, 70), (14, 60), (4, 52), (18, 48), (28, 38),
+            (44, 28)]
+    out += solid(art, head, scale, (.42, .3), .8, '#b8f09a', dots=1)
+    # the cheek frills a tone deeper, the cream snout plate, the brow ridges
+    for s in (-1, 1):
+        out.append(tone(art, X([(104, 50), (124, 52), (114, 60), (122, 70), (106, 72), (100, 62)], s),
+                        [(0, '#1e7a34', .7), (1, '#1e7a34', 0)], X([(122, 60)], s)[0], X([(100, 60)], s)[0]))
+        out.append(path(sd(X([(68, 52), (80, 46), (94, 48), (100, 54), (88, 54), (74, 58)], s)), '#2a8a3a'))
+    snout = [(64, 70), (80, 72), (90, 86), (88, 104), (78, 114), (64, 117), (50, 114), (40, 104), (38, 86), (48, 72)]
+    out.append(path(sd(snout), art.ball(cream, .42, .3, .8)))
+    out += animal_eye(art, 44, 62, 6.5, 7, '#e8a010', slit=True, iris_light='#ffe85a')
+    out += animal_eye(art, 84, 62, 6.5, 7, '#e8a010', slit=True, iris_light='#ffe85a')
+    for s in (-1, 1):
+        out.append(path(sd(X([(68, 86), (75, 82), (80, 88), (73, 92)], s)), '#3a2a10'))
+        out.append(strip(art, X([(78, 98), (96, 104), (108, 116), (114, 126)], s), 2.6, 1, '#f2c84a'))
+    out.append(path(band_d(64, 100, 12, 2.4, 35, 145), '#7a5a20'))
+    return out
+
+
+DRAW = {
+    '1f435': monkey_face,
+    '1f43a': wolf_face,
+    '1f99d': raccoon_face,
+    '1f981': lion_face,
+    '1f42f': tiger_face,
+    '1f43b': bear_face,
+    '1f43b-200d-2744': polar_bear,
+    '1f428': koala,
+    '1f43c': panda,
+    '1f42d': mouse_face,
+    '1f439': hamster,
+    '1f430': rabbit_face,
+    '1f434': horse_face,
+    '1facf': donkey_face,
+    '1face': moose,
+    '1f42e': cow_face,
+    '1f437': pig_face,
+    '1f43d': pig_nose,
+    '1f438': frog_face,
+    '1f432': dragon_face,
+}

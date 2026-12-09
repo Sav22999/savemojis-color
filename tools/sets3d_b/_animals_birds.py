@@ -56,7 +56,7 @@ def web_foot(art, ankle, foot, w=3.6, m=LEG, size=12, dir_=-1):
 
 def bird(art):
     """🐦 an eastern bluebird perched: blue upperparts, rusty orange breast, white belly; a short thin beak."""
-    blue = mat('#3d84d6', hi='#a8d4ff')
+    blue = mat('#2a74e2', hi='#9cccff')
     out = [shadow(art, 70, 118, 30, 4)]
     out += leg(art, (62, 96), (63, 104), (60, 115), 3, mat('#5a4a46', hi='#9a8a86'), back=(7, .5))
     out += leg(art, (74, 96), (76, 104), (73, 115), 3, mat('#6a5a56', hi='#a89894'), back=(7, .5))
@@ -64,12 +64,12 @@ def bird(art):
             (92, 92), (76, 100), (58, 100), (42, 92), (31, 79), (25, 63), (23, 51), (22, 38)]
     out += solid(art, body, blue, (.34, .26), .85, '#b8e0ff')
     # rusty breast fading into the white belly
-    out.append(patch(art, body, '#e47a34', (20, 84), 40, .55))
+    out.append(patch(art, body, '#ee6e22', (20, 84), 42, .6))
     out.append(patch(art, body, '#fbf6ee', (64, 102), 18, .4, sx=1.6, sy=.7))
     # the folded wing: a darker blue area flowing from the shoulder to the tail, a soft shade under its edge
     wing = [(54, 48), (70, 46), (90, 52), (106, 64), (118, 80), (104, 82), (86, 80), (68, 72), (56, 62)]
     out.append(blob(art, 86, 80, 26, 6, '#1a3a6a', .3, 18))
-    out.append(path(sd(wing), art.lin([(0, '#5aa0ea', .2), (.35, '#2c6cc0', .9), (1, '#1a4e9a')], 0, 0, 1, .6)))
+    out.append(path(sd(wing), art.lin([(0, '#4a98f2', .2), (.35, '#1e62d0', .95), (1, '#1444a8')], 0, 0, 1, .6)))
     out.append(path(sd([(80, 62), (100, 70), (116, 80), (98, 76)]), '#163e80', .55))
     out += beak(art, [(23, 38), (8, 44.5), (23, 49)], mat('#3a3436', hi='#8a8486'))
     out += dot_eye(art, 36, 40, 3.8)
@@ -89,15 +89,15 @@ def black_bird(art):
     out.append(blob(art, 82, 74, 24, 5, '#000000', .35, 15))
     out.append(path(sd(wing), art.lin([(0, '#3a3e4c', .1), (.4, '#2a2d38', .9), (1, '#14151c')], 0, 0, 1, .6)))
     out.append(path(sd([(78, 58), (96, 64), (110, 72), (94, 70)]), '#5a6278', .35))
-    out += beak(art, [(22, 37), (7, 43), (22, 47.5)], mat('#ffa21a', hi='#ffe08a'))
-    out.append(circle(35, 38, 5.2, '#ffb52a'))
+    out += beak(art, [(23, 35), (4, 42.5), (23, 49)], mat('#ff9a0e', hi='#ffe07a'))
+    out.append(circle(35, 38, 6, '#ffaa1a'))
     out += dot_eye(art, 35, 38, 3.6)
     return out
 
 
 # ---------------------------------------------------------------- poultry
 
-RED_SKIN = mat('#e8303a', hi='#ff9a9a')
+RED_SKIN = mat('#f01e2c', hi='#ff9090')
 
 
 def comb(art, pts):
@@ -121,8 +121,8 @@ def chicken(art):
     out.append(blob(art, 84, 84, 22, 6, '#5a2408', .3, 10))
     out.append(path(sd(wing), art.lin([(0, '#d88a48', .2), (.4, '#a85a24', .9), (1, '#7a3a12')], 0, 0, 1, .7)))
     out.append(path(sd([(76, 70), (92, 72), (102, 78), (88, 78)]), '#6a2e0c', .45))
-    out += comb(art, [(25, 24), (26, 17), (30, 19), (33, 13), (37, 17), (41, 13), (44, 19), (46, 23), (38, 22)])
-    out += comb(art, [(24, 43), (29, 42), (30, 49), (27, 53), (23, 50)])
+    out += comb(art, [(24, 25), (23, 15), (28, 16), (30, 8), (35, 13), (40, 7), (44, 14), (49, 13), (48, 22), (40, 23)])
+    out += comb(art, [(23, 42), (31, 41), (32, 50), (28, 57), (23, 54), (22, 47)])
     out.append(blob(art, 32, 36, 6, 5, '#e8403a', .5))
     out += beak(art, [(23, 33), (13, 38), (23, 42)])
     out += dot_eye(art, 32, 33, 3.4)
@@ -136,8 +136,9 @@ def rooster(art):
     tail_m = mat('#1e3a34', hi='#5a8a7a')
     out = [shadow(art, 62, 120, 32, 4.5)]
     # the sickle feathers behind: long arching tapered plumes
-    for pts, w in (([(84, 56), (100, 22), (118, 14), (126, 34), (124, 62)], 9), ([(86, 62), (106, 40), (118, 50), (118, 76)], 7)):
-        out.append(strip(art, pts, w, 2, art.lin([(0, '#2a5a4e'), (1, '#0e1c1a')], 0, 0, 1, 1)))
+    for pts, w in (([(82, 58), (96, 20), (116, 8), (127, 30), (125, 66)], 12), ([(86, 62), (104, 36), (119, 44), (121, 80)], 9),
+                   ([(88, 66), (102, 54), (110, 66), (108, 88)], 7)):
+        out.append(strip(art, pts, w, 2, art.lin([(0, '#2e6a5a'), (.5, '#1a3a34'), (1, '#0a1614')], 0, 0, 1, 1)))
     out += leg(art, (56, 96), (58, 107), (54, 117), 3.8, LEG, back=(7, .5))
     out += leg(art, (70, 96), (73, 107), (70, 117), 3.8, mat('#d8902e', hi='#f8d088'), back=(7, .5))
     out += [strip(art, [(58.5, 108), (63, 106)], 2, .8, '#c88a3a'), strip(art, [(73.5, 108), (78, 106)], 2, .8, '#b87a2a')]
@@ -153,9 +154,9 @@ def rooster(art):
     out.append(blob(art, 86, 84, 20, 5, '#3a0a04', .35, 8))
     out.append(path(sd(wing), art.lin([(0, '#c84a2a', .3), (.4, '#8e2614', .9), (1, '#5a160a')], 0, 0, 1, .7)))
     out.append(path(sd([(80, 76), (96, 78), (102, 80), (90, 82)]), '#1e3a34', .7))
-    out += comb(art, [(22, 20), (20, 12), (25, 13), (26, 5), (31, 10), (35, 3), (39, 9), (44, 6), (45, 13), (49, 16), (46, 20),
-                      (34, 18)])
-    out += comb(art, [(21, 40), (28, 38), (31, 46), (28, 54), (24, 55), (21, 48)])
+    out += comb(art, [(21, 21), (16, 13), (22, 12), (22, 4), (29, 8), (34, 2), (39, 7), (45, 4), (47, 11), (53, 12), (50, 18),
+                      (46, 21), (34, 19)])
+    out += comb(art, [(20, 39), (29, 37), (32, 47), (30, 58), (24, 61), (20, 52)])
     out.append(blob(art, 30, 30, 7, 6, '#e8403a', .55))
     out += beak(art, [(20, 27), (9, 32), (20, 36)])
     out += dot_eye(art, 31, 28, 3.4)
@@ -174,7 +175,7 @@ def turkey(art):
     fan += [(122, 80), (30, 80)]
     out += solid(art, fan, mat('#8a5226', hi='#d8a068'), (.45, .4), .9, '#f0c080', hl=.3)
     out.append(rtone(art, fan, '#f2dcb0', .95, (76, 74), 53, mid=.92))      # the buff tips
-    out.append(path(sd(fan), art.rad([(0, '#2a1408', 0), (.78, '#2a1408', 0), (.84, '#2a1408', .8), (.9, '#2a1408', 0),
+    out.append(path(sd(fan), art.rad([(0, '#2a1408', 0), (.78, '#2a1408', 0), (.83, '#2a1408', .95), (.9, '#2a1408', 0),
                                       (1, '#2a1408', 0)], 76, 74, 53, user=True)))
     for i in range(12):
         a = 197 + i * 160 / 12 - 6.5
@@ -188,18 +189,18 @@ def turkey(art):
                     art.lin([(0, '#8a6038', .2), (.5, '#5a3a20', .8), (1, '#3a2010')], 0, 0, 1, 1)))
     # the bare head: blue face, red throat wattle, the snood over the beak
     out.append(rtone(art, body, '#7ab4e8', .95, (34, 32), 10, mid=.7))
-    out += comb(art, [(30, 42), (36, 44), (38, 54), (34, 62), (29, 60), (28, 50)])
+    out += comb(art, [(29, 40), (37, 42), (40, 54), (36, 66), (29, 64), (27, 52)])
     out += beak(art, [(27, 32), (18, 36), (27, 39)], mat('#e8d0a0', hi='#fff4dc'))
-    out += comb(art, [(28, 29), (24, 32), (21, 40), (20, 47), (23, 46), (26, 38)])
+    out += comb(art, [(29, 28), (24, 31), (20, 40), (19, 51), (23, 50), (27, 39)])
     out += dot_eye(art, 34, 31, 2.8)
     return out
 
 
 # ---------------------------------------------------------------- chicks
 
-CHICK = mat('#ffcc2a', hi='#fff4a8')
+CHICK = mat('#ffc61a', hi='#fff29a')
 CHICK['deep'] = '#e0900a'
-ORANGE = mat('#ff9a1e', hi='#ffd88a')
+ORANGE = mat('#ff8a0e', hi='#ffd07a')
 
 
 def baby_chick(art):
@@ -215,7 +216,7 @@ def baby_chick(art):
     wing = [(66, 62), (80, 58), (96, 64), (102, 76), (94, 86), (80, 84), (70, 74)]
     out.append(blob(art, 88, 84, 16, 5, '#c87a08', .3, 12))
     out.append(path(sd(wing), art.lin([(0, '#ffe478', .3), (.5, '#ffc420', .9), (1, '#f0a812')], 0, 0, 1, .8)))
-    out += beak(art, [(22, 31), (10, 36), (22, 40)], ORANGE)
+    out += beak(art, [(23, 29), (7, 36), (23, 42)], ORANGE)
     out += dot_eye(art, 34, 31, 4)
     out.append(blob(art, 38, 44, 6, 4, '#ff8a6a', .35))
     return out
@@ -238,7 +239,7 @@ def front_chick(art):
         out.append(blob(art, 64 + s * 17, 50, 6, 4, '#ff8a6a', .35))
     out.append(blob(art, 64, 60, 18, 4, '#d8900a', .25))
     out += dot_eye(art, 53, 36, 4.2) + dot_eye(art, 75, 36, 4.2)
-    out += beak(art, [(57, 44), (64, 41), (71, 44), (64, 52)], ORANGE)
+    out += beak(art, [(55, 44), (64, 40), (73, 44), (64, 55)], ORANGE)
     return out
 
 
@@ -251,7 +252,7 @@ def hatching_chick(art):
              (22, 57), (23, 47), (30, 52), (37, 57), (38, 44), (48, 32)]
     out += solid(art, chick, CHICK, (.4, .3), .85, '#fff2a0')
     out += dot_eye(art, 54, 52, 4) + dot_eye(art, 74, 52, 4)
-    out += beak(art, [(58, 59), (64, 56), (70, 59), (64, 67)], ORANGE)
+    out += beak(art, [(56, 59), (64, 55), (72, 59), (64, 69)], ORANGE)
     for s in (-1, 1):
         out.append(blob(art, 64 + s * 18, 65, 5, 3.5, '#ff8a6a', .35))
     # the shell cap tilted on its head
@@ -259,10 +260,10 @@ def hatching_chick(art):
            (50, 36), (45, 31)]
     out += solid(art, cap, shell, (.4, .3), .85, '#ffffff', hl=.4, k=.7)
     # the lower shell with its broken zigzag rim
-    low = [(18, 74), (26, 68), (32, 76), (40, 68), (48, 77), (56, 69), (64, 78), (72, 69), (80, 77), (88, 68), (96, 76),
-           (102, 68), (110, 74), (110, 92), (100, 110), (82, 120), (64, 122), (46, 120), (28, 110), (18, 92)]
+    low = [(16, 74), (22, 63), (31, 76), (40, 62), (50, 77), (58, 63), (66, 78), (75, 62), (84, 77), (93, 63), (101, 76),
+           (106, 63), (112, 74), (111, 92), (101, 110), (82, 120), (64, 122), (46, 120), (27, 110), (17, 92)]
+    out.append(path(sd([(x, y - 3.5) for x, y in low[:13]] + [(108, 84), (20, 84)], .55), '#b86a08', .35))
     out += solid(art, low, shell, (.4, .25), .85, '#ffffff', hl=.4, k=.55)
-    out.append(blob(art, 64, 82, 40, 5, '#c8a050', .25))
     return out
 
 
@@ -272,7 +273,7 @@ def dove(art):
     """🕊️ a white dove flying left (the dove of peace): both wings raised in a V, the near wing large in front, the far
     wing behind it a tone deeper, the primaries as a few soft feather tips, a fanned tail, a small round head with a
     dark eye and a small pinkish-grey beak; cool grey-blue shading so it reads on a white page."""
-    white = dict(WHITE_COOL, base='#eef2f7', shade='#aab6ca', deep='#66768f', bounce='#b4c0d4')
+    white = dict(WHITE_COOL, base='#f4f7fb', shade='#a4b2c8', deep='#5e6e88', bounce='#b0bcd2')
     out = []
     far = [(44, 62), (40, 48), (33, 30), (26, 13), (30, 6), (36, 9), (37, 17), (43, 13), (45, 23), (51, 21), (51, 33),
            (58, 37), (58, 56)]
@@ -285,7 +286,8 @@ def dove(art):
     out += solid(art, body, white, (.38, .32), .85, '#e8f0ff', hl=.35)
     out.append(rtone(art, body, '#6a7a94', .45, (98, 18), 16))            # the primaries a tone cooler
     out.append(rtone(art, body, '#6a7a94', .35, (122, 70), 12))           # the tail feathers
-    out.append(blob(art, 70, 72, 22, 6, '#5a6a84', .3, 5))                # the wing's shadow on the body
+    out.append(blob(art, 70, 72, 22, 6, '#4a5a78', .4, 5))                # the wing's shadow on the body
+    out.append(rtone(art, body, '#ffffff', .8, (72, 22), 18))             # the near wing, bright white
     out += beak(art, [(18, 56), (10, 59.5), (18, 63)], mat('#c09aa0', hi='#f2dfe2'))
     out += dot_eye(art, 27, 56, 2.8)
     return out
@@ -301,7 +303,7 @@ def eagle(art):
     body = [(25, 26), (34, 16), (46, 13), (57, 18), (64, 28), (74, 38), (86, 46), (96, 60), (104, 80), (110, 102), (116, 122),
             (100, 124), (97, 108), (86, 100), (72, 102), (58, 94), (48, 80), (43, 62), (40, 47), (33, 41), (27, 38), (24, 32)]
     out += solid(art, body, brown, (.4, .3), .85, '#c8a080', hl=.25)
-    out.append(tone(art, body, [(0, '#fbfaf6'), (.55, '#fbfaf6'), (1, '#fbfaf6', 0)], (46, 38), (54, 52)))   # white head
+    out.append(tone(art, body, [(0, '#fbfaf6'), (.55, '#fbfaf6'), (1, '#fbfaf6', 0)], (50, 40), (57, 53)))   # white head
     out.append(tone(art, body, [(0, '#fbfaf6', 0), (1, '#fbfaf6')], (100, 104), (102, 112)))               # white tail
     out.append(rtone(art, body, '#8a8478', .35, (112, 120), 8))
     wing = [(66, 46), (82, 48), (94, 62), (102, 82), (108, 104), (98, 100), (86, 86), (72, 72), (64, 58)]
@@ -312,7 +314,7 @@ def eagle(art):
         out += leg(art, (x, 92), (x - 1, 96), (x - 2, 99), 4.6, BEAK_Y, toes=((-6, 1), (-3, 3)), back=(5, 1))
         for dx in (-7, -4, 4):
             out.append(strip(art, [(x - 2 + dx, 100), (x - 2 + dx * 1.15, 104)], 2, .6, '#1a1410'))
-    out += beak(art, [(30, 23), (21, 24), (13, 29), (11, 37), (15, 42), (17, 36), (22, 35), (31, 38)], BEAK_Y)
+    out += beak(art, [(31, 21), (20, 22), (10, 28), (7, 38), (12, 45), (15, 38), (21, 36), (32, 39)], mat('#ffb008', hi='#ffe27a'))
     out += round_eye(art, 37, 25, 3, '#e8c020', '#fff08a', .5)
     out.append(path(sd([(31, 21), (39, 19.5), (45, 23), (38, 22.5)]), '#cfc8bc'))
     return out
@@ -334,9 +336,9 @@ def duck(art):
     body = [(30, 22), (42, 19), (50, 27), (51, 40), (53, 52), (66, 58), (86, 58), (104, 58), (114, 52), (121, 54), (118, 63),
             (113, 73), (100, 86), (76, 93), (52, 91), (36, 83), (30, 70), (32, 58), (28, 50), (22, 44), (22, 32)]
     out += solid(art, body, grey, (.4, .3), .85, '#f0f4ff')
-    out.append(patch(art, body, '#1a7a46', (37, 34), 19, .7))
-    out.append(rtone(art, body, '#7ad8a0', .5, (34, 28), 8))
-    out.append(strip(art, [(28, 52), (40, 56), (52, 54)], 3.4, 2.4, '#ffffff'))
+    out.append(patch(art, body, '#0e8a46', (37, 34), 20, .72))
+    out.append(rtone(art, body, '#5ef0a0', .55, (34, 28), 9))
+    out.append(strip(art, [(27, 51), (40, 56), (53, 53)], 5, 3.4, '#ffffff'))
     out.append(patch(art, body, '#7a3a20', (36, 76), 17, .55, sx=.9))
     out.append(patch(art, body, '#1e1e24', (116, 62), 9, .5))
     out.append(strip(art, [(110, 56), (112, 48), (106, 46)], 2.6, 1, '#2a2a30'))
@@ -355,19 +357,34 @@ def swan(art):
     folded wings raised a little at the back."""
     white = WHITE_COOL
     out = water(art, 74, 100, 52, 7)
-    body = [(18, 24), (24, 15), (33, 13), (39, 19), (41, 30), (39, 42), (41, 54), (50, 64), (66, 64), (86, 60), (102, 52),
-            (112, 42), (123, 36), (122, 52), (118, 70), (108, 86), (84, 94), (56, 94), (38, 86), (31, 74), (29, 62), (29, 50),
-            (32, 38), (31, 30), (26, 30)]
+    # the S of the neck: a centreline from the head down to the breast, the neck thin (7-8) and widening only where it
+    # joins the breast
+    c = [(37, 19), (43, 26), (45, 35), (41, 46), (35, 56), (37, 66), (47, 74)]
+    ws = [7, 7, 7.5, 7.5, 8, 10, 14]
+
+    def side(k):
+        pts = []
+        for i, (x, y) in enumerate(c):
+            a_, b_ = c[max(i - 1, 0)], c[min(i + 1, len(c) - 1)]
+            L = math.hypot(b_[0] - a_[0], b_[1] - a_[1]) or 1
+            nx, ny = -(b_[1] - a_[1]) / L, (b_[0] - a_[0]) / L
+            pts.append((x + k * nx * ws[i] / 2, y + k * ny * ws[i] / 2))
+        return pts
+    back, front = side(-1), side(1)
+    body = ([(22, 14), (26, 8), (33, 5.5), (40, 8), (42, 15)] + back[1:] +
+            [(62, 66), (82, 62), (99, 54), (111, 43), (123, 35), (122, 52), (118, 70), (108, 85), (84, 93), (58, 93), (42, 87),
+             (36, 80)] + front[::-1][1:] + [(29, 22), (23, 20)])
     out += solid(art, body, white, (.38, .3), .85, '#e8f0ff', hl=.4)
-    wing = [(54, 72), (72, 66), (92, 60), (106, 50), (120, 39), (117, 60), (108, 78), (90, 86), (68, 84)]
-    out.append(blob(art, 84, 86, 28, 6, '#5a6a80', .3, -5))
+    wing = [(56, 72), (74, 66), (93, 60), (107, 50), (121, 37), (118, 60), (108, 79), (90, 87), (70, 85)]
+    out.append(blob(art, 84, 87, 28, 6, '#5a6a80', .3, -5))
     out.append(path(sd(wing), art.lin([(0, '#ffffff', .9), (.6, '#e8edf4', .8), (1, '#c4ccda', .6)], 0, 0, 1, 1)))
-    out += [strip(art, [(78, 74), (96, 66), (113, 52)], 2, .6, '#8a96aa', .35), strip(art, [(82, 80), (100, 74), (115, 62)], 2, .6,
+    out += [strip(art, [(78, 75), (96, 67), (114, 52)], 2, .6, '#8a96aa', .35), strip(art, [(82, 81), (100, 75), (116, 62)], 2, .6,
                                                                                        '#8a96aa', .3)]
-    out.append(rtone(art, body, '#6a7a90', .3, (40, 56), 8))
-    out += beak(art, [(22, 21), (13, 26), (7, 33), (10, 35), (17, 32), (24, 29)], mat('#ff8a2a', hi='#ffd08a'))
-    out.append(path(sd([(19, 17), (25, 17), (26, 28), (22, 29), (19, 24)]), '#1e1a1a'))
-    out += dot_eye(art, 29, 20, 2.4)
+    out.append(rtone(art, body, '#6a7a90', .35, (44, 60), 9))              # the neck turning away from the light
+    out += beak(art, [(24, 12), (15, 15), (6, 23), (8, 28), (17, 25), (25, 22)], mat('#ff7a12', hi='#ffc87a'))
+    out.append(path(sd([(20, 13), (22.5, 10.5), (25, 13), (24.5, 19), (21.5, 18)]), '#1e1a1a'))
+    out.append(path(sd([(24, 13), (27, 12), (26, 19), (24, 19)]), '#2a2626', .6))
+    out += dot_eye(art, 31, 12, 2.3)
     return out
 
 
@@ -385,7 +402,7 @@ def goose(art):
     out.append(patch(art, body, '#24221e', (37, 30), 30, .62, sx=.55, sy=1.05))
     out.append(patch(art, body, '#ece4d6', (50, 82), 16, .5))
     out.append(patch(art, body, '#24221e', (121, 72), 7, .4))
-    out.append(path(sd([(29, 23), (37, 22), (40, 29), (36, 34), (30, 31)]), '#f8f6f2'))
+    out.append(path(sd([(27, 22), (37, 20), (42, 28), (38, 36), (30, 33)]), '#ffffff'))
     wing = [(58, 64), (78, 60), (98, 62), (114, 70), (104, 80), (82, 84), (64, 78)]
     out.append(blob(art, 88, 84, 22, 5, '#3a3020', .3, 5))
     out.append(path(sd(wing), art.lin([(0, '#b8a690', .3), (.5, '#7a6852', .9), (1, '#5a4a38')], 0, 0, 1, 1)))
@@ -416,11 +433,11 @@ def owl(art):
         out.append(path(sd(wing), art.lin([(0, '#6a4222'), (1, '#4a2a12')], 0, 0, 0, 1)))
     disc = [(64, 42), (72, 31), (88, 30), (99, 41), (99, 58), (89, 70), (74, 72), (64, 79), (54, 72), (39, 70), (29, 58),
             (29, 41), (40, 30), (56, 31)]
-    out.append(path(sd([(64 + (x - 64) * 1.08, 54 + (y - 54) * 1.08) for x, y in disc]), '#5a3418'))
+    out.append(path(sd([(64 + (x - 64) * 1.1, 54 + (y - 54) * 1.1) for x, y in disc]), '#4a280e'))
     out.append(path(sd(disc), art.ball(mat('#ecd0a8', hi='#fff6e6'), .42, .3, .85)))
     for s in (-1, 1):
-        out += round_eye(art, 64 + s * 16, 50, 10, '#f29a14', '#ffd65a', .5)
-    out += beak(art, [(60, 60), (68, 60), (66, 70), (64, 74), (62, 70)], mat('#5a5048', hi='#a89a90'))
+        out += round_eye(art, 64 + s * 16.5, 50, 12.5, '#ff8a0a', '#ffd84a', .48)
+    out += beak(art, [(60, 62), (68, 62), (66, 71), (64, 75), (62, 71)], mat('#4a4038', hi='#a89a90'))
     for s in (-1, 1):
         for dx in (-4, 0, 4):
             x = 64 + s * 14 + dx
@@ -445,9 +462,9 @@ def dodo(art):
     out.append(blob(art, 94, 84, 12, 4, '#3a3430', .3))
     out.append(path(sd(wing), art.lin([(0, '#cfc8be', .2), (.5, '#c4bcb0', .9), (1, '#a8a096')], 0, 0, 1, 1)))
     out.append(rtone(art, body, '#c8b8a0', .5, (34, 34), 12))                  # the bare face
-    out += beak(art, [(26, 25), (15, 27), (7, 31), (2, 38), (4, 45), (8, 42), (10, 38), (17, 40), (27, 43)],
-                mat('#b8bc98', hi='#eef0d8'))
-    out.append(path(sd([(9, 30), (4, 34), (2, 39), (4, 45), (8, 42), (10, 37)]), art.ball(BEAK_Y, .4, .3, .85)))
+    out += beak(art, [(27, 23), (14, 25), (5, 29), (0, 37), (1, 47), (6, 50), (9, 44), (10, 39), (17, 41), (28, 45)],
+                mat('#b4bc8c', hi='#eef0d8'))
+    out.append(path(sd([(8, 28), (2, 33), (0, 40), (1, 47), (6, 50), (9, 44), (10, 37)]), art.ball(mat('#ffa808', hi='#ffe07a'), .4, .3, .85)))
     out += dot_eye(art, 33, 30, 3)
     return out
 
@@ -455,12 +472,12 @@ def dodo(art):
 def flamingo(art):
     """🦩 a pink flamingo resting on one leg: the long neck in an S, the thick bent bill (pale with a black tip), the
     other leg folded up under the body (its ankle bending backwards)."""
-    pink = mat('#f78aa6', hi='#ffd6e0')
-    legm = mat('#e8708e', hi='#ffb0c4')
+    pink = mat('#ff6e98', hi='#ffd0de')
+    legm = mat('#f0587e', hi='#ffa8be')
     out = [shadow(art, 80, 120, 18, 3.5)]
     fill = art.lin([(0, legm['light']), (1, legm['shade'])], 0, 0, 1, 0)
-    out.append(strip(art, [(81, 76), (83, 98), (80, 116)], 3.4, 2.6, fill))
-    out.append(circle(83, 98, 2.4, legm['base']))
+    out.append(strip(art, [(81, 76), (83, 98), (80, 116)], 4.6, 3.4, fill))
+    out.append(circle(83, 98, 3, legm['base']))
     out.append(path(sd([(82, 115), (74, 116), (68, 118), (74, 119.5), (84, 119), (86, 117)], .8), fill))
     out.append(strip(art, [(90, 76), (102, 95), (86, 89)], 3.2, 2.2, art.lin([(0, legm['shade']), (1, legm['deep'])], 0, 0, 1, 0)))
     out.append(circle(102, 95, 2.2, legm['shade']))
@@ -469,7 +486,7 @@ def flamingo(art):
     out += solid(art, body, pink, (.4, .3), .85, '#ffd0dc')
     wing = [(66, 56), (84, 50), (102, 52), (116, 60), (108, 70), (88, 74), (72, 70)]
     out.append(blob(art, 92, 74, 22, 4, '#a03050', .3))
-    out.append(path(sd(wing), art.lin([(0, '#ffa8bc', .4), (.6, '#f2708e', .9), (1, '#d84a6a')], 0, 0, 1, 1)))
+    out.append(path(sd(wing), art.lin([(0, '#ff9ab4', .4), (.6, '#f25082', .9), (1, '#d0305e')], 0, 0, 1, 1)))
     out.append(path(sd([(100, 60), (114, 62), (120, 66), (108, 68)]), '#2a1a1e', .8))
     out += beak(art, [(33, 14), (25, 15), (19, 19), (16, 27), (18, 34), (21, 31), (23, 25), (31, 24)], mat('#f6e2d4', hi='#ffffff'))
     out.append(path(sd([(19, 21), (16, 27), (18, 34), (21, 31), (22, 25)]), '#1e1416'))
@@ -490,14 +507,14 @@ def peacock(art):
     fan += [(112, 98), (88, 106), (64, 108), (40, 106), (16, 98)]
     out += solid(art, fan, mat('#2f8a5a', hi='#9ad8a0'), (.5, .4), .85, '#a8f0c0', hl=.3)
     out.append(rtone(art, fan, '#c8b03a', .5, (64, 92), 62, mid=.85))
-    for i in range(9):
-        a = 190 + i * 160 / 8
+    for i in range(7):
+        a = 192 + i * 156 / 6
         out.append(strip(art, [polar(64, 92, 14, a), polar(64, 92, 56, a)], 1.3, .5, '#0e4a30', .3))
     spots = [(58, 186 + i * 168 / 6) for i in range(7)] + [(38, 207 + i * 42) for i in range(4)]
     for r, a in spots:
-        x, y = polar(64, 92, r - 8, a)
-        out += [ellipse(x, y, 6.2, 7, '#d8c84a'), ellipse(x, y + .5, 4.6, 5.4, '#1aa0a0'), ellipse(x, y + 1, 2.8, 3.4, '#14286a'),
-                circle(x - 1.2, y - .8, 1, WHITE, .6)]
+        x, y = polar(64, 92, r - 9, a)
+        out += [ellipse(x, y, 8.4, 9.4, '#e8d23a'), ellipse(x, y + .6, 6.4, 7.4, '#0ea8a0'), ellipse(x, y + 1.2, 4, 4.8, '#0e1e66'),
+                circle(x - 1.5, y - .6, 1.3, WHITE, .7)]
     for s in (-1, 1):
         out += leg(art, (64 + s * 5, 106), (64 + s * 6, 112), (64 + s * 6, 117), 2.8, mat('#8a8078', hi='#c8c0b8'),
                    toes=((-5, 2), (0, 3), (5, 2)), back=None)
@@ -521,18 +538,18 @@ def parrot(art):
     """🦜 a scarlet macaw perched on a branch: red body, the wing red at the shoulder, then a yellow band and blue
     flight feathers, a long red tail with blue tips, the white bare face, the big hooked beak (pale upper, black
     lower), two toes forward and two back round the branch."""
-    red = mat('#e0242c', hi='#ff9a8a')
+    red = mat('#e8141e', hi='#ff8a7a')
     out = []
     out.append(path(sd([(8, 88), (60, 84), (124, 86), (124, 95), (60, 94), (6, 96)]),
                     art.lin([(0, '#a07040'), (.5, '#7a4e28'), (1, '#4e2e14')], 0, 0, 0, 1)))
     body = [(34, 16), (48, 11), (59, 17), (64, 30), (73, 47), (83, 65), (94, 84), (106, 104), (116, 122), (106, 124),
             (94, 106), (80, 92), (66, 88), (54, 80), (46, 66), (42, 52), (36, 44), (30, 34), (30, 22)]
     out += solid(art, body, red, (.38, .28), .85, '#ff9a8a')
-    out.append(tone(art, body, [(0, '#2a6ad8', 0), (.5, '#2a6ad8', .9), (1, '#1a4ab0')], (96, 98), (114, 122)))
+    out.append(tone(art, body, [(0, '#1e64e0', 0), (.4, '#1e64e0', .95), (1, '#1238a8')], (94, 96), (112, 120)))
     wing = [(56, 38), (68, 42), (79, 57), (89, 74), (98, 92), (90, 94), (76, 84), (63, 70), (55, 54)]
     out.append(blob(art, 86, 90, 10, 6, '#5a0a0a', .3, 40))
-    out.append(path(sd(wing), art.lin([(0, '#e8302e'), (.28, '#f2382a'), (.4, '#ffc81e'), (.5, '#ffd84a'), (.62, '#2a6ad8'),
-                                       (1, '#1a3a98')], 60, 42, 94, 92, user=True)))
+    out.append(path(sd(wing), art.lin([(0, '#f0201e'), (.3, '#f0201e'), (.33, '#ffcc10'), (.5, '#ffd420'), (.53, '#1e64e0'),
+                                       (1, '#1238a8')], 60, 42, 94, 92, user=True)))
     out.append(path(sd([(34, 22), (44, 20), (48, 28), (44, 36), (36, 34)]), '#fbf6ee'))
     for y in (27, 31):
         out.append(strip(art, [(38, y), (44, y - .5)], 1, .5, '#d8a8a0', .6))
@@ -554,7 +571,7 @@ def feather(art):
     """🪶 a feather lying diagonally: the bare quill at the bottom, the shaft curving to the tip, the two vanes (the
     leading one narrower) with their barbs slanting to the tip, two splits where the barbs have parted."""
     B = ((16, 120), (42, 94), (80, 58), (110, 8))
-    m = mat('#3a9ae8', hi='#b8e4ff')
+    m = mat('#1e8cf0', hi='#a8dcff')
 
     def at(t, side, wk=1.0):
         x, y = _bez(*B, t)
@@ -573,17 +590,17 @@ def feather(art):
     out = [shadow(art, 60, 112, 40, 4, .14)]
     out += solid(art, outline, m, (.4, .3), .85, '#c8ecff', hl=.4, k=.85)
     for t in (.36, .56, .74):
-        out.append(strip(art, [_bez(*B, t), at(t + .05, 1, .9)], 1.6, .5, '#ffffff', .3))
-        out.append(strip(art, [_bez(*B, t + .02), at(t + .06, -1, .9)], 1.6, .5, '#1a5aa8', .25))
+        out.append(strip(art, [_bez(*B, t), at(t + .05, 1, .9)], 2, .5, '#ffffff', .4))
+        out.append(strip(art, [_bez(*B, t + .02), at(t + .06, -1, .9)], 2, .5, '#0e4a98', .35))
     shaft = [_bez(*B, t) for t in (0, .2, .45, .7, .97)]
-    out.append(strip(art, shaft, 3.6, .8, art.lin([(0, '#f4fbff'), (1, '#b8d8f0')], 0, 0, 1, 1)))
+    out.append(strip(art, shaft, 4.6, 1, art.lin([(0, '#ffffff'), (1, '#c8e4f8')], 0, 0, 1, 1)))
     return out
 
 
 def wing(art):
     """🪽 a single feathered wing: the rounded shoulder at the top right, the leading edge arching to the wing tip, the
     long flight feathers fanning out to a scalloped edge, a row of coverts over their bases."""
-    white = dict(WHITE_COOL, base='#e8eef6', shade='#b8c4d6', deep='#7f8ea6')
+    white = dict(WHITE_COOL, base='#dde4ee', light='#eef2f7', shade='#97a6bd', deep='#5a6a86', bounce='#a8b4c8')
     sx, sy = 114, 26
     angles = [192, 178, 164, 150, 136, 122, 108, 96]
     radii = [98, 102, 100, 95, 88, 80, 72, 66]
@@ -591,22 +608,23 @@ def wing(art):
     for i, (a, r) in enumerate(zip(angles, radii)):
         tips += [polar(sx, sy, r - 3, a + 3), polar(sx, sy, r, a), polar(sx, sy, r - 4, a - 3.5)]
         if i < len(angles) - 1:
-            tips.append(polar(sx, sy, (r + radii[i + 1]) / 2 - 15, (a + angles[i + 1]) / 2))
+            tips.append(polar(sx, sy, (r + radii[i + 1]) / 2 - 18, (a + angles[i + 1]) / 2))
     outline = [(118, 14), (100, 8), (72, 6), (46, 8)] + tips + [(112, 94), (122, 66), (124, 40)]
     out = [shadow(art, 70, 118, 40, 4, .14)]
     out += solid(art, outline, white, (.45, .3), .85, '#e0ecff', hl=.4)
     for i in range(len(angles) - 1):
         a = (angles[i] + angles[i + 1]) / 2
-        r = (radii[i] + radii[i + 1]) / 2 - 15
-        out.append(strip(art, [polar(sx, sy, 52, a), polar(sx, sy, r + 2, a)], 2.6, .8, '#6a7ea0', .4))
+        r = (radii[i] + radii[i + 1]) / 2 - 18
+        out.append(strip(art, [polar(sx, sy, 50, a), polar(sx, sy, r + 1, a)], 3.4, .6, '#3e4e70', .55))
     # the coverts: a lighter row over the bases of the flight feathers, scalloped, with a soft shadow under it
     cov = [(118, 16), (100, 10), (72, 9), (46, 11)]
     for i, a in enumerate([190, 174, 158, 142, 126, 110, 98]):
         cov += [polar(sx, sy, 56, a), polar(sx, sy, 47, a - 8)]
     cov += [(120, 52), (122, 34)]
-    for i, a in enumerate([190, 174, 158, 142, 126, 110, 98]):
-        out.append(blob(art, *polar(sx, sy, 57, a), 8, 3, '#5a6e90', .22, a + 90))
-    out.append(path(sd(cov), art.rad([(0, '#ffffff'), (.7, '#f8fafd'), (1, '#e4ebf5')], .65, .3, .8)))
+    out.append(path(sd([(x + 1.5, y + 3) for x, y in cov]), '#3e4e6e', .28))
+    out.append(path(sd([(x + .8, y + 1.5) for x, y in cov]), '#3e4e6e', .22))
+    out.append(path(sd(cov), art.rad([(0, '#ffffff'), (.6, '#f6f8fc'), (1, '#d6dfec')], .65, .3, .8)))
+    out.append(rtone(art, outline, '#3e4e6e', .3, (70, 96), 34))
     return out
 
 
@@ -620,12 +638,13 @@ def phoenix(art):
             (75, 2), (79, 12), (87, 5), (89, 16), (99, 11), (97, 24), (109, 21), (101, 34), (112, 36), (97, 46), (92, 56),
             (101, 65), (114, 68), (125, 62), (121, 77), (127, 89), (115, 88), (122, 104), (108, 98), (112, 117), (96, 101),
             (87, 89), (75, 85), (59, 82), (44, 76), (33, 64), (27, 56), (20, 52)]
-    fire = art.rad([(0, '#fffbe0'), (.22, '#ffe066'), (.5, '#ffa21e'), (.78, '#f2501e'), (1, '#b81a14')], 52, 60, 72, user=True)
+    fire = art.rad([(0, '#ffffe8'), (.2, '#ffe44a'), (.46, '#ff9a0a'), (.74, '#f23a0e'), (1, '#b80c0a')], 52, 60, 72, user=True)
     d = sd(body, .85)
     out.append(path(d, fire))
     out.append(coat(art, body, '#ffd070', d, .35, .4, k=.85))
     for f in ([(60, 50), (66, 30), (76, 16), (74, 32), (84, 26), (78, 42), (70, 52)],
-              [(70, 72), (90, 74), (106, 80), (96, 84), (108, 94), (90, 88), (76, 80)]):
+              [(70, 72), (90, 74), (106, 80), (96, 84), (108, 94), (90, 88), (76, 80)],
+              [(84, 84), (100, 92), (106, 106), (96, 98), (90, 90)], [(30, 40), (31, 29), (35, 36), (37, 27), (39, 40)]):
         out.append(path(sd(f, .8), art.lin([(0, '#fff6c0', .9), (1, '#ffd23a', .2)], 0, 1, 1, 0)))
     out += beak(art, [(21, 45), (11, 48.5), (21, 52)], mat('#ffc21a', hi='#fff2a0'))
     out += round_eye(art, 28, 45, 2.6, '#c81e14', '#ff8a4a', .5)

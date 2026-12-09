@@ -42,6 +42,11 @@ def wing(art, pts, tint='#dff0ff', edge='#7d94ad', op=.55, veins=()):
     return out
 
 
+def grow(pts, c, k):
+    """The anchors scaled by k around c (to make a defining part bigger)."""
+    return [(c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k) for x, y in pts]
+
+
 def _mid(pts):
     return sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
 
@@ -49,7 +54,7 @@ def _mid(pts):
 # ---------------------------------------------------------------- 🐞 lady beetle (seven-spot ladybird, from above)
 
 def lady_beetle(art):
-    red = mat('#e4232c', hi='#ff8f86')
+    red = mat('#ea1c26', hi='#ff8a80')
     black = mat('#26211e', hi='#6e6660')
     out = [shadow(art, 64, 117, 40, 5, .25)]
     for s in (-1, 1):
@@ -67,9 +72,9 @@ def lady_beetle(art):
              (30, 54), (44, 44)]
     out += solid(art, shell, red, (.38, .26), .82, glass=False)
     spot = art.rad([(0, '#3a302c'), (.7, '#1e1816'), (1, '#140e0c')], .4, .35, .7)
-    out.append(path(sd([(56, 44), (72, 44), (70, 53), (64, 56), (58, 53)]), spot))
+    out.append(path(sd([(54, 44), (74, 44), (71, 55), (64, 59), (57, 55)]), spot))
     for s in (-1, 1):
-        for x, y, rx, ry in ((44, 64, 8, 7.5), (37, 88, 6.5, 6.5), (56, 99, 6.5, 6)):
+        for x, y, rx, ry in ((43, 65, 10.5, 10), (35, 90, 8.5, 8.5), (54, 102, 8.5, 8)):
             out.append(ellipse(64 + s * (x - 64), y, rx, ry, spot))
     out.append(rect(63.1, 46, 1.8, 70, .9, '#7a0e14', .85))
     out.append(coat(art, shell, '#ff9a90', hl=.55, dots=1))
@@ -79,7 +84,7 @@ def lady_beetle(art):
 # ---------------------------------------------------------------- 🐝 honeybee (side view, flying left)
 
 def honeybee(art):
-    yellow, black = '#f5b41c', '#2b1e14'
+    yellow, black = '#ffbc12', '#22170f'
     fuzz = mat('#d99a30', hi='#ffe0a0')
     dark = mat('#33241a', hi='#7a6050')
     out = []
@@ -87,9 +92,9 @@ def honeybee(art):
     for leg in ([(36, 74), (36, 86), (30, 94)], [(48, 76), (54, 88), (50, 98)], [(60, 74), (72, 86), (72, 100)]):
         out += jleg(art, [(x + 4, y - 2) for x, y in leg], 2.8, 1.8, '#5a463a')
     abd = [(60, 58), (76, 50), (96, 53), (110, 62), (117, 73), (112, 84), (98, 90), (80, 90), (65, 82), (58, 70)]
-    out.append(banded(art, abd, (62, 62), (117, 80), [(0, .2, yellow), (.2, .36, black), (.36, .53, yellow),
-                                                      (.53, .69, black), (.69, .83, yellow), (.83, 1, black)]))
-    out += volume(art, abd, (78, 58), (98, 94), 34)
+    out.append(banded(art, abd, (62, 62), (117, 80), [(0, .18, yellow), (.18, .37, black), (.37, .51, yellow),
+                                                      (.51, .69, black), (.69, .81, yellow), (.81, 1, black)]))
+    out += volume(art, abd, (78, 58), (98, 94), 34, .16, .35)
     out.append(coat(art, abd, '#ffe08a', hl=.35))
     out.append(path(sd([(115, 72), (122, 75), (115, 78)], k=.4), black))
     thorax = [(42, 46), (56, 43), (68, 52), (69, 68), (60, 79), (45, 78), (36, 67), (35, 54)]
@@ -104,9 +109,10 @@ def honeybee(art):
         out += jleg(art, leg, 3.2, 2, LEG)
     out.append(ellipse(67, 96, 4, 5.5, art.ball(mat('#f2a020', hi='#ffe08a'), .4, .3, .8), rot=-20))   # pollen basket
     # two wings each side, folded back over the abdomen: forewing big, hindwing small
-    out += wing(art, [(54, 46), (66, 30), (84, 17), (100, 13), (106, 19), (98, 30), (78, 41), (60, 49)],
-                veins=([(58, 46), (80, 28), (100, 17)],))
-    out += wing(art, [(62, 49), (78, 40), (94, 35), (102, 39), (94, 46), (72, 51)])
+    fw = grow([(54, 46), (66, 30), (84, 17), (100, 13), (106, 19), (98, 30), (78, 41), (60, 49)], (56, 48), 1.18)
+    out += wing(art, grow([(62, 49), (78, 40), (94, 35), (102, 39), (94, 46), (72, 51)], (62, 50), 1.18),
+                '#d8ecff', '#5f7c9c', .62)
+    out += wing(art, fw, '#d8ecff', '#5f7c9c', .62, veins=(grow([(58, 46), (80, 28), (100, 17)], (56, 48), 1.18),))
     return out
 
 
@@ -117,28 +123,28 @@ def ant(art):
     out = []
     far = '#6a5048'
     for leg in ([(50, 66), (44, 80), (36, 94), (33, 99)], [(60, 68), (64, 84), (60, 100)], [(68, 68), (82, 82), (88, 100)]):
-        out += jleg(art, [(x + 5, y - 3) for x, y in leg], 2.6, 1.6, far)
-    gaster = [(84, 58), (100, 51), (116, 56), (123, 69), (117, 82), (101, 87), (86, 81), (80, 70)]
+        out += jleg(art, [(x + 5, y - 3) for x, y in leg], 3.2, 2, far)
+    gaster = grow([(84, 58), (100, 51), (116, 56), (123, 69), (117, 82), (101, 87), (86, 81), (80, 70)], (104, 70), 1.06)
     out += solid(art, gaster, body, (.38, .3), .8, '#c08870', hl=.45, dots=1)
-    node = [(73, 62), (78, 56), (82, 62), (79, 70), (73, 69)]
+    node = [(73, 63), (78, 55), (82, 62), (79, 70), (74, 69)]
     out += solid(art, node, body, (.4, .3), .8, glass=False)
     thorax = [(44, 58), (56, 53), (68, 57), (75, 64), (70, 70), (56, 70), (46, 68)]
     out += solid(art, thorax, body, (.4, .3), .8, glass=False)
-    head = [(18, 51), (31, 46), (42, 52), (46, 62), (40, 72), (28, 74), (18, 68), (13, 59)]
+    head = grow([(18, 51), (31, 46), (42, 52), (46, 62), (40, 72), (28, 74), (18, 68), (13, 59)], (32, 62), 1.1)
     out += solid(art, head, body, (.4, .3), .8, '#c08870', hl=.35)
     out.append(path(sd([(16, 66), (8, 70), (5, 76), (10, 75), (18, 71)], k=.6), '#2a160e'))
     out += dot_eye(art, 30, 56, 3.4)
-    out.append(strip(art, [(27, 48), (23, 32)], 2.4, 2, LEG))
-    out.append(strip(art, [(23, 32), (14, 26), (7, 25)], 2, 2.6, LEG))
+    out.append(strip(art, [(27, 48), (23, 32)], 3, 2.6, LEG))
+    out.append(strip(art, [(23, 32), (14, 26), (6, 25)], 2.6, 3.2, LEG))
     for leg in ([(48, 68), (40, 82), (31, 96), (27, 100)], [(58, 70), (61, 86), (55, 102)], [(68, 69), (81, 84), (86, 103)]):
-        out += jleg(art, leg, 3, 1.8)
+        out += jleg(art, leg, 3.8, 2.3)
     return out
 
 
 # ---------------------------------------------------------------- 🪲 beetle (a metallic green scarab, from above)
 
 def beetle(art):
-    green = mat('#1d8a5c', hi='#a6f2c8', deep='#0a3a2a')
+    green = mat('#16855a', hi='#b4ffd8', deep='#06301f')
     out = [shadow(art, 66, 117, 38, 5, .22)]
     g = []
     for s in (-1, 1):
@@ -158,6 +164,11 @@ def beetle(art):
         g.append(strip(art, X([(54, 60), (49, 80), (52, 100)], s), 1.4, .6, '#0c4a30', .22))
     g.append(rect(63.1, 52, 1.8, 65, .9, '#063020', .85))
     g.append(coat(art, shell, '#8ab0ff', hl=.55, dots=1))
+    # the metallic shine of the elytra: a bright streak on each wing case
+    g.append(spec(art, 50, 76, 4.5, 19, 6, 1))
+    g.append(strip(art, [(47, 66), (45, 80), (49, 96)], 3.4, 1, WHITE, .45))
+    g.append(spec(art, 78, 72, 3.4, 14, 6, .7))
+    g.append(spec(art, 54, 34, 7, 3, -20, .9))
     out.append(group(g, 'rotate(-16 64 66)'))
     return out
 
@@ -165,14 +176,14 @@ def beetle(art):
 # ---------------------------------------------------------------- 🪳 cockroach (from above, long antennae)
 
 def cockroach(art):
-    brown = mat('#8a4620', hi='#d8a070', deep='#3a1806')
+    brown = mat('#8c4218', hi='#e0a06a', deep='#341404')
     out = [shadow(art, 64, 116, 34, 5, .22)]
     g = []
     for s in (-1, 1):
         for leg in ([(56, 40), (42, 34), (34, 22)], [(52, 58), (32, 60), (18, 72), (12, 74)],
                     [(54, 76), (36, 94), (28, 114), (26, 120)]):
             g += jleg(art, X(leg, s), 3.4, 1.8, '#4a2410')
-        g.append(strip(art, X([(60, 22), (50, 12), (30, 6), (12, 12), (4, 24)], s), 1.8, 1, '#4a2410'))
+        g.append(strip(art, X([(60, 22), (48, 10), (28, 4), (10, 10), (3, 26)], s), 2.8, 1.4, '#3e1c0a'))
         g.append(strip(art, X([(60, 112), (56, 120), (54, 124)], s), 2.4, 1, '#4a2410'))
     g.append(solid(art, [(64, 18), (71, 20), (73, 27), (64, 31), (55, 27), (57, 20)], mat('#3a2010'), glass=False))
     pron = [(64, 23), (80, 25), (88, 34), (86, 44), (64, 48), (42, 44), (40, 34), (48, 25)]
@@ -197,10 +208,10 @@ def cricket(art):
     # far legs and the far hind leg, darker, behind the body
     for leg in ([(36, 80), (34, 94), (28, 102)], [(48, 82), (52, 96), (48, 104)]):
         out += jleg(art, [(x + 4, y - 2) for x, y in leg], 2.6, 1.6, far)
-    out.append(path(sd(limb([(70, 74), (86, 58), (102, 44)], [11, 9, 5])), far))
-    out += jleg(art, [(104, 44), (104, 76), (112, 104), (118, 106)], 2.8, 2, far)
+    out.append(path(sd(limb([(70, 74), (86, 56), (103, 40)], [14, 11, 6])), far))
+    out += jleg(art, [(105, 40), (104, 76), (112, 104), (118, 106)], 3.4, 2.4, far)
     for a in ([(22, 54), (40, 26), (76, 10), (120, 8)], [(24, 55), (48, 30), (90, 18), (124, 20)]):
-        out.append(strip(art, a, 1.6, .8, '#3a5a1a'))
+        out.append(strip(art, a, 2.6, 1.2, '#2e4e14'))
     body = [(14, 66), (20, 54), (32, 49), (46, 50), (62, 52), (82, 56), (100, 62), (114, 69), (119, 76), (111, 82), (90, 84),
             (66, 84), (48, 84), (34, 82), (22, 78)]
     out += solid(art, body, green, (.36, .3), .82, '#d8ffa0', hl=.4)
@@ -214,10 +225,10 @@ def cricket(art):
     # near legs; the big jumping hind leg: thick femur up to the knee, thin tibia down
     for leg in ([(32, 80), (28, 94), (20, 103)], [(44, 83), (46, 97), (40, 106)]):
         out += jleg(art, leg, 3, 2, '#3e6a20')
-    fem = limb([(62, 78), (80, 62), (98, 48)], [13, 10, 5.5])
+    fem = limb([(60, 80), (80, 60), (100, 42)], [18, 14, 7])
     out += solid(art, fem, green, (.4, .3), .85, '#d8ffa0', hl=.35)
-    out.append(strip(art, [(70, 74), (84, 62), (96, 52)], 2, .8, '#3e6a20', .45))
-    out += jleg(art, [(99, 47), (98, 78), (106, 104), (114, 106)], 3, 2.2, '#3e6a20')
+    out.append(strip(art, [(68, 76), (84, 60), (98, 46)], 2.6, .8, '#3e6a20', .5))
+    out += jleg(art, [(101, 41), (98, 78), (106, 104), (115, 106)], 3.8, 2.6, '#3e6a20')
     return out
 
 
@@ -229,7 +240,7 @@ def spider(art):
     for s in (-1, 1):
         for leg in ([(58, 44), (38, 26), (30, 14), (26, 6)], [(56, 49), (30, 36), (14, 38), (6, 42)],
                     [(56, 55), (30, 60), (16, 74), (10, 82)], [(58, 59), (40, 78), (32, 100), (30, 110)]):
-            out += jleg(art, X(leg, s), 4.4, 2, '#2a221e')
+            out += jleg(art, X(leg, s), 6, 2.8, '#262220')
         out.append(path(sd(X([(60, 34), (55, 26), (52, 22), (57, 24), (62, 32)], s)), '#2a221e'))
     ceph = [(64, 30), (73, 33), (77, 44), (74, 57), (64, 62), (54, 57), (51, 44), (55, 33)]
     out += solid(art, ceph, body, (.4, .3), .8, '#a89080', hl=.35)
@@ -249,7 +260,7 @@ def spider(art):
 def spider_web(art):
     import math as m
     cx, cy = 62, 60
-    thread = art.lin([(0, '#a8b4c6'), (1, '#7a889e')])
+    thread = art.lin([(0, '#8e9cb2'), (1, '#5a6880')])
     out = []
     spokes = [(-90, 62), (-45, 76), (0, 62), (45, 76), (90, 66), (135, 78), (180, 60), (-135, 78)]
     ends = []
@@ -257,7 +268,7 @@ def spider_web(art):
         e = polar(cx, cy, r, a)
         e = (max(2, min(126, e[0])), max(2, min(126, e[1])))
         ends.append(e)
-        out.append(path(poly_d(r1(strip_pts([(cx, cy), e], 2.6, 1.8))), thread))
+        out.append(path(poly_d(r1(strip_pts([(cx, cy), e], 3.6, 2.6))), thread))
     # the spiral: rings sagging between the spokes, each one thin band (evenodd: outer and inner curve)
     for r in (11, 21, 31, 41, 51):
         def ring(rr):
@@ -269,7 +280,7 @@ def spider_web(art):
                 c = polar(cx, cy, rr * .86, (a0 + a1) / 2)
                 pts += bezier_pts(p0, c, p1, n=5)[:-1]
             return r1(pts)
-        d = poly_d(ring(r + 1)) + poly_d(ring(r - 1))
+        d = poly_d(ring(r + 1.5)) + poly_d(ring(r - 1.5))
         out.append(path(d, thread, evenodd=True))
     out.append(circle(cx, cy, 2.6, '#8a96aa'))
     for x, y, rr in ((cx + 31, cy - 20, 2.6), (cx - 26, cy + 36, 2.2)):
@@ -300,8 +311,9 @@ def scorpion(art):
     out.append(coat(art, body, '#ffe0a0', hl=.45, dots=1))
     out += [glint(61, 32, 1.4), glint(67, 32, 1.4)]
     # the tail: five segments in one arching band, then the bulb and the curved sting
-    tail_c = [(64, 80), (66, 94), (76, 106), (92, 108), (104, 98), (106, 84)]
-    tail = limb(tail_c, [10, 9.5, 9, 8.5, 8, 8])
+    tail_c = [(64, 80), (72, 96), (90, 101), (106, 88), (110, 66), (101, 47)]
+    out.append(blob(art, 80, 96, 26, 8, '#3a1e08', .25))
+    tail = limb(tail_c, [13, 12.5, 12, 11.5, 11, 10])
     out += solid(art, tail, amber, (.4, .3), .85, glass=False)
     for i in range(1, 5):
         a, b = tail_c[i], tail_c[i + 1]
@@ -309,9 +321,10 @@ def scorpion(art):
         out.append(blob(art, p[0], p[1], 5, 2.2, amber['deep'], .5,
                         math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) + 90))
     out.append(coat(art, tail, '#ffe0a0', hl=.35))
-    bulb = [(106, 82), (100, 76), (98, 68), (102, 62), (110, 64), (113, 72), (111, 80)]
-    out += solid(art, bulb, amber, (.4, .3), .85, glass=False)
-    out.append(path(sd([(101, 64), (96, 58), (92, 60), (97, 54), (104, 60)], k=.7), '#3a1e08'))
+    bulb = [(104, 50), (96, 50), (89, 44), (89, 35), (96, 30), (104, 33), (107, 42)]
+    out += solid(art, bulb, amber, (.4, .3), .85, '#ffe0a0', hl=.4)
+    out.append(path(sd([(91, 37), (84, 36), (77, 41), (75, 48), (79, 44), (85, 42), (92, 43)], k=.7),
+                    art.lin([(0, '#5a3010'), (1, '#1e0e04')])))
     return out
 
 
@@ -336,11 +349,11 @@ def mosquito(art):
     head = [(28, 48), (34, 46), (38, 52), (35, 58), (28, 59), (24, 54)]
     out += solid(art, head, body, (.4, .3), .8, glass=False)
     out += dot_eye(art, 30, 52, 3.4)
-    out.append(strip(art, [(26, 57), (16, 66), (6, 78)], 2, 1, '#2a2420'))
+    out.append(strip(art, [(26, 57), (15, 68), (3, 82)], 3, 1.4, '#1e1814'))
     for a in ([(27, 49), (20, 42), (14, 40)], [(28, 48), (24, 38), (22, 32)]):
         out.append(strip(art, a, 2.2, 1, '#4a403a'))
-    for lg in ([(40, 60), (28, 80), (16, 108)], [(46, 62), (52, 86), (48, 112)], [(52, 60), (80, 48), (114, 30)]):
-        out += jleg(art, lg, 2.2, 1.2, '#2e2824')
+    for lg in ([(40, 60), (26, 82), (12, 114)], [(46, 62), (53, 88), (48, 118)], [(52, 60), (82, 46), (118, 24)]):
+        out += jleg(art, lg, 3, 1.5, '#2a2420')
         for t in (.45, .8):
             p = lerp(lg[1], lg[2], t)
             out.append(circle(p[0], p[1], 1.3, '#ece6e0'))
@@ -368,13 +381,13 @@ def fly(art):
     g.append(coat(art, thorax, '#c8c8d8', hl=.4))
     for s in (-1, 1):
         g += wing(art, X([(60, 46), (50, 58), (38, 78), (32, 96), (38, 104), (48, 96), (58, 72), (62, 56)], s),
-                  '#e8eef6', '#7a8696', .5, veins=(X([(58, 52), (46, 76), (38, 98)], s),))
+                  '#e0eaf6', '#5e6c80', .66, veins=(X([(58, 52), (46, 76), (38, 98)], s),))
     head = [(64, 18), (76, 20), (82, 28), (78, 36), (64, 38), (50, 36), (46, 28), (52, 20)]
     g += solid(art, head, grey, (.4, .3), .8, glass=False)
     for s in (-1, 1):
-        g.append(path(sd(X([(56, 18), (62, 22), (62, 32), (56, 37), (48, 33), (47, 24)], s)),
-                      art.rad([(0, '#e8705a'), (.55, '#a8301e'), (1, '#5a1208')], .4, .3, .75)))
-        g.append(ellipse(64 + s * -10, 23, 2.4, 1.6, WHITE, .6, -20))
+        g.append(path(sd(grow(X([(56, 18), (62, 22), (62, 32), (56, 37), (48, 33), (47, 24)], s), X([(56, 27)], s)[0], 1.3)),
+                      art.rad([(0, '#ff7a5a'), (.5, '#cc2a18'), (1, '#5e0c04')], .4, .3, .75)))
+        g.append(ellipse(64 + s * -11, 22, 3, 2, WHITE, .65, -20))
     out.append(group(g, 'rotate(-14 64 64)'))
     return out
 
@@ -382,13 +395,13 @@ def fly(art):
 # ---------------------------------------------------------------- 🪱 worm (an earthworm)
 
 def worm(art):
-    pink = mat('#e88a8c', hi='#ffd6cc', deep='#9a4a50')
+    pink = mat('#f07e90', hi='#ffd2d4', deep='#a03a50')
     c = [(10, 92), (26, 78), (46, 76), (64, 90), (84, 96), (104, 84), (114, 66), (116, 52)]
     ws = [6, 10, 12, 13, 13, 13, 12.5, 12]
     pts = limb(smooth_pts(c, 3, closed=False)[::2] + [c[-1]], None) if False else None
     curve = smooth_pts(c, 3, closed=False)
     n = len(curve)
-    outl = limb(curve, [(6 + 7 * min(1, i / (n * .35))) * (1 - .4 * max(0, (i - n + 5) / 5)) for i in range(n)])
+    outl = limb(curve, [(7 + 9 * min(1, i / (n * .35))) * (1 - .4 * max(0, (i - n + 5) / 5)) for i in range(n)])
     out = [shadow(art, 66, 104, 50, 5, .2)]
     out += solid(art, outl, pink, (.4, .3), .85, glass=False)
     # segment rings: soft creases across the body
@@ -396,10 +409,11 @@ def worm(art):
         a, b = curve[i - 1], curve[i + 1]
         ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) + 90
         p = curve[i]
-        out.append(ellipse(p[0], p[1], 5.5, 1, pink['deep'], .32, ang))
+        out.append(ellipse(p[0], p[1], 7, 1.2, pink['deep'], .4, ang))
     # the clitellum: a smooth, paler, slightly thicker band towards the head
-    band = curve[n - 10:n - 6]
-    out.append(path(poly_d(r1(strip_pts(band, 14, 14))), art.lin([(0, '#f6b49a'), (1, '#e0907a')]), .9))
+    band = curve[n - 12:n - 6]
+    out.append(path(poly_d(r1(strip_pts(band, 17, 17))), art.lin([(0, '#f27a78'), (1, '#c8445a')])))
+    out.append(path(poly_d(r1(strip_pts([(x - 1, y - 2.5) for x, y in band], 5, 5))), '#ffffff', .25))
     out.append(coat(art, outl, '#ffd0d0', hl=.5, dots=1))
     return out
 
@@ -408,7 +422,7 @@ def worm(art):
 
 def snail(art):
     skin = mat('#c9b296', hi='#f6e8d4', deep='#7a6248')
-    shellm = mat('#c8783a', hi='#ffd09a', deep='#6a3210')
+    shellm = mat('#cc7430', hi='#ffd09a', deep='#5a2808')
     out = [shadow(art, 66, 114, 54, 4, .22)]
     # the far eye stalk (behind), then the body: ONE soft foot rising into the head
     out.append(strip(art, [(36, 68), (38, 54), (42, 40)], 4, 3, skin['shade']))
@@ -422,16 +436,17 @@ def snail(art):
     out.append(circle(19.6, 36.5, 4.2, art.ball(mat('#4a3a30', hi='#9a8a80'), .4, .3, .8)))
     out.append(glint(18.4, 35, 1.4))
     # the shell: a spiral, the groove winding into the centre, a paler lip at the opening
-    shell = [(80, 30), (98, 34), (110, 48), (113, 66), (106, 84), (90, 96), (70, 98), (54, 90), (48, 74), (52, 56), (62, 40)]
+    shell = grow([(80, 30), (98, 34), (110, 48), (113, 66), (106, 84), (90, 96), (70, 98), (54, 90), (48, 74), (52, 56),
+                  (62, 40)], (82, 96), 1.12)
     out += solid(art, shell, shellm, (.4, .3), .82, glass=False)
     spiral = []
     for i in range(30):
         t = i / 29
         a = 200 + t * 600
         r = 30 * (1 - t) ** 1.1 + 3
-        spiral.append(polar(82, 64, r, a))
-    out.append(strip(art, spiral, 5, 1.6, shellm['deep'], .55))
-    out.append(strip(art, [(p[0] - 1.6, p[1] - 1.6) for p in spiral], 2.4, .8, shellm['hi'], .5))
+        spiral.append(polar(82, 60, r * 1.12, a))
+    out.append(strip(art, spiral, 7, 2.2, shellm['deep'], .8))
+    out.append(strip(art, [(p[0] - 2.2, p[1] - 2.2) for p in spiral], 2.8, .8, shellm['hi'], .6))
     out.append(path(sd([(52, 86), (54, 72), (62, 92), (74, 99), (60, 97)]), '#f4dcc0', .8))
     out.append(coat(art, shell, '#ffc890', hl=.45, dots=1))
     return out
@@ -450,25 +465,25 @@ def caterpillar(art):
         L = math.hypot(dx, dy) or 1
         nx, ny = dy / L, -dx / L                 # points up (to the left of the direction of travel, which is leftwards)
         w = 11.5 * min(1, .55 + i / 6)
-        bump = 2.2 if i % 2 == 0 else -.6
+        bump = 4 if i % 2 == 0 else -1
         top.append((x + nx * (w + bump), y + ny * (w + bump)))
         bot.append((x - nx * w, y - ny * w))
     outline = top + bot[::-1]
     out = [shadow(art, 76, 108, 48, 4, .2)]
     # true legs (near the head) and the stubby prolegs
     for x, y in ((50, 90), (58, 96), (90, 104), (102, 105), (114, 106)):
-        out.append(ellipse(x, y, 3.4, 4.6, art.ball(green, .4, .3, .8)))
+        out.append(ellipse(x, y, 4.4, 6, art.ball(mat('#5e9e2a', hi='#c0e880'), .4, .3, .8)))
     for x, y in ((36, 76), (43, 82)):
-        out += jleg(art, [(x, y), (x - 3, y + 6), (x - 6, y + 7)], 2.4, 1.6, '#3a2a18')
+        out += jleg(art, [(x, y), (x - 3, y + 7), (x - 7, y + 8)], 3.2, 2, '#3a2a18')
     out += solid(art, outline, green, (.4, .3), .85, glass=False)
     for i in range(2, n - 1, 2):
         p = axis[i]
-        out.append(circle(p[0] + 1, p[1] + 1, 2.3, '#f6e04a'))
+        out.append(circle(p[0] + 1, p[1] + 1, 2.8, '#ffe23a'))
     for i in range(1, n - 1, 2):
         a, b = axis[i - 1], axis[i + 1]
         ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) + 90
         p = axis[i]
-        out.append(ellipse(p[0], p[1] - 3, 2, 8, green['deep'], .22, ang))
+        out.append(ellipse(p[0], p[1] - 3, 2.6, 10, green['deep'], .45, ang))
     out.append(coat(art, outline, '#e0ffa0', hl=.45, dots=1))
     head = [(30, 52), (40, 50), (47, 58), (46, 70), (38, 76), (28, 74), (22, 64), (24, 56)]
     out += solid(art, head, mat('#9ad04a', hi='#ecffc0'), (.4, .3), .85, '#e0ffa0', hl=.4)
@@ -485,13 +500,13 @@ def microbe(art):
     """An irregular, slightly elongated cell: bulges of different sizes, short soft cilia of varying length, the
     nucleus and three vacuoles seen through translucent green jelly."""
     green = mat('#5ec04a', hi='#d6f8a8', deep='#1e6a20')
-    body = [(40, 31), (57, 23), (73, 27), (89, 23), (103, 33), (108, 49), (103, 61), (110, 76), (106, 94), (92, 106),
-            (75, 107), (61, 103), (45, 109), (28, 101), (20, 85), (25, 69), (17, 55), (24, 40)]
+    body = grow([(40, 31), (57, 23), (73, 27), (89, 23), (103, 33), (108, 49), (103, 61), (110, 76), (106, 94), (92, 106),
+                 (75, 107), (61, 103), (45, 109), (28, 101), (20, 85), (25, 69), (17, 55), (24, 40)], (64, 66), .98)
     out = [shadow(art, 64, 120, 38, 4, .18)]
     # cilia: soft short hairs standing out of the membrane, uneven in length and spacing
     ring_ = smooth_pts(body, 4)
     cx_, cy_ = 64, 66
-    lens = [5, 7, 4, 8, 6, 3.5, 6.5, 8, 4.5, 6, 9, 5, 7, 4, 7.5, 5.5]
+    lens = [7, 9, 6, 10, 8, 5.5, 8.5, 10, 6.5, 8, 11, 7, 9, 6, 9.5, 7.5]
     for i, k in enumerate(range(1, len(ring_), 4)):
         x, y = ring_[k]
         a_, b_ = ring_[k - 1], ring_[(k + 1) % len(ring_)]
@@ -503,8 +518,8 @@ def microbe(art):
         ln = lens[i % len(lens)]
         bend = 2 if i % 2 else -2
         out.append(strip(art, [(x - nx * 2, y - ny * 2), (x + nx * ln * .5 - ny * bend * .5, y + ny * ln * .5 + nx * bend * .5),
-                               (x + nx * ln - ny * bend, y + ny * ln + nx * bend)], 3.6, 1.8, '#74c85a', .8))
-        out.append(circle(x + nx * ln - ny * bend, y + ny * ln + nx * bend, 1, '#74c85a', .8))
+                               (x + nx * ln - ny * bend, y + ny * ln + nx * bend)], 4.6, 2.4, '#4aaa38'))
+        out.append(circle(x + nx * ln - ny * bend, y + ny * ln + nx * bend, 1.3, '#4aaa38'))
     out += solid(art, body, green, (.38, .3), .85, glass=False)
     out.append(rtone(art, body, '#f0ffd8', .35, (60, 62), 34, sx=1.1))
     out.append(rtone(art, body, '#1e6a20', .3, (92, 100), 30))
@@ -528,8 +543,8 @@ def monarch(art):
             return X(pts, s)
         fore = W([(60, 56), (56, 34), (44, 16), (26, 8), (8, 8), (4, 18), (12, 40), (26, 56), (44, 62)])
         hind = W([(60, 62), (44, 62), (26, 70), (18, 88), (26, 106), (44, 112), (56, 100), (61, 80)])
-        for wing_, root, fill in ((hind, (60, 66), ('#ffb04a', '#f07a14', '#c84a08')),
-                                  (fore, (60, 54), ('#ffc05a', '#f5821a', '#d05208'))):
+        for wing_, root, fill in ((hind, (60, 66), ('#ffa830', '#f56e08', '#c84004')),
+                                  (fore, (60, 54), ('#ffb43a', '#f87a0a', '#d04a04'))):
             out.append(path(sd(wing_), black))
             xs = [p[0] for p in wing_]
             cx_ = sum(xs) / len(xs) + s * 2
@@ -538,14 +553,14 @@ def monarch(art):
             out.append(path(sd(inner), art.rad([(0, fill[0]), (.6, fill[1]), (1, fill[2])], .5 - s * .4, .5, .8)))
             ends = wing_[2:-1:2] if wing_ is fore else wing_[2:-1:2]
             for e in ends:
-                out.append(strip(art, [lerp(root, e, .12), lerp(root, e, .55), lerp(root, e, .95)], 1.8, 1.1, black, .9))
+                out.append(strip(art, [lerp(root, e, .12), lerp(root, e, .55), lerp(root, e, .95)], 2.8, 1.6, black))
             out.append(coat(art, wing_, '#ffd090', hl=.35, edge=.2))
             # white dots in the black margin
             o, i_ = smooth_pts(wing_, 2), smooth_pts(inner, 2)
             for k in range(0, len(o), 2):
                 if math.hypot(o[k][0] - root[0], o[k][1] - root[1]) > 34:
                     p = lerp(o[k], i_[k], .45)
-                    out.append(circle(p[0], p[1], 1.5, WHITE, .95))
+                    out.append(circle(p[0], p[1], 1.7, WHITE))
     body = mat('#2a2220', hi='#7a6a64')
     out.append(path(capsule_d((64, 46), (64, 96), 4.2, 2.6), art.tube(body)))
     out.append(circle(64, 41, 5.4, art.ball(body)))

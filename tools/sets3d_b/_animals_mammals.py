@@ -17,20 +17,45 @@ def _n1(v):
     return '0' if t in ('-0', '') else t
 
 
+def _t(v):
+    """A length in tenths as compact text: 12 -> 1.2, -5 -> -.5, 30 -> 3."""
+    t = f'{v / 10:.1f}'.rstrip('0').rstrip('.')
+    t = t.replace('0.', '.', 1) if t.startswith(('0.', '-0.')) else t
+    return '0' if t in ('-0', '', '-') else t
+
+
+def _join(nums):
+    out = ''
+    for v in nums:
+        t = _t(v)
+        out += t if (not out or t[0] == '-') else ' ' + t
+    return out
+
+
 def sd(pts, k=1.0):
-    """The smooth closed outline through the anchors (Catmull-Rom), every number to one decimal."""
+    """The smooth closed outline through the anchors (Catmull-Rom), relative, every number to one decimal."""
     n = len(pts)
-    d = f'M{_n1(pts[0][0])} {_n1(pts[0][1])}'
+    cur = (round(pts[0][0] * 10), round(pts[0][1] * 10))
+    d = f'M{_n1(cur[0] / 10)} {_n1(cur[1] / 10)}c'
+    segs = []
     for i in range(n):
         p0, p1, p2, p3 = pts[i - 1], pts[i], pts[(i + 1) % n], pts[(i + 2) % n]
         c1 = (p1[0] + (p2[0] - p0[0]) / 6 * k, p1[1] + (p2[1] - p0[1]) / 6 * k)
         c2 = (p2[0] - (p3[0] - p1[0]) / 6 * k, p2[1] - (p3[1] - p1[1]) / 6 * k)
-        d += f'C{_n1(c1[0])} {_n1(c1[1])} {_n1(c2[0])} {_n1(c2[1])} {_n1(p2[0])} {_n1(p2[1])}'
-    return d + 'Z'
+        q = [(round(x * 10), round(y * 10)) for x, y in (c1, c2, p2)]
+        segs.append(_join([q[0][0] - cur[0], q[0][1] - cur[1], q[1][0] - cur[0], q[1][1] - cur[1],
+                           q[2][0] - cur[0], q[2][1] - cur[1]]))
+        cur = q[2]
+    return d + ''.join(sg if sg[0] == '-' or j == 0 else ' ' + sg for j, sg in enumerate(segs)) + 'z'
 
 
 def pd(pts):
-    return 'M' + 'L'.join(f'{_n1(x)} {_n1(y)}' for x, y in pts) + 'Z'
+    """A closed polygon, relative, every number to one decimal."""
+    q = [(round(x * 10), round(y * 10)) for x, y in pts]
+    nums = []
+    for a, b in zip(q, q[1:]):
+        nums += [b[0] - a[0], b[1] - a[1]]
+    return f'M{_n1(q[0][0] / 10)} {_n1(q[0][1] / 10)}' + ('l' + _join(nums) if nums else '') + 'z'
 
 
 def _cache(art):
@@ -61,17 +86,39 @@ def solid(art, pts, m, lc=(.4, .3), r=.8, tint=None, hl=.45, edge=.5, dots=0, k=
     return out
 
 
-def tone(art, pts, stops, p0, p1, k=1.0):
-    return path(sd(pts, k), art.lin(stops, p0[0], p0[1], p1[0], p1[1], user=True))
+def tone(art, pts, stops, p0, p1, k=1.0, region=None):
+    """A linear tone laid on the body; with `region` (convex, where the tone is not clear) only that part is drawn."""
+    d = sd(pts, k)
+    if region:
+        part = clip(sil(pts), region)
+        if len(part) > 2 and len(pd(part)) < len(d):
+            d = pd(part)
+    return path(d, art.lin(stops, p0[0], p0[1], p1[0], p1[1], user=True))
+
+
+def below(y): return [(-20, y), (150, y), (150, 150), (-20, 150)]
+def above(y): return [(-20, -20), (150, -20), (150, y), (-20, y)]
 
 
 def rtone(art, pts, color, op, c, r, k=1.0, mid=.5, sx=1.0, sy=1.0, rot=0):
+    """A soft radial tone laid on the body: only the part of the body inside the tone's ellipse is drawn (the gradient
+    is clear at its edge), unless the whole outline is shorter."""
     t = None
     if sx != 1 or sy != 1 or rot:
         t = (f'translate({num(c[0])} {num(c[1])}) rotate({num(rot)}) scale({num(sx)} {num(sy)}) '
              f'translate({num(-c[0])} {num(-c[1])})')
-    return path(sd(pts, k), art.rad([(0, color, op), (mid, color, op * .55), (1, color, 0)], c[0], c[1], r, user=True,
-                                    transform=t))
+    g = art.rad([(0, color, op), (mid, color, op * .55), (1, color, 0)], c[0], c[1], r, user=True, transform=t)
+    ca, sa = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    e = []
+    for i in range(24):
+        a = math.radians(i * 15)
+        x, y = r * sx * math.cos(a), r * sy * math.sin(a)
+        e.append((c[0] + x * ca - y * sa, c[1] + x * sa + y * ca))
+    whole, part = sd(pts, k), clip(sil(pts), e)
+    d = pd(part) if len(part) > 2 else ''
+    if not d:
+        return ''
+    return path(d if len(d) < len(whole) else whole, g)
 
 
 def flat(art, pts, fill, op=None, k=1.0):
@@ -154,6 +201,26 @@ def hoof(art, x, w, h=6, color='#3a2a22', ground=GROUND, cloven=False, lean=0):
     return out
 
 
+def scale_at(pts, c, k):
+    """Points scaled by k round c (to give a head emoji proportions: c sits at the joint of head and neck)."""
+    return [(c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k) for x, y in pts]
+
+
+def at(c, k):
+    """The SVG transform of scale_at (for the parts drawn inside the head)."""
+    return f'translate({_n1(c[0])} {_n1(c[1])}) scale({num(k)}) translate({_n1(-c[0])} {_n1(-c[1])})'
+
+
+def fit(parts, pts, x0=3, x1=125, top=3, ground=GROUND):
+    """Fit a drawing into the frame: scaled round the middle of the ground line so that the anchors pts span at most
+    x0..x1 and stay below top; the feet stay on the ground."""
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    k = min(1, (x1 - x0) / (max(xs) - min(xs)), (ground - top) / (ground - min(ys)))
+    cx = (min(xs) + max(xs)) / 2
+    return [group(parts, f'translate({_n1(64 - cx * k)} {_n1(ground * (1 - k))}) scale({num(k)})')] if (k < 1 or abs(cx - 64) > 1) \
+        else parts
+
+
 def far(art, pts, color, op=1.0):
     """The far legs (or any part behind the body): one flat-ish shape a tone deeper."""
     c = _cache(art)
@@ -169,122 +236,136 @@ def horn(art, pts, m=None, k=1.0):
 
 # ---------------------------------------------------------------- horse family
 
+HORSE_C, HORSE_K = (31, 30), 1.2
+
+
 def horse_shape(art, coat_, ground=GROUND, light='#f0b070', far_c=None, far_marks=None):
-    """A horse standing, facing left: (parts, outline). far_marks(far leg outline) adds marks on the far legs."""
-    head = [(31, 8), (30, 3), (27, 2), (24, 9), (19, 14), (12, 27), (7, 37), (4, 44), (6, 50), (12, 52), (20, 49), (26, 46),
-            (31, 45), (35, 53), (37, 64), (36, 74)]
-    fore = [(37, 82), (38.5, 92), (39, 101), (39.5, 108), (39, 113), (46, 113), (46.2, 108), (45.4, 101), (46.4, 92),
-            (49, 83)]
+    """A horse walking, facing left: the head (emoji-sized) on a strong neck, the near foreleg stepping forward
+    (forearm, knee, cannon, fetlock), the near hind leg pushing back (gaskin, hock behind); (parts, outline)."""
+    head = scale_at([(31, 8), (30, 3), (27, 2), (24, 9), (19, 14), (12, 27), (7, 37), (4, 44), (6, 50), (12, 52), (20, 49),
+                     (26, 46)], HORSE_C, HORSE_K)
+    neck = [(31, 46), (35, 54), (37, 64), (36, 74)]
+    fore = [(36, 82), (34.4, 92), (32.4, 100), (31, 107), (30, 111), (28, 113), (35.6, 113), (37, 110), (37.8, 104), (39, 99),
+            (43, 90), (49, 83)]
     belly = [(58, 83), (70, 84), (82, 81)]
-    hind = [(88, 79), (90, 88), (93.5, 96), (94, 104), (94, 109), (93.5, 113), (100.5, 113), (100.6, 108), (99.8, 101),
-            (102, 95), (101.4, 88), (104, 78), (106, 66)]
-    back = [(104, 52), (97, 47), (84, 50), (70, 51), (57, 45), (47, 38), (39, 27)]
-    body = head + fore + belly + hind + back
-    fc = far_c or coat_['shade']
-    out = [shadow(art, 70, ground, 42, 4.2)]
-    for fl in ([(50, 80), (54, 92), (53.5, 101), (53, 108), (53, 113), (59, 113), (59.4, 108), (59, 101), (60, 91), (60, 82)],
-               [(82, 78), (85, 88), (87.5, 96), (87, 104), (86.5, 113), (93, 113), (93.5, 104), (94, 95), (93, 86), (92, 76)]):
+    hind = [(88, 79), (92, 88), (98, 96), (101, 104), (103, 109), (104, 113), (110.6, 113), (110, 108), (107.4, 100),
+            (106.6, 94), (104, 86), (105, 76), (106, 66)]
+    back = [(104, 52), (97, 47), (84, 50), (70, 51), (57, 45), (47, 38), (39, 28)]
+    body = head + neck + fore + belly + hind + back
+    fc = far_c or mix(coat_['base'], coat_['shade'], .75)
+    out = [shadow(art, 70, ground, 46, 4.2)]
+    for fl in ([(50, 80), (54, 92), (54.4, 100), (54, 107), (54, 113), (60.4, 113), (60.4, 107), (60.4, 100), (61, 91), (61, 82)],
+               [(80, 78), (83, 88), (84, 96), (82.6, 104), (81, 109), (80, 113), (86.6, 113), (88, 108), (90, 102), (92, 95),
+                (92, 86), (91, 76)]):
         out.append(far(art, fl, fc))
         if far_marks:
             out += far_marks(fl)
-    out += hoof(art, 56, 6.6, 4.6, '#2e2420', ground) + hoof(art, 89.8, 6.6, 4.6, '#2e2420', ground)
+    out += hoof(art, 57.2, 6.6, 4.6, '#2e2420', ground) + hoof(art, 83.4, 6.6, 4.6, '#2e2420', ground)
     out += solid(art, body, coat_, (.42, .3), .78, light, hl=.4)
-    out += [blob(art, 48, 58, 12, 14, '#ffffff', .2), blob(art, 92, 62, 11, 12, '#ffffff', .18),
-            blob(art, 68, 80, 20, 4, deeper(coat_['base'], .5), .35), blob(art, 20, 38, 7, 7, '#ffffff', .22),
-            blob(art, 28, 41, 2.5, 7, deeper(coat_['base'], .5), .35, 20)]
-    out += hoof(art, 42.6, 7.4, 5, '#2e2420', ground) + hoof(art, 97, 7.4, 5, '#2e2420', ground)
+    dk = deeper(coat_['base'], .5)
+    out += [blob(art, 48, 58, 12, 14, '#ffffff', .2), blob(art, 94, 62, 11, 12, '#ffffff', .18),
+            blob(art, 68, 80, 20, 4, dk, .35), blob(art, 40, 88, 2.6, 5, dk, .3), blob(art, 95, 84, 3, 6, dk, .3, -25),
+            blob(art, 38, 100, 2, 2.6, '#ffffff', .2), blob(art, 104, 96, 2, 2.6, '#ffffff', .18)]
+    out += hoof(art, 32.2, 7.4, 5, '#2e2420', ground, lean=-.6) + hoof(art, 107.4, 7.4, 5, '#2e2420', ground, lean=.6)
     return out, body
 
 
 def horse_hair(art, mane_m, tail=True, forelock=True):
+    """A full dark mane along the crest (its locks falling over the neck) and a long flowing tail."""
     out = []
-    crest = [(31, 7), (37, 17), (44, 29), (52, 38), (59, 44), (52, 46), (44, 40), (36, 31), (30, 21), (27, 13)]
+    crest = scale_at([(31, 6), (37, 16)], HORSE_C, HORSE_K) + [(44, 28), (52, 37), (60, 43), (56, 47), (50, 48), (46, 44),
+                                                                (42, 44), (38, 37), (34, 32)] + \
+        scale_at([(29, 22), (27, 13)], HORSE_C, HORSE_K)
     out += solid(art, crest, mane_m, (.4, .3), .9, glass=False)
     if forelock:
-        out.append(path(sd([(28, 9), (22, 13), (18, 21), (24, 18), (29, 15)]), mane_m['base']))
+        out.append(group([path(sd([(28, 8), (22, 12), (17, 22), (23, 18), (29, 15)]), mane_m['base'])], at(HORSE_C, HORSE_K)))
     if tail:
-        out += solid(art, [(101, 49), (108, 53), (112, 65), (113, 81), (110, 96), (106, 101), (106, 88), (105, 72), (102, 59)],
-                     mane_m, (.35, .3), .9, glass=False)
+        out += solid(art, [(101, 48), (109, 52), (114, 64), (116, 80), (114, 96), (110, 106), (107, 100), (107, 88), (105, 72),
+                           (102, 60)], mane_m, (.35, .3), .9, glass=False)
     return out
 
 
 def horse_face_marks(art, eye_c='#1a0e06', nostril='#2a140a'):
-    out = dot_eye(art, 19, 25, 2.4, eye_c)
+    out = dot_eye(art, 19, 25, 2.5, eye_c)
     out.append(blob(art, 18, 22, 4, 1.6, '#3a1a08', .3, -40))
+    out += [blob(art, 20, 38, 7, 7, '#ffffff', .22), blob(art, 26, 40, 2.5, 7, '#5a2a0a', .3, 20)]
     out.append(path(sd([(7, 43), (10, 41), (11.5, 44), (8.5, 46.5)]), nostril, .8))
     out.append(path(sd([(8, 49.5), (13, 49.6), (17, 49), (13, 50.8)]), nostril, .45))
-    return out
+    return [group(out, at(HORSE_C, HORSE_K))]
 
 
 def unicorn(art):
-    """The head and neck of a white unicorn looking left (like 🐴): a long golden spiral horn, a pastel mane."""
-    white = dict(WHITE_FUR, base='#f6f3f8', shade='#cfc6dc', deep='#958aa8')
+    """The head and neck of a white unicorn looking left (like 🐴): a BIG golden spiral horn, a bold pastel rainbow mane,
+    the white coat shaded in cool lilac."""
+    white = dict(WHITE_FUR, base='#f2eef8', shade='#ab9cd0', deep='#6e5e98', bounce='#a8b4e8')
     out = []
     head = [(64, 7), (61, 18), (52, 27), (40, 43), (29, 60), (21, 76), (14, 89), (14, 99), (22, 106), (33, 105), (44, 98),
-            (56, 92), (68, 86), (76, 92), (84, 108), (88, 124), (122, 124), (120, 96), (110, 62), (96, 34), (84, 20),
+            (56, 92), (68, 86), (76, 92), (84, 108), (88, 122), (104, 126), (122, 122), (120, 96), (110, 62), (96, 34), (84, 20),
             (80, 8), (74, 4), (72, 14), (68, 4)]
-    out.append(shadow(art, 104, 124, 22, 3, .2))
+    out.append(shadow(art, 104, 125, 26, 4, .25))
     out += solid(art, head, white, (.38, .3), .85, '#f0e8ff')
-    out += [blob(art, 60, 66, 15, 15, '#ffffff', .4), blob(art, 76, 92, 12, 10, '#8a7aa0', .18),
-            blob(art, 40, 72, 8, 5, '#ff9ab8', .3)]
-    # mane: locks of pink, lilac and blue falling along the neck (one mass, the colours as bands of it)
-    mane = [(70, 10), (82, 16), (96, 30), (108, 48), (118, 70), (124, 96), (124, 116), (116, 106), (112, 88), (104, 70),
-            (94, 52), (84, 38), (74, 28)]
-    out += solid(art, mane, mat('#f59ac8', hi='#ffd8ea'), (.4, .3), .85, '#ffd0ea', hl=.3)
-    for c, a, b in (('#b48cf0', (80, 14), (126, 60)), ('#7ac8f5', (96, 20), (128, 80))):
-        out.append(inmark(art, mane, band(a, (a[0] + 34, a[1] + 92), 7, 9), c, .9))
-    out.append(path(sd([(66, 12), (58, 18), (52, 30), (60, 26), (68, 22)]), '#f59ac8'))
-    # the horn: a long golden spiral cone growing from the forehead between the ears, pointing up and forward
-    base0, base1, tip = (54, 24), (64, 17), (40, 0)
-    out.append(path(sd([base0, (tip[0] - .6, tip[1] + .8), (tip[0] + .6, tip[1] - .4), base1], .3),
-                    art.lin([(0, '#fff2b0'), (.45, '#f5c542'), (1, '#c98a14')], 0, 0, 1, .4)))
-    for t in (.22, .42, .62):
+    out.append(tone(art, head, [(0, '#8a7ab8', 0), (.5, '#8a7ab8', .2), (1, '#5e4e94', .6)], (30, 40), (100, 120)))
+    out += [blob(art, 52, 58, 13, 15, '#ffffff', .5), blob(art, 40, 72, 8, 5, '#ff8ab0', .35)]
+    # the mane: one mass of locks falling along the neck, banded pink, lilac, blue (bold pastel)
+    mane = [(70, 9), (83, 14), (98, 28), (111, 46), (121, 70), (126, 96), (126, 118), (117, 108), (111, 90), (102, 72),
+            (92, 54), (82, 40), (72, 30)]
+    out += solid(art, mane, mat('#ff86c0', hi='#ffd0e6'), (.4, .3), .85, '#ffc8e4', hl=.3)
+    for c, a_, w in (('#a47af2', (82, 12), 9), ('#58b8f6', (98, 18), 9), ('#ffd45a', (110, 26), 6)):
+        out.append(inmark(art, mane, band(a_, (a_[0] + 34, a_[1] + 94), w, w + 2), c, .95))
+    out.append(path(sd([(67, 11), (57, 17), (50, 30), (59, 27), (68, 22)]), '#ff86c0'))
+    out.append(path(sd([(66, 14), (60, 19), (56, 27), (62, 24)]), '#a47af2'))
+    # the horn: long and thick, a golden spiral cone from the forehead, pointing up and forward
+    base0, base1, tip = (51, 26), (67, 15), (34, -8)
+    out.append(path(sd([base0, (tip[0] - .8, tip[1] + 1), (tip[0] + .8, tip[1] - .5), base1], .3),
+                    art.lin([(0, '#fff0a0'), (.45, '#f6b81c'), (1, '#b87406')], 0, 0, 1, .4)))
+    for t in (.16, .34, .52, .7):
         cx_, cy_ = 59 + (tip[0] - 59) * t, 20.5 + (tip[1] - 20.5) * t
-        w = 5.4 * (1 - t)
-        out.append(path(poly_d(r1(strip_pts([(cx_ - w * .75, cy_ + w * .2), (cx_ + w * .7, cy_ - w * .75)], 1.3, .8))),
-                        '#b07a10', .65))
-    out += dot_eye(art, 48, 42, 3.2)
+        w = 7.4 * (1 - t)
+        out.append(path(poly_d(r1(strip_pts([(cx_ - w * .75, cy_ + w * .2), (cx_ + w * .7, cy_ - w * .75)], 1.7, 1))),
+                        '#9a6006', .7))
+    out += dot_eye(art, 48, 42, 3.4)
     out.append(blob(art, 47, 37, 6, 2.4, '#5a4a70', .3, -30))
-    out.append(path(sd([(17, 89), (22, 85), (25, 89), (21, 93)]), '#9a7a9a', .9))
-    out.append(path(sd([(20, 103), (27, 101), (34, 102), (27, 103)]), '#9a7a9a', .6))
-    return out
+    out.append(path(sd([(17, 89), (22, 85), (25, 89), (21, 93)]), '#6a4a7a', .9))
+    out.append(path(sd([(20, 103), (27, 101), (34, 102), (27, 103)]), '#6a4a7a', .6))
+    # the whole head, horn tip to the end of the neck, inside the frame
+    return fit(out, head + mane + [tip], ground=126)
 
 
 def zebra(art):
     """A plains zebra standing: stocky, with a long heavy head, an upright striped mane and bold stripes that follow
     the body (across the neck, down the barrel, chevrons on the haunch, rings on the legs), the dark muzzle."""
-    white = dict(WHITE_FUR, base='#f4f1ec', shade='#c4bcb2', deep='#8c8276')
+    white = dict(WHITE_FUR, base='#fbfaf8', shade='#c8c2ba', deep='#8c8276')
     black = '#1e1b1c'
     body = [(8, 47), (5, 53), (6, 59), (13, 62), (22, 58), (30, 52), (35, 55), (39, 64), (40, 76),
-            (41, 84), (42, 94), (42, 104), (41.6, 110), (41, 113), (48.4, 113), (48.6, 108), (47.6, 101), (48.6, 92), (51, 85),
+            (39, 84), (37, 94), (35, 101), (34, 107), (33, 111), (31, 113), (39, 113), (40, 110), (41, 104), (42, 99), (46, 91),
+            (51, 85),
             (60, 87), (72, 88), (84, 85),
-            (88, 83), (90, 91), (93, 98), (93.4, 106), (93, 113), (100, 113), (100.2, 107), (99.6, 100), (101.8, 94),
-            (101.6, 86), (104, 76), (106, 64),
+            (88, 83), (92, 91), (97, 98), (100, 105), (101.6, 109), (102.4, 113), (109.4, 113), (109, 108), (106.4, 101),
+            (106, 94), (103, 86), (104, 76), (106, 64),
             (104, 54), (96, 50), (82, 52), (68, 52), (57, 46), (49, 37), (43, 27), (40, 17), (42, 8), (39.6, 3), (35.6, 6),
             (34, 13), (29, 16), (21, 26), (14, 37)]
     out = [shadow(art, 70, GROUND, 40, 4.2)]
-    farl = [[(51, 82), (53, 94), (53.4, 104), (53, 113), (59.6, 113), (59.8, 104), (60, 94), (60.6, 84)],
-            [(80, 80), (83, 91), (86, 98), (86, 106), (85.6, 113), (92, 113), (92.4, 106), (92.6, 99), (93, 90), (91, 80)]]
+    farl = [[(51, 82), (54, 94), (54.4, 104), (54, 113), (60.6, 113), (60.8, 104), (61, 94), (61.6, 84)],
+            [(80, 80), (82, 90), (82.6, 98), (81, 106), (80, 113), (86.6, 113), (88, 106), (90, 99), (92, 90), (91, 80)]]
     for fl in farl:
-        out.append(far(art, fl, '#cfc8be'))
+        out.append(far(art, fl, '#d2ccc2'))
         for y in (93, 101, 108):
-            out.append(inmark(art, fl, band((44, y), (100, y - 1), 3, 3), '#2a2526'))
-    out += hoof(art, 56.4, 6.6, 4.4, black) + hoof(art, 89, 6.6, 4.4, black)
+            out.append(inmark(art, fl, band((44, y), (100, y - 1), 3.6, 3.6), '#1e1b1c'))
+    out += hoof(art, 57.4, 6.6, 4.4, black) + hoof(art, 83.4, 6.6, 4.4, black)
     out += solid(art, body, white, (.42, .3), .8, '#ffffff', hl=.4)
     # stripes, bold and few, each following the form under it
     for a_, b_, w0, w1 in (
-            ((24, 21), (32, 25), 2.8, 2.2), ((14, 40), (28, 43), 3, 2.6), ((10, 47), (22, 49), 2.6, 2.2),       # face
-            ((38, 22), (31, 40), 4, 3.4), ((45, 30), (35, 54), 5, 4), ((52, 40), (40, 66), 5.4, 4.4),         # neck
-            ((60, 48), (45, 80), 5.6, 4),                                                                    # shoulder
-            ((68, 51), (63, 86), 5.6, 4.4), ((77, 52), (75, 87), 5.6, 4.4), ((86, 51), (86, 84), 5.2, 4),     # barrel
-            ((94, 50), (106, 62), 4.6, 3.4), ((91, 60), (106, 72), 4.6, 3.6), ((90, 71), (104, 82), 4.4, 3.4),  # haunch
-            ((36, 90), (52, 89), 3.2, 3.2), ((36, 98), (52, 97), 3, 3), ((36, 105), (52, 105), 2.8, 2.8),        # legs
-            ((88, 92), (104, 91), 3.2, 3.2), ((88, 100), (104, 99), 3, 3), ((88, 107), (104, 107), 2.8, 2.8)):
+            ((24, 21), (32, 25), 3.2, 2.6), ((14, 40), (28, 43), 3.6, 3), ((10, 47), (22, 49), 3, 2.6),         # face
+            ((38, 22), (31, 40), 5, 4.2), ((45, 30), (35, 54), 6.4, 5.2), ((52, 40), (40, 66), 6.8, 5.6),     # neck
+            ((60, 48), (45, 80), 7, 5),                                                                      # shoulder
+            ((69, 51), (64, 86), 7, 5.4), ((78, 52), (76, 87), 7, 5.4), ((87, 51), (87, 84), 6.4, 5),         # barrel
+            ((95, 50), (107, 62), 5.6, 4.2), ((92, 61), (107, 73), 5.6, 4.4), ((91, 72), (105, 83), 5.4, 4.2),  # haunch
+            ((26, 90), (52, 89), 4, 4), ((26, 98), (52, 97), 3.8, 3.8), ((26, 105), (52, 105), 3.4, 3.4),      # legs
+            ((86, 92), (112, 91), 4, 4), ((86, 100), (112, 99), 3.8, 3.8), ((86, 107), (112, 107), 3.4, 3.4)):
         out.append(inmark(art, body, band(a_, b_, w0, w1), black))
     out.append(rtone(art, body, black, 1, (5, 56), 10, mid=.75))
-    out += [blob(art, 50, 60, 12, 14, '#ffffff', .25), blob(art, 68, 86, 18, 3.6, '#5a524a', .35),
-            blob(art, 28, 48, 8, 7, '#ffffff', .3)]
-    out += hoof(art, 44.8, 7.6, 5, black) + hoof(art, 96.6, 7.6, 5, black)
+    out += [blob(art, 68, 86, 18, 3.6, '#5a524a', .35), blob(art, 28, 48, 8, 7, '#ffffff', .3)]
+    out += hoof(art, 34.8, 7.6, 5, black, lean=-.6) + hoof(art, 105.6, 7.6, 5, black, lean=.6)
     # the upright mane along the crest, striped, and the tail with its black tuft
     mane = [(36, 8), (39, 2), (45, 8), (51, 20), (58, 32), (64, 43), (59, 47), (51, 39), (44, 28), (39, 18)]
     out += solid(art, mane, mat('#2a2526', hi='#6a6262'), (.4, .3), .9, glass=False)
@@ -297,19 +378,19 @@ def zebra(art):
     out += dot_eye(art, 25, 33, 2.6)
     out.append(blob(art, 24, 30, 5, 2, '#3a3030', .3, -30))
     out.append(path(sd([(5, 51), (8, 49.6), (9, 53), (6, 54.6)]), '#000000', .8))
-    return out
+    return fit(out, body)
 
 
 def horse(art):
+    """A bay horse walking: red-brown coat, the black mane, tail and lower legs, a white blaze."""
     coat_ = mat('#a5602a', hi='#e2a468')
-    mane_m = mat('#3a2418', hi='#7a5038')
+    mane_m = mat('#2e1c12', hi='#6a4430')
     out, body = horse_shape(art, coat_)
-    out.append(inmark(art, body, spot(15.5, 30, 2.4, 13.5, 27), '#fbf2e6'))
-    # dark lower legs (a bay horse), fading up into the coat
-    out.append(tone(art, body, [(0, '#3a2418', 0), (1, '#3a2418', .85)], (0, 94), (0, 108)))
+    out.append(inmark(art, body, scale_at(spot(15.5, 30, 2.4, 13.5, 27), HORSE_C, HORSE_K), '#fbf2e6'))
+    out.append(tone(art, body, [(0, '#2e1c12', 0), (1, '#2e1c12', .85)], (0, 94), (0, 106), region=below(94)))
     out += horse_hair(art, mane_m)
     out += horse_face_marks(art)
-    return out
+    return fit(out, body + [(116, 80)])
 
 
 # ---------------------------------------------------------------- deer
@@ -324,41 +405,48 @@ def antler(art, beam, tines, w=3.2, color='#e8d6b0', op=1.0):
     return out
 
 
+DEER_C, DEER_K = (35, 34), 1.25
+
+
 def deer(art):
+    """A red deer stag walking: slender legs, the head held high with big branching antlers, a pale belly and throat,
+    the white rump under the short tail."""
     coat_ = mat('#b9783e', hi='#ecb27a')
     cream = '#fbf3e6'
-    head = [(14, 37), (12, 42), (16, 46), (24, 45), (31, 46), (37, 56), (40, 67), (42, 76)]
-    fore = [(43, 84), (44, 94), (45, 102), (45, 109), (44.5, 113), (49.5, 113), (50, 109), (50, 102), (50.6, 94), (53, 84)]
+    C, K = DEER_C, DEER_K
+    head = scale_at([(14, 37), (12, 42), (16, 46), (24, 45)], C, K) + [(31, 47), (37, 56), (40, 67), (42, 76)]
+    fore = [(42, 84), (40, 94), (38, 102), (37, 108), (36, 111), (34.6, 113), (39.6, 113), (41, 110), (42, 104), (43, 99),
+            (46, 92), (53, 84)]
     belly = [(62, 82), (74, 82), (82, 79)]
-    hind = [(86, 80), (88, 90), (92, 98), (92, 106), (91.5, 113), (96.5, 113), (97, 106), (98.6, 97), (98, 88), (101, 76),
-            (103, 64), (106, 57), (104, 53)]
-    back = [(98, 52), (84, 54), (68, 52), (54, 47), (47, 40), (41, 30), (44, 24), (52, 16), (48, 14), (39, 20), (33, 24),
-            (24, 29)]
+    hind = [(86, 80), (90, 90), (96, 97), (99, 105), (100.4, 110), (101, 113), (106, 113), (105.6, 108), (103, 100), (103, 93),
+            (101, 86), (101.4, 76), (103, 64), (106, 57), (104, 53)]
+    back = [(98, 52), (84, 54), (68, 52), (54, 47), (46, 40)] + scale_at([(41, 30), (44, 24), (52, 16), (48, 14), (39, 20),
+                                                                          (33, 24), (24, 29)], C, K)
     body = head + fore + belly + hind + back
-    out = [shadow(art, 70, GROUND, 38, 4)]
-    # far antler behind the head
-    out += antler(art, [(38, 22), (42, 12), (48, 4), (56, 1)], [((41, 14), (36, 6)), ((45, 8), (46, 1))], 3.4, '#9a7c52')
-    fc = coat_['shade']
-    for fl in ([(52, 80), (55, 92), (56, 101), (56, 109), (55.5, 113), (60, 113), (60.4, 109), (60.4, 101), (60.4, 92), (61, 82)],
-               [(80, 78), (83, 90), (85.5, 98), (85.5, 106), (85, 113), (89.5, 113), (90, 106), (91.4, 97), (91, 86), (90, 76)]):
+    out = [shadow(art, 70, GROUND, 40, 4)]
+    # the far antler behind the head
+    out.append(group(antler(art, [(38, 22), (43, 12), (50, 4), (60, 0)], [((42, 14), (36, 5)), ((46, 8), (47, -1)),
+                                                                          ((53, 3), (57, -4))], 3.8, '#8e7048'), at(C, K)))
+    fc = mix(coat_['base'], coat_['shade'], .75)
+    for fl in ([(52, 80), (56, 92), (57, 101), (57, 109), (56.5, 113), (61, 113), (61.4, 109), (61.4, 101), (61.4, 92), (62, 82)],
+               [(80, 78), (82, 90), (82.4, 98), (81, 106), (80, 113), (84.6, 113), (86, 106), (88, 98), (90, 88), (90, 76)]):
         out.append(far(art, fl, fc))
-    out += hoof(art, 58, 5.4, 4, '#2a201c', cloven=True) + hoof(art, 87.4, 5.4, 4, '#2a201c', cloven=True)
+    out += hoof(art, 58.8, 5.4, 4, '#2a201c', cloven=True) + hoof(art, 82.4, 5.4, 4, '#2a201c', cloven=True)
     out += solid(art, body, coat_, (.42, .3), .78, '#f2be8a', hl=.4)
-    out += [blob(art, 50, 60, 10, 12, '#ffffff', .2), blob(art, 92, 64, 10, 11, '#ffffff', .18)]
-    # the pale belly, throat patch and the white rump under the short tail, the darker back
+    out += [blob(art, 50, 60, 10, 12, '#ffffff', .2), blob(art, 94, 64, 10, 11, '#ffffff', .18)]
     out.append(rtone(art, body, cream, .95, (68, 84), 22, mid=.6, sy=.32))
-    out.append(inmark(art, body, spot(31, 44, 4, 3, 10), cream, .9))
     out.append(inmark(art, body, spot(103, 62, 4, 8, 15), cream))
-    out += hoof(art, 47.2, 5.6, 4.2, '#2a201c', cloven=True) + hoof(art, 94.2, 5.6, 4.2, '#2a201c', cloven=True)
-    # ear inside, eye, nose
-    out.append(path(sd([(42, 23), (48, 16.5), (46, 16), (40, 21)]), '#e8b48a', .9))
-    out += dot_eye(art, 26, 33, 2.3)
-    out.append(blob(art, 25, 30, 4, 1.6, '#3a1a08', .3, -20))
-    out.append(path(sd([(11.5, 39), (14.5, 37.5), (15.5, 41), (12.5, 43)]), '#2a1a12'))
-    # near antler
-    out += antler(art, [(34, 23), (32, 12), (36, 4), (44, 0)], [((32.5, 15), (24, 8)), ((33.5, 8), (28, 1)), ((38, 3), (40, -1))],
-                  4, '#c4a674')
-    return out
+    out += hoof(art, 37.2, 5.6, 4.2, '#2a201c', cloven=True, lean=-.5) + hoof(art, 103.4, 5.6, 4.2, '#2a201c', cloven=True,
+                                                                             lean=.5)
+    head_ = [path(sd([(42, 23), (48, 16.5), (46, 16), (40, 21)]), '#e8b48a', .9), blob(art, 31, 44, 4, 3, cream, .9)]
+    head_ += dot_eye(art, 26, 33, 2.4)
+    head_.append(blob(art, 25, 30, 4, 1.6, '#3a1a08', .3, -20))
+    head_.append(path(sd([(11.5, 39), (14.5, 37.5), (15.5, 41), (12.5, 43)]), '#2a1a12'))
+    # the near antler: a heavy beam sweeping up and back, with brow, bez and crown tines
+    head_ += antler(art, [(34, 23), (31, 12), (35, 3), (44, -3), (50, -6)],
+                    [((32, 17), (22, 11)), ((32, 10), (25, 2)), ((37, 2), (37, -7)), ((44, -3), (47, -11))], 4.8, '#c8a874')
+    out.append(group(head_, at(C, K)))
+    return fit(out, body + scale_at([(50, -11), (22, 11)], C, K))
 
 
 # ---------------------------------------------------------------- cattle
@@ -368,10 +456,10 @@ def bovine_body(hump=0, head_dy=0, belly=90, rump=0):
     hd = head_dy
     head = [(11, 49 + hd), (8, 56 + hd), (9, 62 + hd), (13, 66 + hd), (21, 67 + hd), (29, 63 + hd), (35, 67), (38, 77),
             (40, 86)]
-    fore = [(41, 92), (42, 102), (42.4, 109), (41.6, 113), (49.4, 113), (49.6, 109), (49, 101), (50.4, 92), (54, belly - 3)]
+    fore = [(40, 92), (38, 102), (36.4, 109), (35, 113), (43, 113), (44, 109), (45.4, 101), (48.4, 92), (54, belly - 3)]
     under = [(64, belly), (78, belly), (85, belly - 4)]
-    hind = [(88, 87), (89.5, 96), (91.5, 102), (91.4, 108), (90.8, 113), (98, 113), (98, 108), (98, 101), (100.6, 95),
-            (100.4, 86), (103, 74), (105 + rump, 61), (104 + rump, 50)]
+    hind = [(88, 87), (92, 96), (96, 102), (98, 108), (99, 113), (106, 113), (105.6, 108), (103.6, 101), (103.6, 95),
+            (102, 86), (104, 74), (105 + rump, 61), (104 + rump, 50)]
     back = [(96, 45), (80, 48 - hump * .2), (64, 46 - hump * .6), (52, 41 - hump), (42, 42 - hump * .6), (34, 41 + hd * .5),
             (26, 40 + hd), (17, 43 + hd)]
     return head + fore + under + hind + back
@@ -381,7 +469,7 @@ def bovine_far(art, color, belly=90):
     out = []
     for fl in ([(52, belly - 6), (55, 96), (55.5, 103), (55.5, 109), (55, 113), (61.4, 113), (61.6, 109), (61.4, 102), (62, 94),
                 (62, belly - 6)],
-               [(81, belly - 8), (82.5, 96), (84.4, 102), (84.4, 108), (84, 113), (90.4, 113), (90.4, 108), (90.4, 101),
+               [(81, belly - 8), (82, 96), (82.4, 102), (81, 108), (80, 113), (86.4, 113), (87.6, 108), (89, 101),
                 (92, 95), (92, 84)]):
         out.append(far(art, fl, color))
     return out
@@ -397,401 +485,488 @@ def tail(art, pts, w, m, tuft=None):
 
 
 def cow(art):
+    """A Holstein cow standing, the big head turned three-quarter towards us: black with a white blaze, eyes ringed with
+    white, the broad pink muzzle with both nostrils, ears out to the sides, short horns; black patches, a pink udder."""
     white = WHITE_FUR
     black = '#26221f'
-    body = bovine_body()
-    out = [shadow(art, 70, GROUND, 40, 4.2)]
+    base = bovine_body()
+    head = [(5, 60), (6, 71), (12, 79), (23, 81), (32, 77), (35, 74), (38, 80), (40, 86)]
+    body = head + base[9:-3] + [(38, 41), (32, 34), (20, 32), (10, 37), (5, 47)]
+    out = [shadow(art, 70, GROUND, 42, 4.2)]
     out += bovine_far(art, '#bdb2a6')
-    out += hoof(art, 58.2, 6.6, 4.4, '#3a302a', cloven=True) + hoof(art, 87.2, 6.6, 4.4, '#3a302a', cloven=True)
-    # the udder between the legs, behind the near hind leg
+    out += hoof(art, 58.4, 6.6, 4.4, '#3a302a', cloven=True) + hoof(art, 83.2, 6.6, 4.4, '#3a302a', cloven=True)
     out.append(path(sd([(76, 86), (90, 86), (91, 94), (86, 98), (78, 97), (75, 92)]), art.ball(mat('#f5a8b4', hi='#ffe0e6'), .4, .3, .8)))
     out += [rect(78, 96, 2.2, 4, 1, '#e8909e'), rect(84, 96.5, 2.2, 4, 1, '#e8909e')]
     out += solid(art, body, white, (.42, .3), .78, '#eef2ff', hl=.4)
-    # the black patches of a Holstein: big and irregular; the head black with a white blaze
     pf = art.ball(mat(black, hi='#5a524c'), .4, .3, .9)
-    for pts in ([(48, 46), (58, 44), (66, 50), (64, 62), (66, 72), (56, 76), (48, 70), (50, 60), (45, 54)],
+    for pts in ([(50, 46), (60, 44), (66, 50), (64, 62), (66, 72), (56, 76), (50, 70), (52, 60), (47, 54)],
                 [(74, 52), (86, 49), (98, 50), (100, 60), (94, 70), (84, 74), (76, 70), (78, 62)],
                 [(86, 78), (94, 76), (98, 82), (92, 86), (86, 84)]):
         out.append(path(sd(pts), pf))
-    out.append(inmark(art, body, [(2, 44), (28, 34), (36, 42), (34, 70), (6, 70)], black))
-    out.append(inmark(art, body, [(13, 44), (24, 41), (22, 45), (14, 54), (10, 56)], WHITE))
-    out += [blob(art, 48, 64, 10, 12, '#ffffff', .18), blob(art, 66, 86, 18, 4, '#7a6a5a', .3), blob(art, 94, 50, 6, 4, '#ffffff', .3)]
-    # pink muzzle with nostril
-    out.append(rtone(art, body, '#f2a2ae', 1, (8, 60), 8.5, mid=.8))
-    out.append(path(sd([(9, 55), (12, 53.5), (13, 57), (10, 58)]), '#9a4a58'))
-    out += hoof(art, 45.5, 7, 4.6, '#3a302a', cloven=True) + hoof(art, 94.4, 7, 4.6, '#3a302a', cloven=True)
+    # the head: black, with a white blaze down the middle of the face
+    out.append(inmark(art, body, [(0, 30), (36, 30), (41, 46), (39, 62), (34, 80), (0, 80)], black))
+    out.append(inmark(art, body, [(18, 33), (24, 33), (25, 50), (23, 62), (19, 62), (17, 50)], white['base']))
+    out += [blob(art, 48, 64, 10, 12, '#ffffff', .18), blob(art, 66, 86, 18, 4, '#7a6a5a', .3),
+            blob(art, 94, 50, 6, 4, '#ffffff', .3), blob(art, 37, 62, 3, 9, '#000000', .3)]
+    # the broad pink muzzle with both nostrils
+    out.append(inmark(art, body, [(4, 62), (12, 59), (28, 59), (35, 64), (34, 78), (24, 82), (10, 80), (4, 72)],
+                      art.ball(mat('#f4a4b0', hi='#ffe2e8'), .4, .3, .8)))
+    out += [path(sd([(9, 67), (13, 65.4), (14.4, 69), (10.6, 70.6)]), '#a8505e'),
+            path(sd([(23, 67), (27, 65.4), (28.4, 69), (24.6, 70.6)]), '#a8505e')]
+    out.append(path(sd([(12, 76), (19, 77.4), (27, 76), (19, 78.4)]), '#b0606c', .7))
+    out += hoof(art, 39, 7, 4.6, '#3a302a', cloven=True, lean=-.5) + hoof(art, 102.6, 7, 4.6, '#3a302a', cloven=True, lean=.5)
     out += tail(art, [(104, 50), (107, 62), (107, 76), (106, 90)], 2.6, mat('#e8e2da'), '#26221f')
-    # ear sticking out sideways, small horn, eye
-    out.append(path(sd([(31, 42), (40, 38), (45, 40), (38, 46), (32, 46)]), art.ball(mat('#2a2522', hi='#6a605a'), .4, .3, .8)))
-    out.append(path(sd([(33, 43), (40, 40), (42, 41), (37, 44)]), '#e88a9a', .8))
-    out.append(horn(art, [(27, 40), (29, 33), (31, 30), (32, 32), (31, 38)]))
-    out += dot_eye(art, 22, 50, 2.3)
+    # ears out to the sides (pink inside), short horns
+    em = art.ball(mat('#2a2522', hi='#6a605a'), .4, .3, .8)
+    out.append(path(sd([(7, 42), (1.6, 40), (1, 46), (6, 48)]), em))
+    out.append(path(sd([(36, 42), (44, 39), (46, 44), (38, 47)]), em))
+    out.append(path(sd([(5, 42.4), (2.4, 42), (2.4, 45), (5, 46)]), '#e88a9a', .8))
+    out.append(path(sd([(38, 43), (43, 41), (44, 43.4), (39, 45)]), '#e88a9a', .8))
+    out.append(horn(art, [(10, 36), (6, 30), (5, 25), (8, 27), (13, 34)]))
+    out.append(horn(art, [(31, 34), (34, 28), (37, 24), (37, 29), (35, 36)]))
+    # eyes ringed with white so they read in the black head
+    for x in (11, 30):
+        out.append(circle(x, 48, 3.8, '#f4f0ea'))
+        out += dot_eye(art, x + .3, 48.4, 2.6)
     return out
+
+
+OX_C, OX_K = (31, 52), 1.24
 
 
 def ox(art):
-    """A working ox: heavy reddish-brown bull with long pale horns curving out and forward, a pale muzzle."""
+    """A working ox walking: heavy reddish-brown bull with long pale horns sweeping out and forward, a pale muzzle."""
     coat_ = mat('#985528', hi='#d9935a')
     body = bovine_body(hump=3, head_dy=3)
-    out = [shadow(art, 70, GROUND, 40, 4.2)]
-    # the far horn, behind the head
-    out.append(horn(art, [(30, 43), (40, 38), (50, 30), (54, 22), (52, 30), (44, 40), (34, 47)], mat('#cdbf9e')))
-    out += bovine_far(art, coat_['shade'])
-    out += hoof(art, 58.2, 6.6, 4.4, '#2e2420', cloven=True) + hoof(art, 87.2, 6.6, 4.4, '#2e2420', cloven=True)
+    body = scale_at(body[:6], OX_C, OX_K) + body[6:-3] + scale_at(body[-3:], OX_C, OX_K)
+    out = [shadow(art, 70, GROUND, 42, 4.2)]
+    out.append(group([horn(art, [(30, 43), (40, 37), (50, 28), (56, 16), (58, 8), (56, 20), (50, 34), (42, 42), (34, 47)],
+                           mat('#c8b896'))], at(OX_C, OX_K)))
+    out += bovine_far(art, mix(coat_['base'], coat_['shade'], .75))
+    out += hoof(art, 58.4, 6.6, 4.4, '#2e2420', cloven=True) + hoof(art, 83.2, 6.6, 4.4, '#2e2420', cloven=True)
     out += solid(art, body, coat_, (.42, .3), .78, '#f0a870', hl=.4)
     out += [blob(art, 50, 58, 12, 14, '#ffffff', .2), blob(art, 94, 56, 9, 10, '#ffffff', .15),
             blob(art, 66, 86, 18, 4, '#4a1e08', .35)]
-    out.append(rtone(art, body, '#e8c8a4', .95, (9, 63), 9, mid=.7))
-    out.append(path(sd([(9, 58), (12, 56.5), (13, 60), (10, 61)]), '#4a2412'))
-    out += hoof(art, 45.5, 7, 4.6, '#2e2420', cloven=True) + hoof(art, 94.4, 7, 4.6, '#2e2420', cloven=True)
+    out.append(rtone(art, body, '#ecd0ae', .95, scale_at([(9, 63)], OX_C, OX_K)[0], 11, mid=.7))
+    out += hoof(art, 39, 7, 4.6, '#2e2420', cloven=True, lean=-.5) + hoof(art, 102.6, 7, 4.6, '#2e2420', cloven=True, lean=.5)
     out += tail(art, [(104, 50), (107, 62), (107, 76), (106, 90)], 2.6, coat_, '#3a2012')
-    out.append(path(sd([(30, 45), (40, 43), (44, 46), (37, 50), (31, 49)]), art.ball(coat_, .4, .3, .8)))
-    # the near horn: out from the poll, curving forward and up, pale with a dark tip
-    hn = [(24, 44), (16, 38), (10, 28), (11, 20), (14, 26), (20, 34), (29, 40)]
-    out.append(horn(art, hn))
-    out.append(tone(art, hn, [(0, '#3a2a20'), (.3, '#3a2a20', 0)], (11, 20), (20, 38)))
-    out += dot_eye(art, 21, 53, 2.3)
-    out.append(blob(art, 21, 50, 4, 1.6, '#3a1a08', .3))
-    return out
+    # ear, the near horn (long, pale, curving out, forward and up, a dark tip), eye, nostril
+    hn = [(24, 44), (14, 39), (6, 30), (3, 18), (7, 8), (8, 18), (12, 28), (20, 35), (30, 40)]
+    head = [path(sd([(30, 45), (40, 43), (44, 46), (37, 50), (31, 49)]), art.ball(coat_, .4, .3, .8)),
+            horn(art, hn, mat('#efe2c4', hi='#ffffff')),
+            tone(art, hn, [(0, '#3a2a20'), (.28, '#3a2a20', 0)], (6, 8), (14, 34)),
+            path(sd([(9, 58), (12, 56.5), (13, 60), (10, 61)]), '#4a2412')]
+    head += dot_eye(art, 21, 53, 2.4)
+    head.append(blob(art, 21, 50, 4, 1.6, '#3a1a08', .3))
+    out.append(group(head, at(OX_C, OX_K)))
+    return fit(out, body + scale_at([(3, 8), (58, 8)], OX_C, OX_K))
+
+
+BUF_C, BUF_K = (24, 60), 1.16
 
 
 def water_buffalo(art):
-    """A water buffalo: slate-grey, sparse-haired, the big ridged horns sweeping back in a crescent over the neck."""
+    """A water buffalo walking: slate-grey and sparse-haired, the head turned three-quarter towards us so that the WIDE
+    crescent of its ridged horns reads, both horns sweeping out sideways from the top of the head and curling up."""
     coat_ = mat('#56565e', hi='#9a9aa4')
-    body = bovine_body(hump=1, head_dy=7, belly=88)
-    out = [shadow(art, 70, GROUND, 40, 4.2)]
-    out.append(horn(art, [(28, 46), (38, 38), (52, 32), (64, 34), (70, 42), (64, 40), (52, 39), (38, 46), (32, 50)], mat('#6e6458')))
-    out += bovine_far(art, coat_['shade'], 88)
-    out += hoof(art, 58.2, 6.6, 4.4, '#1e1c1e', cloven=True) + hoof(art, 87.2, 6.6, 4.4, '#1e1c1e', cloven=True)
+    C, K = BUF_C, BUF_K
+    base = bovine_body(hump=1, head_dy=7, belly=88)
+    body = scale_at([(9, 58), (10, 67), (15, 73), (24, 75), (31, 71), (35, 73)], C, K) + [(38, 79), (40, 86)] + base[9:-3] + \
+        scale_at([(36, 44), (30, 42), (20, 42), (12, 48)], C, K)
+    hm = mat('#948a7a', hi='#e8e0d0')
+    fill_n = art.lin([(0, hm['light']), (.6, hm['base']), (1, hm['shade'])], 0, 0, 0, 1)
+    fill_f = art.lin([(0, '#a49a8a'), (1, '#5e564c')], 0, 0, 0, 1)
+    out = [shadow(art, 70, GROUND, 44, 4.2)]
+    # the far horn, out to the right and curling up and in, a tone deeper
+    far_c = [(28, 44), (40, 41), (51, 35), (57, 26), (56, 17), (51, 11)]
+    out.append(group([strip(art, far_c, 7.4, 1.6, fill_f)] +
+                     [path(pd(strip_pts([(x - 2, y - 2.6), (x + 2, y + 2.6)], 1.1, .8)), '#3a342c', .55)
+                      for x, y in ((40, 41), (48, 37), (54, 30))], at(C, K)))
+    out += bovine_far(art, mix(coat_['base'], coat_['shade'], .75), 88)
+    out += hoof(art, 58.4, 6.6, 4.4, '#1e1c1e', cloven=True) + hoof(art, 83.2, 6.6, 4.4, '#1e1c1e', cloven=True)
     out += solid(art, body, coat_, (.42, .3), .78, '#b8c0d8', hl=.4)
     out += [blob(art, 50, 58, 12, 14, '#ffffff', .18), blob(art, 94, 56, 9, 10, '#ffffff', .14),
-            blob(art, 66, 84, 18, 4, '#1e1e24', .35)]
-    out.append(rtone(art, body, '#8a8a92', .8, (9, 66), 8, mid=.6))
-    out.append(path(sd([(9, 61), (12, 59.5), (13, 63), (10, 64)]), '#1e1e22'))
-    out += hoof(art, 45.5, 7, 4.6, '#1e1c1e', cloven=True) + hoof(art, 94.4, 7, 4.6, '#1e1c1e', cloven=True)
+            blob(art, 66, 84, 18, 4, '#1e1e24', .35), blob(art, 39, 64, 4, 10, '#1e1e24', .3)]
+    out += hoof(art, 39, 7, 4.6, '#1e1c1e', cloven=True, lean=-.5) + hoof(art, 102.6, 7, 4.6, '#1e1c1e', cloven=True, lean=.5)
     out += tail(art, [(104, 50), (107, 62), (107, 76), (106, 88)], 2.4, coat_, '#2a2a30')
-    out.append(path(sd([(30, 52), (38, 52), (42, 56), (34, 57)]), art.ball(coat_, .4, .3, .8)))
-    # the near horn: broad at the base on the poll, sweeping back and up in a crescent, ridged
-    hn = [(22, 47), (30, 40), (44, 32), (60, 28), (74, 32), (80, 40), (74, 38), (62, 35), (48, 38), (36, 46), (28, 51)]
-    out.append(horn(art, hn, mat('#8a8070', hi='#d8d0c0')))
-    for x in (36, 46, 56):
-        out.append(path(sd([(x, 37 - (x - 36) * .2), (x + 2, 36 - (x - 36) * .2), (x + 1, 42 - (x - 36) * .25), (x - 1, 43 - (x - 36) * .25)]),
-                        '#5a5044', .5))
-    out += dot_eye(art, 20, 56, 2.3)
-    return out
+    head = [blob(art, 18, 68, 10, 6.4, '#a4a4ac', .8),
+            path(sd([(12, 66), (15, 64.6), (16.6, 67.4), (13.4, 69)]), '#1e1e22'),
+            path(sd([(21, 66), (24, 64.6), (25.6, 67.4), (22.4, 69)]), '#1e1e22'),
+            path(sd([(10, 51), (2, 53), (1, 57), (9, 57)]), art.ball(coat_, .4, .3, .8)),
+            path(sd([(32, 51), (40, 51), (42, 55), (34, 57)]), art.ball(coat_, .5, .3, .8))]
+    # the near horn: thick at the poll, out to the left, curling up and in: one half of the crescent
+    near_c = [(25, 45), (14, 44), (5, 40), (0, 32), (1, 23), (6, 16)]
+    head.append(strip(art, near_c, 8.4, 1.8, fill_n))
+    head += [path(pd(strip_pts([(x - 2.4, y - 2), (x + 2.4, y + 2)], 1.2, .9)), '#4a4238', .55)
+             for x, y in ((17, 44), (9, 42), (3, 36))]
+    head += dot_eye(art, 14, 53, 2.4) + dot_eye(art, 29, 53, 2.2)
+    out.append(group(head, at(C, K)))
+    return fit(out, body + scale_at([(-4, 16), (60, 11)], C, K))
+
+
+BISON_C, BISON_K = (30, 74), 1.18
 
 
 def bison(art):
-    """An American bison: the huge shaggy hump and head carried low, a beard, short black horns, the paler hindquarters."""
-    dark = mat('#55341f', hi='#8a6044')
-    coat_ = mat('#7a4e2c', hi='#b88a5e')
-    body = [(10, 76), (8, 84), (11, 90), (16, 94), (20, 102), (24, 98), (28, 102), (32, 96), (36, 100),
-            # fore leg, shaggy at the top
-            (39, 104), (40, 109), (39.6, 113), (47, 113), (47.4, 108), (48, 100), (54, 94),
+    """An American bison walking: the huge shaggy hump and the big head carried low, a beard, curved black horns, the
+    dark woolly cape over the forequarters, paler short-haired hindquarters."""
+    dark = mat('#4e2f1b', hi='#8a6044')
+    coat_ = mat('#7f512d', hi='#bc8e62')
+    C, K = BISON_C, BISON_K
+    body = scale_at([(10, 76), (8, 84), (11, 90), (16, 94), (20, 102), (24, 98), (28, 102)], C, K) + [(32, 96), (36, 100),
+            (37, 104), (35, 109), (33.6, 113), (41, 113), (42.4, 108), (45, 100), (54, 94),
             (68, 92), (80, 88),
-            (86, 88), (88, 96), (90.4, 102), (90.4, 108), (89.8, 113), (97, 113), (97, 108), (97, 101), (99.6, 95), (99, 86),
+            (86, 88), (90, 96), (94, 102), (96, 108), (97, 113), (104, 113), (103.4, 108), (101.4, 101), (101.6, 95), (100, 86),
             (102, 74), (104, 62), (102, 54),
-            (92, 52), (76, 48), (62, 38), (50, 26), (38, 22), (28, 26), (20, 36), (16, 50), (12, 62)]
-    out = [shadow(art, 66, GROUND, 42, 4.2)]
+            (92, 52), (76, 48), (62, 37), (50, 24), (38, 20), (28, 25), (20, 36)] + scale_at([(16, 50), (12, 62)], C, K)
+    out = [shadow(art, 66, GROUND, 44, 4.2)]
+    fc = mix(coat_['base'], coat_['shade'], .75)
     for fl in ([(52, 90), (54, 98), (54.5, 104), (54.5, 109), (54, 113), (61, 113), (61, 109), (61, 102), (62, 94), (62, 88)],
-               [(80, 84), (82, 96), (84, 102), (84, 108), (83.6, 113), (90, 113), (90, 108), (90, 101), (92, 95), (92, 84)]):
-        out.append(far(art, fl, coat_['shade']))
-    out += hoof(art, 57.6, 6.6, 4.4, '#1e1612', cloven=True) + hoof(art, 86.8, 6.6, 4.4, '#1e1612', cloven=True)
+               [(80, 84), (81, 96), (81.4, 102), (80, 108), (79, 113), (85.4, 113), (86.6, 108), (88, 101), (92, 95), (92, 84)]):
+        out.append(far(art, fl, fc))
+    out += hoof(art, 57.6, 6.6, 4.4, '#1e1612', cloven=True) + hoof(art, 82.2, 6.6, 4.4, '#1e1612', cloven=True)
     out += solid(art, body, coat_, (.45, .3), .8, '#d8a878', hl=.35)
-    # the shaggy cape: hump, head, beard and forelegs a deep brown, fading into the short coat at mid-body
-    out.append(tone(art, body, [(0, dark['base']), (.55, dark['base'], .95), (1, dark['base'], 0)], (20, 60), (74, 60)))
-    out += [blob(art, 46, 38, 14, 10, '#ffffff', .15), blob(art, 92, 66, 9, 10, '#ffffff', .15),
+    out.append(tone(art, body, [(0, dark['base']), (.55, dark['base'], .95), (1, dark['base'], 0)], (20, 60), (76, 60), region=[(-20, -20), (76, -20), (76, 150), (-20, 150)]))
+    out += [blob(art, 46, 36, 14, 10, '#ffffff', .16), blob(art, 92, 66, 9, 10, '#ffffff', .15),
             blob(art, 64, 88, 14, 4, '#2a160a', .35)]
-    out.append(rtone(art, body, '#1e120a', .7, (9, 84), 6))
-    out.append(path(sd([(8.5, 80), (11, 78.5), (12, 82), (9.5, 83)]), '#140c08'))
-    out += hoof(art, 43.4, 7, 4.6, '#1e1612', cloven=True) + hoof(art, 93.4, 7, 4.6, '#1e1612', cloven=True)
+    out += hoof(art, 37.4, 7, 4.6, '#1e1612', cloven=True, lean=-.5) + hoof(art, 100.6, 7, 4.6, '#1e1612', cloven=True, lean=.5)
     out += tail(art, [(102, 54), (106, 62), (107, 74)], 2.2, coat_, '#2a1a10')
-    # the short horn hooking up, the eye in the fur
-    out.append(horn(art, [(21, 60), (16, 52), (16, 44), (19, 38), (21, 44), (22, 50), (26, 57)], mat('#4a4240', hi='#b0a49a')))
-    out.append(blob(art, 14, 80, 7, 6, '#9a7050', .45))
-    out.append(circle(19.5, 67, 3.2, '#2a160a', .6))
-    out += dot_eye(art, 19.5, 67, 2.3)
-    return out
+    # the head: a lighter muzzle, the horn hooking up out of the wool, the eye
+    head = [blob(art, 14, 80, 7, 6, '#a07858', .5), blob(art, 10, 84, 4, 4, '#1e120a', .6),
+            path(sd([(8.5, 80), (11, 78.5), (12, 82), (9.5, 83)]), '#140c08'),
+            horn(art, [(22, 62), (15, 55), (13, 46), (16, 37), (20, 34), (19, 42), (21, 50), (27, 58)],
+                 mat('#3e3634', hi='#b8aca2')),
+            circle(19.5, 67, 3.4, '#2a160a', .6)]
+    head += dot_eye(art, 19.5, 67, 2.4)
+    out.append(group(head, at(C, K)))
+    return fit(out, body)
 
 
 # ---------------------------------------------------------------- pigs
 
+PIG_C, PIG_K = (20, 64), 1.24
+
+
 def pig(art):
-    """A domestic pig: pink round barrel on short legs, the flat snout disc, ears flopping forward, a curly tail."""
+    """A domestic pig trotting: pink round barrel on short legs, a big head with the flat snout disc (two nostrils), an
+    ear flopping forward and the tight curly tail."""
     pink = mat('#f5a2b2', hi='#ffe0e6')
-    body = [(9, 62), (8, 68), (10, 73), (16, 76), (24, 80), (32, 84), (36, 90),
-            (38, 98), (38.6, 106), (38.4, 113), (45.4, 113), (45.6, 106), (46.4, 98), (51, 92),
+    C, K = PIG_C, PIG_K
+    body = scale_at([(9, 62), (8, 68), (10, 73), (16, 76), (24, 80)], C, K) + [(32, 85), (36, 90),
+            (36, 98), (34, 106), (32.6, 113), (40, 113), (41.6, 106), (44, 98), (51, 92),
             (64, 95), (77, 94),
-            (84, 92), (86, 99), (87.2, 106), (86.8, 113), (93.6, 113), (93.8, 106), (95.4, 98), (100, 90),
+            (84, 92), (88, 99), (92, 106), (94, 113), (101, 113), (100.4, 106), (99.4, 98), (101, 90),
             (106, 80), (108, 66), (104, 54),
-            (92, 46), (74, 43), (54, 45), (40, 47), (30, 49), (21, 53), (14, 58)]
-    out = [shadow(art, 66, GROUND, 42, 4.4)]
+            (92, 46), (74, 43), (54, 45), (40, 47)] + scale_at([(30, 49), (21, 53), (14, 58)], C, K)
+    out = [shadow(art, 66, GROUND, 44, 4.4)]
+    fc = mix(pink['base'], pink['shade'], .7)
     for fl in ([(50, 90), (52, 98), (52.4, 106), (52, 113), (58.6, 113), (59, 106), (60, 97), (60, 90)],
-               [(78, 90), (80, 99), (81, 106), (80.6, 113), (87, 113), (87.4, 106), (88.6, 98), (88, 88)]):
-        out.append(far(art, fl, pink['shade']))
-    out += hoof(art, 55.4, 6.2, 3.6, '#c27a84', cloven=True) + hoof(art, 83.8, 6.2, 3.6, '#c27a84', cloven=True)
+               [(78, 90), (80, 99), (79, 106), (77.4, 113), (84, 113), (85.4, 106), (88, 98), (88, 88)]):
+        out.append(far(art, fl, fc))
+    out += hoof(art, 55.4, 6.2, 3.6, '#c27a84', cloven=True) + hoof(art, 80.8, 6.2, 3.6, '#c27a84', cloven=True)
     out += solid(art, body, pink, (.42, .3), .78, '#ffd0dc', hl=.42)
     out += [blob(art, 60, 66, 22, 16, '#ffffff', .22), blob(art, 66, 92, 20, 4, '#b84a62', .3),
-            blob(art, 24, 72, 8, 6, '#ff8a9a', .3)]
-    # the snout disc seen from the side, with its nostril
-    out.append(ellipse(9, 67.5, 3.4, 6.6, art.lin([(0, '#f590a4'), (1, '#d8708a')], 0, 0, 1, 1)))
-    out.append(ellipse(8.6, 66, 1.2, 2.2, '#a04460'))
-    out.append(path(band_d(17, 70, 5, 1.6, 40, 120), '#c05a72', .8))
-    out += hoof(art, 42, 6.6, 3.8, '#c27a84', cloven=True) + hoof(art, 90.4, 6.6, 3.8, '#c27a84', cloven=True)
-    # the ear: up from the head, its tip folding forward over the eye
-    ear = [(30, 50), (34, 40), (30, 34), (22, 38), (17, 47), (24, 46)]
-    out.append(path(sd(ear), art.ball(mat('#f290a6', hi='#ffd0dc'), .5, .3, .9)))
-    out.append(path(sd([(29, 46), (31, 40), (27, 37), (22, 41), (21, 46)]), '#e07890', .5))
-    out += dot_eye(art, 23, 55, 2.2)
-    # curly tail
-    out.append(strip(art, [(105, 58), (111, 54), (113, 48), (109, 46), (107, 50), (111, 52)], 2.6, 1.4, pink['shade']))
-    return out
+            blob(art, 42, 98, 2.4, 5, '#b84a62', .25), blob(art, 96, 98, 2.4, 5, '#b84a62', .25, -20)]
+    out += hoof(art, 36.4, 6.8, 3.8, '#c27a84', cloven=True, lean=-.4) + \
+        hoof(art, 97.6, 6.8, 3.8, '#c27a84', cloven=True, lean=.4)
+    # the curly tail: a full tight loop, a deeper pink so it reads
+    out.append(strip(art, [(105, 58), (112, 54), (116, 47), (112, 41), (106, 44), (108, 50), (114, 50)], 3.4, 1.8,
+                     art.lin([(0, '#f08aa0'), (1, '#c85a76')], 0, 0, 1, 1)))
+    # the head: snout disc with two nostrils, cheek, mouth, the ear folding forward, the eye
+    hd = [blob(art, 24, 72, 8, 6, '#ff8a9a', .3),
+          ellipse(9, 67.5, 4.4, 7.6, art.lin([(0, '#fa9cb0'), (1, '#d8708a')], 0, 0, 1, 1)),
+          ellipse(8.4, 64.4, 1.3, 2.2, '#9a3c58'), ellipse(9.4, 70.8, 1.3, 2.2, '#9a3c58'),
+          path(band_d(18, 71, 5, 1.6, 40, 120), '#c05a72', .8),
+          path(sd([(30, 50), (34, 40), (30, 34), (22, 38), (17, 47), (24, 46)]),
+               art.ball(mat('#f290a6', hi='#ffd0dc'), .5, .3, .9)),
+          path(sd([(29, 46), (31, 40), (27, 37), (22, 41), (21, 46)]), '#e07890', .5)]
+    hd += dot_eye(art, 23, 55, 2.3)
+    out.append(group(hd, at(C, K)))
+    return fit(out, body + [(118, 41)])
+
+
+BOAR_C, BOAR_K = (20, 68), 1.16
 
 
 def boar(art):
-    """A wild boar: dark bristly coat, a crest of bristles along the back, long wedge head, upcurved tusks."""
+    """A wild boar trotting: dark bristly coat, a tall ragged mane of bristles along the neck and back, a long wedge
+    head with two big white tusks curving up."""
     coat_ = mat('#5e4430', hi='#a08060')
-    body = [(6, 70), (6, 76), (12, 79), (22, 82), (30, 86), (36, 92),
-            (38, 99), (38.6, 106), (38.4, 113), (45, 113), (45.4, 106), (46.4, 98), (51, 92),
+    C, K = BOAR_C, BOAR_K
+    body = scale_at([(6, 70), (6, 76), (12, 79), (22, 82), (30, 86)], C, K) + [(36, 92),
+            (36, 99), (34, 106), (32.6, 113), (39.6, 113), (41, 106), (44, 98), (51, 92),
             (64, 94), (77, 93),
-            (84, 91), (86, 98), (87.4, 104), (87, 113), (93.4, 113), (93.6, 106), (95.4, 98), (100, 88),
+            (84, 91), (88, 98), (92, 105), (94, 113), (100.6, 113), (100, 106), (99.4, 98), (101, 88),
             (104, 78), (105, 66), (102, 56),
-            (90, 52), (74, 46), (58, 42), (46, 44), (36, 50), (26, 56), (16, 62)]
-    out = [shadow(art, 64, GROUND, 42, 4.4)]
+            (90, 52), (74, 46), (58, 42), (46, 44), (36, 50)] + scale_at([(26, 56), (16, 62)], C, K)
+    out = [shadow(art, 64, GROUND, 44, 4.4)]
+    fc = mix(coat_['base'], coat_['shade'], .7)
     for fl in ([(50, 90), (52, 98), (52.4, 106), (52, 113), (58.4, 113), (58.8, 106), (60, 97), (60, 90)],
-               [(78, 88), (80, 98), (81.2, 106), (80.8, 113), (87, 113), (87.4, 106), (88.6, 98), (88, 86)]):
-        out.append(far(art, fl, coat_['shade']))
-    out += hoof(art, 55.4, 6, 3.8, '#2a201a', cloven=True) + hoof(art, 84, 6, 3.8, '#2a201a', cloven=True)
-    # the crest of bristles along the spine (behind the body, peeking above its back line)
-    crest = [(30, 54), (34, 44), (38, 46), (42, 38), (46, 42), (52, 34), (56, 39), (62, 33), (66, 39), (72, 36), (76, 42),
-             (84, 42), (90, 50), (60, 46)]
-    out.append(path(sd(crest, .7), art.lin([(0, '#3a2a1e'), (1, '#2a1e16')])))
+               [(78, 88), (80, 98), (79, 106), (77.4, 113), (84, 113), (85.4, 106), (88, 98), (88, 86)]):
+        out.append(far(art, fl, fc))
+    out += hoof(art, 55.4, 6, 3.8, '#2a201a', cloven=True) + hoof(art, 80.8, 6, 3.8, '#2a201a', cloven=True)
+    # the mane: tall ragged bristles from the nape along the spine, peeking above the back line
+    crest = [(26, 56), (28, 42), (33, 47), (36, 33), (41, 41), (46, 28), (50, 37), (56, 27), (60, 36), (66, 29), (69, 38),
+             (76, 34), (79, 42), (87, 40), (90, 50), (60, 48)]
+    out.append(path(sd(crest, .6), art.lin([(0, '#5a4636'), (.5, '#2e2018'), (1, '#1e140e')], 0, 0, 0, 1)))
     out += solid(art, body, coat_, (.42, .3), .78, '#c8a888', hl=.35)
     out += [blob(art, 56, 62, 18, 14, '#ffffff', .15), blob(art, 66, 90, 20, 4, '#1e140c', .35)]
-    out.append(tone(art, body, [(0, '#2a1e16', .55), (1, '#2a1e16', 0)], (0, 46), (0, 64)))
-    out.append(tone(art, body, [(0, '#2a1e16', 0), (1, '#2a1e16', .7)], (0, 98), (0, 112)))
-    out.append(ellipse(6.6, 73, 2.6, 4.6, art.lin([(0, '#6a5a50'), (1, '#3a2e28')], 0, 0, 1, 1)))
-    out.append(ellipse(6.2, 72, 1, 1.8, '#1e1612'))
-    out += hoof(art, 42, 6.4, 4, '#2a201a', cloven=True) + hoof(art, 90.4, 6.4, 4, '#2a201a', cloven=True)
-    # the tusk curving up out of the lower jaw
-    out.append(horn(art, [(16, 79), (13, 74), (12, 69), (14, 70), (16, 75), (19, 79)], mat('#f2ead8', hi='#ffffff')))
-    # small upright ear, eye, thin tail with a tuft
-    out.append(path(sd([(34, 52), (38, 42), (41, 41), (42, 50), (39, 55)]), art.ball(mat('#4a3426', hi='#8a6a54'), .4, .3, .8)))
-    out += dot_eye(art, 26, 63, 2)
+    out.append(tone(art, body, [(0, '#2a1e16', .6), (1, '#2a1e16', 0)], (0, 46), (0, 66), region=above(66)))
+    out.append(tone(art, body, [(0, '#2a1e16', 0), (1, '#2a1e16', .7)], (0, 98), (0, 112), region=below(98)))
+    # bristle strokes along the neck
+    for x, y in ((34, 52), (42, 48), (50, 46), (58, 45)):
+        out.append(path(pd(strip_pts([(x, y + 7), (x + 3, y)], 1.3, .4)), '#1a120c', .7))
+    out += hoof(art, 36.2, 6.4, 4, '#2a201a', cloven=True, lean=-.4) + hoof(art, 97.4, 6.4, 4, '#2a201a', cloven=True, lean=.4)
     out += tail(art, [(103, 60), (107, 66), (108, 76)], 1.8, coat_, '#2a1e16')
-    return out
+    tusk = mat('#fbf6ea', hi='#ffffff')
+    hd = [horn(art, [(20, 79), (16, 76), (14, 70), (16, 64), (17, 70), (19, 74), (23, 78)], mat('#d8d0c0')),
+          ellipse(6.6, 73, 2.8, 4.8, art.lin([(0, '#6a5a50'), (1, '#3a2e28')], 0, 0, 1, 1)),
+          ellipse(6.2, 72, 1, 1.8, '#1e1612'),
+          horn(art, [(16, 80), (11, 76), (8, 69), (9, 62), (11, 68), (14, 73), (20, 78)], tusk),
+          path(sd([(34, 52), (37, 41), (41, 39), (42, 50), (39, 55)]), art.ball(mat('#4a3426', hi='#8a6a54'), .4, .3, .8)),
+          circle(26, 63, 3, '#1e140e', .5)]
+    hd += dot_eye(art, 26, 63, 2.2)
+    out.append(group(hd, at(C, K)))
+    return fit(out, body + [(46, 27)])
 
 
 # ---------------------------------------------------------------- sheep and goat
 
-def fleece(cx, cy, rx, ry, n=13, depth=3.2, a0=-80):
-    """A woolly outline: rounded locks along an ellipse (each lock a soft round bump, sizes varying a little)."""
+SHEEP_C, SHEEP_K = (30, 62), 1.16
+
+
+def wool(cx, cy, rx, ry, n=11, amp=.12, a0=-90):
+    """A scalloped fleece outline: n round curls along an ellipse, each one a full arch with a crease between."""
     pts = []
-    step = 360 / n
-    for i in range(n):
-        k = 1 + (.035 if i % 3 == 0 else -.02 if i % 3 == 1 else .01)
-        for f, kk in ((-.28, .985), (0, 1.0), (.28, .985)):
-            a = math.radians(a0 + (i + f) * step)
-            pts.append((cx + math.cos(a) * rx * k * kk, cy + math.sin(a) * ry * k * kk))
-        a2 = math.radians(a0 + (i + .5) * step)
-        pts.append((cx + math.cos(a2) * (rx - depth), cy + math.sin(a2) * (ry - depth)))
+    m = n * 4
+    for j in range(m):
+        t = j / m
+        a = math.radians(a0 + t * 360)
+        k = 1 - amp + amp * abs(math.sin(math.pi * n * t)) ** .55
+        pts.append((cx + math.cos(a) * rx * k, cy + math.sin(a) * ry * k))
     return pts
 
 
-def sheep_shape(art, wool, face_m, leg_c, ram=False):
-    out = [shadow(art, 68, GROUND, 38, 4.2)]
-    legs_ = [[(48, 84), (48.6, 98), (48.4, 106), (48, 113), (53.4, 113), (53.6, 106), (53.6, 98), (54, 84)],
-             [(84, 84), (85, 96), (86.4, 102), (86, 113), (91.4, 113), (91.8, 106), (92.4, 98), (91, 84)]]
+def sheep_shape(art, wool_m, leg_c):
+    """The walking legs (near fore stepping forward, near hind pushing back) under a big, deeply lobed fleece."""
+    out = [shadow(art, 68, GROUND, 42, 4.2)]
+    legs_ = [[(46, 84), (45, 96), (43, 104), (41.6, 113), (47, 113), (48.4, 106), (50.6, 98), (53, 84)],
+             [(84, 84), (87, 94), (91, 102), (93, 113), (98.4, 113), (97.6, 104), (96, 96), (92, 84)]]
     far_ = [[(58, 84), (59, 98), (59.4, 106), (59, 113), (64, 113), (64.4, 106), (64.6, 98), (65, 84)],
-            [(76, 84), (77, 96), (78, 102), (77.6, 113), (82.6, 113), (83, 106), (83.6, 98), (82, 84)]]
+            [(76, 84), (76, 96), (74.6, 104), (73.6, 113), (78.6, 113), (80, 104), (82, 96), (83, 84)]]
     for fl in far_:
         out.append(far(art, fl, deeper(leg_c, .25)))
-    out += hoof(art, 61.6, 5, 3.4, '#1e1816') + hoof(art, 80.2, 5, 3.4, '#1e1816')
+    out += hoof(art, 61.6, 5, 3.4, '#1e1816') + hoof(art, 76.1, 5, 3.4, '#1e1816')
     lm = mat(leg_c, hi=lighter(leg_c, .4))
+    fill = art.lin([(0, lm['light']), (.6, lm['base']), (1, lm['shade'])], 0, 0, 1, 0)
     for fl in legs_:
-        out.append(path(sd(fl), art.lin([(0, lm['light']), (.6, lm['base']), (1, lm['shade'])], 0, 0, 1, 0)))
-    out += hoof(art, 50.8, 5.4, 3.6, '#1e1816') + hoof(art, 88.8, 5.4, 3.6, '#1e1816')
-    body = fleece(70, 66, 40, 27, 10, 3.8)
-    out += solid(art, body, wool, (.4, .28), .82, '#f4f8ff', hl=.4)
-    out.append(blob(art, 72, 84, 34, 9, wool['deep'], .35))
-    # a few big soft locks inside the fleece (tone, not strands)
-    for x, y, r in ((58, 58, 8), (78, 54, 8), (94, 66, 7), (68, 74, 8)):
-        out.append(blob(art, x + 2, y + 3, r, r * .75, wool['deep'], .2))
-        out.append(blob(art, x - 1, y - 1.5, r * .8, r * .6, '#ffffff', .45))
+        out.append(path(sd(fl), fill))
+    out += hoof(art, 44.3, 5.4, 3.6, '#1e1816', lean=-.4) + hoof(art, 95.7, 5.4, 3.6, '#1e1816', lean=.4)
+    body = wool(71, 63, 45, 30, 12, .13)
+    out += solid(art, body, wool_m, (.4, .28), .82, '#f4f8ff', hl=.4)
+    out.append(blob(art, 72, 86, 36, 8, wool_m['deep'], .4))
+    # the curls of the fleece: soft C-shaped creases, deeper low on the body
+    for x, y, a0, op in ((52, 50, 10, .35), (67, 45, 20, .35), (83, 46, 0, .35), (97, 53, 30, .35), (46, 64, 10, .45),
+                         (61, 60, 20, .4), (76, 58, 0, .4), (91, 64, 20, .4), (56, 76, 10, .5), (72, 74, 20, .5),
+                         (88, 77, 0, .5)):
+        out.append(path(band_d(x, y, 5, 2, a0, a0 + 140), wool_m['shade'], op))
     return out
 
 
 def ewe(art):
-    """A ewe: a thick cream fleece, the bare face and legs dark (like a Suffolk), ears out to the side, no horns."""
-    wool = dict(WHITE_FUR, base='#f3eee2', shade='#cdc2ae', deep='#9a8d76')
+    """A ewe: a thick, deeply lobed cream fleece, the bare face and legs dark (like a Suffolk), ears out to the side."""
+    wm = dict(WHITE_FUR, base='#f1ebdd', shade='#bcad92', deep='#867760')
     face_m = mat('#3a302c', hi='#7a6a62')
-    out = sheep_shape(art, wool, face_m, '#3a302c')
+    out = sheep_shape(art, wm, '#3a302c')
     head = [(38, 48), (30, 50), (20, 58), (14, 68), (14, 74), (20, 77), (28, 74), (36, 66), (42, 60)]
-    out.append(blob(art, 40, 62, 10, 10, '#5a4a3a', .35))
-    out += solid(art, head, face_m, (.4, .3), .85, '#a89a92', hl=.3)
-    out.append(path(sd(fleece(40, 50, 9, 7, 7, 2)), art.ball(wool, .4, .3, .85)))          # the woolly top-knot
-    out.append(path(sd([(34, 56), (44, 52), (50, 55), (42, 60)]), art.ball(face_m, .4, .3, .85)))
-    out += dot_eye(art, 25, 61, 2, '#0e0a08')
-    out.append(glint(24.6, 60.4, .9))
-    out.append(path(sd([(14.5, 70), (16.5, 69), (17, 71.5), (15, 72)]), '#140e0c'))
+    hd = [blob(art, 40, 62, 10, 10, '#5a4a3a', .35)]
+    hd += solid(art, head, face_m, (.4, .3), .85, '#a89a92', hl=.3)
+    hd.append(path(pd(wool(40, 49, 10, 7.6, 6, .16)), art.ball(wm, .4, .3, .85)))          # the woolly top-knot
+    hd.append(path(sd([(34, 56), (44, 52), (50, 55), (42, 60)]), art.ball(face_m, .4, .3, .85)))
+    hd += dot_eye(art, 25, 61, 2.2, '#0e0a08')
+    hd.append(glint(24.6, 60.4, 1))
+    hd.append(path(sd([(14.5, 70), (16.5, 69), (17, 71.5), (15, 72)]), '#140e0c'))
+    out.append(group(hd, at(SHEEP_C, SHEEP_K)))
     return out
 
 
 def ram(art):
-    """A ram: the fleece and a pale face, with heavy ridged horns curling round in a spiral beside the head."""
-    wool = dict(WHITE_FUR, base='#f1ebdc', shade='#ccbfa6', deep='#988a70')
+    """A ram: the fleece and a pale face, with HEAVY ridged golden horns curling round in a spiral beside the head."""
+    wm = dict(WHITE_FUR, base='#f1ebdc', shade='#bcad92', deep='#867760')
     face_m = mat('#e8dccb', hi='#ffffff')
-    out = sheep_shape(art, wool, face_m, '#d8cab4', ram=True)
+    out = sheep_shape(art, wm, '#d8cab4')
     head = [(38, 46), (28, 50), (18, 58), (12, 68), (13, 75), (20, 78), (28, 74), (36, 66), (42, 58)]
-    out.append(blob(art, 40, 62, 10, 10, '#8a7a5a', .3))
-    out += solid(art, head, face_m, (.4, .3), .85, '#ffffff', hl=.3)
-    out.append(path(sd(fleece(40, 48, 9, 7, 7, 2)), art.ball(wool, .4, .3, .85)))
-    out += dot_eye(art, 23, 61, 2)
-    out.append(path(sd([(13, 70), (15, 69), (15.5, 71.5), (13.5, 72)]), '#6a5a4a'))
+    hd = [blob(art, 40, 62, 10, 10, '#8a7a5a', .3)]
+    hd += solid(art, head, face_m, (.4, .3), .85, '#ffffff', hl=.3)
+    hd.append(path(pd(wool(40, 47, 9, 7, 6, .16)), art.ball(wm, .4, .3, .85)))
+    hd += dot_eye(art, 23, 61, 2.2)
+    hd.append(path(sd([(13, 70), (15, 69), (15.5, 71.5), (13.5, 72)]), '#6a5a4a'))
     # the horn: a thick band from the top of the head curling back, down and forward round the ear
-    hm = mat('#c8a874', hi='#fff0d0')
+    hm = mat('#c0985a', hi='#fff0d0')
     spiral = []
     for i in range(15):
         t = i / 14
         a = math.radians(-150 + t * 330)
-        r = 15 - t * 7
-        spiral.append((40 + math.cos(a) * r, 56 + math.sin(a) * r))
-    outline = strip_pts(spiral, 9, 3.5)
-    out.append(path(sd(r1(outline[::2])), art.ball(hm, .35, .3, .8)))
-    for i in range(3, 13, 3):
+        r = 17 - t * 8
+        spiral.append((41 + math.cos(a) * r, 57 + math.sin(a) * r))
+    outline = strip_pts(spiral, 11.6, 4.4)
+    hd.append(path(sd(r1(outline[::2])), art.ball(hm, .35, .3, .8)))
+    for i in range(2, 14, 2):
         x, y = spiral[i]
-        out.append(circle(x, y, 1.6, '#8a6a3a', .35))
+        hd.append(path(pd(strip_pts([polar(x, y, 4.4 - i * .15, -150 + i / 14 * 330),
+                                      polar(x, y, -4.4 + i * .15, -150 + i / 14 * 330)], 1.2, 1)), '#7a5a2a', .55))
+    out.append(group(hd, at(SHEEP_C, SHEEP_K)))
     return out
+
+
+GOAT_C, GOAT_K = (24, 42), 1.2
 
 
 def goat(art):
-    """A goat standing: a lean brown-and-white body with a slightly arched back and round belly, the straight-nosed
-    head held up with white face stripes, ears out sideways, a beard, horns curving back, a short upturned tail."""
+    """A goat walking: a lean brown-and-white body with a round belly, a big straight-nosed head held up with a white
+    face stripe, ears out sideways, a beard, long ridged horns sweeping back, a short upturned tail."""
     coat_ = mat('#b0773f', hi='#eebc86')
     cream = '#f7efe2'
-    body = [(10, 47), (7.6, 52), (9, 57), (14, 59.6), (22, 58.4), (30, 61), (34, 69), (38, 79),
-            (40, 86), (41, 95), (42.2, 101), (41.4, 108), (41, 113), (46.6, 113), (47, 108), (47.6, 101), (47, 94), (50, 87),
+    C, K = GOAT_C, GOAT_K
+    body = scale_at([(10, 47), (7.6, 52), (9, 57), (14, 59.6), (22, 58.4), (30, 61)], C, K) + [(34, 69), (38, 79),
+            (40, 86), (39, 95), (37, 101), (35.6, 108), (34.6, 113), (40.2, 113), (41.4, 108), (43, 101), (45, 94), (50, 87),
             (60, 89), (74, 89), (84, 85),
-            (88, 83), (89, 92), (92, 99), (92.4, 106), (92, 113), (97.8, 113), (98, 106), (98.6, 99), (99.4, 90), (101.4, 80),
-            (104, 68),
+            (88, 83), (91, 92), (96, 99), (98, 106), (99, 113), (104.8, 113), (104.2, 106), (102.6, 99), (101.6, 90),
+            (101.4, 80), (104, 68),
             (105, 61), (109, 55), (111, 50), (108, 50), (103.6, 54),
-            (98, 52), (84, 53), (70, 55), (58, 51), (49, 42), (42, 32), (36, 27), (30, 29), (21, 36)]
-    out = [shadow(art, 68, GROUND, 38, 4.2)]
-    # the far horn
-    out.append(horn(art, [(34, 30), (38, 18), (46, 10), (54, 10), (47, 14), (40, 24), (38, 31)], mat('#8a7a64')))
+            (98, 52), (84, 53), (70, 55), (58, 51), (49, 42)] + scale_at([(42, 32), (36, 27), (30, 29), (21, 36)], C, K)
+    out = [shadow(art, 68, GROUND, 40, 4.2)]
+    out.append(group([horn(art, [(34, 30), (38, 16), (47, 6), (58, 4), (49, 10), (41, 22), (38, 31)], mat('#7e6e58'))],
+                     at(C, K)))
     farc = mix(coat_['base'], coat_['shade'], .7)
     for fl in ([(52, 84), (54, 95), (55, 101), (54.6, 108), (54.2, 113), (59.6, 113), (60, 108), (60.6, 101), (60, 94), (61, 84)],
-               [(80, 82), (82, 92), (85, 99), (85.4, 106), (85, 113), (90.6, 113), (90.8, 106), (91.4, 99), (92, 90), (91, 80)]):
+               [(80, 82), (81, 92), (80.6, 99), (79.4, 106), (78.4, 113), (84, 113), (85.4, 106), (87, 99), (91, 90), (91, 80)]):
         out.append(far(art, fl, farc))
-        out.append(inmark(art, fl, [(40, 100), (100, 100), (100, 114), (40, 114)], '#d8cdbd'))
-    out += hoof(art, 57, 5.2, 3.6, '#3a302a', cloven=True) + hoof(art, 87.8, 5.2, 3.6, '#3a302a', cloven=True)
+        out.append(inmark(art, fl, [(40, 104), (100, 104), (100, 114), (40, 114)], '#d8cdbd'))
+    out += hoof(art, 57, 5.2, 3.6, '#3a302a', cloven=True) + hoof(art, 81.2, 5.2, 3.6, '#3a302a', cloven=True)
     out += solid(art, body, coat_, (.42, .3), .8, '#ffd09a', hl=.4)
-    # white socks fading up, the pale belly, the white face stripes and muzzle
-    out.append(inmark(art, body, [(30, 100), (110, 100), (110, 114), (30, 114)], cream))
-    out.append(inmark(art, body, band((32, 30), (12, 46), 2.6, 3.4), cream))
-    out.append(rtone(art, body, cream, .95, (9, 54), 7, mid=.7))
-    out.append(inmark(art, body, [(26, 58), (32, 58), (38, 76), (36, 82), (30, 66)], cream, .8))
+    # white socks, the white face stripe and muzzle, the pale throat
+    out.append(inmark(art, body, [(28, 104), (110, 104), (110, 114), (28, 114)], cream))
+    out.append(inmark(art, body, scale_at(band((32, 30), (12, 46), 2.8, 3.6), C, K), cream))
+    out.append(rtone(art, body, cream, .95, scale_at([(9, 54)], C, K)[0], 8, mid=.7))
     out += [blob(art, 48, 64, 10, 12, '#ffffff', .22), blob(art, 66, 86, 18, 4, '#5a3410', .35),
-            blob(art, 92, 62, 9, 10, '#ffffff', .16)]
-    out += hoof(art, 43.8, 5.6, 3.8, '#3a302a', cloven=True) + hoof(art, 94.9, 5.6, 3.8, '#3a302a', cloven=True)
-    # the beard, the ear held out sideways, the near horn, eye and nostril
-    out.append(path(sd([(14, 58), (20.6, 59), (20.4, 66), (17, 72), (14.6, 65)]), art.ball(mat('#5a3e28', hi='#9a7a5a'), .4, .3, .9)))
-    out.append(path(sd([(36, 34), (46, 34), (51, 37), (44, 39.4), (37, 38.6)]), art.ball(coat_, .4, .3, .85)))
-    out.append(path(sd([(39, 35.6), (46, 36), (44, 37.6), (39, 37.4)]), '#e8b0a0', .8))
-    out.append(horn(art, [(29, 30), (32, 18), (40, 8), (49, 6), (42, 11), (35, 22), (34, 31)], mat('#b8a888', hi='#fff4e0')))
-    for t in (.3, .5, .7):
-        x, y = 31 + (44 - 31) * t, 26 - (26 - 8) * t
-        out.append(path(pd(strip_pts([(x - 2, y + 1), (x + 2, y - .5)], 1, .8)), '#7a6a50', .5))
-    out += dot_eye(art, 25, 38, 2.2, '#2a1a08')
-    out.append(blob(art, 24, 35, 4, 1.5, '#4a2a10', .3))
-    out.append(path(sd([(8.6, 49), (10.6, 48), (11, 50.6), (9, 51.2)]), '#3a2a24'))
-    return out
+            blob(art, 92, 62, 9, 10, '#ffffff', .16), blob(art, 44, 92, 2.4, 5, '#5a3410', .25),
+            blob(art, 97, 92, 2.4, 6, '#5a3410', .25, -25)]
+    out += hoof(art, 37.4, 5.6, 3.8, '#3a302a', cloven=True, lean=-.4) + \
+        hoof(art, 101.9, 5.6, 3.8, '#3a302a', cloven=True, lean=.4)
+    # the beard, the ear held out sideways, the near horn (long, ridged, sweeping back), eye and nostril
+    hd = [path(sd([(14, 58), (20.6, 59), (20.4, 66), (17, 73), (14.6, 65)]), art.ball(mat('#5a3e28', hi='#9a7a5a'), .4, .3, .9)),
+          path(sd([(36, 34), (46, 34), (51, 37), (44, 39.4), (37, 38.6)]), art.ball(coat_, .4, .3, .85)),
+          path(sd([(39, 35.6), (46, 36), (44, 37.6), (39, 37.4)]), '#e8b0a0', .8),
+          horn(art, [(28, 31), (30, 16), (38, 4), (50, -1), (57, 1), (46, 4), (37, 14), (35, 31)], mat('#c8bca2', hi='#fffaec'))]
+    for x, y in ((31, 22), (33, 15), (37, 9), (42, 5), (47, 2)):
+        hd.append(path(pd(strip_pts([(x - 2.6, y - 1.6), (x + 2.6, y + 1.6)], 1.1, .8)), '#6a5a40', .6))
+    hd += dot_eye(art, 25, 38, 2.4, '#2a1a08')
+    hd.append(blob(art, 24, 35, 4, 1.5, '#4a2a10', .3))
+    hd.append(path(sd([(8.6, 49), (10.6, 48), (11, 50.6), (9, 51.2)]), '#3a2a24'))
+    out.append(group(hd, at(C, K)))
+    return fit(out, body + scale_at([(57, -1)], C, K))
 
 
 # ---------------------------------------------------------------- big cats
 
+BIG_C, BIG_K = (22, 54), 1.26
+
+
 def big_cat_body(k=1.0):
-    """A big cat walking, facing left: a big round head with a muzzle and rounded ears, the near foreleg reaching
-    forward, the near hind leg pushing back (hock behind), the long tail curving down and up at the tip.
+    """A big cat walking, facing left: a big round head (emoji-sized) with a muzzle and rounded ears, a heavy shoulder,
+    the near foreleg reaching forward, the near hind leg pushing back (hock behind), the long tail curving up at the tip.
     k < 1 makes it leaner (belly higher, legs and tail thinner)."""
     b = 88 - (1 - k) * 18          # belly line
     lean = (1 - k) * 2
-    return [(7, 58), (6.6, 63), (10, 68), (17, 71), (24, 72), (30, 70), (34, 74), (37, 82),
-            (35 + lean, 94), (33 + lean, 103), (31 + lean, 109), (27, 112.6), (26.4, 116), (38, 116), (39, 112),
-            (38 - lean, 105), (40 - lean, 97), (44, 90), (48, b - 2),
+    head = scale_at([(7, 58), (6.6, 63), (10, 68), (17, 71), (24, 72), (30, 70)], BIG_C, BIG_K)
+    top = scale_at([(36, 44), (30, 40), (28, 35), (23.5, 33.6), (20, 37.6), (17, 42), (12.6, 47), (9, 52.6)], BIG_C, BIG_K)
+    return head + [(36, 76), (38, 84),
+            (35 + lean, 94), (32 + lean, 103), (30 + lean, 109), (26, 112.4), (25, 116), (38, 116), (39, 112),
+            (38.4 - lean, 105), (41 - lean, 97), (46, 90), (50, b - 2),
             (60, b), (74, b - 1),
-            (84, b - 2), (88 - lean, 98), (95, 103), (97 - lean, 110), (95.6, 114), (96, 116), (106.4, 116), (105.6, 111),
-            (103.4 + lean, 104), (104.4 + lean, 96), (102.4, 86), (103.4, 76),
+            (84, b - 2), (89 - lean, 97), (95, 102), (97.6 - lean, 109), (96, 113.6), (96, 116), (107, 116), (106, 111),
+            (104 + lean, 104), (105 + lean, 96), (103, 86), (103.4, 76),
             (106, 69), (111, 74 + lean), (114.4, 84), (116.4, 94), (120, 100), (124.4, 97), (121.6, 87), (117.6, 73),
             (111.6, 62), (104, 56),
-            (92, 52 + lean), (76, 54 + lean), (60, 51 + lean), (46, 46), (36, 44), (30, 40), (28, 35), (23.5, 33.6), (20, 37.6),
-            (17, 42), (12.6, 47), (9, 52.6)]
+            (92, 52 + lean), (76, 54 + lean), (60, 51 + lean), (48, 47)] + top
 
 
 def big_cat_far(art, color, k=1.0):
     b = 88 - (1 - k) * 18
-    return [far(art, [(48, b - 6), (51, 96), (52, 104), (52.6, 110), (51, 114), (52, 116), (61, 116), (61.6, 112), (60.4, 104),
-                      (60, 96), (60, b - 4)], color),
-            far(art, [(76, b - 6), (77, 96), (77.4, 104), (77, 110), (75.4, 114), (76, 116), (85, 116), (85.6, 112), (85, 104),
-                      (86, 96), (85, b - 6)], color)]
+    return [far(art, [(50, b - 6), (53, 96), (54, 104), (54.6, 110), (53, 114), (54, 116), (63, 116), (63.6, 112), (62.4, 104),
+                      (62, 96), (62, b - 4)], color),
+            far(art, [(76, b - 6), (76, 96), (75, 104), (73, 110), (71, 114), (71.4, 116), (80.6, 116), (81.6, 112), (83, 104),
+                      (86, 96), (86, b - 6)], color)]
+
+
+def big_cat_paws(art, dk):
+    """Toe creases on the near paws, the shoulder and thigh masses."""
+    out = [blob(art, 46, 70, 11, 15, '#ffffff', .16), blob(art, 94, 70, 10, 13, '#ffffff', .14),
+           blob(art, 42, 90, 3, 7, dk, .25, 15), blob(art, 96, 92, 3, 8, dk, .25, -25)]
+    for x0 in (28.6, 32.4, 99.4, 103.2):
+        out.append(path(pd(strip_pts([(x0, 116), (x0 + .3, 113)], .9, .5)), dk, .45))
+    return out
 
 
 def cat_face_side(art, body, eye_c, eye_l, nose_c, ruff='#fbf4ea'):
     """Muzzle, cheek ruff, ear, eye and nose of a big cat's head in profile (looking left)."""
-    out = [inmark(art, body, [(5, 62), (14, 62), (26, 64), (34, 74), (24, 73), (10, 70)], ruff)]
-    out.append(blob(art, 13, 60, 6, 4, ruff, .7))
-    out.append(path(sd([(22, 37), (24, 35.4), (27, 37), (25.6, 41)]), '#2a1a12', .75))
-    out += round_eye(art, 16, 50, 2.6, eye_c, eye_l, .45)
-    out.append(path(sd([(5.6, 57), (9.6, 55.6), (9.8, 60), (6.4, 60.6)]), nose_c))
-    out.append(path(sd([(8, 65), (13, 66), (18, 65), (13, 67)]), '#3a2016', .6))
-    return out
+    out = [inmark(art, body, scale_at([(5, 62), (14, 62), (26, 64), (34, 74), (24, 73), (10, 70)], BIG_C, BIG_K), ruff)]
+    hd = [blob(art, 13, 60, 6, 4, ruff, .7), path(sd([(22, 37), (24, 35.4), (27, 37), (25.6, 41)]), '#2a1a12', .75)]
+    hd += round_eye(art, 16, 50, 2.8, eye_c, eye_l, .45)
+    hd.append(path(sd([(5.6, 57), (9.6, 55.6), (9.8, 60), (6.4, 60.6)]), nose_c))
+    hd.append(path(sd([(8, 65), (13, 66), (18, 65), (13, 67)]), '#3a2016', .6))
+    return out + [group(hd, at(BIG_C, BIG_K))]
 
 
 def tiger(art):
-    """A Bengal tiger walking: heavy, deep orange with black stripes, white chin, cheeks and belly, ringed tail."""
-    coat_ = mat('#ee7f26', hi='#ffbe7a')
+    """A Bengal tiger walking: heavy, deep orange with BOLD black stripes, white chin, cheeks and belly, ringed tail."""
+    coat_ = mat('#f07a1a', hi='#ffbe7a')
     body = big_cat_body()
-    ink = '#1e1612'
-    out = [shadow(art, 66, GROUND, 44, 4.2)]
+    ink = '#140e0c'
+    out = [shadow(art, 66, GROUND, 46, 4.2)]
     out += big_cat_far(art, mix(coat_['base'], coat_['shade'], .6))
     out += solid(art, body, coat_, (.42, .3), .78, '#ffc080', hl=.4)
-    # stripes: tapering from the spine down the flanks, slightly bent, some paired; on the haunch, legs and tail
-    for x, l, w in ((44, 14, 3.6), (52, 20, 3.8), (57, 14, 3), (64, 22, 3.8), (70, 15, 3), (77, 22, 3.8), (84, 18, 3.6),
-                    (92, 16, 3.4)):
-        y0 = 52 if x > 50 else 46
-        out.append(inmark(art, body, band((x, y0 - 2), (x - 4, y0 + l), w, .6), ink))
-    for a_, b_, w in (((98, 60), (103, 70), 2.8), ((90, 78), (101, 82), 2.6), ((92, 88), (102, 90), 2.4),
-                      ((32, 94), (40, 93), 2.4), ((30, 102), (38, 102), 2.2), ((96, 100), (104, 98), 2.2),
-                      ((109, 70), (114, 65), 2.8), ((113, 80), (119, 76), 2.8), ((115, 90), (121, 88), 2.8),
-                      ((27, 44), (24, 50), 2), ((31, 47), (29, 55), 2.2), ((19, 42), (18, 45), 1.6)):
+    out.append(rtone(art, body, '#fff6ea', .95, (66, 86), 20, mid=.55, sy=.28))
+    # stripes: tapering from the spine down the flanks, slightly bent; on the haunch, legs and tail
+    for x, l, w in ((50, 16, 5), (58, 22, 5.2), (66, 18, 4.4), (73, 23, 5.2), (81, 20, 5), (90, 18, 4.8)):
+        out.append(inmark(art, body, band((x, 49), (x - 5, 51 + l), w, .8), ink))
+    for a_, b_, w in (((98, 60), (104, 72), 4.2), ((92, 78), (104, 82), 3.8), ((93, 89), (105, 90), 3.4),
+                      ((28, 94), (42, 93), 3.4), ((27, 103), (40, 103), 3.2), ((95, 101), (108, 99), 3.2),
+                      ((109, 70), (115, 64), 4), ((113, 81), (120, 76), 4), ((115, 91), (122, 88), 4)):
         out.append(inmark(art, body, band(a_, b_, w, w * .4), ink))
+    for a_, b_, w in (((27, 43), (24, 50), 2.6), ((31, 46), (29, 55), 2.8), ((19, 41), (18, 45.6), 2)):
+        out.append(inmark(art, body, scale_at(band(a_, b_, w, w * .4), BIG_C, BIG_K), ink))
     out.append(inmark(art, body, spot(122, 97, 4, 4), ink))
-    out += [blob(art, 50, 60, 12, 12, '#ffffff', .18), blob(art, 94, 66, 10, 10, '#ffffff', .15)]
+    out += big_cat_paws(art, '#7a3408')
     out += cat_face_side(art, body, '#e0a020', '#ffe070', '#c46a6a')
-    return out
+    return fit(out, body)
 
 
 def leopard(art):
-    """A leopard walking: lean and long, golden with black rosettes, a pale belly, the long spotted tail."""
-    coat_ = mat('#e8b450', hi='#ffe6a0')
+    """A leopard walking: lean and long, golden with BOLD black rosettes, a pale belly, the long spotted tail."""
+    coat_ = mat('#eab44a', hi='#ffe6a0')
     body = big_cat_body(.8)
-    ink = '#2a1a10'
-    out = [shadow(art, 66, GROUND, 42, 4)]
+    ink = '#1a100a'
+    out = [shadow(art, 66, GROUND, 44, 4)]
     out += big_cat_far(art, mix(coat_['base'], coat_['shade'], .6), .8)
     out += solid(art, body, coat_, (.42, .3), .78, '#ffe0a0', hl=.4)
-    # rosettes on the body: three dark crescents round a deeper golden centre; plain spots on head, legs and tail
-    for cx, cy in ((48, 56), (62, 58), (76, 58), (90, 60), (56, 70), (70, 71), (84, 70)):
-        out.append(dot(art, body, cx, cy, 3.2, 2.8, '#b8701e', .55))
-        for a in (20, 140, 260):
-            x, y = polar(cx, cy, 4.3, a + cx * 3)
-            out.append(dot(art, body, x, y, 2.2, 1.4, ink, rot=a + cx * 3 + 90))
-    for x, y in ((34, 94), (36, 104), (92, 100), (100, 108), (90, 84), (113, 80), (117, 90), (110, 68), (26, 46), (30, 54),
-                 (20, 44), (40, 60)):
-        out.append(dot(art, body, x, y, 1.7, 1.5, ink))
+    out.append(rtone(art, body, '#fff4dc', .9, (66, 80), 18, mid=.5, sy=.3))
+    # rosettes: three or four dark crescents round a deeper golden centre; solid spots on head, legs and tail
+    for cx, cy in ((52, 58), (66, 57), (80, 58), (94, 62), (46, 71), (60, 70), (74, 70), (88, 72)):
+        out.append(dot(art, body, cx, cy, 4, 3.4, '#b0641a', .75))
+        for a in (0, 120, 240):
+            x, y = polar(cx, cy, 5.4, a + cx * 3)
+            out.append(dot(art, body, x, y, 3.2, 1.9, ink, rot=a + cx * 3 + 90))
+    for x, y in ((32, 94), (35, 104), (92, 100), (101, 108), (98, 84), (113, 80), (117, 90), (110, 68), (40, 60)):
+        out.append(dot(art, body, x, y, 2.2, 1.9, ink))
+    for x, y in ((26, 46), (30, 54), (20, 44)):
+        x, y = scale_at([(x, y)], BIG_C, BIG_K)[0]
+        out.append(dot(art, body, x, y, 2, 1.8, ink))
     out.append(inmark(art, body, spot(122, 97, 3.6, 3.6), ink))
-    out += [blob(art, 50, 56, 12, 10, '#ffffff', .18), blob(art, 94, 62, 10, 10, '#ffffff', .15)]
+    out += big_cat_paws(art, '#8a5414')
     out += cat_face_side(art, body, '#c8a020', '#f0e070', '#a0645a', '#fbf2e0')
-    return out
+    return fit(out, body)
 
 # ---------------------------------------------------------------- house cats
 
@@ -810,6 +985,9 @@ CAT_BODY = [
     # chest, throat, chin, mouth
     (32, 71), (27, 67), (20, 67), (14, 64), (10.4, 58.6)]
 
+CAT_C, CAT_K = (31, 53), 1.24
+CAT_BODY = scale_at(CAT_BODY[:8], CAT_C, CAT_K) + CAT_BODY[8:-4] + scale_at(CAT_BODY[-4:], CAT_C, CAT_K)
+
 CAT_FAR = [[(52, 82), (54, 96), (54.6, 106), (54.4, 112), (53.4, 116), (61.4, 116), (61, 112), (61, 104), (61, 94), (61.4, 82)],
            [(80, 82), (82, 94), (84, 102), (84, 110), (83, 116), (91, 116), (91, 110), (90.6, 100), (89.6, 90), (88, 82)]]
 
@@ -820,11 +998,20 @@ def _house_cat(art, coat_, tint, far_c, eye_c, eye_l, nose_c, ear_in):
     for fl in CAT_FAR:
         out.append(far(art, fl, far_c))
     out += solid(art, body, coat_, (.42, .3), .78, tint, hl=.42)
-    out += [blob(art, 52, 62, 10, 10, '#ffffff', .18), blob(art, 94, 68, 9, 10, '#ffffff', .14)]
-    out.append(path(sd([(17.8, 34), (21.6, 38), (19, 41.4), (16.8, 39.4)]), ear_in, .9))
-    out += round_eye(art, 19, 50.6, 3.1, eye_c, eye_l, .32, 3.3)
-    out.append(path(sd([(8.6, 52.4), (11.6, 51.6), (11.4, 54.8), (9, 55.2)]), nose_c))
+    dk = deeper(coat_['base'], .5)
+    out += [blob(art, 52, 64, 10, 10, '#ffffff', .18), blob(art, 96, 70, 9, 10, '#ffffff', .14),
+            blob(art, 46, 92, 2.4, 6, dk, .3), blob(art, 36, 115, 4, 1.2, dk, .35), blob(art, 98, 115, 4, 1.2, dk, .35)]
+    for x in (33, 36.4, 96, 99.4):
+        out.append(path(pd(strip_pts([(x, 113.6), (x + .3, 116)], .8, .4)), dk, .45))
     return out, body
+
+
+def _cat_head(art, ear_in, eye_c, eye_l, nose_c, r=3.1, glow=None):
+    """The parts drawn inside a house cat's head (in the head's own coordinates, scaled with it)."""
+    g = [blob(art, 19, 50.6, r * 2, r * 2, glow, .45)] if glow else []
+    return [path(sd([(17.8, 34), (21.6, 38), (19, 41.4), (16.8, 39.4)]), ear_in, .9)] + g + \
+        round_eye(art, 19, 50.6, r, eye_c, eye_l, .3, r * 1.06) + \
+        [path(sd([(8.6, 52.4), (11.6, 51.6), (11.4, 54.8), (9, 55.2)]), nose_c)]
 
 
 def cat(art):
@@ -832,17 +1019,21 @@ def cat(art):
     coat_ = mat('#f0963c', hi='#ffd09a')
     out, body = _house_cat(art, coat_, '#ffc890', mix(coat_['base'], coat_['shade'], .6), '#78b02a', '#d4f07a', '#e87a8a',
                            '#f7a8a8')
-    out.append(inmark(art, body, [(9, 58), (20, 58), (32, 66), (38, 82), (30, 74), (12, 66)], '#fcefdc'))
+    out.append(inmark(art, body, scale_at([(9, 58), (20, 58), (32, 66), (38, 82), (30, 74), (12, 66)], CAT_C, CAT_K), '#fcefdc'))
     stripe = '#c4621a'
     for x, l in ((50, 12), (60, 14), (70, 14), (80, 13), (89, 11)):
         y0 = 59 if x < 85 else 56
-        out.append(inmark(art, body, band((x, y0 - 2), (x - 3, y0 + l), 3, .6), stripe, .85))
+        out.append(inmark(art, body, band((x, y0 - 2), (x - 3, y0 + l), 3.8, .8), stripe))
     for a_, b_ in (((95, 30), (106, 30)), ((96, 42), (108, 42)), ((96, 78), (104, 80)), ((36, 96), (45, 97)),
-                   ((26, 42), (24, 47)), ((31, 45), (29, 50)), ((96, 20), (104, 20))):
+                   ((96, 20), (104, 20))):
         out.append(inmark(art, body, band(a_, b_, 2.4, 1.2), stripe, .85))
-    out.append(path(sd([(11, 60), (15, 61), (19, 60.4), (15, 62)]), '#8a4a20', .55))
-    out += whiskers_side(art)
-    return out
+    for a_, b_ in (((26, 42), (24, 47)), ((31, 45), (29, 50))):
+        out.append(inmark(art, body, scale_at(band(a_, b_, 2.4, 1.2), CAT_C, CAT_K), stripe, .85))
+    head = _cat_head(art, '#f7a8a8', '#78b02a', '#d4f07a', '#e87a8a')
+    head.append(path(sd([(11, 60), (15, 61), (19, 60.4), (15, 62)]), '#8a4a20', .55))
+    head += whiskers_side(art)
+    out.append(group(head, at(CAT_C, CAT_K)))
+    return fit(out, body)
 
 
 def whiskers_side(art, color='#fffaf2', under='#6a4a2a'):
@@ -855,49 +1046,62 @@ def whiskers_side(art, color='#fffaf2', under='#6a4a2a'):
 
 
 def black_cat(art):
-    """A black cat walking, tail up: glossy black coat with a cool sheen, bright yellow-green eyes."""
-    coat_ = dict(hi='#6a6e80', light='#3e4152', base='#24252e', shade='#15161c', deep='#0a0a0e', bounce='#2a2c3a')
-    out, body = _house_cat(art, coat_, '#7a86b0', '#121218', '#c8c020', '#fff27a', '#4a3a40', '#5a4048')
+    """A black cat walking, tail up: a deep glossy black coat with a cool sheen, BIG bright yellow eyes that glow."""
+    coat_ = dict(hi='#5e6274', light='#34364a', base='#1c1d25', shade='#111217', deep='#08080b', bounce='#262838')
+    out, body = _house_cat(art, coat_, '#6a76a0', '#0e0e14', '#e8d81a', '#ffffa0', '#4a3a40', '#5a4048')
     out.append(blob(art, 66, 64, 18, 4, '#8a94c0', .25))           # the sheen along the back
-    out += whiskers_side(art, '#c8ccd8', '#000000')
-    return out
+    head = _cat_head(art, '#5a4048', '#e8d81a', '#ffffa0', '#4a3a40', 4, '#fff27a') + whiskers_side(art, '#c8ccd8',
+                                                                                                    '#000000')
+    out.append(group(head, at(CAT_C, CAT_K)))
+    return fit(out, body)
 
 
 # ---------------------------------------------------------------- dogs
 
+DOG_C, DOG_K = (31, 49), 1.28           # the head grows round the joint of head and neck
+
+
 def dog_body(tail='up', muzzle=0):
-    """A dog standing, facing left: head with a stop and a muzzle, deep chest, tucked belly, hock behind."""
+    """A dog walking, facing left: the head (emoji-sized) with a stop and a muzzle, deep chest, tucked belly; the near
+    foreleg reaching forward (elbow, forearm, wrist, paw), the near hind leg pushing back (thigh, hock behind)."""
     m = muzzle
-    head = [(8 - m, 50), (8 - m, 55), (12 - m, 58), (17, 60), (24, 60), (30, 62), (34, 70), (38, 78)]
-    fore = [(39, 86), (40, 96), (40.2, 105), (39.4, 111), (36.6, 113.4), (37, 116), (46.4, 116), (46.8, 112), (45.8, 104),
-            (46.4, 95), (48.4, 86)]
+    head = scale_at([(8 - m, 50), (8 - m, 55), (12 - m, 58), (17, 60), (24, 60)], DOG_C, DOG_K)
+    neck = [(30, 63), (34, 70), (38, 78)]
+    fore = [(37, 86), (35, 96), (33, 104), (31, 109), (27, 112.6), (27, 116), (38.4, 116), (39.4, 112), (39.4, 107),
+            (41.4, 103), (44.4, 94), (49, 86)]
     belly = [(58, 86), (70, 83), (81, 80)]
-    hind = [(86, 82), (88, 93), (91.4, 101), (91.2, 109), (89.6, 113.4), (90, 116), (99.4, 116), (99.6, 112), (98.8, 104),
-            (100.8, 97), (100.6, 88), (102.4, 76), (104, 64)]
+    hind = [(86, 82), (89, 92), (95, 100.6), (99, 108), (99.4, 112.6), (99.4, 116), (109.4, 116), (110, 112), (107.4, 105),
+            (106.4, 97), (104.4, 88), (104.4, 76), (104, 64)]
     if tail == 'up':
         tl = [(106, 60), (112, 52), (116, 42), (117, 34), (114, 35), (109, 45), (102, 53)]
     elif tail == 'otter':
         tl = [(105, 62), (111, 70), (115, 82), (116, 90), (112, 90), (108, 78), (102, 66), (101, 58)]
     else:                                  # 'level': carried out behind (shepherd)
         tl = [(105, 64), (113, 74), (118, 86), (122, 94), (117, 95), (110, 84), (103, 70), (101, 60)]
-    back = [(92, 52), (76, 54), (60, 52), (48, 48), (41, 40), (35, 33), (27, 30), (19, 33), (15, 40), (11, 45)]
-    return head + fore + belly + hind + tl + back
+    back = [(92, 52), (76, 54), (60, 52), (48, 48), (41, 41)]
+    top = scale_at([(35, 33), (27, 30), (19, 33), (15, 40), (11 - m * .5, 45)], DOG_C, DOG_K)
+    return head + neck + fore + belly + hind + tl + back + top
 
 
-DOG_FAR = [[(50, 82), (52, 96), (52.6, 105), (52, 111), (49.6, 113.4), (50, 116), (59, 116), (59.4, 112), (58.6, 104), (59, 94),
-            (60, 82)],
-           [(78, 78), (80, 92), (82.4, 100), (82.4, 108), (80.8, 113.4), (81.2, 116), (90, 116), (90.2, 112), (89.6, 104),
-            (91.4, 97), (90, 80)]]
+DOG_FAR = [[(50, 82), (54, 96), (55.4, 104), (56, 110), (55, 113), (55.4, 116), (64.4, 116), (64.4, 112), (62.6, 104),
+            (61.4, 94), (60, 82)],
+           [(78, 78), (80, 92), (82, 100), (81, 108), (78, 112.6), (78, 116), (87.4, 116), (88, 112), (89.4, 106), (91.4, 98),
+            (91, 80)]]
 
 
 def _dog(art, coat_, tint, tail='up', far_c=None, muzzle=0):
     body = dog_body(tail, muzzle)
-    out = [shadow(art, 68, GROUND, 40, 4)]
+    out = [shadow(art, 68, GROUND, 44, 4)]
     for fl in DOG_FAR:
         out.append(far(art, fl, far_c or mix(coat_['base'], coat_['shade'], .65)))
     out += solid(art, body, coat_, (.42, .3), .78, tint, hl=.42)
-    out += [blob(art, 50, 60, 11, 11, '#ffffff', .18), blob(art, 94, 64, 9, 10, '#ffffff', .14),
-            blob(art, 68, 83, 14, 3.4, deeper(coat_['base'], .5), .3)]
+    dk = deeper(coat_['base'], .5)
+    out += [blob(art, 50, 62, 12, 12, '#ffffff', .2), blob(art, 94, 66, 10, 11, '#ffffff', .16),
+            blob(art, 68, 83, 14, 3.4, dk, .3),
+            blob(art, 47, 90, 2.6, 6, dk, .35), blob(art, 88, 86, 3, 7, dk, .3, -20),        # elbow, stifle
+            blob(art, 33, 115, 4, 1.2, dk, .35), blob(art, 104, 115, 4, 1.2, dk, .35)]       # under the paws
+    for x in (30, 33.6, 102, 105.6):                                                        # toes
+        out.append(path(pd(strip_pts([(x, 113.4), (x + .4, 116)], .9, .5)), dk, .45))
     return out, body
 
 
@@ -912,74 +1116,75 @@ def dog_nose_eye(art, m=0, eye=(21, 41)):
 
 
 def dog(art):
-    """A friendly dog standing: tan coat, brown floppy ears, a cream muzzle, chest and tail tip (like 🐶)."""
+    """A friendly dog walking: tan coat, brown floppy ears, a cream muzzle, chest, paws and tail tip (like 🐶)."""
     coat_ = dict(hi='#f6d2a0', light='#eab47a', base='#d99350', shade='#b9702e', deep='#8a4c1a', bounce='#c4793a')
     cream = '#f8ead6'
     out, body = _dog(art, coat_, '#ffd59a')
-    out.append(inmark(art, body, [(6, 46), (14, 42), (22, 50), (28, 62), (14, 60), (6, 56)], cream))
+    out.append(inmark(art, body, scale_at([(4, 46), (14, 42), (22, 50), (28, 62), (14, 60), (4, 56)], DOG_C, DOG_K), cream))
     out.append(inmark(art, body, [(30, 62), (36, 66), (42, 80), (40, 92), (34, 80)], cream))
     out.append(inmark(art, body, [(110, 40), (116, 30), (120, 36), (114, 44)], cream))
-    out.append(tone(art, body, [(0, cream, 0), (1, cream, .95)], (0, 108), (0, 114)))
-    # the floppy ear hanging from the top of the head
+    out.append(inmark(art, body, [(20, 106), (120, 106), (120, 116), (20, 116)], cream, .9))
     ear = [(26, 31), (33, 31), (36, 40), (35, 51), (31, 55), (28, 50), (27, 40)]
-    out.append(blob(art, 33, 46, 5, 9, '#5a3010', .3))
-    out.append(path(sd(ear), art.ball(dict(hi='#a8714a', light='#8a5530', base='#6d3e1e', shade='#522c12', deep='#341a08',
-                                         bounce='#5a3218'), .35, .25, .9)))
-    out += dog_nose_eye(art)
-    return out
+    head = [blob(art, 33, 46, 5, 9, '#5a3010', .3),
+            path(sd(ear), art.ball(dict(hi='#a8714a', light='#8a5530', base='#6d3e1e', shade='#522c12', deep='#341a08',
+                                        bounce='#5a3218'), .35, .25, .9))]
+    head += dog_nose_eye(art)
+    out.append(group(head, at(DOG_C, DOG_K)))
+    return fit(out, body)
 
 
 def guide_dog(art):
     """A guide dog: a yellow Labrador walking in its harness, the rigid handle rising up and back for the hand."""
     coat_ = mat('#e9bf74', hi='#fff0cc')
     out, body = _dog(art, coat_, '#fff0c0', 'otter')
-    out.append(blob(art, 14, 50, 6, 4, '#fff4dc', .7))
     ear = [(26, 32), (32, 32), (35, 40), (33, 48), (29, 49), (27, 40)]
-    out.append(path(sd(ear), art.ball(mat('#c8944a', hi='#f0c888'), .35, .25, .9)))
-    out += dog_nose_eye(art)
-    # the harness: a strap round the chest and one round the girth behind the forelegs, joined on the back
+    head = [blob(art, 14, 50, 6, 4, '#fff4dc', .7), path(sd(ear), art.ball(mat('#c8944a', hi='#f0c888'), .35, .25, .9))]
+    head += dog_nose_eye(art)
+    out.append(group(head, at(DOG_C, DOG_K)))
     strap = mat('#2c2c34', hi='#6a6a7a')
-    out.append(inmark(art, body, band((44, 46), (36, 74), 4.6, 4.6), art.lin([(0, strap['light']), (1, strap['shade'])])))
-    out.append(inmark(art, body, band((60, 50), (56, 88), 5, 5), art.lin([(0, strap['light']), (1, strap['shade'])])))
-    out.append(inmark(art, body, band((40, 52), (60, 56), 3.6, 3.6), strap['base']))
-    out.append(inmark(art, body, band((58, 66), (59, 72), 4.8, 4.8), '#f2f2f2'))
-    # the handle: a stiff U rising from the girth strap, going up and back
-    hfill = art.lin([(0, '#8a8a96'), (1, '#3a3a44')], 0, 0, 1, 0)
-    out.append(strip(art, [(56, 52), (62, 38), (70, 24), (74, 21)], 3.2, 3, hfill))
-    out.append(strip(art, [(62, 53), (68, 40), (76, 27), (79, 24)], 3.2, 3, hfill))
-    out.append(strip(art, [(72, 20), (78, 22), (81, 25)], 4.4, 4.4, art.lin([(0, '#5a5a66'), (1, '#1e1e26')])))
-    return out
+    sf = art.lin([(0, strap['light']), (1, strap['shade'])])
+    out.append(inmark(art, body, band((46, 46), (36, 76), 5.8, 5.8), sf))
+    out.append(inmark(art, body, band((60, 50), (56, 88), 6.2, 6.2), sf))
+    out.append(inmark(art, body, band((42, 52), (60, 56), 4.4, 4.4), strap['base']))
+    out.append(inmark(art, body, band((58, 65), (59, 73), 5.6, 5.6), '#f6f6f6'))
+    # the rigid handle: two bold bars rising up and back to the grip, dark with a bright edge
+    hfill = art.lin([(0, '#9a9aa8'), (.4, '#4a4a56'), (1, '#1e1e26')], 0, 0, 1, 0)
+    out.append(strip(art, [(55, 52), (61, 37), (69, 22), (73, 17)], 4.6, 4.2, hfill))
+    out.append(strip(art, [(62, 53), (68, 39), (76, 25), (80, 20)], 4.6, 4.2, hfill))
+    out.append(strip(art, [(70, 15), (77, 17), (82, 21)], 6.4, 6.4, art.lin([(0, '#6a6a78'), (1, '#16161c')])))
+    out.append(strip(art, [(71, 13.6), (77, 15.4), (81, 18.6)], 1.4, 1, '#c8c8d4'))
+    return fit(out, body + [(70, 11)])
 
 
 def service_dog(art):
-    """A service dog: a German shepherd standing with upright ears, black saddle, in a red working vest."""
+    """A service dog: a German shepherd walking with upright ears, black saddle, in a red working vest."""
     coat_ = mat('#c98a48', hi='#f2c890')
     out, body = _dog(art, coat_, '#ffd090', 'level', muzzle=1)
-    # the black saddle and the dark muzzle
     out.append(rtone(art, body, '#2a1e18', .95, (72, 50), 34, mid=.75, sy=.6))
-    out.append(rtone(art, body, '#2a1e18', .9, (8, 52), 10, mid=.6))
-    out.append(blob(art, 25, 33, 6, 3, '#2a1e18', .6))
-    # upright pointed ears
+    mz = scale_at([(7, 52)], DOG_C, DOG_K)[0]
+    out.append(rtone(art, body, '#2a1e18', .9, mz, 12, mid=.6))
     ear = [(27, 33), (29, 20), (32, 18), (36, 30), (34, 36)]
-    out.append(path(sd(ear), art.ball(mat('#3a2a20', hi='#7a6050'), .4, .3, .85)))
-    out.append(path(sd([(29.6, 31), (31, 22), (33.4, 30)]), '#c98a7a', .7))
-    out += dog_nose_eye(art, 1)
-    # the vest: a red jacket over the back and the chest strap, a white band on its side
-    vest = [(46, 50), (60, 53), (78, 54), (84, 56), (84, 74), (78, 80), (60, 82), (48, 80), (44, 66)]
-    vm = mat('#e8343c', hi='#ff8a8a')
+    head = [blob(art, 25, 33, 6, 3, '#2a1e18', .6),
+            path(sd(ear), art.ball(mat('#3a2a20', hi='#7a6050'), .4, .3, .85)),
+            path(sd([(29.6, 31), (31, 22), (33.4, 30)]), '#c98a7a', .7)]
+    head += dog_nose_eye(art, 1)
+    out.append(group(head, at(DOG_C, DOG_K)))
+    vest = [(44, 48), (60, 50), (78, 51), (88, 54), (89, 76), (80, 82), (60, 84), (46, 82), (41, 66)]
+    vm = mat('#ec2a34', hi='#ff8a8a')
+    out.append(inmark(art, body, band((44, 50), (36, 78), 5.4, 5.4), vm['shade']))
     out.append(path(sd(vest), art.ball(vm, .4, .3, .85)))
-    out.append(path(sd([(52, 62), (78, 62), (78, 70), (52, 70)], .3), '#ffffff'))
-    out.append(path(sd([(62, 63), (68, 63), (68, 69), (62, 69)], .3), '#e8343c'))
-    out.append(inmark(art, body, band((44, 50), (36, 76), 4, 4), vm['shade']))
-    out.append(blob(art, 64, 79, 18, 2.6, '#5a0a10', .35))
-    return out
+    out.append(path(sd([(50, 60), (82, 60), (82, 72), (50, 72)], .3), '#ffffff'))
+    out.append(path(sd([(63, 61.6), (69, 61.6), (69, 70.4), (63, 70.4)], .3), '#ec2a34'))
+    out.append(path(sd([(61, 63.6), (71, 63.6), (71, 68.4), (61, 68.4)], .3), '#ec2a34'))
+    out.append(blob(art, 64, 81, 20, 2.6, '#5a0a10', .4))
+    return fit(out, body + scale_at([(32, 17)], DOG_C, DOG_K))
 
 
 def poodle(art):
     """An apricot standard poodle in continental clip, standing: ONE silhouette whose outline carries the lobed
     pompons (topknot, ear feathering, the mane over chest and shoulders, hip rosette, leg bracelets, tail pom) and the
     slim shaved parts (muzzle, loin, legs with their joints); the fluff and the shaved coat are told by tone."""
-    coat_ = dict(hi='#fff2e2', light='#f8d4ac', base='#eab27c', shade='#c98450', deep='#9a5a2c', bounce='#d08c58')
+    coat_ = dict(hi='#fff0dc', light='#f6c890', base='#e4a062', shade='#bc743c', deep='#8a4c20', bounce='#c8844a')
     body = [(7, 45), (8, 49), (14, 51), (20, 52),
             # the mane over the chest
             (25, 56), (23, 62), (26, 68), (25, 74), (30, 80),
@@ -1003,20 +1208,27 @@ def poodle(art):
     for x in (54, 80):
         out.append(far(art, [(x - 3.4, 82), (x + 3.4, 82), (x + 2.6, 99), (x + 5, 101), (x + 5.4, 108), (x + 3.4, 113),
                              (x + 3.6, 116), (x - 4.2, 116), (x - 3.8, 113), (x - 5.6, 108), (x - 5, 101), (x - 2.4, 99)], farc))
+    poms = art.ball(dict(coat_, base='#eeb27a'), .4, .3, .9)
+    for x in (54, 80):
+        out.append(path(pd(wool(x, 105.6, 6.6, 5.4, 7, .16)), poms, .85))
     out += solid(art, body, coat_, (.4, .3), .8, '#fff0dc', hl=.38)
     # the shaved parts a tone smoother and deeper: loin, legs, muzzle
     sh = coat_['shade']
-    out.append(rtone(art, body, sh, .6, (86, 66), 22, mid=.7, sx=1.1))
+    out.append(inmark(art, body, [(64, 48), (99, 50), (101, 64), (98, 80), (64, 80)], sh, .55))
     for leg_ in ([(34, 83), (48, 83), (47, 99), (35, 99)], [(83, 80), (100, 82), (99, 99), (87, 99)]):
-        out.append(inmark(art, body, leg_, sh, .4))
-    out.append(inmark(art, body, [(4, 40), (14, 36), (20, 42), (20, 53), (6, 52)], sh, .35))
+        out.append(inmark(art, body, leg_, sh, .7))
+    out.append(inmark(art, body, [(4, 40), (14, 36), (20, 42), (20, 53), (6, 52)], sh, .45))
     # the pompons as soft volumes of the coat: a light on top, a soft shadow under each
     for cx, cy, rx, ry in ((27, 25, 8, 5), (36, 54, 10, 12), (49, 50, 8, 6), (103, 73, 3.6, 6), (107, 34, 4, 3),
                            (40, 104, 4.4, 3), (92, 104, 4.4, 3)):
-        out.append(blob(art, cx - 1, cy - ry * .4, rx, ry, '#ffffff', .4))
-    for cx, cy, rx, ry, rot in ((44, 80, 14, 3.4, -8), (100, 82, 4, 2.4, 0), (40, 111, 5, 1.8, 0), (92, 111, 5, 1.8, 0),
-                                (28, 34, 9, 2.6, 0), (38, 78, 10, 3, 10)):
+        out.append(blob(art, cx - 1, cy - ry * .4, rx, ry, '#ffffff', .6))
+    for cx, cy, rx, ry, rot in ((44, 80, 14, 3.4, -8), (100, 82, 4, 2.4, 0), (28, 34, 9, 2.6, 0), (38, 78, 10, 3, 10)):
         out.append(blob(art, cx, cy, rx, ry, coat_['deep'], .4, rot))
+    # the pompons: round fluffy balls of the coat (bracelets, hip rosette, tail pom, topknot)
+    for cx, cy, rx, ry in ((40.6, 105.6, 7.6, 6.2), (92.8, 105.6, 7.6, 6.2), (103.6, 71, 5.6, 8.4), (107.2, 34, 6.6, 6.4),
+                           (27, 24, 10.6, 7.4)):
+        out.append(path(pd(wool(cx, cy, rx, ry, 7, .14)), poms))
+        out.append(blob(art, cx - rx * .2, cy - ry * .3, rx * .6, ry * .5, '#ffffff', .45))
     # the ear: long feathering hanging over the neck, a deeper edge all round it
     ear = [(27, 36), (33, 34), (37, 40), (38, 50), (36, 58), (31, 62), (27, 58), (26, 50), (25, 42)]
     out.append(path(sd(ear), coat_['deep'], .3))
@@ -1039,13 +1251,16 @@ def ufill(art, m, cx, cy, r):
 
 
 def monkey(art):
-    """A monkey sitting, three-quarter view: brown fur, the peach face of 🐵, arms on its knees, the long tail curling."""
+    """A monkey sitting, three-quarter view: brown fur, the peach face of 🐵, arms on its knees, the LONG tail curling up
+    beside it in a big spiral."""
     fur = mat('#94592f', hi='#d9a273')
     skin = mat('#f2c596', hi='#fff1dc')
     f = ufill(art, fur, 50, 40, 86)
     out = [shadow(art, 66, 116, 36, 4)]
-    out.append(strip(art, [(84, 110), (100, 112), (112, 104), (117, 90), (114, 78), (106, 76), (104, 84), (108, 88)], 6, 3.4,
-                     art.lin([(0, fur['light']), (1, fur['shade'])], 0, 0, 1, 1)))
+    # the long tail: out along the ground, then up in a big curl ending in a spiral
+    out.append(strip(art, [(84, 110), (102, 113), (116, 104), (122, 86), (121, 66), (113, 56), (104, 60), (103, 70),
+                           (110, 73), (113, 67)], 7.4, 3.6, art.lin([(0, fur['light']), (.5, fur['base']), (1, fur['deep'])],
+                                                                    0, 0, 1, 1)))
     body = [(58, 14), (73, 17), (80, 27), (84, 33), (92, 32), (96, 40), (92, 48), (82, 49), (78, 56), (86, 64), (92, 76),
             (94, 90), (93, 102), (95, 108), (88, 113), (78, 116), (64, 116), (50, 116), (40, 114), (33, 110), (30, 103), (30, 90),
             (32, 76), (38, 64), (36, 56), (32, 49), (23, 47), (20, 39), (25, 32), (33, 33), (38, 23), (45, 16)]
@@ -1076,29 +1291,34 @@ def monkey(art):
 
 def gorilla(art):
     """A silverback gorilla knuckle-walking in three-quarter view: the domed head with its crest held low in front,
-    the face of dark grey skin (brow ridge, broad nose), massive shoulders and long arms on the knuckles, short legs,
-    black fur with the silver saddle on the back."""
+    the face of dark grey skin (brow ridge, broad nose), massive shoulders, long arms (shoulder mass, elbow, a forearm
+    tapering to the curled knuckles), short bent legs, the back arching down to the rump, the silver saddle."""
     fur = mat('#34343c', hi='#7a7c88')
-    out = [shadow(art, 66, GROUND, 44, 4.4)]
-    # far arm and far leg behind
-    out.append(far(art, [(58, 50), (66, 52), (70, 72), (70, 96), (70, 108), (72, 116), (58, 116), (59, 108), (59, 94), (58, 72)],
+    out = [shadow(art, 66, GROUND, 46, 4.4)]
+    # far arm (a step back) and far leg (a step forward), behind
+    out.append(far(art, [(60, 48), (70, 52), (72, 72), (70, 88), (68, 100), (70, 108), (72, 116), (56, 116), (57, 108), (58, 98),
+                         (58, 84), (58, 68)], '#1e1e24'))
+    out.append(far(art, [(80, 80), (90, 82), (90, 94), (86, 104), (88, 116), (72, 116), (74, 110), (76, 102), (78, 92)],
                    '#1e1e24'))
-    out.append(far(art, [(80, 80), (88, 82), (90, 96), (92, 110), (94, 116), (80, 116), (80, 108), (80, 94)], '#1e1e24'))
-    body = [(24, 21), (31, 22), (36, 28), (40, 30), (46, 23), (58, 20), (74, 28), (90, 40), (102, 55), (106, 68),
-            (104, 82), (102, 94), (102.6, 106), (105, 111), (104.6, 116), (86, 116), (86, 112), (89, 106), (87, 96), (84, 88),
-            (76, 85), (64, 87),
-            (56, 85), (52, 96), (50, 105), (52, 111), (51, 116), (31, 116), (29.4, 111), (32, 105), (33.4, 92), (35, 79),
-            (36, 70), (31, 66), (22, 65), (15, 61), (11.6, 53), (12.4, 44), (14.6, 34), (18.6, 26)]
+    body = [(24, 21), (31, 22), (36, 28), (40, 30), (46, 23), (58, 19), (74, 27), (90, 39), (101, 53), (106, 67),
+            # hind leg: thigh, knee forward, shin back to the heel, the foot flat
+            (104, 80), (100, 92), (99, 101), (102, 108), (103, 116), (80, 116), (80.6, 111), (84, 105), (81, 97), (78, 89),
+            (72, 86), (62, 87),
+            # the near arm: armpit, upper arm, the elbow behind, forearm tapering, the curled knuckles
+            (55, 82), (52, 74), (49, 84), (45.6, 94), (43, 103), (46, 109), (45, 116), (27, 116), (26.4, 110), (31, 103),
+            (32, 92), (33, 80), (34, 70),
+            (30, 66), (22, 65), (15, 61), (11.6, 53), (12.4, 44), (14.6, 34), (18.6, 26)]
     out += solid(art, body, fur, (.42, .28), .8, '#9aa0b8', hl=.38)
-    # the head as its own rounded volume: a soft shadow where it meets the shoulders and the chest
-    out += [blob(art, 38, 44, 6, 14, '#000000', .45, -15), blob(art, 32, 66, 10, 4, '#000000', .4)]
-    # the silver saddle along the back and the rump
-    out.append(rtone(art, body, '#c4c8d0', .95, (84, 50), 24, mid=.5, sx=1.25, sy=.62, rot=30))
-    # the arm in front of the chest: a soft shade along its back edge, light on the shoulder and the crest
-    out += [blob(art, 55, 94, 4, 16, '#000000', .5), blob(art, 50, 40, 12, 12, '#ffffff', .16),
-            blob(art, 26, 28, 7, 4, '#ffffff', .25), blob(art, 40, 84, 4, 18, '#ffffff', .14),
-            blob(art, 92, 98, 3.4, 9, '#000000', .3)]
-    # the face: grey skin a tone lighter than the fur, a heavy brow ridge, small deep eyes, a broad nose
+    out.append(rtone(art, body, '#dcdfe8', 1, (84, 50), 28, mid=.6, sx=1.25, sy=.6, rot=30))
+    out += [blob(art, 38, 44, 6, 14, '#000000', .45, -15), blob(art, 32, 66, 10, 4, '#000000', .4),
+            blob(art, 44, 56, 12, 12, '#ffffff', .16),                 # the shoulder mass
+            blob(art, 47, 84, 4, 6, '#000000', .4),                    # behind the elbow
+            blob(art, 36, 92, 3, 10, '#ffffff', .14),                  # light down the forearm
+            blob(art, 36, 112, 9, 3, '#000000', .3),                   # under the knuckles
+            blob(art, 26, 28, 7, 4, '#ffffff', .25), blob(art, 88, 96, 5, 7, '#000000', .3),
+            blob(art, 92, 80, 9, 9, '#ffffff', .1)]
+    for x in (30, 35, 40):                                        # the knuckles
+        out.append(blob(art, x, 110, 2.4, 1.6, '#8a8a96', .5))
     face = [(15, 39), (24, 38), (31, 42), (31.4, 52), (28, 61.6), (20, 64), (13.6, 60), (12, 50), (12.6, 43)]
     out.append(path(sd(face), art.ball(mat('#5e5e6a', hi='#a4a4b2'), .4, .3, .85)))
     out.append(path(sd([(12.6, 41.6), (21, 37.6), (31, 40.6), (26, 44), (20, 43), (14, 45)]), '#26262c'))
@@ -1110,34 +1330,62 @@ def gorilla(art):
     return out
 
 
+def lock(p0, p1, w):
+    """A long lock of hair: a tapered spindle from its root p0 to its tip p1 (anchors)."""
+    (x0, y0), (x1, y1) = p0, p1
+    L = math.hypot(x1 - x0, y1 - y0) or 1
+    nx, ny = -(y1 - y0) / L * w / 2, (x1 - x0) / L * w / 2
+    return [(x0 + nx, y0 + ny), (x0 + (x1 - x0) * .45 + nx * .8, y0 + (y1 - y0) * .45 + ny * .8), (x1, y1),
+            (x0 + (x1 - x0) * .45 - nx * .8, y0 + (y1 - y0) * .45 - ny * .8), (x0 - nx, y0 - ny)]
+
+
 def orangutan(art):
-    """An orangutan hanging from a branch by one very long arm, the other arm reaching down, legs drawn up: shaggy
-    orange-red hair, a dark grey-brown face."""
-    fur = mat('#c8561c', hi='#f2a060')
-    f = ufill(art, fur, 46, 46, 80)
-    out = []
-    # the branch
-    out.append(path(sd([(2, 12), (60, 9), (126, 13), (126, 21), (64, 18), (2, 21)], .5),
-                    art.lin([(0, '#a07448'), (.5, '#7a5230'), (1, '#4e321c')])))
-    # the hanging arm: from the hand round the branch down to the shoulder
-    arm = [(53, 10), (62, 9), (64, 18), (66, 30), (70, 46), (60, 50), (56, 32), (52, 18)]
-    out.append(path(sd(arm), f))
-    # the body with the head, the legs drawn up and the other arm reaching down (one block)
-    body = [(46, 38), (56, 40), (68, 46), (80, 56), (85, 68), (86, 80), (94, 84), (101, 92), (98, 100), (90, 104), (84, 100),
-            (90, 96), (84, 90), (76, 92), (68, 98), (66, 106), (58, 108), (56, 100), (60, 92), (52, 88), (44, 84), (40, 94),
-            (36, 106), (37, 114), (30, 118), (24, 114), (24, 104), (27, 90), (29, 76), (31, 64), (32, 54), (36, 44)]
+    """An orangutan hanging from a branch by one very long arm, the other arm reaching down, the legs bent with the
+    hand-like feet gripping: shaggy reddish-orange hair hanging in long locks, a dark grey-brown face. Every part is
+    filled with the same volume gradient, so the parts merge into one block; soft shadows give the overlaps."""
+    fur = mat('#dc5c12', hi='#ffb468')
+    f = ufill(art, fur, 46, 46, 84)
+    skin = art.ball(mat('#5a3a2c', hi='#9a7462'), .4, .3, .9)
+    out = [path(sd([(2, 12), (60, 9), (126, 13), (126, 21), (64, 18), (2, 21)], .5),
+                art.lin([(0, '#a07448'), (.5, '#7a5230'), (1, '#4e321c')]))]
+    # the raised arm, hair hanging from it
+    out.append(path(sd(limb([(57, 14), (60, 26), (63, 38), (67, 50)], [7, 7.6, 8.6, 12])), f))
+    out.append(path(sd(lock((65, 34), (73, 52), 6)), f))
+    out.append(path(sd(lock((61, 26), (66, 40), 4.6)), f))
+    # the body: a pear from the shoulders to the hips, long locks hanging from the flanks and the belly
+    body = [(44, 40), (60, 42), (72, 46), (80, 56), (84, 68), (88, 78), (90, 86), (84, 84), (82, 92), (76, 98), (72, 104),
+            (68, 96), (62, 98), (56, 104), (54, 94), (46, 90), (40, 80), (36, 66), (36, 52)]
     out.append(path(sd(body), f))
     out.append(coat(art, body, '#ffb070', hl=.3))
-    # shaggy hair hanging from the arms and the flanks: a few long soft locks of deeper tone
-    for pts in ([(28, 82), (30, 96), (33, 92)], [(62, 28), (64, 42), (66, 36)], [(80, 64), (84, 78), (85, 70)]):
-        out.append(path(sd(pts), fur['deep'], .35))
-    out += [blob(art, 40, 70, 8, 14, '#ffffff', .12), blob(art, 66, 74, 10, 14, '#ffffff', .1),
-            blob(art, 56, 90, 10, 5, fur['deep'], .35), blob(art, 36, 64, 4, 10, fur['deep'], .3)]
-    out.append(path(sd([(84, 98), (90, 100), (96, 99), (92, 105), (86, 104)]), '#5a3a2a'))
-    out.append(path(sd([(57, 102), (63, 104), (67, 102), (66, 108), (58, 109)]), '#5a3a2a'))
-    out.append(blob(art, 80, 92, 8, 3, fur['deep'], .4, -20))
-    out.append(path(sd([(26, 112), (32, 114), (34, 118), (28, 120)]), '#5a3a2a'))
-    # the face: dark skin, small close eyes, the broad muzzle, framed by the orange hair
+    out += [blob(art, 48, 66, 8, 12, '#ffffff', .14), blob(art, 70, 64, 9, 13, '#ffffff', .12)]
+    # long shaggy locks hanging from the flanks
+    for a_, b_, w in (((84, 66), (94, 88), 7), ((78, 74), (82, 94), 6), ((66, 92), (66, 106), 5.4)):
+        out.append(path(sd(lock(a_, b_, w)), f))
+    for x, y in ((72, 56), (80, 70), (52, 80), (44, 60)):
+        out.append(path(pd(strip_pts([(x, y), (x + 2.4, y + 10)], 1.4, .4)), fur['deep'], .35))
+    # legs: thighs out to the knees, the shins folding back, the feet gripping (a soft shadow on the body first)
+    out.append(blob(art, 82, 92, 9, 5, '#5a1a04', .4, 20))
+    out.append(path(sd(limb([(76, 86), (90, 88), (100, 92)], [13, 11, 10]) + []), f))
+    out.append(path(sd(limb([(101, 92), (98, 101), (91, 106)], [10, 8, 7])), f))
+    out.append(path(sd(lock((96, 98), (102, 112), 5)), f))
+    out.append(blob(art, 56, 100, 8, 5, '#5a1a04', .4))
+    out.append(path(sd(limb([(62, 90), (54, 98), (48, 104)], [13, 11, 10])), f))
+    out.append(path(sd(limb([(47, 104), (54, 110), (62, 111)], [10, 8, 7])), f))
+    out.append(path(sd(lock((50, 104), (44, 116), 5)), f))
+    for pts in ([(86, 103), (92, 101), (94, 106), (92, 111), (88, 112), (85, 108)],
+                [(60, 107), (66, 106), (69, 110), (67, 115), (62, 115), (59, 112)]):
+        out.append(path(sd(pts), skin))
+    for x, y in ((88, 109), (91, 108), (62, 112), (65, 112)):
+        out.append(blob(art, x, y, 1.4, 2.4, '#2a160c', .5))          # the curled toes
+    # the hanging arm with its long hair, and the hand
+    out.append(blob(art, 40, 76, 5, 14, '#5a1a04', .35))
+    out.append(path(sd(limb([(40, 54), (34, 72), (31, 90), (29, 106)], [13, 10, 8, 7])), f))
+    for a_, b_, w in (((34, 62), (22, 82), 7), ((31, 76), (20, 98), 7), ((30, 90), (23, 108), 5.6), ((38, 68), (43, 88), 6)):
+        out.append(path(sd(lock(a_, b_, w)), f))
+    out.append(path(sd([(25, 104), (32, 104), (34, 110), (32, 116), (27, 117), (24, 112)]), skin))
+    out.append(blob(art, 28, 86, 3, 10, '#5a1a04', .3))
+    # the head: hair round a dark face with small close eyes and a broad muzzle
+    out.append(path(sd([(36, 44), (46, 38), (58, 40), (62, 50), (62, 64), (56, 74), (46, 76), (36, 70), (33, 58)]), f))
     face = [(46, 46), (54, 46), (58, 52), (58, 62), (54, 70), (46, 72), (39, 68), (37, 60), (39, 51)]
     out.append(path(sd(face), art.ball(mat('#5a4038', hi='#9a7a6a'), .4, .3, .85)))
     out.append(path(sd([(41, 70), (47, 72), (54, 70), (56, 64), (48, 66), (40, 64)]), '#7a5a4a', .8))
@@ -1145,7 +1393,6 @@ def orangutan(art):
     out += [ellipse(46.6, 61, 1, .8, '#1e120c'), ellipse(49.4, 61, 1, .8, '#1e120c')]
     out.append(path(sd([(44, 66), (48, 67), (52, 66), (48, 68)]), '#2a1810', .7))
     return out
-
 
 DRAW = {
     '1f40e': horse,

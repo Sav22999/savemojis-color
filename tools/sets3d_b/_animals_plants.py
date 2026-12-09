@@ -77,26 +77,27 @@ def stem3(art, pts, w0, w1, m=GREEN):
     return [path(poly_d(r1(outline)), side_gradient(art, m, pts[0], pts[-1], max(w0, w1) / 2))]
 
 
-def heart_leaflet(art, c, ang, s, m=GREEN, gl=True):
-    """A heart-shaped leaflet (clover, shamrock): its point at c, its notch outward along the angle ang."""
+def heart_leaflet(art, c, ang, s, m=GREEN, gl=True, gap=0):
+    """A heart-shaped leaflet (clover, shamrock): its point at c (moved out by gap), its notch outward along ang."""
     rot = ang + 90
     dx, dy = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    c = (c[0] + dx * gap, c[1] + dy * gap)
     hc = (c[0] + dx * .95 * s, c[1] + dy * .95 * s)
     pts = heart_pts(hc[0], hc[1], s, rot)
     pts = pts[::3]
     d = sd(pts)
-    out = [path(d, art.ball(m, .4, .32, .8))]
+    out = [blob(art, hc[0] + 1.5, hc[1] + 2.5, s * 1.05, s * 1.05, '#0e3a10', .3)]
+    out.append(path(d, art.ball(m, .4, .32, .8)))
     if gl:
         out.append(coat(art, pts, lighter(m['light'], .3), d, hl=.3, edge=.35))
     # the fold along the midrib (point → notch) and a pale chevron band typical of clover
     notch = (c[0] + dx * 1.62 * s, c[1] + dy * 1.62 * s)
-    out.append(strip(art, [lerp(c, notch, .08), lerp(c, notch, .5), lerp(c, notch, .92)], 1.8, .6,
-                     lighter(m['light'], .45), .55))
+    out.append(strip(art, [lerp(c, notch, .08), lerp(c, notch, .5), lerp(c, notch, .9)], 2, .6,
+                     lighter(m['light'], .45), .6))
     px, py = -dy, dx
-    for side in (-1, 1):
-        a = (c[0] + dx * s * .75 + px * side * s * .2, c[1] + dy * s * .75 + py * side * s * .2)
-        b = (c[0] + dx * s * 1.05 + px * side * s * .62, c[1] + dy * s * 1.05 + py * side * s * .62)
-        out.append(strip(art, [a, lerp(a, b, .5), b], 2.4, 1.2, lighter(m['light'], .5), .35))
+    chev = [(c[0] + dx * s * 1.1 + px * side * s * .6, c[1] + dy * s * 1.1 + py * side * s * .6) for side in (-1, 1)]
+    mid_ = (c[0] + dx * s * .72, c[1] + dy * s * .72)
+    out.append(strip(art, [chev[0], mid_, chev[1]], 3, 3, lighter(m['light'], .55), .28))
     return out
 
 
@@ -104,15 +105,16 @@ def heart_leaflet(art, c, ang, s, m=GREEN, gl=True):
 
 def seedling(art):
     out = [shadow(art, 64, 118, 44, 5, .25)]
-    mound = [(18, 116), (26, 104), (44, 97), (64, 95), (84, 97), (102, 104), (110, 116), (64, 121)]
+    mound = [(26, 117), (34, 106), (48, 100), (64, 98), (80, 100), (94, 106), (102, 117), (64, 121)]
     out += solid(art, mound, SOIL, (.4, .25), .8, '#c8a080', hl=.25)
-    out.append(blob(art, 64, 99, 10, 3, '#3a2210', .4))
-    out += stem3(art, [(64, 100), (62, 86), (64, 72), (66, 62)], 5.5, 4, FRESH)
-    # two rounded cotyledons, opposite, tilted up
-    out += leaf3(art, (65, 64), (20, 42), 30, FRESH, bend=-.1, asym=.1, blunt=.5, veins=0)
-    out += leaf3(art, (66, 62), (110, 36), 32, FRESH, bend=.1, asym=.1, blunt=.5, veins=0)
+    out.append(blob(art, 64, 101, 10, 3, '#3a2210', .45))
+    fresh = mat('#6cc83a', hi='#e4fca8')
+    out += stem3(art, [(64, 102), (62, 88), (64, 74), (66, 64)], 6, 4.5, fresh)
+    # two big rounded cotyledons, opposite, tilted up
+    out += leaf3(art, (65, 66), (6, 40), 40, fresh, bend=-.1, asym=.1, blunt=.5, veins=0)
+    out += leaf3(art, (66, 64), (122, 32), 42, fresh, bend=.1, asym=.1, blunt=.5, veins=0)
     # the tiny new bud between them
-    out += leaf3(art, (66, 62), (70, 46), 9, GREEN, bend=.15, rib=False, gl=False)
+    out += leaf3(art, (66, 64), (70, 46), 10, GREEN, bend=.15, rib=False, gl=False)
     return out
 
 
@@ -120,17 +122,17 @@ def seedling(art):
 
 def herb(art):
     """A sprig of basil-like herb: a curving stem, three pairs of broad soft leaves and a young pair at the top."""
-    m = mat('#3e9e44', hi='#b6e69a')
+    m = mat('#36a63e', hi='#bcf0a0')
     out = []
-    out += stem3(art, [(34, 122), (42, 98), (56, 72), (72, 48), (84, 30)], 5, 2.4, m)
-    pairs = [((42, 98), -20, 165, 36), ((55, 74), -35, 180, 33), ((70, 51), -55, 200, 28)]
+    out += stem3(art, [(36, 124), (44, 100), (57, 74), (71, 50), (82, 32)], 5.5, 2.6, m)
+    pairs = [((44, 100), -18, 166, 42), ((57, 75), -34, 182, 38), ((70, 52), -55, 202, 31)]
     for (x, y), a1, a2, L in pairs:
         for a in (a1, a2):
             tip = polar(x, y, L, a)
-            out += leaf3(art, (x, y), tip, L * .62, m, bend=.08 if a == a1 else -.08, asym=.08, blunt=.7,
-                         gl=L > 34, veins=0)
-    out += leaf3(art, (83, 32), (102, 10), 16, m, bend=.12, blunt=.7, gl=False)
-    out += leaf3(art, (83, 32), (74, 8), 13, m, bend=-.12, blunt=.7, gl=False)
+            out += leaf3(art, (x, y), tip, L * .68, m, bend=.08 if a == a1 else -.08, asym=.08, blunt=.7,
+                         gl=L > 40 and a == a1, veins=0)
+    out += leaf3(art, (81, 34), (104, 8), 19, m, bend=.12, blunt=.7, gl=False)
+    out += leaf3(art, (81, 34), (70, 6), 15, m, bend=-.12, blunt=.7, gl=False)
     return out
 
 
@@ -139,20 +141,20 @@ def herb(art):
 def shamrock(art):
     m = mat('#3fae3e', hi='#bdeb94')
     out = []
-    out += stem3(art, [(60, 62), (64, 84), (72, 104), (84, 122)], 4.5, 3, m)
-    c = (60, 58)
+    out += stem3(art, [(62, 62), (66, 84), (74, 104), (86, 124)], 5, 3.4, m)
+    c = (62, 57)
     for ang in (-90, 30, 150):
-        out += heart_leaflet(art, c, ang, 23, m)
+        out += heart_leaflet(art, c, ang, 26, m, gap=2.5)
     return out
 
 
 def four_leaf_clover(art):
     m = mat('#3aa83c', hi='#bfee96')
     out = []
-    out += stem3(art, [(64, 64), (70, 88), (80, 106), (96, 122)], 4.5, 3, m)
-    c = (62, 60)
+    out += stem3(art, [(64, 64), (72, 90), (84, 108), (100, 124)], 5, 3.4, m)
+    c = (62, 58)
     for ang in (-135, -45, 45, 135):
-        out += heart_leaflet(art, c, ang, 20, m)
+        out += heart_leaflet(art, c, ang, 22.5, m, gap=3.5)
     return out
 
 
@@ -160,40 +162,40 @@ def four_leaf_clover(art):
 
 # the right half of a maple leaf (from the top tip down to the stem), mirrored for the left half: a tall centre lobe,
 # two broad side lobes, two small lower lobes, deep sinuses, a few sharp teeth on every lobe
-MAPLE_R = [(64, 5), (69, 18), (76, 14), (75, 30), (78, 40), (75, 50), (86, 44), (90, 32), (97, 38), (105, 27), (109, 33),
-           (122, 30), (114, 47), (118, 53), (104, 60), (96, 66), (84, 70), (98, 74), (104, 88), (91, 86), (84, 92), (70, 84),
+MAPLE_R = [(64, 3), (70, 18), (78, 13), (76, 31), (79, 41), (75, 51), (87, 44), (91, 30), (98, 37), (107, 25), (110, 32),
+           (125, 28), (115, 47), (120, 54), (104, 60), (96, 66), (84, 70), (99, 74), (107, 91), (92, 87), (84, 94), (70, 84),
            (66.5, 86)]
 
 
 def maple_leaf(art):
-    red = dict(hi='#ffb08a', light='#ff6a4a', base='#e8402c', shade='#c02a1e', deep='#8a1810', bounce='#d4402c')
+    red = dict(hi='#ff9a7a', light='#ff4a32', base='#e2261a', shade='#b81810', deep='#7a0c08', bounce='#cc2a1a')
     right = MAPLE_R
     left = [(128 - x, y) for x, y in right[::-1]]
     pts = right + left[:-1]
     out = [shadow(art, 66, 118, 30, 4, .2)]
     out += stem3(art, [(64, 82), (65, 100), (68, 112), (72, 122)], 4, 2.6, mat('#a8301e', hi='#e07050'))
-    d = sd(pts, k=.55)
-    out.append(path(d, art.rad([(0, '#ffc24a'), (.25, '#ff8a2a'), (.55, red['light']), (.85, red['base']), (1, red['shade'])],
-                               .5, .6, .62)))
-    out.append(coat(art, pts, '#ff9a7a', d, hl=.3, edge=.4, k=.55))
+    d = sd(pts, k=.4)
+    out.append(path(d, art.rad([(0, '#ff9a2a'), (.18, '#ff6a26'), (.45, red['light']), (.8, red['base']), (1, red['shade'])],
+                               .5, .62, .62)))
+    out.append(coat(art, pts, '#ff8a6a', d, hl=.3, edge=.4, k=.4))
     # the five palmate veins from the base to the lobe tips, the far half of each lobe a tone deeper
     base = (64, 80)
     for tip in ((64, 10), (118, 32), (10, 32), (102, 86), (26, 86)):
-        out.append(strip(art, [base, lerp(base, tip, .5), lerp(base, tip, .9)], 2.2, .4, '#ffd08a', .6))
+        out.append(strip(art, [base, lerp(base, tip, .5), lerp(base, tip, .9)], 2.2, .4, '#ffc07a', .55))
     out.append(path(sd([(64, 80), (64, 12), (73, 34), (74, 52), (86, 46), (116, 34), (100, 58), (82, 70), (100, 84),
-                        (66, 82)], k=.6), '#8a1810', .14))
+                        (66, 82)], k=.6), '#7a0c08', .18))
     return out
 
 
 def fallen_leaf(art):
     """Two fallen leaves lying on the ground: a golden one and a rust-brown one, curled a little, with stalks."""
-    gold = mat('#e8a03a', hi='#ffe0a0')
-    rust = mat('#c25a26', hi='#f0a070')
-    out = [shadow(art, 66, 112, 50, 6, .22)]
-    out += stem3(art, [(30, 104), (22, 112), (14, 118)], 3.6, 2, mat('#8a4a1a'))
-    out += leaf3(art, (30, 104), (100, 34), 46, gold, bend=.05, asym=.08, veins=3)
-    out += stem3(art, [(52, 110), (44, 118), (40, 124)], 3.6, 2, mat('#7a3a14'))
-    out += leaf3(art, (52, 110), (120, 80), 40, rust, bend=-.06, asym=.08, veins=3)
+    gold = dict(hi='#fff0a0', light='#ffc83a', base='#f29a12', shade='#d0700a', deep='#9a4a06', bounce='#e08a1a')
+    rust = dict(hi='#ffb08a', light='#e8603a', base='#c83a1a', shade='#a02812', deep='#6a1608', bounce='#b43a1a')
+    out = [shadow(art, 66, 114, 52, 6, .24)]
+    out += stem3(art, [(26, 106), (18, 114), (10, 120)], 4, 2.2, mat('#8a4a1a'))
+    out += leaf3(art, (26, 106), (102, 26), 52, gold, bend=.05, asym=.08, veins=2)
+    out += stem3(art, [(50, 112), (42, 120), (38, 126)], 4, 2.2, mat('#7a3a14'))
+    out += leaf3(art, (50, 112), (124, 76), 44, rust, bend=-.06, asym=.08, veins=2)
     # a curled-up edge on the rust leaf (a lighter turned-over lip)
     out.append(blob(art, 98, 84, 10, 4, '#5a2008', .3, -25))
     return out
@@ -201,17 +203,17 @@ def fallen_leaf(art):
 
 def leaf_fluttering(art):
     """Two green leaves tumbling in the wind, with three soft wind streaks behind them."""
-    m1 = mat('#5cb83a', hi='#d4f4a0')
-    m2 = mat('#3c9e3a', hi='#a8e08a')
+    m1 = mat('#56ba34', hi='#d8f8a0')
+    m2 = mat('#2f9a36', hi='#a8e48a')
     out = []
-    wind = art.lin([(0, '#8fcff2', 0), (.4, '#7cc4ee', .9), (1, '#7cc4ee', .0)])
-    for pts, w in (([(4, 54), (26, 44), (50, 42), (68, 46)], 5), ([(6, 84), (28, 74), (50, 74)], 4.4),
-                   ([(22, 110), (40, 102), (60, 102)], 4)):
-        out.append(strip(art, pts, w, w * .6, wind))
-    out += stem3(art, [(66, 60), (58, 66), (54, 74)], 3, 1.8, m1)
-    out += leaf3(art, (66, 60), (122, 14), 34, m1, bend=-.16, asym=.1, veins=2)
-    out += stem3(art, [(52, 112), (44, 116), (40, 122)], 3, 1.8, m2)
-    out += leaf3(art, (52, 112), (104, 72), 28, m2, bend=.18, asym=.1, veins=2)
+    wind = art.lin([(0, '#5ab0e8', 0), (.35, '#4aa6e4', 1), (1, '#4aa6e4', .0)])
+    for pts, w in (([(2, 58), (20, 44), (42, 40), (62, 44)], 6.5), ([(2, 86), (22, 74), (46, 72)], 6),
+                   ([(14, 114), (32, 102), (54, 100)], 5.5)):
+        out.append(strip(art, pts, w, w * .5, wind))
+    out += stem3(art, [(62, 64), (54, 70), (50, 78)], 3.4, 2, m1)
+    out += leaf3(art, (62, 64), (124, 8), 42, m1, bend=-.16, asym=.1, veins=2)
+    out += stem3(art, [(50, 116), (42, 120), (38, 126)], 3.4, 2, m2)
+    out += leaf3(art, (50, 116), (110, 70), 36, m2, bend=.18, asym=.1, veins=2)
     return out
 
 
@@ -220,7 +222,7 @@ def leaf_fluttering(art):
 def mushroom(art):
     """A fly agaric: a red domed cap with white warts, a pale gill rim under it, a white stem with its drooping ring and
     a bulbous base."""
-    red = dict(hi='#ff9a86', light='#ff5a48', base='#e4302a', shade='#b81e1e', deep='#7e1012', bounce='#c8302c')
+    red = dict(hi='#ff8a78', light='#ff4436', base='#e01e1a', shade='#b01212', deep='#700808', bounce='#c4201c')
     white = WHITE_FUR
     out = [shadow(art, 64, 120, 30, 4.5, .28)]
     stalk = [(55, 60), (73, 60), (73, 80), (75, 98), (82, 108), (80, 118), (64, 122), (48, 118), (46, 108), (53, 98),
@@ -230,13 +232,13 @@ def mushroom(art):
     ring = [(54, 74), (64, 73), (74, 74), (79, 81), (75, 85), (64, 84), (53, 85), (49, 81)]
     out += solid(art, ring, white, (.4, .3), .85, glass=False)
     # gills: the pale underside showing below the rim
-    out.append(path(sd([(16, 60), (40, 64), (64, 66), (88, 64), (112, 60), (100, 69), (64, 72), (28, 69)]),
+    out.append(path(sd([(12, 62), (40, 66), (64, 68), (88, 66), (116, 62), (102, 71), (64, 74), (26, 71)]),
                     art.lin([(0, '#efe2cc'), (1, '#c9b496')])))
-    cap = [(10, 60), (15, 44), (28, 26), (46, 15), (64, 12), (82, 15), (100, 26), (113, 44), (118, 60), (104, 64), (84, 66),
-           (64, 67), (44, 66), (24, 64)]
+    cap = [(5, 62), (10, 44), (25, 24), (45, 11), (64, 8), (83, 11), (103, 24), (118, 44), (123, 62), (106, 66), (84, 68),
+           (64, 69), (44, 68), (22, 66)]
     out += solid(art, cap, red, (.38, .26), .8, '#ff9a8a', hl=.4, dots=1)
-    for x, y, rx, ry, rot in ((40, 30, 6, 4.5, -25), (64, 21, 6.5, 4.5, 0), (88, 30, 6, 4.5, 25), (25, 49, 4.5, 3.5, -40),
-                              (54, 43, 7, 5, -5), (80, 45, 6.5, 4.5, 10), (103, 50, 4.5, 3.5, 40)):
+    for x, y, rx, ry, rot in ((38, 28, 8.5, 6.5, -25), (66, 18, 8.5, 6, 0), (93, 30, 8, 6, 25), (20, 52, 5.5, 4.5, -40),
+                              (52, 46, 9.5, 7, -5), (83, 50, 9, 6.5, 10), (110, 54, 5.5, 4.5, 40)):
         out.append(blob(art, x + .6, y + 1.2, rx * 1.15, ry * 1.2, '#7e1012', .3, rot))
         out.append(ellipse(x, y, rx, ry, art.rad([(0, '#ffffff'), (.6, '#fbf4ee'), (1, '#e6d6cc')], .4, .35, .7), rot=rot))
     return out
@@ -251,18 +253,19 @@ def _nest(art, eggs):
             (42, 108), (24, 96), (12, 78)]
     out += solid(art, bowl, straw, (.4, .3), .8, '#e8c08a', hl=.25)
     # the woven twigs: a few long bands following the round of the bowl, alternately lighter and darker
-    for y0, dy, col, op, w in ((70, 14, '#e8c690', .75, 4.5), (80, 18, '#6a4220', .5, 3.5), (88, 16, '#e0b878', .7, 4.2),
-                               (97, 11, '#6a4220', .45, 3.2), (66, 10, '#6a4220', .4, 3)):
+    for y0, dy, col, op, w in ((70, 14, '#f4d8a0', .9, 5.5), (80, 18, '#5a3414', .65, 4.5), (88, 16, '#eccb8c', .85, 5.2),
+                               (97, 11, '#5a3414', .6, 4), (66, 10, '#5a3414', .5, 3.6)):
         x0 = 16 + (y0 - 62) * .4
         out.append(strip(art, [(x0, y0 - 4), (40, y0 + dy * .6), (64, y0 + dy * .8), (88, y0 + dy * .6),
                                (128 - x0, y0 - 4)], w, w * .5, col, op))
-    for a, b, col in (((24, 70), (56, 100), '#5a3818'), ((70, 104), (104, 76), '#e8c690'), ((40, 66), (66, 88), '#e8c690')):
-        out.append(strip(art, [a, lerp(a, b, .5), b], 3.2, 1.4, col, .5))
+    for a, b, col in (((24, 70), (56, 100), '#4a2c10'), ((70, 104), (104, 76), '#f4d8a0'), ((40, 66), (66, 88), '#f4d8a0'),
+                      ((88, 70), (100, 92), '#4a2c10')):
+        out.append(strip(art, [a, lerp(a, b, .5), b], 4, 1.6, col, .65))
     # the hollow, deep and shaded, seen from above
-    out.append(ellipse(64, 58, 46, 11.5, art.rad([(0, '#3a2210'), (.7, '#5a361a'), (1, '#8a5a30')], .5, .7, .6)))
+    out.append(ellipse(64, 58, 46, 11.5, art.rad([(0, '#2a1608'), (.7, '#4a2a12'), (1, '#7a4a24')], .5, .7, .6)))
     if eggs:
-        blue = mat('#9fd4e6', hi='#f2fcff')
-        for x, y, r in ((44, 58, 12), (84, 58, 12), (64, 54, 12.5)):
+        blue = mat('#6ec4e2', hi='#eafaff')
+        for x, y, r in ((42, 57, 14), (86, 57, 14), (64, 51, 14.5)):
             out.append(blob(art, x + 3, y + 8, r * 1.1, 5, '#2a1606', .5))
             out.append(path(sd([(x, y - r * 1.22), (x + r * .72, y - r * .78), (x + r, y + r * .15), (x + r * .7, y + r * .85),
                                 (x, y + r * 1.08), (x - r * .7, y + r * .85), (x - r, y + r * .15), (x - r * .72, y - r * .78)]),
@@ -329,21 +332,21 @@ def tree_outline(br):
 def leafless_tree(art):
     """A bare tree in winter: trunk with a flaring base, three limbs forking into thinner branches and twigs, all ONE
     silhouette with one bark gradient."""
-    def tw(a, b, w0=2.2):
-        return ([a, lerp(a, b, .5), b], [w0, w0 * .75, 1.3], [])
-    A1 = ([(40, 52), (28, 44), (14, 36)], [4.6, 3.2, 1.4], [tw((22, 41), (14, 24))])
-    A2 = ([(40, 52), (38, 36), (30, 20)], [4.4, 3, 1.3], [])
-    A = ([(64, 80), (52, 64), (40, 52)], [9, 7, 5.5], [A1, A2])
-    B1 = ([(64, 40), (56, 24), (50, 8)], [4, 2.8, 1.2], [])
-    B2 = ([(64, 40), (74, 26), (80, 12)], [4, 2.8, 1.2], [tw((76, 20), (90, 12), 1.8)])
-    B = ([(64, 80), (66, 60), (64, 40)], [8, 6.5, 5], [B1, B2])
-    C1 = ([(94, 54), (100, 38), (104, 22)], [4.4, 3, 1.3], [])
-    C2 = ([(94, 54), (108, 50), (122, 42)], [4, 2.8, 1.2], [tw((112, 47), (118, 32), 1.8)])
-    C = ([(64, 80), (80, 66), (94, 54)], [8.5, 7, 5.5], [C1, C2])
-    trunk = ([(64, 124), (64, 116), (63, 100), (64, 80)], [30, 18, 14, 11], [A, B, C])
+    def tw(a, b, w0=3):
+        return ([a, lerp(a, b, .5), b], [w0, w0 * .75, 1.8], [])
+    A1 = ([(40, 52), (28, 44), (14, 36)], [6.4, 4.4, 2.2], [tw((22, 41), (14, 24))])
+    A2 = ([(40, 52), (38, 36), (30, 18)], [6, 4.2, 2], [])
+    A = ([(64, 80), (52, 64), (40, 52)], [12.5, 10, 8], [A1, A2])
+    B1 = ([(64, 40), (56, 24), (50, 7)], [5.6, 4, 1.9], [])
+    B2 = ([(64, 40), (74, 26), (80, 10)], [5.6, 4, 1.9], [tw((76, 20), (90, 12), 2.6)])
+    B = ([(64, 80), (66, 60), (64, 40)], [11, 9, 7], [B1, B2])
+    C1 = ([(94, 54), (100, 38), (104, 20)], [6, 4.2, 2], [])
+    C2 = ([(94, 54), (108, 50), (123, 42)], [5.6, 4, 1.9], [tw((112, 47), (118, 32), 2.6)])
+    C = ([(64, 80), (80, 66), (94, 54)], [11.5, 9.5, 8], [C1, C2])
+    trunk = ([(64, 124), (64, 116), (63, 100), (64, 80)], [34, 21, 17, 14], [A, B, C])
     pts = tree_outline(trunk)
-    out = [shadow(art, 64, 122, 34, 4.5, .3)]
-    out += solid(art, pts, mat('#7a5034', hi='#c8a07a'), (.4, .45), .7, '#d8b090', hl=.25, k=.6)
+    out = [shadow(art, 64, 122, 36, 4.5, .3)]
+    out += solid(art, pts, mat('#6a4028', hi='#b88a64'), (.4, .45), .7, '#c8a080', hl=.25, k=.6)
     # bark: a few soft vertical furrows on the trunk, a deeper shade on the right of the trunk
     out.append(rtone(art, pts, '#3a2210', .35, (72, 104), 14, sx=.6, k=.6))
     for x0, x1 in ((58, 59), (66, 66.5)):
@@ -374,14 +377,14 @@ def deciduous_tree(art):
     tp = tree_outline(trunk)
     out += solid(art, tp, BARK, (.4, .4), .7, '#d8b090', hl=0, k=.6)
     out.append(rtone(art, tp, '#3a2210', .35, (72, 108), 12, sx=.6, k=.6))
-    canopy = _lobes(64, 48, 56, 42, [1, .95, 1, .94, 1, .96, .95, .98], -100, .2)
+    canopy = _lobes(64, 50, 60, 46, [1, .97, 1, .97, 1, .97, 1], -100, .12)
     out += solid(art, canopy, leaves, (.4, .3), .8, '#c8f0a0', hl=.35)
-    out.append(rtone(art, canopy, '#1a5a1a', .45, (70, 92), 40, sy=.5, mid=.6))
+    out.append(rtone(art, canopy, '#145214', .55, (70, 98), 44, sy=.5, mid=.6))
     # the clumps: soft light on their tops, soft shade under them (tone steps, no outlines)
-    for x, y, rx, ry, col, op in ((46, 28, 18, 13, '#e2f8b0', .5), (80, 24, 16, 11, '#d8f4a8', .4),
-                                  (32, 56, 14, 10, '#d8f4a8', .35), (66, 50, 16, 10, '#d8f4a8', .3),
-                                  (60, 40, 26, 6, '#1e6a1e', .28), (40, 70, 18, 5, '#1e6a1e', .3), (90, 58, 18, 6, '#1e6a1e', .32),
-                                  (64, 82, 34, 6, '#1e5a1a', .35)):
+    for x, y, rx, ry, col, op in ((44, 28, 20, 14, '#e8fab8', .6), (82, 24, 17, 12, '#dcf6ac', .5),
+                                  (28, 58, 15, 11, '#dcf6ac', .45), (66, 54, 18, 11, '#dcf6ac', .4), (100, 56, 14, 10, '#dcf6ac', .35),
+                                  (60, 42, 28, 6, '#145a18', .38), (36, 74, 18, 5, '#145a18', .4), (94, 70, 18, 6, '#145a18', .4),
+                                  (64, 86, 36, 6, '#104a14', .45)):
         out.append(blob(art, x, y, rx, ry, col, op))
     return out
 
@@ -392,16 +395,16 @@ def evergreen_tree(art):
     green = mat('#2f8e4a', hi='#9edc9a')
     out = [shadow(art, 64, 122, 30, 4, .3)]
     out += solid(art, [(57, 100), (71, 100), (72, 122), (56, 122)], BARK, (.35, .4), .8, glass=False)
-    right = [(64, 4), (70, 16), (78, 30), (88, 40), (76, 39), (86, 54), (100, 68), (82, 66), (94, 82), (112, 98), (96, 102),
-             (80, 104)]
+    right = [(64, 3), (70, 16), (79, 30), (92, 41), (74, 39), (86, 54), (104, 69), (78, 66), (94, 82), (116, 99), (96, 103),
+             (80, 105)]
     pts = right + [(128 - x, y) for x, y in right[::-1]][:-1]
     pts = [(64, 106)] + pts[1:] if False else pts
     pts = right + [(64, 106)] + [(128 - x, y) for x, y in right[::-1]][:-1]
     out += solid(art, pts, green, (.4, .3), .8, '#a8e8b0', hl=.35, k=.85)
-    for y, w in ((42, 16), (69, 24), (101, 32)):
-        out.append(blob(art, 64, y, w, 4.5, '#0e4a22', .4))
-    for x, y, rx, ry in ((56, 22, 6, 9), (52, 50, 10, 7), (48, 80, 14, 8)):
-        out.append(blob(art, x, y, rx, ry, '#c8f0c0', .35, -30))
+    for y, w in ((43, 15), (70, 23), (102, 32)):
+        out.append(blob(art, 64, y, w, 5, '#0a3e1c', .55))
+    for x, y, rx, ry in ((56, 22, 6, 10), (52, 52, 11, 7), (48, 84, 15, 8)):
+        out.append(blob(art, x, y, rx, ry, '#d0f4c8', .45, -30))
     return out
 
 
@@ -446,19 +449,18 @@ def palm_tree(art):
         pts = [base] + sides[-1] + [tip] + sides[1][::-1]
         d = sd(pts, k=.85)
         o = [path(d, art.lin([(0, m['light']), (.55, m['base']), (1, m['shade'])], 0, 0, .7, 1))]
-        o.append(path(d, art.rad([(0, m['deep'], .0), (.7, m['deep'], 0), (1, m['deep'], .35)], .45, .35, .7)))
         o.append(strip(art, [at(t) for t in (.02, .3, .6, .9, .99)], 2.2, .5, lighter(m['light'], .45), .6))
         return o
     crown = (61, 44)
-    for ctrl, tip in (((44, 6), (20, 18)), ((82, 4), (106, 16))):
-        out += frond(crown, ctrl, tip, 24, back_m)
-    for ctrl, tip, w in (((26, 22), (4, 62), 27), ((100, 22), (124, 60), 27), ((36, 46), (26, 92), 22),
-                         ((88, 46), (100, 92), 22)):
+    for ctrl, tip in (((42, 4), (16, 16)), ((84, 2), (110, 14)), ):
+        out += frond(crown, ctrl, tip, 27, back_m)
+    for ctrl, tip, w in (((24, 20), (2, 64), 30), ((102, 20), (126, 62), 30), ((34, 46), (24, 94), 25),
+                         ((90, 46), (102, 94), 25)):
         out += frond(crown, ctrl, tip, w, front_m)
-    nut = mat('#7a4a22', hi='#c08a5a')
-    out.append(blob(art, 61, 50, 13, 7, '#1a4a10', .4))
-    for x, y in ((55, 52), (67, 52), (61, 58)):
-        out.append(circle(x, y, 6.3, art.ball(nut, .38, .3, .8)))
+    nut = mat('#7a4a22', hi='#c8925e')
+    out.append(blob(art, 61, 54, 16, 9, '#1a3a08', .45))
+    for x, y in ((53, 53), (69, 53), (61, 61)):
+        out.append(circle(x, y, 8, art.ball(nut, .38, .3, .8)))
     return out
 
 
@@ -480,18 +482,20 @@ def cactus(art):
             (40.5, 71.5), (47, 71), (48, 54), (49, 30), (51, 16), (56, 9)]
     out += solid(art, body, green, (.4, .3), .78, '#b8f0b0', hl=.35, k=.9)
     # ribs: soft light and dark bands bowing with the trunk and running round the elbows of the arms
-    rib_l, rib_d = '#c8f0b8', '#1e6a2a'
-    for x, bow in ((56, -1.6), (65, 0)):
-        out.append(strip(art, [(x + 1.5, 13), (x + bow, 40), (x + bow, 76), (x + 1, 108)], 2.2, 2, rib_l, .32))
-        out.append(strip(art, [(x + 5, 12), (x + 4.5 + bow * .5, 40), (x + 4.5 + bow * .5, 76), (x + 5, 108)], 2.2, 2,
-                         rib_d, .22))
-    out.append(strip(art, [(46, 79), (36, 78.5), (27.5, 71), (25.5, 58), (26, 43)], 2.4, 1.8, rib_l, .35))
-    out.append(strip(art, [(82, 59.5), (92, 58.5), (100, 50), (101.5, 38), (101.5, 24)], 2.2, 1.6, rib_l, .35))
+    rib_l, rib_d = '#d4f6c4', '#14582a'
+    for x, bow in ((55.5, -1.6), (64.5, 0)):
+        out.append(strip(art, [(x + 1.5, 13), (x + bow, 40), (x + bow, 76), (x + 1, 108)], 2.8, 2.2, rib_l, .5))
+        out.append(strip(art, [(x + 5, 12), (x + 4.5 + bow * .5, 40), (x + 4.5 + bow * .5, 76), (x + 5, 108)], 2.6, 2,
+                         rib_d, .38))
+    out.append(strip(art, [(46, 79), (36, 78.5), (27.5, 71), (25.5, 58), (26, 43)], 2.8, 2, rib_l, .5))
+    out.append(strip(art, [(82, 59.5), (92, 58.5), (100, 50), (101.5, 38), (101.5, 24)], 2.6, 1.8, rib_l, .5))
     out.append(rtone(art, body, '#0e4a1a', .35, (80, 92), 20, sx=.6, k=.9))
-    for x, y in ((57, 28), (66, 46), (56, 64), (66, 84), (24, 54), (102, 36)):
-        for ang in (-40, 0, 40):
-            q = polar(x, y, 3, ang - 90)
-            out.append(strip(art, [(x, y), q], 1, .3, '#fffbe8', .9))
+    # spine tufts: bold white stars, each with a soft dark base so they stand out on the green
+    for x, y in ((57.5, 24), (66, 40), (57, 56), (66, 72), (57.5, 90), (24, 52), (28, 70), (102, 32), (98, 54), (73, 20)):
+        out.append(circle(x, y, 2.2, '#0e4a1a', .45))
+        for ang in (-45, 0, 45):
+            q = polar(x, y, 5, ang - 90)
+            out.append(strip(art, [(x, y), q], 1.7, .4, '#ffffff', .95))
     return out
 
 
@@ -501,7 +505,7 @@ def sheaf_of_rice(art):
     """A sheaf of ripe rice: five stalks tied together in the middle with a straw band, the cut ends fanning out below,
     the heavy golden grain heads arching over and drooping above."""
     stalk = mat('#c49a3a', hi='#f0dc90')
-    grain = mat('#e8b84a', hi='#fff0b0')
+    grain = dict(hi='#fff4b8', light='#ffd860', base='#eeb22a', shade='#c8860e', deep='#8a5406', bounce='#d8961e')
     out = [shadow(art, 64, 122, 24, 3.5, .25)]
     g = art.ball(grain, .38, .3, .8)             # one gradient for every grain (bounding-box units)
     stalks = [((50, 122), (60, 96), (40, 50), (24, 34), [(24, 34), (14, 40), (10, 58)]),
@@ -513,13 +517,13 @@ def sheaf_of_rice(art):
         out += stem3(art, [base, tie, mid_, top], 4, 2.6, stalk)
     for base, tie, mid_, top, head in stalks:
         curve = smooth_pts(head, 4, closed=False)
-        out.append(strip(art, head, 2, 1, '#a88030'))
+        out.append(strip(art, head, 2.4, 1.2, '#8a6420'))
         n = len(curve)
         for i in range(1, n, 2):
             (x0, y0), (x1, y1) = curve[i - 1], curve[min(i + 1, n - 1)]
             ang = math.degrees(math.atan2(y1 - y0, x1 - x0))
             nx, ny = -math.sin(math.radians(ang)), math.cos(math.radians(ang))
-            r = 4.2 * (1 - .3 * i / n)
+            r = 5 * (1 - .28 * i / n)
             for side in (-1, 1):
                 x, y = curve[i]
                 out.append(ellipse(x + nx * side * r * .9, y + ny * side * r * .9, r * 1.45, r, g, rot=ang + side * 25))
@@ -535,13 +539,13 @@ def sheaf_of_rice(art):
 def potted_plant(art):
     """A leafy houseplant in a terracotta pot: a fan of broad glossy-matte leaves on short stalks, the pot with its
     rolled rim, dark soil."""
-    terra = mat('#d0683a', hi='#ffb488')
+    terra = mat('#d2602e', hi='#ffb084')
     out = [shadow(art, 64, 122, 34, 4.5, .3)]
-    m1 = mat('#3e9e44', hi='#b6e69a')
-    m2 = mat('#2e8a3c', hi='#9ad88a')
-    leaves = [((60, 80), (10, 58), 30, -.14, m2, False), ((68, 80), (118, 56), 30, .14, m2, False),
-              ((62, 80), (28, 20), 34, -.1, m1, True), ((66, 80), (100, 18), 34, .1, m1, True),
-              ((64, 80), (62, 4), 30, .06, m1, True)]
+    m1 = mat('#45ae46', hi='#c4f0a0')
+    m2 = mat('#257c34', hi='#8ccc80')
+    leaves = [((60, 80), (4, 56), 34, -.14, m2, False), ((68, 80), (124, 54), 34, .14, m2, False),
+              ((62, 80), (22, 14), 38, -.1, m1, True), ((66, 80), (106, 12), 38, .1, m1, True),
+              ((64, 80), (62, 2), 32, .06, m2, False)]
     for base, tip, w, bend, m, g in leaves:
         out += leaf3(art, base, tip, w, m, bend=bend, asym=.08, blunt=.7, gl=g)
     for x0, x1 in ((56, 46), (72, 82)):

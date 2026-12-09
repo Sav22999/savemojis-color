@@ -127,20 +127,40 @@ def thread(art):
 # ---------------------------------------------------------------- 🪡 sewing needle
 
 def sewing_needle(art):
-    out = [shadow(art, 64, 120, 46, 3, .2)]
-    a, b = (22, 112), (104, 18)
-    ux, uy = (b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b)
-    needle = [(a[0] - uy * .1, a[1]), lerp(a, b, .2), b]
-    body = strip([a, lerp(a, b, .35), lerp(a, b, .92), b], .4, 6)
-    body = strip([a, lerp(a, b, .3), b], .8, 9)
-    out.append(path(poly_d(r1(body)), art.lin([(0, '#ffffff'), (.45, '#c4cad3'), (1, '#4a525e')], 0, 0, 1, 1)))
-    eye = lerp(a, b, .9)
-    out.append(ellipse(eye[0], eye[1], 2.2, 8, '#ffffff', rot=math.degrees(math.atan2(uy, ux)) + 90))
-    out += line(art, [lerp(a, b, .15), lerp(a, b, .85)], 1.4, '#ffffff', .7)
-    # the thread through the eye looping down
-    out.append(path(poly_d(strip([eye, (112, 36), (110, 70), (84, 92), (60, 84), (54, 66), (70, 58)], 3.6, 3.6)),
-                    art.lin([(0, '#ff5a5a'), (1, '#b01020')], 0, 0, 1, 1)))
-    out.append(path(poly_d(strip([eye, (96, 16), (92, 8)], 3.6, 3)), '#e01e2a'))
+    out = [shadow(art, 60, 120, 44, 3, .2)]
+    a, b = (14, 120), (100, 16)
+    L = math.dist(a, b)
+    ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+    nx, ny = -uy, ux
+    ang = math.degrees(math.atan2(uy, ux))
+    thread = art.lin([(0, '#ff6a5a'), (.5, '#e01e2a'), (1, '#9a0a18')], 0, 0, 1, 1)
+    eye = lerp(a, b, .87)
+    # the thread behind the needle: the long end looping down
+    back = [eye, (eye[0] + 14, eye[1] + 2), (118, 48), (104, 74), (78, 82), (62, 94), (62, 112), (72, 120)]
+    out.append(path(poly_d(strip(back, 5, 3.6)), thread))
+    # polished steel: sharp point, round shaft, a rounded head with the long eye cut through it
+    head = lerp(a, b, 1.0)
+    shaft = [a, (head[0] + nx * 5, head[1] + ny * 5)]
+    body = [a, lerp(a, b, .25)]
+    pts = [(a[0] + ux * 0, a[1])]
+    pts = [a]
+    for t, w in ((.2, 3.2), (.5, 4.2), (.8, 5), (.95, 5)):
+        p = lerp(a, b, t)
+        pts.append((p[0] + nx * w, p[1] + ny * w))
+    pts += [polar(b[0], b[1], 5, ang + 90 - k * 30) for k in range(7)]
+    for t, w in ((.95, 5), (.8, 5), (.5, 4.2), (.2, 3.2)):
+        p = lerp(a, b, t)
+        pts.append((p[0] - nx * w, p[1] - ny * w))
+    out.append(path(poly_d(r1([(x + 1, y + 2) for x, y in pts])), '#2a3040', .25))
+    out.append(path(poly_d(r1(pts)), art.lin([(0, '#ffffff'), (.35, '#d4dae2'), (.7, '#7a8494'), (1, '#3a4250')],
+                                             a[0] - nx * 5, a[1] - ny * 5, a[0] + nx * 5, a[1] + ny * 5, user=True)))
+    out += line(art, [lerp(a, b, .12), lerp(a, b, .8)], 1.8, '#ffffff', .85)
+    out.append(ellipse(eye[0], eye[1], 7, 1.9, '#3a4250', rot=ang))
+    out.append(ellipse(eye[0] + .3, eye[1] + .3, 6, 1.2, '#ffffff', rot=ang))
+    # the thread in front: through the eye and the short tail
+    front = [(eye[0] - 14, eye[1] - 4), (eye[0] - 6, eye[1] - 1), eye]
+    out.append(path(poly_d(strip([(eye[0] - 18, eye[1] - 10), (eye[0] - 8, eye[1] - 2), eye], 4, 5)), thread))
+    out.append(circle(eye[0], eye[1], 2.5, '#c81424'))
     return out
 
 
@@ -183,27 +203,35 @@ def yarn(art):
 # ---------------------------------------------------------------- 🪢 knot
 
 def knot(art):
-    m = dict(hi='#fff4d8', light='#f0d8a0', base='#d8b468', shade='#b08c40', deep='#6a5018', bounce='#c49c50')
-    out = [shadow(art, 64, 118, 50, 4, .2)]
+    m = dict(hi='#fff0cc', light='#f2d08a', base='#d8aa58', shade='#b08436', deep='#5e4212', bounce='#c49a48')
+    out = [shadow(art, 64, 110, 54, 4, .22)]
     # a rope tied in an overhand knot (a trefoil opened at the bottom), the strands twisted, crossings over and under
-    W = 12
-    N = 110
-    t0 = math.radians(16)
+    W = 15
+    N = 100
+    t0 = math.radians(40)
     pts = []
     for i in range(N + 1):
-        t = t0 + (2 * math.pi - 2 * t0) * i / N
+        t = math.pi + t0 + (2 * math.pi - 2 * t0) * i / N
         x = math.sin(t) + 2 * math.sin(2 * t)
         y = math.cos(t) - 2 * math.cos(2 * t)
-        pts.append((64 + 17 * x, 50 - 17 * y))
-    # straighten the two ends outwards
+        pts.append((64 + 17 * x, 60 - 17 * y))
+    # the two ends hang down and out
     s_, e_ = pts[0], pts[-1]
     ks, ke = (1 if s_[0] > 64 else -1), (1 if e_[0] > 64 else -1)
-    pts = [(s_[0] + ks * 40, s_[1] + 52), (s_[0] + ks * 14, s_[1] + 22)] + pts + [(e_[0] + ke * 14, e_[1] + 22),
-                                                                                  (e_[0] + ke * 40, e_[1] + 52)]
-    fill = art.lin([(0, m['light']), (.5, m['base']), (1, m['shade'])], 0, 0, 1, 1)
+    def ext(p, q, k):
+        d = math.dist(p, q)
+        tx, ty = (p[0] - q[0]) / d, (p[1] - q[1]) / d
+        c = (p[0] + tx * 20, p[1] + ty * 20)
+        E = (64 + k * 62, p[1] + 22)
+        return [((1 - u) ** 2 * p[0] + 2 * u * (1 - u) * c[0] + u * u * E[0], (1 - u) ** 2 * p[1] + 2 * u * (1 - u) * c[1] + u * u * E[1])
+                for u in (.15, .35, .6, 1)]
+    pts = ext(s_, pts[3], ks)[::-1] + pts[::3] + ext(e_, pts[-4], ke)
+    pts = smooth_pts(pts, 3, closed=False)
+    fill = art.lin([(0, m['light']), (.5, m['base']), (1, m['shade'])], 10, 20, 118, 110, user=True)
 
-    def seg(sub, cap=True):
-        o = [path(poly_d(r1(strip_pts(sub, W + 2.6))), m['deep'], .75), path(poly_d(r1(strip_pts(sub, W))), fill)]
+    def seg(sub, over=False):
+        rim_ = sub[3:-3] if over else sub
+        o = [path(poly_d(r1(strip_pts(rim_, W + 2.6))), m['deep'], .75), path(poly_d(r1(strip_pts(sub, W))), fill)]
         acc = 0
         for i in range(1, len(sub) - 1):
             acc += math.dist(sub[i - 1], sub[i])
@@ -236,7 +264,7 @@ def knot(art):
     events.sort()
     for k, (i, j) in enumerate(events):
         if k % 2 == 0:
-            out += seg(pts[max(0, i - 7):min(n, i + 9)])
+            out += seg(pts[max(0, i - 9):min(n, i + 10)], True)
     for end, a in ((pts[0], 160), (pts[-1], 20)):
         out.append(ellipse(end[0], end[1], 3, W / 2, art.lin([(0, m['light']), (1, m['shade'])]), rot=a + 90 - 180 * (a > 90)))
     return out

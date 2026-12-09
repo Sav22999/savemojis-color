@@ -128,26 +128,40 @@ def sandwich(art):
 # ---------------------------------------------------------------- 🌮 taco
 
 def taco(art):
-    shell = dict(hi='#fff4b8', light='#ffde7a', base='#f2be46', shade='#d49a2a', deep='#9a6410', bounce='#dca838')
-    out = [shadow(art, 64, 112, 54, 6, .3)]
-    # the far half of the shell, the fillings, then the near half
-    far = [(14, 60), (64, 54), (114, 58), (118, 70), (64, 70), (10, 70)]
-    out.append(path(sd(far, .6), art.lin([(0, shell['shade']), (1, shell['deep'])], 0, 0, 0, 1)))
-    out.append(path(sd([(20, 62), (30, 48), (50, 40), (78, 40), (98, 48), (108, 62), (64, 66)], .8),
-                    art.lin([(0, '#8a4a20'), (1, '#5a2a10')], 0, 0, 0, 1)))
-    for x, y in ((40, 50), (56, 44), (74, 46), (90, 52), (48, 58), (82, 58)):
-        out.append(ellipse(x, y, 7, 4.5, art.rad([(0, '#a8643a'), (1, '#6a3414')], .4, .35, .7)))
-    out.append(frills(art, [(12, 62), (30, 44), (64, 36), (98, 44), (116, 62)], 10, LETTUCE, amp=3))
-    for x, y in ((32, 52), (50, 40), (70, 38), (92, 46), (60, 48), (80, 42)):
-        out += box(art, [(x - 4, y - 3), (x + 2, y - 4), (x + 5, y), (x - 1, y + 1)], 3,
-                   (art.lin([(0, '#ff7a6a'), (1, '#e8352c')]), '#c8201e', '#a01818'))
-    for x, y, a in ((42, 44, 30), (62, 40, -20), (84, 38, 40), (102, 50, -30), (24, 56, 60)):
-        out.append(path(poly_d(strip([(x - 5, y), (x + 5, y)], 2, 1.6)), '#ffd84a', transform=f'rotate({a} {x} {y})'))
-    near = [(8, 62), (64, 66), (120, 62), (117, 84), (105, 102), (86, 112), (64, 116), (42, 112), (23, 102), (11, 84)]
-    out += solid(art, near, shell, lc=(.4, .2), r=.9, hl=.38, edge=.3, k=.8)
-    for x, y in ((34, 86), (52, 96), (72, 98), (90, 90), (60, 82), (100, 80), (24, 78)):
-        out.append(ellipse(x, y, 2.2, 1.4, '#c88a2a', .5))
-    out += line(art, [(12, 64), (64, 69), (116, 64)], 2.6, '#fff6c8', .7)
+    shell = dict(hi='#fff4b8', light='#ffd970', base='#f0b640', shade='#d09028', deep='#8e5a0e', bounce='#dca034')
+    out = [shadow(art, 64, 114, 54, 6, .3)]
+    # a corn tortilla folded in half and standing on its fold: seen from the side, the near half is a half-moon,
+    # the far half rises just behind it, the fillings spill out along the open top edge
+    def arc(cx, cy, rx, ry, a0=180, a1=360, n=18):
+        return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + ry * math.sin(math.radians(a0 + (a1 - a0) * i / n)))
+                for i in range(n + 1)]
+    far = arc(68, 104, 54, 72) + [(68, 108)]
+    out.append(path(sd(far, .6), art.lin([(0, shell['shade']), (1, shell['deep'])], 0, 0, 1, 1)))
+    # the meat in the middle, lettuce over it, tomato, cheese
+    meat = arc(64, 104, 55, 70, 190, 350)
+    out.append(path(poly_d(strip(meat, 14, 14)), art.lin([(0, '#9a5428'), (1, '#5a2a10')], 0, 0, 0, 1)))
+    for i, p in enumerate(meat[1:-1:2]):
+        out.append(circle(p[0], p[1] - 2, 5.5, art.rad([(0, '#b0683a'), (1, '#6a3414')], .4, .35, .7)))
+    outer = [(64 + (63 + (3 if i % 2 else -1)) * math.cos(math.radians(190 + i * 4)),
+              104 + (82 + (3 if i % 2 else -1)) * math.sin(math.radians(190 + i * 4))) for i in range(41)]
+    leaf = outer + arc(64, 104, 52, 68, 350, 190, 10)
+    out.append(path(sd(leaf, .7), art.lin([(0, LETTUCE['light']), (.5, LETTUCE['base']), (1, LETTUCE['deep'])], 0, 0, 0, 1)))
+    tom = art.lin([(0, '#ff8a70'), (.5, '#e8352c'), (1, '#a01818')], 0, 0, 1, 1)
+    for t, a in ((.14, 20), (.32, -15), (.5, 30), (.68, -25), (.86, 10)):
+        x, y = arc(64, 104, 57, 74, 190 + t * 160, 190 + t * 160, 1)[0]
+        q = rot_pts(rounded_pts([(x - 4.5, y - 4.5), (x + 4.5, y - 4.5), (x + 4.5, y + 4.5), (x - 4.5, y + 4.5)], 2, 2), a, (x, y))
+        out.append(path(poly_d(r1(q)), tom))
+        out.append(circle(x - 1.5, y - 1.5, 1.4, '#ffffff', .6))
+    for t, a in ((.25, 30), (.44, -25), (.62, 35), (.78, -30), (.08, 60), (.94, -60)):
+        x, y = arc(64, 104, 58, 78, 186 + t * 168, 186 + t * 168, 1)[0]
+        out.append(path(poly_d(strip([(x - 6, y), (x + 6, y)], 2.6, 2)), '#ffd84a', transform=f'rotate({a} {num(x)} {num(y)})'))
+    near = arc(64, 106, 54, 64) + [(64, 112)]
+    out += solid(art, near, shell, lc=(.4, .3), r=.9, hl=.4, edge=.3, k=.6)
+    # toasted spots of the corn tortilla and its crisp edge
+    for x, y, r in ((40, 78, 3), (56, 64, 2.4), (78, 70, 3.2), (94, 86, 2.6), (64, 92, 2.2), (30, 96, 2.4), (86, 100, 2),
+                    (48, 98, 2.8)):
+        out.append(blob(art, x, y, r * 1.4, r, '#a8641a', .55))
+    out += line(art, arc(64, 106, 52, 62, 186, 354, 12), 2.4, '#fff4c8', .7)
     return out
 
 
@@ -199,32 +213,40 @@ def burrito(art):
 # ---------------------------------------------------------------- 🫔 tamale
 
 def tamale(art):
-    husk = dict(hi='#fffbe6', light='#f6ecc0', base='#e6d496', shade='#c8b06a', deep='#8a7438', bounce='#d4bc78')
-    masa = dict(hi='#fffbe0', light='#ffeca0', base='#f8d466', shade='#e0b240', deep='#a87c18', bounce='#e8be4a')
+    husk = dict(hi='#f6eccc', light='#e2cc94', base='#c8aa66', shade='#a68844', deep='#5e4618', bounce='#b49650')
+    masa = dict(hi='#fff4c0', light='#ffd86a', base='#f8b830', shade='#e0941e', deep='#9a5a08', bounce='#e8a228')
     out = [shadow(art, 64, 112, 56, 5, .3)]
-    # a bundle wrapped in a corn husk, both ends gathered and tied with a strip of husk, the husk opened in the middle
-    A, B, w = (22, 92), (106, 36), 22
-    ux, uy = (B[0] - A[0]) / math.dist(A, B), (B[1] - A[1]) / math.dist(A, B)
-    nx, ny = -uy, ux
+    # a tamale laid in its corn husk, the husk opened along the top: the back of the husk, the log of masa with the
+    # red chile filling showing at its seam, the near flap of husk, the ends gathered and tied with husk strips
+    ang = -14
+    C = (64, 70)
 
-    def P(t, k):
-        p = lerp(A, B, t)
-        return p[0] + nx * w * k, p[1] + ny * w * k
-    prof = [(-.12, .08), (0, .2), (.1, .5), (.2, .9), (.5, 1), (.8, .9), (.9, .5), (1, .2), (1.12, .08)]
-    outline = [P(t, k) for t, k in prof] + [P(t, -k) for t, k in prof[::-1]]
-    out.append(path(sd(outline, .8), art.tube(husk, *P(.5, -1), *P(.5, 1), user=True)))
-    for k in (-.6, -.2, .2, .6):
-        out += line(art, [P(-.05, k * .2), P(.2, k * .9), P(.8, k * .9), P(1.05, k * .2)], 1.4, '#a8904a', .35)
-    # the opening: the husk peeled back on each side, the soft yellow masa inside
-    opening = [P(.26, -.05), P(.4, -.62), P(.6, -.66), P(.74, -.1), P(.6, .3), P(.4, .3)]
-    out.append(path(sd(opening, .9), art.ball(masa, .38, .3, .8)))
-    out += line(art, [P(.3, -.25), P(.5, -.45), P(.7, -.3)], 2, '#fff8d0', .6)
-    out.append(path(sd([P(.24, -.02), P(.4, -.66), P(.6, -.7), P(.76, -.08), P(.66, -.78), P(.4, -.86), P(.2, -.6)], .8),
-                    art.lin([(0, husk['hi']), (1, husk['base'])], 0, 0, 1, 1)))
-    out.append(coat(art, outline, '#fff6d0', hl=.35, edge=.25, k=.8))
-    for t in (.04, .96):
-        a, b = P(t, -.42), P(t, .42)
-        out.append(path(poly_d(strip([a, b], 4.4, 4.4)), art.lin([(0, '#d8c482'), (1, '#9a8444')], 0, 0, 1, 1)))
+    def R(pts):
+        return rot_pts(pts, ang, C)
+    back = R([(6, 66), (20, 44), (40, 34), (88, 34), (108, 44), (122, 66), (108, 76), (20, 76)])
+    out.append(path(sd(back, .7), art.lin([(0, husk['light']), (1, husk['shade'])], 0, 0, 0, 1)))
+    log = R([(24, 58), (32, 42), (96, 42), (104, 58), (96, 82), (32, 82)])
+    out.append(path(sd(log, .8), art.ball(masa, .4, .3, .8)))
+    slit = R([(38, 56), (50, 50), (64, 52), (78, 49), (90, 54), (84, 60), (70, 58), (56, 61), (44, 61)])
+    out.append(path(sd(slit, .6), art.lin([(0, '#c8301a'), (1, '#7a1006')], 0, 0, 0, 1)))
+    for x, y, r in ((50, 55, 3), (62, 56, 3.4), (74, 54, 3), (84, 55, 2.4)):
+        p = R([(x, y)])[0]
+        out.append(circle(p[0], p[1], r, art.rad([(0, '#ff7a4a'), (1, '#b82010')], .4, .35, .7)))
+    for x, y in ((44, 70), (56, 74), (70, 68), (82, 74), (50, 64), (78, 64), (62, 78), (90, 68)):
+        p = R([(x, y)])[0]
+        out.append(circle(p[0], p[1], 1.1, '#c89a3a', .6))
+    front = R([(8, 72), (24, 64), (44, 70), (64, 72), (84, 70), (104, 64), (120, 72), (106, 92), (64, 100), (22, 92)])
+    out += solid(art, front, husk, lc=(.4, .25), r=.9, hl=.35, edge=.25, k=.7)
+    for k in range(-3, 4):
+        out += line(art, R([(14 + abs(k) * 2, 80 + k * 1.6), (64, 86 + k * 3), (114 - abs(k) * 2, 80 + k * 1.6)]), 1.4,
+                    husk['deep'], .3)
+    # the gathered ends tied with strips of husk, the husk tips fanning out
+    for x, s_ in ((14, -1), (114, 1)):
+        fan = R([(x, 64), (x + s_ * 12, 56), (x + s_ * 14, 70), (x + s_ * 12, 84), (x, 78)])
+        out.append(path(sd(fan, .6), art.lin([(0, husk['light']), (1, husk['shade'])], 0, 0, 1, 1)))
+        out += line(art, R([(x, 71), (x + s_ * 12, 70)]), 1.2, husk['deep'], .4)
+        tie = R([(x - 3, 62), (x + 3, 62), (x + 3, 82), (x - 3, 82)])
+        out.append(path(poly_d(r1(rounded_pts(tie, 2, 2))), art.lin([(0, '#c8a860'), (1, '#7a5e24')], 0, 0, 1, 0)))
     return out
 
 
@@ -412,31 +434,46 @@ def bowl_with_spoon(art):
 
 # ---------------------------------------------------------------- 🥗 green salad
 
+def _lettuce(art, cx, cy, r, a, m, bumps=9):
+    """A ruffled lettuce leaf seen from above: a fan with a wavy edge, a pale midrib from its base."""
+    pts = [(cx, cy)]
+    n = 28
+    for i in range(n + 1):
+        t = -75 + 150 * i / n
+        rr = r * (.91 + .09 * math.cos(i * 2 * math.pi / 4)) * (1 - .15 * abs(t) / 75)
+        pts.append(polar(cx, cy, rr, a + t))
+    base = polar(cx, cy, r * .1, a + 180)
+    pts[0] = base
+    out = [path(sd(pts, .8), art.rad([(0, m['deep']), (.35, m['base']), (.8, m['light']), (1, m['hi'])], base[0], base[1], r * 1.05,
+                                     user=True))]
+    out += line(art, [base, polar(cx, cy, r * .5, a), polar(cx, cy, r * .85, a + 4)], 3, '#f4ffd8', .55)
+    return out
+
+
 def green_salad(art):
-    wood = dict(hi='#f6d0a0', light='#d89a5a', base='#b06e34', shade='#8a5022', deep='#4e2a0e', bounce='#9a5c2a')
-    out = [shadow(art, 64, 120, 52, 6, .3)]
-    # leaves heaped above the rim, tomatoes, cucumber and carrot among them
-    for x, y, a, c in ((30, 46, -40, '#3e9a2e'), (96, 44, 40, '#3e9a2e'), (50, 34, -15, '#5cb53a'), (78, 32, 20, '#4ea534'),
-                       (64, 38, 0, '#7ac84a')):
-        lp = leaf_pts((x + math.sin(math.radians(a)) * 14, y + 22), (x - math.sin(math.radians(-a)) * 4, y - 16), 30,
-                      bend=.08, asym=.1)
-        wav = [lerp((x, y + 4), p, 1.06 if i % 2 else .96) for i, p in enumerate(smooth_pts(lp, 2))]
-        mm = ramp(c)
-        out.append(path(sd(wav, .9), art.lin([(0, mm['light']), (.6, mm['base']), (1, mm['deep'])], 0, 0, .5, 1)))
-        out += line(art, [(x, y + 18), (x, y - 10)], 2.4, mm['hi'], .5)
-    for x, y in ((40, 48), (86, 50)):
-        out += sphere(art, x, y, 8, TOMATO_RED, hl=.5, dots=1, edge=.3)
-    for x, y in ((62, 52), (100, 54), (26, 56)):
-        out.append(ellipse(x, y, 8, 5, '#2e7a24'))
-        out.append(ellipse(x, y, 6.5, 4, '#d8f0a8'))
-        out.append(ellipse(x, y, 3, 1.8, '#fffbe0', .8))
-    for x, y, a in ((74, 46, -30), (50, 54, 20)):
-        out.append(path(poly_d(strip([(x - 5, y), (x + 5, y)], 2.6, 2.2)), '#ff8a1a', transform=f'rotate({a} {x} {y})'))
-    out += vbody(art, 64, [(58, 56), (92, 54), (112, 44), (118, 32)], wood, e=.2, hl=.35, dots=0)
-    out.append(path(poly_d(r1(ellipse_pts(64, 58, 55, 11, 24, a0=0, a1=180))), art.lin([(0, '#e8b070'), (1, '#8a5022')],
-                                                                                    0, 0, 0, 1)))
-    for y in (78, 92):
-        out += line(art, [(20, y - 8), (64, y + 2), (108, y - 8)], 1.6, '#6a3a14', .25)
+    bowl = dict(hi='#ffffff', light='#ffffff', base='#f2f4f7', shade='#ccd2dc', deep='#8a94a6', bounce='#c2c9d4')
+    out = [shadow(art, 64, 120, 50, 5, .3)]
+    # a mound of mixed leaves (green leaf lettuce, darker rocket, a purple radicchio leaf) heaped well above a
+    # shallow white bowl, cherry tomatoes and cucumber slices tucked among them
+    out.append(ellipse(64, 82, 50, 11, art.lin([(0, '#7a8494'), (1, '#c8ced8')], 0, 0, 0, 1)))
+    leaves = ((36, 82, 40, -128, '#3e9a2e'), (92, 82, 40, -52, '#3e9a2e'), (64, 84, 54, -90, '#4ea534'),
+              (48, 80, 40, -106, '#62bb3c'), (80, 80, 40, -74, '#62bb3c'), (56, 70, 26, -100, '#8a2a5a'),
+              (72, 82, 34, -84, '#7ac84a'))
+    for x, y, r, a, c in leaves:
+        out += _lettuce(art, x, y, r, a, ramp(c) if c != '#8a2a5a' else dict(hi='#f8d0e8', light='#c85a96', base='#9a2a66',
+                                                                             shade='#701a48', deep='#3e0624', bounce='#80204e'))
+    for x, y in ((42, 58), (88, 54), (68, 44)):
+        out += sphere(art, x, y, 8.5, TOMATO_RED, hl=.5, dots=1, edge=.3)
+    for x, y, a in ((24, 68, -20), (104, 66, 25), (54, 42, 10)):
+        out.append(ellipse(x, y, 8, 6, '#2e7a24', rot=a))
+        out.append(ellipse(x, y, 6.6, 4.8, '#d8f0a8', rot=a))
+        out.append(ellipse(x, y, 3, 2, '#f4fbe0', .9, rot=a))
+    # the shallow bowl, only its lower part below the leaves
+    body = lathe(64, [(82, 50), (94, 46), (106, 32), (112, 26)], .22)
+    out.append(path(poly_d(body), art.tube(bowl, 14, 0, 114, 0, user=True)))
+    out.append(path(poly_d(r1(ellipse_pts(64, 82, 50, 11, 30, a0=0, a1=180) + ellipse_pts(64, 84.5, 49, 10.6, 30, a0=180, a1=0))),
+                    '#ffffff', .9))
+    out.append(coat(art, body, '#ffffff', poly=True, hl=.4, edge=.3))
     return out
 
 

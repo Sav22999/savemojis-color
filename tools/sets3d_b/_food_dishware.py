@@ -126,25 +126,28 @@ def kitchen_knife(art):
 # ---------------------------------------------------------------- 🫙 jar
 
 def jar(art):
-    out = [shadow(art, 64, 120, 42, 6, .28)]
-    prof = [(30, 30), (34, 30), (42, 40), (48, 42), (114, 42), (118, 38)]
-    body, pts = glass_vessel(art, 64, prof, e=.2, op=.5, smooth=False)
-    out.append(path(poly_d(r1(ellipse_pts(64, 116, 38, 7.6, 20, a0=180, a1=360) + ellipse_pts(64, 116, 36, 7, 20, a0=360,
-                                                                                           a1=180))), '#8fa8bc', .4))
-    out += body
-    out.append(streak(art, 34, 50, 108, 5, .6))
-    out.append(streak(art, 88, 54, 104, 3, .3))
-    out.append(path(poly_d(r1(ellipse_pts(64, 116, 38, 7.6, 20, a0=0, a1=180) + ellipse_pts(64, 110, 36, 7, 20, a0=180,
-                                                                                         a1=0))), '#c8dcea', .55))
-    out.append(coat(art, pts, '#e8f4ff', poly=True, hl=.3, edge=0, dots=1))
-    # the screw lid: brushed metal band and top
-    lid = lathe(64, [(14, 31), (30, 31)], e=.2, smooth=False)
-    out.append(path(poly_d(lid), art.tube(METAL, 33, 0, 95, 0, user=True)))
-    for y in (19, 23, 27):
-        out.append(path(poly_d(r1(ellipse_pts(64, y, 31, 6.2, 16, a0=10, a1=170))), '#59616e', 0))
-        out += line(art, [(34, y), (64, y + 6.4), (94, y)], 1.4, '#59616e', .35)
-    out.append(ellipse(64, 14, 31, 6.2, art.lin([(0, '#ffffff'), (1, '#a4acb8')])))
-    out.append(ellipse(64, 14, 24, 4.4, art.lin([(0, '#c4cad3'), (1, '#eef1f5')])))
+    out = [shadow(art, 64, 120, 44, 6, .32)]
+    # an empty mason jar: thick clear glass with a faint blue-green tint, so its sides read darker than its middle,
+    # the heavy glass base, the threaded neck and a screw lid of brushed steel
+    prof = [(30, 32), (36, 32), (42, 40), (48, 43), (112, 43), (118, 39)]
+    pts = lathe(64, prof, e=.2, smooth=False)
+    out.append(path(poly_d(pts), art.lin([(0, '#4e7290', .9), (.1, '#a8c4d8', .6), (.3, '#f4faff', .3), (.62, '#eef6fb', .3),
+                                          (.86, '#94b4c8', .65), (1, '#3e6280', .95)], 21, 0, 107, 0, user=True)))
+    out.append(path(poly_d(r1(ellipse_pts(64, 112, 41, 8, 24, a0=0, a1=180) + ellipse_pts(64, 104, 40, 8, 24, a0=180, a1=0))),
+                    art.lin([(0, '#6a90aa', .55), (1, '#b8d4e4', .7)], 0, 0, 0, 1)))
+    out.append(ellipse(64, 104, 38, 7, '#ffffff', .35))
+    out.append(path(poly_d(r1(ellipse_pts(64, 43, 43, 8.6, 24, a0=0, a1=180) + ellipse_pts(64, 46, 42, 8.4, 24, a0=180, a1=0))),
+                    '#6a8ea8', .45))
+    out.append(streak(art, 32, 52, 106, 6, .8))
+    out.append(streak(art, 92, 56, 102, 3, .45))
+    out.append(coat(art, pts, '#e8f4ff', poly=True, hl=.35, edge=0, dots=1))
+    # the lid
+    lid = lathe(64, [(14, 33), (32, 33)], e=.2, smooth=False)
+    out.append(path(poly_d(lid), art.tube(METAL, 31, 0, 97, 0, user=True)))
+    for y in (19, 24, 29):
+        out += line(art, ellipse_pts(64, y, 32, 6.4, 10, a0=172, a1=8), 1.6, '#4a525e', .45)
+    out.append(ellipse(64, 14, 33, 6.6, art.lin([(0, '#ffffff'), (1, '#8e97a4')])))
+    out.append(ellipse(64, 14, 25, 4.6, art.lin([(0, '#b4bcc8'), (1, '#eef1f5')])))
     return out
 
 

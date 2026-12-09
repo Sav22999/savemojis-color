@@ -276,37 +276,68 @@ def pine_decoration(art):
 
 # ---------------------------------------------------------------- 🎎 Japanese dolls
 
-def _hina(art, cx, robe, inner, crown, h=1.0):
+SKIN = dict(hi='#ffffff', light='#ffffff', base='#fbf4ec', shade='#e8d6c4', deep='#a89078', bounce='#d8c4b0')
+HAIR = '#16121a'
+
+
+def _hina(art, cx, robe, layers, emperor):
     out = []
-    body = [(cx - 26, 116), (cx - 22, 84), (cx - 12, 62), (cx, 58), (cx + 12, 62), (cx + 22, 84), (cx + 26, 116)]
-    out += solid(art, body, ramp(robe), lc=(.38, .2), r=.9, hl=.35, edge=.3, k=.8)
-    out.append(path(sd([(cx - 8, 60), (cx, 58), (cx + 8, 60), (cx + 4, 90), (cx, 96), (cx - 4, 90)], .7),
-                    art.lin([(0, lighter(inner, .3)), (1, inner)])))
-    out += line(art, [(cx - 6, 62), (cx - 2, 80)], 2, '#ffffff', .6)
-    out += line(art, [(cx + 6, 62), (cx + 2, 80)], 2, '#ffffff', .6)
-    out.append(ellipse(cx, 108, 22, 5, art.fade('#000000', .25)))
-    face = (cx, 46)
-    out += sphere(art, face[0], face[1], 12, dict(hi='#ffffff', light='#ffffff', base='#fbf3ea', shade='#e6d4c2',
-                                                   deep='#b09a84', bounce='#d8c4b0'), hl=.35, dots=0, edge=.2)
-    out.append(path(sd([(cx - 13, 44), (cx - 12, 34), (cx, 30), (cx + 12, 34), (cx + 13, 44), (cx + 8, 38), (cx, 36),
-                        (cx - 8, 38)], .8), '#1a1414'))
-    out.append(ellipse(cx - 4.4, 47, 1.6, 1, '#2a1a10'))
-    out.append(ellipse(cx + 4.4, 47, 1.6, 1, '#2a1a10'))
-    out.append(ellipse(cx, 52.5, 1.8, 1, '#e8303a'))
-    out += crown
+    # the seated figure: wide stiff robes spreading to the floor, sleeves meeting in front
+    body = [(cx - 30, 110), (cx - 31, 92), (cx - 26, 72), (cx - 15, 60), (cx, 57), (cx + 15, 60), (cx + 26, 72), (cx + 31, 92),
+            (cx + 30, 110)]
+    out += solid(art, body, robe, lc=(.38, .25), r=.9, hl=.35, edge=.25, k=.7)
+    # the layered collars of the robes beneath, in a V down the chest
+    for i, c in enumerate(layers):
+        out.append(path(poly_d(strip([(cx - 13 + i * 2.6, 59), (cx, 86 - i * 3.4), (cx + 13 - i * 2.6, 59)], 3.4, 3.4, per=1)), c))
+    # the sleeves folded over each other, the hands holding the baton (shaku) or the fan
+    for sx in (-1, 1):
+        out += line(art, [(cx + sx * 26, 74), (cx + sx * 14, 90), (cx + sx * 4, 92)], 3, robe['deep'], .45)
+    if emperor:
+        out.append(path(poly_d(strip([(cx, 96), (cx + 1, 70)], 4.4, 3.2)), art.lin([(0, '#e8c890'), (1, '#a07a40')], 0, 0, 1, 0)))
+    else:
+        fan = [(cx - 9, 72), (cx + 9, 72), (cx + 3, 94), (cx - 3, 94)]
+        out.append(path(poly_d(r1(fan)), art.lin([(0, '#fff2a0'), (1, '#e0a010')], 0, 0, 1, 1)))
+        for k in (-4, 0, 4):
+            out += line(art, [(cx + k * .3, 92), (cx + k * 1.8, 74)], 1.2, '#e8303a', .7, taper=1)
+    out.append(ellipse(cx, 92, 6, 3, SKIN['shade']))
+    # the head: white face, black hair, the emperor's lacquered cap with its tall tail, the empress's gold crown
+    if not emperor:
+        for sx in (-1, 1):
+            out.append(path(poly_d(strip([(cx + sx * 10, 40), (cx + sx * 13, 56), (cx + sx * 15, 70)], 6, 4)), HAIR))
+    out += sphere(art, cx, 45, 12, SKIN, hl=.35, dots=0, edge=.2)
+    out.append(path(sd([(cx - 13, 46), (cx - 12, 36), (cx, 31), (cx + 12, 36), (cx + 13, 46), (cx + 7, 38), (cx, 37),
+                        (cx - 7, 38)], .8), HAIR))
+    for sx in (-1, 1):
+        out.append(ellipse(cx + sx * 4.6, 47, 1.7, 1.1, '#2a1a10'))
+        out.append(blob(art, cx + sx * 7, 51, 3, 2, '#ff8a9a', .45))
+    out.append(ellipse(cx, 53, 1.9, 1.1, '#e8303a'))
+    if emperor:
+        out.append(path(sd([(cx - 9, 34), (cx - 8, 26), (cx, 23), (cx + 8, 26), (cx + 9, 34)], .7), HAIR))
+        out.append(path(poly_d(strip([(cx + 2, 26), (cx + 4, 12), (cx + 3, 2)], 5, 4)), HAIR))
+    else:
+        crown = [(cx - 10, 34), (cx - 9, 26), (cx - 5, 30), (cx, 22), (cx + 5, 30), (cx + 9, 26), (cx + 10, 34)]
+        out.append(path(poly_d(r1(crown)), art.lin([(0, '#fff2a0'), (1, '#d08a10')], 0, 0, 1, 1)))
+        for x in (cx - 9, cx, cx + 9):
+            out.append(circle(x, 24 if x == cx else 27, 1.8, '#e8303a'))
     return out
 
 
 def japanese_dolls(art):
-    out = [shadow(art, 64, 120, 58, 5, .3)]
-    out += box(art, [(10, 108), (118, 108), (122, 114), (6, 114)], 8, (art.lin([(0, '#ff6a5a'), (1, '#c8201a')]), '#a01410',
+    out = [shadow(art, 64, 122, 60, 4, .3)]
+    # the gold folding screen behind, six panels catching the light in turn
+    for i in range(6):
+        x0 = 6 + i * 19.33
+        c = ('#ffe27a', '#f0b830') if i % 2 == 0 else ('#f6c844', '#d8961a')
+        out.append(path(poly_d(r1([(x0, 12 + (i % 2) * 2), (x0 + 19.33, 12 + ((i + 1) % 2) * 2), (x0 + 19.33, 104),
+                                   (x0, 104)])), art.lin([(0, c[0]), (1, c[1])], 0, 0, 1, 1)))
+    out.append(path(poly_d(r1([(6, 10), (122, 10), (122, 15), (6, 15)])), '#3a1a0a'))
+    # the red felt dais
+    out += box(art, [(4, 104), (124, 104), (126, 110), (2, 110)], 10, (art.lin([(0, '#ff5a4a'), (1, '#c81c1a')]), '#a01410',
                                                                       '#760808'))
-    emperor_hat = [path(sd([(30, 30), (32, 22), (40, 18), (44, 24), (42, 32)], .7), '#1a1414'),
-                   path(poly_d(strip([(40, 22), (44, 6)], 3, 2.4)), '#1a1414')]
-    empress_crown = [path(poly_d(r1([(80, 30), (84, 24), (88, 28), (92, 22), (96, 28), (100, 24), (104, 30)])),
-                          art.lin([(0, '#fff2a0'), (1, '#e0a010')]))]
-    out += _hina(art, 36, '#3a4a9a', '#ffffff', emperor_hat)
-    out += _hina(art, 92, '#e83a4a', '#ffd23a', empress_crown)
+    navy = dict(hi='#8a9ad8', light='#3a4a90', base='#1e2a64', shade='#141c48', deep='#060a22', bounce='#18225a')
+    crimson = dict(hi='#ffb0b0', light='#ff5a5a', base='#d81e2a', shade='#a8121e', deep='#600610', bounce='#b81824')
+    out += _hina(art, 36, navy, ('#ffffff', '#c8302a', '#ffffff'), True)
+    out += _hina(art, 92, crimson, ('#3ea84a', '#ffc21a', '#8a4ac8', '#ffffff'), False)
     return out
 
 

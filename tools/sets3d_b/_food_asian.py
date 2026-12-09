@@ -245,22 +245,31 @@ def sweet_potato(art):
 # ---------------------------------------------------------------- 🍢 oden
 
 def oden(art):
-    out = [shadow(art, 64, 120, 30, 4, .25)]
-    out.append(path(poly_d(strip([(30, 122), (98, 6)], 3.6, 3)), art.lin([(0, '#f0d0a0'), (1, '#b88a5a')], 0, 0, 1, 0)))
-    # bottom to top along the skewer: a cylinder of daikon, a fish-cake ball, a triangle of konjac
-    out += solid(art, rot_pts([(36, 94), (60, 88), (64, 112), (40, 118)], 30, (50, 103)),
-                 dict(hi='#fffbe8', light='#fff2d0', base='#f2dcae', shade='#d8b884', deep='#9a7a4a', bounce='#e0c494'),
-                 hl=.35, edge=.3, k=.5)
-    out.append(ellipse(46, 92, 10, 4.5, '#f8e8c0', rot=30))
-    out += sphere(art, 64, 66, 16, dict(hi='#f0c890', light='#d49a5a', base='#b07432', shade='#8a5420', deep='#52300e',
-                                        bounce='#9a6028'), hl=.4, dots=0, edge=.3)
-    tri = [(78, 22), (104, 40), (86, 52), (72, 50)]
-    tri = [(80, 14), (108, 40), (72, 50)]
-    tri = rounded_pts(tri, 6, 3)
-    out += solid(art, tri, dict(hi='#d8d4d0', light='#a8a29c', base='#7e7872', shade='#5e5852', deep='#36302c',
-                                bounce='#6e6862'), hl=.35, edge=.3, poly=True)
-    for x, y in ((84, 32), (90, 38), (80, 40), (94, 30)):
-        out.append(circle(x, y, 1, '#3a3430', .6))
+    out = [shadow(art, 60, 122, 34, 4, .25)]
+    A, B = (24, 124), (100, 4)
+    out.append(path(poly_d(strip([A, B], 4.4, 3.4)), art.lin([(0, '#f6dcae'), (.5, '#d8b07a'), (1, '#9a7040')], 0, 0, 1, 0)))
+    # simmered in dashi, bottom to top: a thick disc of daikon, a fish ball, a triangle of konjac
+    daikon = dict(hi='#fff4d8', light='#f4dca8', base='#e2bc78', shade='#c89a52', deep='#8a6024', bounce='#d4a860')
+    c = lerp(A, B, .2)
+    out.append(path(poly_d(r1(ellipse_pts(c[0] + 2, c[1] + 6, 23, 19, 24, a0=0, a1=180) +
+                              ellipse_pts(c[0], c[1], 23, 19, 24, a0=180, a1=0))),
+                    art.lin([(0, daikon['shade']), (1, daikon['deep'])], 0, 0, 1, 0)))
+    out.append(ellipse(c[0], c[1], 23, 19, art.ball(daikon, .4, .35, .85)))
+    out.append(ellipse(c[0], c[1], 17, 13.5, '#fff4d0', .25))
+    out += line(art, [(c[0] - 12, c[1] - 2), (c[0] - 4, c[1] - 8)], 2.4, '#ffffff', .6)
+    out.append(path(poly_d(strip([lerp(A, B, .11), lerp(A, B, .29)], 4.4, 4.4)), '#9a7040', .0))
+    c = lerp(A, B, .5)
+    out += sphere(art, c[0], c[1], 18, dict(hi='#f4cc98', light='#d49a5a', base='#ae6e2e', shade='#86501c', deep='#4a2a0a',
+                                            bounce='#985c24'), hl=.45, dots=1, edge=.3)
+    for dx, dy in ((-6, 4), (5, -6), (8, 6), (-2, 10), (-9, -5)):
+        out.append(circle(c[0] + dx, c[1] + dy, 1.2, '#5a3210', .5))
+    c = lerp(A, B, .79)
+    tri = rounded_pts([(c[0] - 4, c[1] - 26), (c[0] + 26, c[1] + 14), (c[0] - 26, c[1] + 12)], 7, 3)
+    konjac = dict(hi='#d0ccc8', light='#9a948e', base='#6e6862', shade='#544e48', deep='#2a2622', bounce='#625c56')
+    out += solid(art, tri, konjac, lc=(.38, .3), r=.85, hl=.45, dots=1, edge=.3, poly=True)
+    for dx, dy in ((-10, 8), (-3, -10), (4, 2), (12, 10), (-6, 0), (2, 12), (-14, 12), (8, -2), (-1, -3), (16, 13)):
+        out.append(circle(c[0] + dx, c[1] + dy, 1.1, '#2a2420', .7))
+    out.append(path(poly_d(strip([lerp(A, B, .93), B], 3.6, 3.4)), '#c8a070'))
     return out
 
 
@@ -380,27 +389,31 @@ def dango(art):
 # ---------------------------------------------------------------- 🥟 dumpling
 
 def dumpling(art):
-    dough = dict(hi='#ffffff', light='#fffdf6', base='#f6eedd', shade='#dccdb2', deep='#a89474', bounce='#d0c2a6')
-    out = [shadow(art, 64, 108, 56, 6, .3)]
-    # a jiaozi: a plump half moon, the sealed edge pleated along the top, the bottom golden from the pan
-    body = [(10, 84), (14, 66), (30, 50), (48, 42), (64, 40), (80, 42), (98, 50), (114, 66), (118, 84), (104, 96), (64, 102),
-            (24, 96)]
-    out.append(path(sd(body), art.ball(dough, .42, .3, .8)))
-    out.append(tone(art, body, [(0, '#e09a44', 0), (.7, '#e09a44', 0), (1, '#c87a2a', .6)], (64, 40), (64, 102)))
-    crest = []
-    for i in range(13):
-        t = i / 12
-        x = 18 + t * 92
-        y = 60 - 22 * math.sin(math.pi * t) + (0 if i % 2 else 6)
-        crest.append((x, y))
-    out.append(path(sd([(14, 70)] + crest + [(114, 70), (98, 60), (64, 52), (30, 60)], .8),
-                    art.lin([(0, '#ffffff'), (1, '#e6dac4')], 0, 0, 0, 1)))
-    for i in range(1, 12, 2):
-        t = i / 12
-        x = 18 + t * 92
-        y = 60 - 22 * math.sin(math.pi * t)
-        out += line(art, [(x, y + 6), (x + (x - 64) * .08, y + 18)], 2.6, '#b8a482', .45)
-    out.append(coat(art, body, '#ffffff', hl=.35, edge=.3))
+    dough = dict(hi='#ffffff', light='#fffcf2', base='#f4ead4', shade='#d8c6a4', deep='#9a845e', bounce='#cdbb98')
+    out = [shadow(art, 64, 110, 58, 6, .3)]
+    # a gyoza: a plump crescent, the sealed edge folded into pleats along the top ridge, the pleats fanning down the
+    # near side, the flat bottom crisp and golden from the pan
+
+    def ridge(t):
+        return 10 + 108 * t, 80 - 40 * math.sin(math.pi * t) ** .8
+    top = []
+    for i in range(29):
+        t = i / 28
+        x, y = ridge(t)
+        bump = 3.6 * abs(math.sin(7 * math.pi * t))
+        top.append((x, y - bump))
+    body = top + [(120, 84), (108, 98), (64, 106), (20, 98), (8, 84)]
+    out.append(path(sd(body, .8), art.ball(dough, .42, .32, .85)))
+    out.append(tone(art, body, [(0, '#d88a30', 0), (.72, '#d88a30', 0), (.86, '#d88a30', .55), (1, '#a85e14', .9)],
+                    (64, 40), (64, 106), k=.8))
+    for k in range(1, 7):
+        t = k / 7
+        x, y = ridge(t)
+        end = lerp((x, y), (64 + (x - 64) * .5, 104), .5)
+        mid = lerp((x, y), end, .5)
+        out += line(art, [(x, y - 1), (mid[0] + (x - 64) * .04, mid[1]), end], 3.6, '#9a8058', .7)
+        out += line(art, [(x - 4, y + 1), (mid[0] - 4 + (x - 64) * .04, mid[1]), (end[0] - 3, end[1] - 2)], 2.4, '#ffffff', .8)
+    out.append(coat(art, body, '#ffffff', hl=.35, edge=.3, k=.8))
     return out
 
 

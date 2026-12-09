@@ -8,9 +8,9 @@ SILVER_M = dict(hi='#ffffff', light='#f2f5f8', base='#c8d0da', shade='#8e9aaa', 
 BRONZE_M = dict(hi='#ffd8b0', light='#f0a46a', base='#c8743a', shade='#9a5224', deep='#5e2c0e', bounce='#b0602a')
 
 
-def digit(n, cx, cy, h, fill):
+def digit(n, cx, cy, h, fill, thick=.2):
     """A bold numeral 1, 2 or 3 drawn with bands (no text), centred at (cx, cy), height h."""
-    t = h * .2
+    t = h * thick
     top, bot = cy - h / 2, cy + h / 2
     if n == 1:
         return [path(poly_d(r1([(cx - t * .1, top), (cx + t * .9, top), (cx + t * .9, bot), (cx - t * .1, bot)])), fill),
@@ -56,10 +56,12 @@ def medal_disc(art, cx, cy, R, m, inner=None):
 
 def _numbered(art, n, colors, m):
     out = ribbon_v(art, colors)
-    out.append(path(poly_d(r1(rounded_pts([(54, 54), (74, 54), (74, 66), (54, 66)], 3))), art.tube(m, 54, 0, 74, 0, user=True)))
-    out += medal_disc(art, 64, 88, 34, m)
-    out += [path(d.split('"')[1], '#ffffff', .8, transform='translate(-1 -1.2)') for d in digit(n, 64, 88, 34, '#000')]
-    out += digit(n, 64, 88, 34, art.lin([(0, m['shade']), (1, m['deep'])], 0, 0, 1, 1))
+    out.append(path(poly_d(r1(rounded_pts([(54, 40), (74, 40), (74, 52), (54, 52)], 3))), art.tube(m, 54, 0, 74, 0, user=True)))
+    out += medal_disc(art, 64, 84, 40, m)
+    # the numeral struck deep into the face: dark enough to read at a glance, a bright lower edge for the relief
+    th = .19 if n == 3 else .24
+    out += [path(d.split('"')[1], '#ffffff', .85, transform='translate(.8 1.4)') for d in digit(n, 64, 84, 42, '#000', th)]
+    out += digit(n, 64, 84, 42, m['deep'], th)
     return out
 
 

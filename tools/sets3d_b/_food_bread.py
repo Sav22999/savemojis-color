@@ -79,21 +79,26 @@ def baguette(art):
 # ---------------------------------------------------------------- 🫓 flatbread
 
 def flatbread(art):
-    m = dict(hi='#fff8e0', light='#fbe4ae', base='#efc780', shade='#d8a25a', deep='#9a6428', bounce='#e0b06a')
-    out = [shadow(art, 64, 104, 58, 6, .26)]
-    # two thin naan, one on the other: teardrop discs seen at a low angle, a thin baked edge
-    tear = [(-58, 4), (-52, -14), (-34, -26), (-8, -30), (22, -28), (46, -18), (60, -2), (54, 14), (30, 24), (0, 28),
-            (-30, 24), (-50, 16)]
-    for cx, cy, a, k in ((70, 54, 10, .98), (63, 70, -6, 1.02)):
-        top = rot_pts([(cx + x * k, cy + y * k * .78) for x, y in tear], a, (cx, cy))
-        out.append(path(sd([(x + .5, y + 4) for x, y in top]), art.lin([(0, '#c8904a'), (1, '#8a5420')], 0, 0, 0, 1)))
-        out.append(path(sd(top), art.ball(m, .42, .32, .85)))
-        out.append(coat(art, top, '#fff0c8', hl=.3, edge=.3))
-    # the marks of the clay oven: small charred blisters, soft golden patches round them
-    for x, y, r, a in ((34, 66, 5, -10), (52, 58, 4, 15), (76, 64, 5.5, 20), (46, 82, 4.5, -20), (68, 84, 3.5, 10),
-                       (90, 74, 4, -15), (60, 70, 3, 0)):
-        out.append(blob(art, x, y, r * 2.4, r * 1.3, '#c87a30', .6, a, mid=.6))
-        out.append(blob(art, x + .5, y + .3, r * 1.1, r * .55, '#8a4414', .5, a))
+    m = dict(hi='#fff6d8', light='#fbe0a4', base='#eec27a', shade='#d49c52', deep='#94602a', bounce='#dea862')
+    out = [shadow(art, 64, 108, 58, 6, .28)]
+    # naan fresh from the tandoor: a teardrop puffed in big bubbles, each bubble charred dark on top, brushed with
+    # butter and scattered with chopped coriander; a second naan under it
+    tear = [(-60, 6), (-54, -14), (-36, -28), (-8, -34), (24, -32), (48, -20), (62, -2), (56, 16), (32, 28), (0, 32),
+            (-32, 28), (-52, 18)]
+    under = rot_pts([(72 + x * .9, 50 + y * .66) for x, y in tear], 12, (72, 50))
+    out.append(path(sd([(x + .5, y + 4) for x, y in under]), '#8a5420'))
+    out.append(path(sd(under), art.ball(m, .42, .32, .85)))
+    top = rot_pts([(62 + x, 72 + y * .74) for x, y in tear], -8, (62, 72))
+    out.append(path(sd([(x + .5, y + 4.5) for x, y in top]), art.lin([(0, '#c8904a'), (1, '#7a4418')], 0, 0, 0, 1)))
+    out.append(path(sd(top), art.ball(m, .42, .32, .85)))
+    for x, y, r, a in ((30, 70, 7, -10), (50, 58, 6, 15), (78, 60, 8, 20), (44, 86, 6.5, -20), (70, 86, 5, 10),
+                       (96, 72, 6, -15), (62, 72, 4.5, 0), (22, 84, 4, 10), (88, 90, 4, 0)):
+        out.append(blob(art, x, y, r * 1.9, r * 1.1, '#c07a30', .6, a, mid=.65))
+        out.append(blob(art, x - r * .5, y + r * .45, r * .9, r * .45, '#fff4d8', .7, a))
+        out.append(blob(art, x + r * .25, y - r * .2, r * 1.05, r * .62, '#5a2a0a', .8, a + 15, mid=.45))
+    for x, y, a in ((40, 66, 30), (58, 82, -20), (86, 68, 50), (72, 54, -40), (34, 80, 10), (98, 84, -30), (54, 70, 70)):
+        out.append(ellipse(x, y, 2.6, 1.4, '#3e8a2a', rot=a))
+    out.append(coat(art, top, '#fff0c8', hl=.45, dots=1, edge=.3))
     return out
 
 

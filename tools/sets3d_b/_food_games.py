@@ -308,36 +308,32 @@ def teddy_bear(art):
 # ---------------------------------------------------------------- 🪅 piñata
 
 def pinata(art):
-    out = [shadow(art, 60, 122, 44, 5, .25)]
-    out.append(path(poly_d(strip([(84, 2), (84, 22)], 1.4, 1.4, per=1)), '#8a929e'))
-    # a paper donkey: body, neck and head with ears, four legs, covered in bands of fringed tissue
-    body = [(18, 60), (30, 50), (78, 48), (86, 30), (82, 14), (90, 12), (94, 20), (100, 14), (104, 20), (100, 30), (112, 40),
-            (110, 50), (100, 50), (96, 66), (92, 108), (82, 108), (80, 80), (40, 80), (38, 108), (28, 108), (26, 76), (16, 74)]
-    cols = ['#ff4a8a', '#ffc21a', '#3ab0f0', '#5ad06a', '#af52de', '#ff8a2a']
-    out.append(path(sd(body, .5), '#ff4a8a'))
-    for i in range(10):
-        y0 = 10 + i * 10
-        band_ = [(0, y0), (128, y0), (128, y0 + 10), (0, y0 + 10)]
-        poly = []
-        for x in range(0, 129, 8):
-            poly.append((x, y0 + (2 if (x // 8) % 2 else 0)))
-        poly += [(128, y0 + 10), (0, y0 + 10)]
-        out.append(path(poly_d(r1(poly)), cols[i % 6], .0))
-    # stripes clipped by drawing them only in the body rows
-    for i, (y0, y1, x0, x1) in enumerate(((50, 58, 22, 80), (58, 66, 18, 98), (66, 74, 18, 96), (74, 80, 22, 96))):
-        out.append(path(poly_d(r1([(x0 + 2, y0), (x1, y0), (x1, y1), (x0, y1)])), cols[(i + 1) % 6]))
-    for x0, x1 in ((28, 38), (82, 92)):
-        for j, y in enumerate(range(80, 108, 7)):
-            out.append(path(poly_d(r1([(x0, y), (x1, y), (x1, y + 7), (x0, y + 7)])), cols[(j + 2) % 6]))
-    for j, (y0, y1, x0, x1) in enumerate(((30, 40, 84, 104), (40, 50, 80, 112), (20, 30, 86, 100))):
-        out.append(path(poly_d(r1([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])), cols[(j + 3) % 6]))
-    out.append(path(sd(body, .5), art.rad([(0, '#ffffff', .25), (.5, '#ffffff', 0), (.8, '#000000', 0), (1, '#000000', .25)],
+    out = [shadow(art, 60, 118, 46, 5, .25)]
+    out.append(path(poly_d(strip([(60, 0), (60, 46)], 1.4, 1.4, per=1)), '#8a929e'))
+    cols = ['#ff3a7a', '#ffc21a', '#2ea8f0', '#5ad06a', '#af52de', '#ff8a2a']
+    # the tail: fringed streamers from the rump, behind the body
+    for i, (dx, dy) in enumerate(((-12, 20), (-16, 10), (-14, 28))):
+        out.append(path(poly_d(strip([(18, 58), (18 + dx * .5, 58 + dy * .4), (18 + dx, 58 + dy)], 3.4, 2)), cols[(i + 2) % 6]))
+    # one paper donkey: a single silhouette covered in horizontal bands of fringed tissue paper
+    sil = [(16, 56), (28, 46), (50, 44), (72, 44), (80, 38), (82, 26), (79, 12), (82, 3), (88, 8), (90, 20), (94, 8), (100, 5),
+           (100, 18), (98, 24), (108, 28), (118, 36), (118, 45), (108, 49), (98, 49), (96, 60), (96, 80), (96, 112), (87, 112),
+           (86, 88), (84, 88), (84, 112), (75, 112), (74, 84), (48, 84), (47, 112), (38, 112), (37, 90), (35, 90), (34, 112),
+           (25, 112), (24, 82), (16, 74), (12, 64)]
+    poly = r1(smooth_pts(sil, 3))
+    out.append(path(poly_d(poly), cols[0]))
+    for i, y in enumerate(range(0, 116, 9)):
+        band_ = clip(poly, [(0, y), (128, y), (128, y + 9.4), (0, y + 9.4)])
+        if len(band_) > 2:
+            out.append(path(poly_d(r1(band_)), cols[i % 6]))
+        edge = clip(poly, [(0, y + 7.4), (128, y + 7.4), (128, y + 9.4), (0, y + 9.4)])
+        if len(edge) > 2:
+            out.append(path(poly_d(r1(edge)), '#000000', .16))
+    out.append(path(poly_d(poly), art.rad([(0, '#ffffff', .3), (.45, '#ffffff', 0), (.75, '#1a1030', 0), (1, '#1a1030', .35)],
                                           .4, .3, .8)))
-    # cut away the rectangles outside the outline with a white-free trick: redraw a shadowless surround is not allowed, so
-    # the bands above are kept inside the silhouette by their coordinates
-    out.append(circle(98, 30, 2.4, '#1a1a1a'))
-    for k in range(4):
-        out.append(path(poly_d(r1([(16 - k * 3, 60 + k * 3), (20 - k * 3, 60 + k * 3), (12 - k * 3, 76 + k * 2)])), cols[k]))
+    out.append(coat(art, poly, '#ffffff', poly=True, hl=.4, dots=1, edge=.3))
+    out.append(circle(104, 32, 3.2, '#1a1a1a'))
+    out.append(circle(103, 31, 1, '#ffffff', .9))
+    out.append(ellipse(115, 40, 1.6, 1.2, '#1a1a1a', .7))
     return out
 
 

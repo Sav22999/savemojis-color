@@ -98,43 +98,43 @@ def lidded_fur(art, cx, cy, lid, slant):
     return out
 
 
-def cat_closed(art, y=60, up=True, r=9):
-    return [closed_eye(art, 44, y, r, 5.4, up=up), closed_eye(art, 84, y, r, 5.4, up=up)]
+def cat_closed(art, y=60, up=True, r=10.5):
+    return [closed_eye(art, 43, y, r, 7, up=up), closed_eye(art, 85, y, r, 7, up=up)]
 
 
 def grinning_cat(art):
     """😺 grinning cat: bright round eyes, a wide open grin with little fangs."""
-    return cat_head(art) + cat_eyes(art, 58, False, 9) + cat_nose(art, 76) + cat_grin(art, 84, 104, 17) + whiskers(art, 86)
+    return cat_head(art) + cat_eyes(art, 57, False, 10.4) + cat_nose(art, 76) + cat_grin(art, 83, 109, 22) + whiskers(art, 86)
 
 
 def smiling_eyes_cat(art):
     """😸 grinning cat with smiling eyes: eyes squeezed into happy arcs, a big grin showing the fangs."""
-    return cat_head(art) + cat_closed(art, 60) + cat_nose(art, 76) + cat_grin(art, 84, 106, 19) + whiskers(art, 86)
+    return cat_head(art) + cat_closed(art, 60) + cat_nose(art, 76) + cat_grin(art, 83, 111, 24) + whiskers(art, 86)
 
 
 def joy_cat(art):
     """😹 cat with tears of joy: laughing so hard it cries: happy eyes, a wide laugh, tears flying off."""
-    out = cat_head(art) + cat_closed(art, 60) + cat_nose(art, 76) + cat_grin(art, 84, 108, 20) + whiskers(art, 86)
-    return out + tear3d(art, 20, 70, 11, 40) + tear3d(art, 108, 70, 11, -40)
+    out = cat_head(art) + cat_closed(art, 60) + cat_nose(art, 76) + cat_grin(art, 83, 112, 24) + whiskers(art, 86)
+    return out + tear3d(art, 18, 70, 15, 40) + tear3d(art, 110, 70, 15, -40)
 
 
 def heart_eyes_cat(art):
     """😻 smiling cat with heart-eyes: in love: red hearts for eyes, an open happy grin."""
-    out = cat_head(art) + [heart3d(art, 44, 59, 13, rot=-10), heart3d(art, 84, 59, 13, rot=10)]
-    return out + cat_nose(art, 76) + cat_grin(art, 84, 102, 15) + whiskers(art, 86)
+    out = cat_head(art) + [heart3d(art, 42, 58, 17.5, rot=-10), heart3d(art, 86, 58, 17.5, rot=10)]
+    return out + cat_nose(art, 78) + cat_grin(art, 85, 106, 18) + whiskers(art, 88)
 
 
 def wry_cat(art):
     """😼 cat with wry smile: smug: lids half down over a sideways look, one corner of the mouth curled up."""
     out = cat_head(art) + fur_lids(art, 60, .45, .1) + cat_nose(art, 78)
-    out += ink(art, [(56, 90), (64, 87), (76, 88), (86, 82)], 4.6, .5, .3)
+    out += ink(art, [(52, 91), (64, 88), (78, 88), (90, 79)], 6, .5, .3)
     return out + whiskers(art, 88)
 
 
 def kissing_cat(art):
     """😽 kissing cat: eyes closed tenderly, the little mouth puckered for a kiss."""
     out = cat_head(art) + cat_closed(art, 61, False) + cat_nose(art, 78)
-    out += kiss_lips(art, 64, 90, .62)
+    out += kiss_lips(art, 64, 91, .9)
     return out + whiskers(art, 88)
 
 
@@ -157,9 +157,9 @@ def weary_cat(art):
     cheeks, the forehead gone pale."""
     out = cat_head(art, wash_='#5a8af0')
     for x in (44, 84):
-        out += [ellipse(x + .5, 59, 10.5, 11.5, art.fade('#3a1a05', .3)), ellipse(x, 58, 9.6, 10.6, art.rad([(0, '#ffffff'), (1, '#e8e2d6')])),
-                ellipse(x, 59, 4.6, 5, art.rad([(0, '#d4f07a'), (1, '#4a8a1a')])), circle(x, 59, 2.2, '#120a04'), glint(x - 2.4, 55, 1.8)]
-    out += cat_nose(art, 76) + o_mouth(art, 64, 92, 8, 10) + whiskers(art, 86)
+        out += [ellipse(x + .5, 59, 12.5, 13.5, art.fade('#3a1a05', .3)), ellipse(x, 58, 11.6, 12.8, art.rad([(0, '#ffffff'), (1, '#e8e2d6')])),
+                ellipse(x, 59, 5, 5.4, art.rad([(0, '#d4f07a'), (1, '#4a8a1a')])), circle(x, 59, 2.4, '#120a04'), glint(x - 2.6, 54.5, 2)]
+    out += cat_nose(art, 77) + o_mouth(art, 64, 95, 10, 13) + whiskers(art, 87)
     out += paw(art, 18, 98, -14) + paw(art, 110, 98, 14)
     return out
 
@@ -167,14 +167,14 @@ def weary_cat(art):
 def crying_cat(art):
     """😿 crying cat: sad lowered eyes, a frown, a tear rolling down."""
     out = cat_head(art) + fur_lids(art, 60, .3, -.4) + cat_nose(art, 78)
-    out += ink(art, [(54, 93), (64, 88), (74, 93)], 4.8, .5, .3)
-    return out + whiskers(art, 88) + tear_line(art, 88, 68, 94, 8)
+    out += ink(art, [(50, 96), (64, 89), (78, 96)], 6, .5, .3)
+    return out + whiskers(art, 88) + tear_line(art, 87, 66, 100, 12)
 
 
 def pouting_cat(art):
     """😾 pouting cat: grumpy: the lids slanted down in a scowl, the mouth a sulky downturn."""
-    out = cat_head(art) + fur_lids(art, 60, .42, .55) + cat_nose(art, 78)
-    out += ink(art, [(54, 94), (64, 88), (74, 94)], 5, .5, .3)
+    out = cat_head(art) + fur_lids(art, 60, .45, .7) + cat_nose(art, 78)
+    out += ink(art, [(50, 97), (64, 89), (78, 97)], 6.4, .5, .3)
     return out + whiskers(art, 88)
 
 

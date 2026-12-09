@@ -1,7 +1,8 @@
 """SavEmojis Color 3D (style B) — the group "Smileys & Emotion": faces, cat faces, monkeys, hearts, emotion symbols.
 
 `drawings()` returns {file name: list of SVG elements}, like sample.py. The approved sample emojis of this group
-(😀 😂 😍 🥳 😎 😭 🤔 😴 ❤️) are reused as they are; every other one is drawn in the modules _smileys_*.py with the
+(😀 🤔 ❤️) are reused as they are, and 😂 😍 🥳 😎 😭 😴 are the sample drawings with their key element made
+bigger (_smileys_bold.py); every other one is drawn in the modules _smileys_*.py with the
 face vocabulary of _smileys_kit.py (the sample's face sphere and features). The style is in STYLE3D-B.md.
 """
 
@@ -11,7 +12,7 @@ from sets3d_b._smileys_kit import compact
 
 MODULES = ('_smileys_smiling', '_smileys_affection', '_smileys_neutral', '_smileys_unwell', '_smileys_concerned',
            '_smileys_negative', '_smileys_hands', '_smileys_costume', '_smileys_cats', '_smileys_hearts',
-           '_smileys_emotion')
+           '_smileys_emotion', '_smileys_bold')
 
 
 def makers():
@@ -24,9 +25,9 @@ def makers():
                 raise
             continue
         out.update(m.DRAW)
-    # the approved sample drawings, unchanged
-    for code in ('1f600', '1f602', '1f60d', '1f973', '1f60e', '1f62d', '1f634'):
-        out[code] = _faces3d.FACES[code]
+    # the approved sample drawings, unchanged (😂 😍 🥳 😎 😭 😴 come from _smileys_bold: the same drawings with
+    # their key element made more evident, as the owner asked)
+    out['1f600'] = _faces3d.FACES['1f600']
     out['1f914'] = _hands_new.DRAW['1f914']
     out['2764'] = _symbols3d.DRAW['2764']
     return out

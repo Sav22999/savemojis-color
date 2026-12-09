@@ -10,19 +10,19 @@ def hearts_face(art):
     floating around the head."""
     return [face(art), blush(art, 78, 37, 12, 7.5, .65), happy_pair(art, 56, 20, 10, 6),
             brows(art, 38, 20, 18, 0, -2, 4.2), smile_line(art, 64, 66, 25, 6, 34, 146),
-            mini_heart(art, 17, 30, 13, -20), mini_heart(art, 113, 24, 11, 18), mini_heart(art, 112, 104, 13, 16)]
+            mini_heart(art, 17, 28, 19, -20), mini_heart(art, 112, 20, 16, 18), mini_heart(art, 110, 104, 19, 16)]
 
 
 def star_struck(art):
     """🤩 star-struck: dazzled, the eyes turned into shining gold stars, a huge open grin."""
     m = dict(hi='#fff8c8', light='#ffe45a', base='#ffc81e', shade='#f59f0e', deep='#c87006', bounce='#f0a83a')
     out = [face(art)]
-    for x, rot in ((43, -96), (85, -84)):
-        parts, outline = faceted_star(art, x, 49, 19, 8.6, m, 2.4, rot=rot)
-        out += [ellipse(x + 1, 51, 18, 17, art.fade('#c86a06', .35))] + parts
+    for x, rot in ((41, -96), (87, -84)):
+        parts, outline = faceted_star(art, x, 47, 24, 10.8, m, 2.6, rot=rot)
+        out += [ellipse(x + 1, 50, 22, 21, art.fade('#c86a06', .35))] + parts
         out.append(path(poly_d(outline), art.lin([(0, '#ff7a1a', 0), (.6, '#ff7a1a', 0), (1, '#e0560a', .45)])))
-        out.append(glint(x - 4, 44, 2.2, .9))
-    out.append(mouth_open(art, 72, 106, 31, curve=2.5))
+        out.append(glint(x - 5, 41, 2.6, .9))
+    out.append(mouth_open(art, 75, 108, 30, curve=2.5))
     return out
 
 
@@ -30,31 +30,31 @@ def blowing_kiss(art):
     """😘 face blowing a kiss: a wink, puckered lips, and the kiss itself, a small red heart flying off."""
     out = [face(art), eye_real(art, 45, 50, 8.6, 11.6, look=(.6, 0)), closed_eye(art, 84, 54, 10, 6, up=True, rot=-6),
            brow(art, 35, 34, 55, 32, 4.5, -2.5), brow(art, 74, 37, 94, 41, 4.5, -1.5), blush(art, 78, 38, 9, 5.5, .35)]
-    out += kiss_lips(art, 62, 86)
-    out.append(mini_heart(art, 99, 95, 13, 14))
+    out += kiss_lips(art, 58, 87, 1.1)
+    out.append(mini_heart(art, 97, 94, 22, 14))
     return out
 
 
 def kissing(art):
     """😗 kissing face: open eyes, a neutral look, the lips puckered for a kiss."""
-    return [face(art), eyes(art, 50, 19, 8.6, 11.6), brows(art, 33, 20, 18, 0, -2, 4.2)] + kiss_lips(art, 64, 86)
+    return [face(art), eyes(art, 50, 19, 9, 12), brows(art, 33, 20, 18, 0, -2, 4.4)] + kiss_lips(art, 64, 87, 1.3)
 
 
 def smiling(art):
     """☺️ smiling face: serene: the eyes peacefully closed (lids down), a soft smile, a light warm blush."""
-    return [face(art), blush(art, 78, 37, 11, 7, .45), calm_pair(art, 56, 20, 10, 5.2),
-            brows(art, 39, 20, 18, 0, -2.5, 4.2), smile_line(art, 64, 66, 24, 5.6, 36, 144)]
+    return [face(art), blush(art, 78, 37, 12, 7.5, .6), calm_pair(art, 56, 20, 11, 6.4),
+            brows(art, 39, 20, 18, 0, -2.5, 4.4), smile_line(art, 64, 66, 26, 6.6, 34, 146)]
 
 
 def kissing_closed(art):
     """😚 kissing face with closed eyes: eyes closed tenderly, cheeks blushing, lips puckered."""
-    return [face(art), blush(art, 78, 37, 12, 7.5, .65), calm_pair(art, 56, 20, 10, 5.2),
-            brows(art, 39, 20, 18, 0, -2.5, 4.2)] + kiss_lips(art, 64, 87)
+    return [face(art), blush(art, 78, 36, 13, 8, .8), calm_pair(art, 56, 20, 11, 6.4),
+            brows(art, 39, 20, 18, 0, -2.5, 4.4)] + kiss_lips(art, 64, 88, 1.3)
 
 
 def kissing_smiling(art):
     """😙 kissing face with smiling eyes: happy squeezed eyes and puckered lips (whistling, a light kiss)."""
-    return [face(art), happy_pair(art, 55, 20, 10, 6), brows(art, 37, 20, 18, 0, -2, 4.2)] + kiss_lips(art, 64, 87)
+    return [face(art), happy_pair(art, 54, 20, 11, 7), brows(art, 36, 20, 18, 0, -2, 4.4)] + kiss_lips(art, 64, 88, 1.3)
 
 
 def smile_tear(art):
@@ -62,7 +62,7 @@ def smile_tear(art):
     a brave smile, a single tear rolling down the cheek."""
     out = [face(art), eyes(art, 52, 19, 8.6, 11, look=(0, 1), lid=.38), brows(art, 36, 20, 18, 4, -.5, 4.2),
            smile_line(art, 64, 64, 24, 5.6, 38, 142)]
-    out += tear_line(art, 88, 62, 86, 7)
+    out += tear_line(art, 88, 62, 92, 10)
     return out
 
 
@@ -71,16 +71,16 @@ def smile_tear(art):
 def savoring(art):
     """😋 face savoring food: yum: happy closed eyes, a contented smile, the tongue licking the corner of the lips."""
     out = [face(art), blush(art, 76, 38, 10, 6, .4), happy_pair(art, 54, 20, 10, 6), brows(art, 36, 20, 18, 0, -2, 4.2)]
-    out += tongue_out(art, 79, 82, 9, 15, -38)
-    out += ink(art, [(38, 76), (52, 87), (68, 89), (82, 84), (92, 76)], 6)
+    out += tongue_out(art, 78, 82, 13, 22, -36)
+    out += ink(art, [(36, 75), (52, 87), (68, 89), (82, 84), (94, 75)], 6.6)
     return out
 
 
 def tongue(art):
     """😛 face with tongue: open eyes, a playful smile, the tongue stuck straight out."""
     out = [face(art), eyes(art, 49, 19, 8.8, 11.8), brows(art, 32, 20, 18, 0, -2.5, 4.4)]
-    out += tongue_out(art, 66, 84, 12.5, 26)
-    out += ink(art, [(38, 78), (52, 85), (66, 86.5), (80, 85), (92, 78)], 6)
+    out += tongue_out(art, 66, 82, 17, 38)
+    out += ink(art, [(34, 76), (50, 84), (66, 85.5), (82, 84), (96, 76)], 6.6)
     return out
 
 
@@ -88,8 +88,8 @@ def wink_tongue(art):
     """😜 winking face with tongue: cheeky: one eye open wide, the other winking, the tongue out to one side."""
     out = [face(art), eye_real(art, 45, 49, 9.4, 12.6, look=(.6, 0)), closed_eye(art, 84, 54, 10, 6.2, up=True, rot=-6),
            brow(art, 34, 31, 55, 29, 4.6, -3), brow(art, 74, 38, 94, 42, 4.6, -1.5)]
-    out += tongue_out(art, 70, 84, 12, 24, -14)
-    out += ink(art, [(38, 80), (52, 87), (68, 88), (82, 84), (92, 75)], 6)
+    out += tongue_out(art, 70, 82, 16, 36, -16)
+    out += ink(art, [(36, 79), (52, 86), (68, 87), (84, 83), (95, 74)], 6.6)
     return out
 
 
@@ -101,17 +101,17 @@ def zany(art):
     pts = smile_pts(34, 96, 74, 77, 98)
     feats += mouth_hole(art, pts)
     feats += teeth_band(art, pts, 70, 81)
-    feats += tongue_out(art, 76, 86, 12, 25, -24)
+    feats += tongue_out(art, 76, 84, 16, 36, -24)
     return [face(art), group(feats, 'rotate(-10 64 64)')]
 
 
 def squint_tongue(art):
     """😝 squinting face with tongue: eyes screwed shut, mouth stretched in a grin, the tongue out as far as it goes."""
-    out = [face(art), squint_pair(art, 50, 21, 12, 6.6), brows(art, 31, 21, 18, 0, -2, 4.2)]
-    pts = smile_pts(32, 96, 74, 77, 95)
+    out = [face(art), squint_pair(art, 46, 22, 15, 8), brows(art, 25, 22, 18, 0, -2, 4.4)]
+    pts = smile_pts(28, 100, 68, 71, 90)
     out += mouth_hole(art, pts)
-    out += teeth_band(art, pts, 70, 81)
-    out += tongue_out(art, 64, 86, 13, 28)
+    out += teeth_band(art, pts, 64, 75)
+    out += tongue_out(art, 64, 80, 18, 42)
     return out
 
 
@@ -127,16 +127,18 @@ def dollar(art, x, y, s=1.0):
 
 def money_mouth(art):
     """🤑 money-mouth face: dollar signs for eyes, a greedy grin, the tongue a green banknote."""
-    out = [face(art), dollar(art, 44, 48), dollar(art, 84, 48), brows(art, 26, 20, 18, 0, -3, 4.4)]
+    out = [face(art), dollar(art, 42, 46, 1.35), dollar(art, 86, 46, 1.35), brows(art, 20, 22, 18, 0, -3, 4.4)]
     pts = smile_pts(33, 95, 74, 77, 96)
     out += mouth_hole(art, pts)
     out += teeth_band(art, pts, 70, 81)
-    bill = [(50, 85), (78, 85), (79, 112), (49, 112)]
-    out += [path(smooth_d(bill, k=.25), art.lin([(0, '#bfeaa0'), (.5, '#8fd27a'), (1, '#4fa654')])),
-            path(poly_d(rounded_pts([(53, 89), (75, 89), (75.6, 108), (52.4, 108)], 2)), '#2e8a3e', .35),
-            path(poly_d(rounded_pts([(55, 91), (73, 91), (73.4, 106), (54.6, 106)], 2)), '#a8e08e'),
-            ellipse(64, 98.5, 5.5, 6, art.lin([(0, '#3c9a4a'), (1, '#24723a')])),
-            path(smooth_d([(50, 85), (64, 89), (78, 85)], closed=False) + 'Z', '#2a5a2a', .3)]
+    bill = [(45, 84), (83, 84), (85, 121), (43, 121)]
+    out += [path(smooth_d([(x + 1.5, y + 2) for x, y in bill], k=.25), '#1a5a24', .3),
+            path(smooth_d(bill, k=.25), art.lin([(0, '#c8f0a8'), (.5, '#8fd27a'), (1, '#3f9a48')])),
+            path(poly_d(rounded_pts([(49, 89), (79, 89), (80, 116), (48, 116)], 2.5)), '#2e8a3e', .45),
+            path(poly_d(rounded_pts([(51.5, 91.5), (76.5, 91.5), (77.2, 113.5), (50.8, 113.5)], 2.5)), '#aee494'),
+            ellipse(64, 102.5, 7.5, 8.5, art.lin([(0, '#3c9a4a'), (1, '#1e6a32')])),
+            ellipse(56, 96, 6, 2, art.fade(WHITE, .6)),
+            path(smooth_d([(45, 84), (64, 89), (83, 84)], closed=False) + 'Z', '#2a5a2a', .3)]
     return out
 
 

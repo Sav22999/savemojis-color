@@ -7,7 +7,7 @@ from sets3d_b._faces3d import zee
 from sets3d_b._symbols3d import faceted_star
 
 LIP = dict(hi='#ff9aa6', light='#ff4a62', base='#e0193c', shade='#b80e2e', deep='#7e061c', bounce='#c8183a')
-BUBBLE = dict(hi='#ffffff', light='#ffffff', base='#f6f8fb', shade='#dde3ec', deep='#b8c2d0', bounce='#ccd5e2')
+BUBBLE = dict(hi='#ffffff', light='#ffffff', base='#f2f5fa', shade='#cfd8e6', deep='#8e9cb4', bounce='#b4c0d4')
 STAR = dict(hi='#fff8c8', light='#ffe45a', base='#ffc81e', shade='#f59f0e', deep='#c87006', bounce='#f0a83a')
 
 
@@ -32,12 +32,12 @@ def hundred(art):
     col = ('#ff5a5a', '#c8102a')
     out = []
     g = []
-    g += ink(art, [(22, 30), (26, 26), (30, 22), (26, 52), (22, 82)], 12, .85, .0, col, k=4)
+    g += ink(art, [(22, 30), (26, 26), (30, 22), (26, 52), (22, 82)], 15, .85, .0, col, k=4)
     for cx in (58, 96):
         ring = [polar(cx, 52, 1, a) for a in range(0, 361, 20)]
         ring = [(cx + (x - cx) * 15, 52 + (y - 52) * 27) for x, y in ring]
-        g += ink(art, ring, 11, 1, 0, col, k=3)
-    g += ink(art, [(14, 98), (64, 94), (118, 90)], 9, .7, 0, col) + ink(art, [(22, 114), (68, 110), (114, 106)], 8, .7, 0, col)
+        g += ink(art, ring, 14, 1, 0, col, k=3)
+    g += ink(art, [(12, 98), (64, 94), (120, 90)], 11, .7, 0, col) + ink(art, [(20, 115), (68, 111), (116, 107)], 10, .7, 0, col)
     out.append(group(g, 'skewX(-12) translate(10 0)'))
     out.append(spec(art, 30, 34, 4, 9, 10, .5))
     return out
@@ -80,7 +80,7 @@ def fight_cloud(art):
         out += ink(art, [(x0, y0), (x1, y1)], 4, .4, 0, ('#b0a898', '#8a8070'))
     out += puff(art, 64, 70, 50, 38, 8, .16, .4, m=dust)
     out += puff(art, 48, 56, 22, 16, 5, .18, .2, m=dust, gloss=False)
-    for x, y, r in ((40, 64, 11), (84, 58, 9), (66, 88, 8)):
+    for x, y, r in ((38, 64, 15), (86, 56, 13), (66, 90, 11)):
         parts, outline = faceted_star(art, x, y, r, r * .45, STAR, 1.2)
         out += parts
     out += sparkle4(art, 102, 30, 8) + sparkle4(art, 24, 98, 6)
@@ -97,12 +97,12 @@ def collision(art):
             pts.append(polar(64, 66, r, rot + i * 180 / n))
         return pts
     out = []
-    for (r0, r1, n, rot, j), stops in (((60, 34, 9, -90, .3), [(0, '#ff9a2a'), (1, '#e0261a')]),
-                                       ((44, 25, 9, -80, .3), [(0, '#ffd23a'), (1, '#ff7a1a')]),
-                                       ((27, 15, 7, -70, .25), [(0, '#ffffff'), (.5, '#fff6b0'), (1, '#ffd23a')])):
+    for (r0, r1, n, rot, j), stops in (((64, 38, 9, -90, .3), [(0, '#ff8a1a'), (1, '#d41a14')]),
+                                       ((46, 27, 9, -80, .3), [(0, '#ffd23a'), (1, '#ff6a14')]),
+                                       ((28, 16, 7, -70, .25), [(0, '#ffffff'), (.5, '#fff6b0'), (1, '#ffd23a')])):
         pts = burst(r0, r1, n, rot, j)
         out.append(path(smooth_d(pts, k=.25), art.rad(stops, .5, .5, .55)))
-    out.append(glass(art, burst(60, 34, 9, -90, .3), '#ffb04a', hl=.35, dots=0, edge=.25))
+    out.append(glass(art, burst(64, 38, 9, -90, .3), '#ffb04a', hl=.35, dots=0, edge=.25))
     return out
 
 
@@ -110,8 +110,8 @@ def dizzy(art):
     """💫 dizzy: a shining star whirling round on a curved trail."""
     out = []
     trail = [polar(58, 70, 40, a) for a in range(60, 330, 15)]
-    out += ink(art, [(x, y) for x, y in trail], 7, .1, 0, ('#ffe25a', '#f0a20e'))
-    parts, outline = faceted_star(art, 92, 34, 28, 13, STAR, 3, rot=-80)
+    out += ink(art, [(x, y) for x, y in trail], 11, .1, 0, ('#ffd23a', '#e8900a'))
+    parts, outline = faceted_star(art, 90, 36, 34, 15.5, STAR, 3, rot=-80)
     out += parts + [glass(art, outline, '#fff27a', hl=.5)]
     out += sparkle4(art, 24, 30, 6) + sparkle4(art, 108, 96, 5)
     return out
@@ -119,16 +119,17 @@ def dizzy(art):
 
 def drops(art):
     """💦 sweat droplets: three drops of water splashing out, glassy blue."""
-    return tear3d(art, 40, 76, 30, -30) + tear3d(art, 90, 44, 22, 25) + tear3d(art, 96, 98, 16, 40)
+    return tear3d(art, 38, 76, 36, -30) + tear3d(art, 90, 42, 27, 25) + tear3d(art, 98, 100, 20, 40)
 
 
 def dash(art):
     """💨 dashing away: a puff of air left behind by something zooming off, with speed lines."""
     out = []
-    for y, x0, x1, w in ((48, 4, 40, 6), (66, 10, 34, 5), (84, 2, 38, 6)):
-        out += ink(art, [(x0, y), (x1, y)], w, .4, 0, ('#b8cce0', '#7e9ab8'))
-    out += puff(art, 78, 66, 40, 26, 6, .2, .5)
-    out += puff(art, 112, 56, 14, 11, 4, .2, .2)
+    smoke = dict(hi='#ffffff', light='#f4f8fc', base='#dfe8f2', shade='#b4c4d8', deep='#7e94b0', bounce='#a2b4cc')
+    for y, x0, x1, w in ((46, 2, 42, 8), (66, 8, 36, 7), (86, 0, 40, 8)):
+        out += ink(art, [(x0, y), (x1, y)], w, .4, 0, ('#9ab4d0', '#5a7a9e'))
+    out += puff(art, 78, 66, 44, 30, 6, .2, .5, m=smoke)
+    out += puff(art, 113, 54, 15, 12, 4, .2, .2, m=smoke)
     return out
 
 
@@ -148,7 +149,7 @@ BUB = [(64, 14), (98, 18), (118, 40), (118, 64), (104, 84), (78, 94), (58, 95), 
 
 def bubble(art, pts=BUB, k=1.0):
     p = smooth_pts(pts, 6)
-    return [path(smooth_d([(x + 1.5, y + 3) for x, y in pts], k=k), '#5a6a80', .2),
+    return [path(smooth_d([(x + 1.5, y + 3) for x, y in pts], k=k), '#4a5a74', .45),
             path(smooth_d(pts, k=k), art.ball(BUBBLE, .4, .25, .9)),
             glass(art, p, '#ffffff', hl=.5, dots=1, edge=.3)]
 
@@ -156,8 +157,8 @@ def bubble(art, pts=BUB, k=1.0):
 def speech(art):
     """💬 speech balloon: a white glossy speech bubble with three dots of 'typing…'."""
     out = bubble(art)
-    for x in (42, 63, 84):
-        out += [circle(x, 56, 7.5, art.ball(ramp('#8a96a8'), .4, .3, .8))]
+    for x in (39, 63, 87):
+        out += [circle(x, 56, 10, art.ball(ramp('#5a6880'), .4, .3, .8))]
     return out
 
 
@@ -190,16 +191,16 @@ def thought(art):
     """💭 thought balloon: a cloud-shaped bubble with a trail of small puffs leading down to the thinker."""
     out = []
     pts = puff_pts(68, 50, 54, 38, 9, .14, .3)
-    out += [path(poly_d([(x + 1.5, y + 3) for x, y in pts]), '#5a6a80', .2), path(poly_d(pts), art.ball(BUBBLE, .4, .25, .9)),
+    out += [path(poly_d([(x + 1.5, y + 3) for x, y in pts]), '#4a5a74', .45), path(poly_d(pts), art.ball(BUBBLE, .4, .25, .9)),
             glass(art, pts, '#ffffff', hl=.5, dots=1, edge=.3)]
     for x, y, r in ((30, 98, 9), (16, 116, 5.5)):
-        out += [circle(x + 1, y + 2, r, '#5a6a80', .2), circle(x, y, r, art.ball(BUBBLE, .4, .25, .9))]
+        out += [circle(x + 1, y + 2, r, '#4a5a74', .45), circle(x, y, r, art.ball(BUBBLE, .4, .25, .9))]
     return out
 
 
 def zzz(art):
     """💤 ZZZ: sleep: three blue Z's floating up, getting smaller."""
-    return [zee(art, 10, 64, 40, '#4a6cf0'), zee(art, 58, 32, 28, '#5b7cf0'), zee(art, 92, 10, 20, '#6a8cf4')]
+    return [zee(art, 6, 62, 52, '#3a5ce8'), zee(art, 62, 28, 34, '#4a6cf0'), zee(art, 100, 6, 22, '#5b7cf0')]
 
 
 DRAW = {

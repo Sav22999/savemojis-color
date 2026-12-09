@@ -8,7 +8,7 @@ HORN = dict(hi='#c7a8ff', light='#9a72ee', base='#6f44cf', shade='#5530aa', deep
 
 def glare(art, y=55, lid=.5, look=(0, 0), tilt=-8, m=None):
     """Narrowed glaring eyes (the lids slanting down to the nose) under brows pulled down hard in the middle."""
-    return [eyes(art, y, 19, 8.8, 11, look=look, lid=lid, slant=.3, m=m), brows(art, y - 16, 20, 20, tilt, 1, 5.2)]
+    return [eyes(art, y, 19, 9.4, 11.6, look=look, lid=lid, slant=.36, m=m), brows(art, y - 16, 20, 21, tilt * 1.2, 1, 6.2)]
 
 
 def steam(art):
@@ -16,22 +16,23 @@ def steam(art):
     of the nose."""
     out = [face(art), glare(art, 50, .36, (0, 0), -7)]
     out += nose_bump(art, 64, 72, 6, .4)
-    out += ink(art, [(52, 94), (64, 91), (76, 94)], 6)
+    out += ink(art, [(50, 98), (64, 93), (78, 98)], 7)
     for s in (-1, 1):
-        out += puff(art, 64 + s * 34, 96, 17, 11, 5, .2, .3 if s < 0 else .9)
-        out += puff(art, 64 + s * 52, 104, 9, 7, 4, .2, .5)
+        out += puff(art, 64 + s * 36, 94, 22, 14, 5, .2, .3 if s < 0 else .9)
+        out += puff(art, 64 + s * 54, 108, 11, 9, 4, .2, .5)
     return out
 
 
 def enraged(art):
     """😡 enraged face: boiling: the whole face red with rage, brows slammed down, a furious glare, a tight frown."""
-    return [face(art, RED_SKIN, '#ff9a70'), wash(art, '#b01a10', False, .45, .35), glare(art, 56, .4, (0, 0), -10, RED_SKIN),
-            smile_line(art, 64, 110, 20, 6, 236, 304)]
+    deep = dict(hi='#ff9a7a', light='#f8603e', base='#e23a22', shade='#c42416', deep='#94140c', bounce='#d0341e')
+    return [face(art, deep, '#ff8a60'), wash(art, '#8a0c06', False, .5, .45), glare(art, 56, .42, (0, 0), -11, deep),
+            smile_line(art, 64, 114, 26, 7.4, 236, 304)]
 
 
 def angry(art):
     """😠 angry face: cross: brows pulled down, a stern glare, the mouth turned down."""
-    return [face(art), glare(art, 55, .32, (0, 0), -8), smile_line(art, 64, 110, 19, 6, 238, 302)]
+    return [face(art), glare(art, 55, .34, (0, 0), -9), smile_line(art, 64, 114, 25, 7.2, 236, 304)]
 
 
 def grawlix(art, x0=30, x1=98, y0=77, y1=101):
@@ -69,30 +70,30 @@ def horns(art, s=1.0):
     """Two curved devil horns on top of the head, darker purple, one solid each, lit from the top left."""
     out = []
     for d in (-1, 1):
-        pts = [(64 + d * 27, 24), (64 + d * 35, 17), (64 + d * 42, 8), (64 + d * 46, 3), (64 + d * 48.5, 9), (64 + d * 51, 20),
-               (64 + d * 50, 32), (64 + d * 45, 32)]
+        pts = [(64 + d * 20, 30), (64 + d * 30, 20), (64 + d * 40, 9), (64 + d * 49, 1.5), (64 + d * 54, 9), (64 + d * 58, 24),
+               (64 + d * 56, 40), (64 + d * 46, 40)]
         out += [path(smooth_d([(x + 1.2, y + 2) for x, y in pts]), HORN['deep'], .35),
                 path(smooth_d(pts), art.ball(HORN, .3 if d < 0 else .55, .2, .9))]
-        out.append(ellipse(64 + d * 44, 13, 1.6, 5, art.fade(WHITE, .55), rot=d * 25))
+        out.append(ellipse(64 + d * 46, 16, 2.2, 7, art.fade(WHITE, .6), rot=d * 25))
     return out
 
 
 def smiling_horns(art):
     """😈 smiling face with horns: up to no good: a purple devil with little horns, a wicked grin and brows slanting
     down in mischief."""
-    out = horns(art) + [face(art, PURPLE_SKIN, '#c8a8ff')]
-    out += [eyes(art, 54, 19, 8.6, 10.6, look=(0, 0), lid=.3, slant=.3, m=PURPLE_SKIN), brows(art, 39, 20, 20, -9, 1, 5)]
-    pts = smile_pts(30, 98, 72, 76, 100)
-    out += mouth_hole(art, pts) + teeth_band(art, pts, 66, 84)
-    out += tongue_in(art, pts, 66, 100, 18, 8)
+    out = horns(art) + [face(art, PURPLE_SKIN, '#c8a8ff', cy=68, r=55)]
+    out += [eyes(art, 58, 19, 9, 11, look=(0, 0), lid=.3, slant=.34, m=PURPLE_SKIN), brows(art, 43, 20, 20, -11, 1, 5.8)]
+    pts = smile_pts(28, 100, 76, 80, 106)
+    out += mouth_hole(art, pts) + teeth_band(art, pts, 70, 88)
+    out += tongue_in(art, pts, 66, 106, 20, 9)
     return out
 
 
 def angry_horns(art):
     """👿 angry face with horns: a furious purple imp: horns, brows slammed down, a glare, a frown baring the teeth."""
-    out = horns(art) + [face(art, PURPLE_SKIN, '#c8a8ff')]
-    out += [eyes(art, 56, 19, 8.6, 10.6, lid=.36, slant=.35, m=PURPLE_SKIN), brows(art, 41, 20, 20, -10, 1, 5.2)]
-    out += frown_mouth(art, 64, 84, 100, 20, teeth=True, tongue=False)
+    out = horns(art) + [face(art, PURPLE_SKIN, '#c8a8ff', cy=68, r=55)]
+    out += [eyes(art, 60, 19, 9, 11, lid=.38, slant=.4, m=PURPLE_SKIN), brows(art, 45, 20, 21, -12, 1, 6)]
+    out += frown_mouth(art, 64, 86, 108, 24, teeth=True, tongue=False)
     return out
 
 
@@ -111,10 +112,10 @@ def skull_parts(art, ox=0, oy=0, s=1.0):
     out.append(glass(art, smooth_pts(pts, 5), '#ffffff', hl=.45, dots=0, edge=.25))
     socket = art.rad([(0, '#3a2a24'), (.7, '#24160f'), (1, '#120a06')], .5, .6, .6)
     for d in (-1, 1):
-        sp = T([(64 + d * 8, 60), (64 + d * 14, 52), (64 + d * 26, 50), (64 + d * 33, 58), (64 + d * 32, 72), (64 + d * 22, 78),
-                (64 + d * 11, 74)])
+        sp = T([(64 + d * 6, 60), (64 + d * 13, 49), (64 + d * 27, 46), (64 + d * 37, 56), (64 + d * 35, 73), (64 + d * 23, 80),
+                (64 + d * 10, 76)])
         out += [path(smooth_d([(x, y - 1.5 * s) for x, y in sp]), BONE['deep'], .35), path(smooth_d(sp), socket)]
-    nose = T([(64, 80), (69, 91), (66, 94), (64, 92), (62, 94), (59, 91)])
+    nose = T([(64, 80), (71, 92), (67, 96), (64, 93), (61, 96), (57, 92)])
     out.append(path(smooth_d(nose, k=.7), socket))
     # the teeth: a row of rounded teeth with dark gaps
     out.append(path(smooth_d(T([(42, 101), (64, 103), (86, 101), (84, 112), (64, 116), (44, 112)])), '#4a3428', .55))
@@ -149,7 +150,7 @@ def bone(art, p0, p1, w=7):
 
 def skull_bones(art):
     """☠️ skull and crossbones: the warning sign: a skull over two crossed long bones."""
-    out = bone(art, (18, 104), (110, 30), 6.6) + bone(art, (18, 30), (110, 104), 6.6)
+    out = bone(art, (16, 108), (112, 28), 8.4) + bone(art, (16, 28), (112, 108), 8.4)
     out += skull_parts(art, 0, -4, .72)
     return out
 

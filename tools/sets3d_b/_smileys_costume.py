@@ -14,12 +14,12 @@ def poo(art):
     out = [contact_shadow(art, 64, 119, 54, 4, .25),
            path(smooth_d(POO_PTS), art.ball(POO, .42, .3, .8))]
     for y, x0, x1, bend in ((89, 22, 106, 5), (64, 33, 96, 4), (42, 48, 80, 3)):
-        out += crease(art, [(x0, y), ((x0 + x1) / 2, y + bend), (x1, y)], 4.2, POO['deep'], .55)
+        out += crease(art, [(x0, y), ((x0 + x1) / 2, y + bend), (x1, y)], 5, POO['deep'], .7)
         out += crease(art, [(x0 + 6, y - 6), ((x0 + x1) / 2, y - 6 + bend * .6), (x1 - 6, y - 6)], 4, POO['hi'], .35, soft=False)
     out.append(glass(art, pts, '#e0a070', hl=.55, dots=1))
-    out += [eye_real(art, 48, 76, 8, 9.6, look=(.5, 0)), eye_real(art, 80, 76, 8, 9.6, look=(-.5, 0))]
-    mp = smile_pts(46, 82, 92, 93, 106)
-    out += mouth_hole(art, mp, rim=False) + teeth_band(art, mp, 86, 96) + tongue_in(art, mp, 65, 106, 10, 5)
+    out += [eye_real(art, 46, 74, 10, 12, look=(.5, 0)), eye_real(art, 82, 74, 10, 12, look=(-.5, 0))]
+    mp = smile_pts(40, 88, 90, 91, 110)
+    out += mouth_hole(art, mp, rim=False) + teeth_band(art, mp, 84, 96) + tongue_in(art, mp, 65, 110, 13, 6)
     return out
 
 
@@ -30,18 +30,18 @@ def clown(art):
     hair = dict(hi='#ffc28a', light='#ff9a4a', base='#f2702a', shade='#d2521a', deep='#a03810', bounce='#c84a18')
     out = []
     for d in (-1, 1):
-        out += puff(art, 64 + d * 47, 52, 16, 25, 6, .2, .4 if d < 0 else 1.2, m=hair, gloss=False)
+        out += puff(art, 64 + d * 46, 50, 19, 30, 6, .2, .4 if d < 0 else 1.2, m=hair, gloss=False)
     out += face(art, paint, '#ffffff', r=54)
     for x in (44, 84):
-        out.append(path(poly_d([(x, 32), (x + 8, 50), (x, 70), (x - 8, 50)]), art.lin([(0, '#7ab8ff'), (1, '#2a6ad8')])))
+        out.append(path(poly_d([(x, 28), (x + 11, 50), (x, 72), (x - 11, 50)]), art.lin([(0, '#7ab8ff'), (1, '#1a5ad0')])))
     out += [eye_real(art, 44, 50, 7.4, 9.6), eye_real(art, 84, 50, 7.4, 9.6),
             brow(art, 35, 34, 53, 30, 4, -3), brow(art, 75, 30, 93, 34, 4, -3)]
     lips = smile_pts(32, 96, 78, 84, 108)
     out += [path(poly_d([(64 + (x - 64) * 1.12, 93 + (y - 93) * 1.25) for x, y in lips]), art.lin([(0, '#ff5a5a'), (1, '#c81e2e')]))]
     mp = smile_pts(38, 90, 82, 86, 102)
     out += mouth_hole(art, mp, rim=False) + teeth_band(art, mp, 80, 89) + tongue_in(art, mp, 64, 102, 10, 5)
-    out += [circle(66, 75, 13, '#8a1020', .3), circle(64, 72, 12.5, art.ball(RED, .38, .3, .75)),
-            glass(art, circle_pts(64, 72, 12.5), '#ff9a9a', element=lambda f: circle(64, 72, 12.5, f), hl=.6)]
+    out += [circle(66, 76, 16.5, '#8a1020', .3), circle(64, 72, 16, art.ball(RED, .38, .3, .75)),
+            glass(art, circle_pts(64, 72, 16), '#ff9a9a', element=lambda f: circle(64, 72, 16, f), hl=.6)]
     return out
 
 
@@ -51,7 +51,7 @@ def ogre(art):
     bone = dict(hi='#ffffff', light='#fff8e6', base='#f0e2c0', shade='#d4bf92', deep='#a8905e', bounce='#c8b080')
     out = []
     for d in (-1, 1):
-        pts = [(64 + d * 22, 24), (64 + d * 30, 14), (64 + d * 36, 5.5), (64 + d * 39.5, 9), (64 + d * 39.5, 21), (64 + d * 36, 29)]
+        pts = [(64 + d * 18, 26), (64 + d * 28, 12), (64 + d * 37, 2), (64 + d * 43, 6), (64 + d * 44, 22), (64 + d * 38, 32)]
         out.append(path(smooth_d(pts), art.ball(bone, .35, .25, .9)))
     out += face(art, RED_SKIN, '#ff9a70')
     for x in (44, 84):
@@ -63,7 +63,7 @@ def ogre(art):
     out += mouth_hole(art, mp)
     out += teeth_band(art, mp, 78, 90, True, (46, 56, 64, 72, 82), .3)
     for x, s in ((40, 1), (88, -1)):
-        out.append(path(smooth_d([(x - 5, 108), (x + 5, 108), (x + 2 * s, 88), (x - 1 * s, 87)], k=.5), art.lin([(0, '#fffaf0'), (1, '#d8c8a8')])))
+        out.append(path(smooth_d([(x - 7.5, 110), (x + 7.5, 110), (x + 3 * s, 80), (x - 1.5 * s, 79)], k=.5), art.lin([(0, '#fffaf0'), (1, '#d8c8a8')])))
     return out
 
 
@@ -105,11 +105,11 @@ def ghost(art):
     out = [path(smooth_d(GHOST), art.ball(m, .4, .28, .82)),
            ellipse(56, 104, 30, 10, art.fade('#9aa8c4', .25)),
            glass(art, pts, '#ffffff', hl=.5, dots=0, edge=.3)]
-    for x, y, r in ((48, 50, 7.4), (78, 48, 8.4)):
+    for x, y, r in ((46, 48, 9.6), (79, 46, 10.6)):
         out += [ellipse(x, y, r, r * 1.3, art.rad([(0, '#3a3a4a'), (1, '#0e0e16')], .45, .6, .6)), glint(x - r * .3, y - r * .5, r * .32)]
-    mp = ellipse_pts(64, 76, 9, 8, 32)
+    mp = ellipse_pts(63, 78, 13, 11, 32)
     out += mouth_hole(art, mp, rim=False)
-    out += tongue_out(art, 66, 80, 7, 12, 10)
+    out += tongue_out(art, 65, 83, 10, 19, 10)
     return out
 
 
@@ -122,8 +122,8 @@ def alien(art):
     pts = smooth_pts(head, 6)
     out = [path(smooth_d(head), art.ball(m, .42, .3, .8)), glass(art, pts, '#e8ffd8', hl=.6, dots=1)]
     for d in (-1, 1):
-        e = [(64 + d * 8, 66), (64 + d * 14, 54), (64 + d * 28, 44), (64 + d * 40, 46), (64 + d * 40, 56), (64 + d * 30, 68),
-             (64 + d * 16, 74)]
+        e = [(64 + d * 6, 68), (64 + d * 12, 53), (64 + d * 28, 40), (64 + d * 44, 42), (64 + d * 45, 55), (64 + d * 32, 71),
+             (64 + d * 15, 78)]
         out += [path(smooth_d([(x + .5, y + 2) for x, y in e]), m['deep'], .5),
                 path(smooth_d(e), art.rad([(0, '#3a4a4a'), (.6, '#141c1e'), (1, '#050808')], .45, .4, .7)),
                 ellipse(64 + d * 30, 52, 5, 2.6, WHITE, .75, d * -25), circle(64 + d * 22, 64, 1.6, WHITE, .5)]
@@ -177,9 +177,9 @@ def robot(art):
                      element=lambda f: rect(12, 20, 104, 94, 30, f), hl=.55, dots=1))
     out += [rect(22, 40, 84, 58, 20, '#5a6470', .5), rect(22, 38, 84, 58, 20, art.lin([(0, '#3a4656'), (.5, '#1a222c'), (1, '#0c1016')]))]
     cyan = art.lin([(0, '#c8fbff'), (1, '#38d8f0')])
-    for x in (46, 82):
-        out += [ellipse(x, 60, 11, 11, art.fade('#38e0ff', .35)), ellipse(x, 60, 6, 7.5, cyan)]
-    out += [path(band_d(64, 70, 13, 4.2, 35, 145), cyan), ellipse(64, 84, 18, 6, art.fade('#38e0ff', .2))]
+    for x in (45, 83):
+        out += [ellipse(x, 59, 14, 14, art.fade('#38e0ff', .45)), ellipse(x, 59, 8, 10, cyan)]
+    out += [path(band_d(64, 70, 17, 5.6, 30, 150), cyan), ellipse(64, 86, 22, 7, art.fade('#38e0ff', .3))]
     out.append(path(poly_d(clip([(24, 38), (60, 38), (40, 96), (24, 96)], rounded_pts([(22, 38), (106, 38), (106, 96), (22, 96)], 20))), WHITE, .08))
     return out
 

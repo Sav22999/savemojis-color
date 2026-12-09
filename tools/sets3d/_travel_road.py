@@ -15,7 +15,9 @@ def bus_stop(art):
     out = [contact_shadow(art, 66, 120, 24, 4, .3)]
     out.append(pole(art, 64, 40, 120))
     out.append(path(poly_d(rrect_pts(46, 120, 36, 4, 2)), '#6a7280', .6))
-    # the timetable
+    # the timetable, held to the pole by two clamps
+    for y in (77, 93):
+        out.append(path(poly_d(rrect_pts(59, y, 13, 4, 1.6)), art.tube(METAL, 0, y, 0, y + 4, user=True)))
     out.append(path(poly_d(rrect_pts(68, 72, 22, 28, 3)), art.lin([(0, '#5a9aff'), (1, '#1a4ab8')], 0, 0, 1, 1)))
     out.append(path(poly_d(rrect_pts(71, 75, 16, 22, 2)), art.lin([(0, '#ffffff'), (1, '#d6dce6')], 0, 0, 1, 1)))
     out.append(path(''.join(poly_d(rrect_pts(73.5, 79 + i * 5, 11 - (i % 2) * 4, 2, 1)) for i in range(4)), '#8a96aa'))

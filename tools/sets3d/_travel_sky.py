@@ -49,7 +49,8 @@ def moon_phase(art, k, right=True, cx=64, cy=64, r=56):
             out.append(circle(cx, cy, r, art.ball(MOON_LIT, .4, .34, .75)))
         else:
             # a soft terminator: a faint wider band first, then the lit part
-            out.append(path(poly_d(lit_region(cx, cy, r, k - .09, right)), MOON_LIT['light'], .16))
+            for dk in (.1, .075, .05, .025):
+                out.append(path(poly_d(lit_region(cx, cy, r, k - dk, right)), MOON_LIT['light'], .06))
             lit = lit_region(cx, cy, r, k, right)
             lx = .7 if right else .3
             out.append(path(poly_d(lit), art.rad([(0, MOON_LIT['hi']), (.35, MOON_LIT['light']), (.75, MOON_LIT['base']),
@@ -107,8 +108,7 @@ GOLD_MOON = dict(hi='#fff8d0', light='#ffe680', base='#ffcf3a', shade='#f0a820',
 
 def crescent_moon(art):
     pts = crescent_pts(60, 64, 54, 90, 46, 42)
-    out = [path(poly_d([(x + 2, y + 3) for x, y in pts]), '#0e1830', .12)]
-    out.append(path(poly_d(pts), art.ball(GOLD_MOON, .3, .45, .8)))
+    out = [path(poly_d(pts), art.ball(GOLD_MOON, .3, .45, .8))]
     out.append(ellipse(34, 74, 6, 5.5, art.fade('#c8800e', .35)))
     out.append(ellipse(46, 98, 4, 3.6, art.fade('#c8800e', .3)))
     out.append(glass(art, pts, '#fff0a0', hl=.45, dots=0, hl_shift=(-8, 6)))
@@ -131,8 +131,7 @@ def profile_moon(art, mirror=False):
         eye = (128 - eye[0], eye[1])
         mouth = [(128 - x, y) for x, y in mouth]
         cheek = (128 - cheek[0], cheek[1])
-    out = [path(poly_d([(x + 2, y + 3) for x, y in pts]), '#0e1830', .12)]
-    out.append(path(poly_d(pts), art.ball(GOLD_MOON, .34, .3, .85)))
+    out = [path(poly_d(pts), art.ball(GOLD_MOON, .34, .3, .85))]
     out.append(ellipse(cheek[0], cheek[1], 10, 6.4, art.fade(BLUSH, .6, .4)))
     out += closed_eye(art, eye[0], eye[1], 9, 5, up=False)
     out += mouth_line(art, mouth, 4.8)

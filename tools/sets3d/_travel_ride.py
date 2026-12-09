@@ -219,14 +219,21 @@ def roller_skate(art):
     out.append(path(poly_d(boot), art.ball(red, .35, .25, .85)))
     out.append(path(poly_d(rounded_pts([(24, 6), (62, 4), (63, 12), (25, 14)], 3, 3)), art.lin([(0, '#ffffff'), (1, '#d6dce4')])))
     out += crease(art, [(64, 40), (74, 56), (96, 64)], 2, red['deep'], .3)
-    for i in range(5):
-        y = 20 + i * 8
-        x = 58 + i * 2.5
-        out.append(path(capsule_d((x - 8, y), (x + 4, y + 4), 1.8), '#ffffff'))
+    # crossed laces between two lines of eyelets along the front of the boot
+    L = [(52 + i * 3, 20 + i * 7.5) for i in range(5)]
+    R = [(64 + i * 3, 18 + i * 7.5) for i in range(5)]
+    d = ''
+    for i in range(4):
+        d += poly_d(strip_pts([L[i], R[i + 1]], 2)) + poly_d(strip_pts([R[i], L[i + 1]], 2))
+    out.append(path(d, '#ffffff'))
+    for x, y in L + R:
+        out.append(circle(x, y, 1.6, art.ball(CHROME)))
     out.append(glass(art, boot, '#ff9aaa', hl=.5, dots=1))
     out.append(path(poly_d(rrect_pts(20, 86, 100, 8, 3)), art.lin([(0, '#f4f0ea'), (1, '#b8b0a4')])))
     out.append(path(poly_d(rrect_pts(26, 94, 86, 5, 2)), art.tube(CHROME, 0, 0, 0, 1)))
-    out.append(path(poly_d(rounded_pts([(112, 88), (122, 90), (124, 102), (114, 102)], 2, 3)), art.lin([(0, '#ffd0d8'), (1, '#c84a5e')])))
+    # the toe stop: a rubber stopper under the toe, screwed to the front of the plate
+    out.append(path(poly_d(rrect_pts(108, 94, 6, 6, 1)), art.tube(CHROME, 0, 0, 0, 1)))
+    out.append(path(poly_d(rounded_pts([(106, 98), (118, 98), (120, 108), (108, 110)], [2, 2, 4, 4], 3)), art.lin([(0, '#ffd0d8'), (1, '#c84a5e')], 0, 0, 1, 1)))
     for x in (34, 54, 82, 102):
         out.append(circle(x, 106, 9, art.rad([(0, '#fff6a0'), (.6, '#ffc21a'), (1, '#c88a0a')], .4, .35, .65)))
         out.append(circle(x, 106, 3, art.ball(CHROME)))

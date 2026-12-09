@@ -177,7 +177,7 @@ def national_park(art):
     lake = clip(smooth_pts([(20, 100), (50, 88), (96, 90), (120, 102), (90, 114), (40, 114)], 5), pts)
     out.append(path(poly_d(lake), art.lin([(0, '#bfe6ff'), (1, '#3a90d8')], 0, 88, 0, 114, user=True)))
     out.append(ellipse(64, 96, 22, 2, '#ffffff', .5))
-    for x, y, h in ((12, 92, 34), (24, 86, 26), (108, 86, 30), (118, 92, 36)):
+    for x, y, h in ((19, 94, 30), (31, 88, 24), (99, 88, 26), (110, 94, 32)):
         out += pine(art, x, y, h)
     out += tile_coat(art, pts)
     return out
@@ -313,9 +313,9 @@ def sunrise_mountains(art):
     orange."""
     pts, sky = sky_tile(art, ['#7a8ae0', '#ff9aa8', '#ffc880'])
     out = [sky]
-    out += sun_disc(art, 64, 70, 18, ray_len=1.7)
-    out += hills(art, [[(-4, 110), (34, 50), (60, 90), (64, 92), (132, 110), (132, 130), (-4, 130)],
-                       [(-4, 130), (-4, 106), (60, 98), (94, 46), (132, 96), (132, 130)]],
+    out += sun_disc(art, 64, 90, 21, ray_len=1.6)
+    out += hills(art, [[(-4, 94), (22, 52), (42, 84), (54, 94), (132, 100), (132, 130), (-4, 130)],
+                       [(-4, 130), (-4, 106), (60, 96), (82, 92), (104, 48), (132, 86), (132, 130)]],
                  [('#7a5aa8', '#3a2a6a'), ('#5a4a98', '#2a1e58')], pts, 46, 124)
     out += tile_coat(art, pts)
     return out

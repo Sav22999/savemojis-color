@@ -45,7 +45,11 @@ def locomotive(art):
     out.append(glass(art, cab, '#ff9a8a', hl=.4, dots=0))
     # the frame, cowcatcher
     out.append(path(poly_d(rrect_pts(6, 80, 112, 8, 2)), art.lin([(0, '#5a606a'), (1, '#1e2228')])))
-    out.append(path(poly_d([(112, 82), (124, 82), (126, 110), (110, 110)]), art.lin([(0, RED['light']), (1, RED['shade'])], 0, 0, 1, 1)))
+    # the cowcatcher: a wedge sloping forward and down from the front of the frame, with its grille bars
+    cc = [(106, 82), (118, 82), (126, 109), (108, 110)]
+    out.append(path(poly_d(rounded_pts(cc, 1.4, 2)), art.lin([(0, RED['light']), (.6, RED['base']), (1, RED['shade'])], 0, 0, 1, 1)))
+    out.append(path(''.join(poly_d(strip_pts([(110 + k * 3.6, 84), (113 + k * 3.4, 109)], .9)) for k in range(4)), '#5a0a10', .55))
+    out.append(path(poly_d(rrect_pts(104, 80, 16, 5, 1.5)), art.lin([(0, '#5a606a'), (1, '#1e2228')])))
     # wheels: red spoked drivers, a small leading wheel
     for x, r in ((28, 15), (62, 15), (100, 10)):
         out.append(circle(x, 98, r, art.rad([(0, '#ff8a7a'), (.7, '#c81a28'), (.9, '#7a0a14'), (1, '#9a1a26')], .4, .35, .65)))
@@ -239,13 +243,14 @@ def monorail(art):
 
 def mountain_railway(art):
     """🚞 a mountain railway: a small red train climbing the green slope of a mountain on its track."""
-    out = []
-    mt = smooth_pts([(0, 124), (0, 80), (30, 62), (70, 30), (86, 18), (100, 24), (128, 44), (128, 124)], 6)
+    tp, sky = tile(art, ['#7ec0f2', '#cfeafc'], None)          # the scene in a rounded tile, like 🏞️
+    out = [sky]
+    mt = clip(smooth_pts([(-8, 130), (-8, 80), (30, 62), (70, 30), (86, 18), (100, 24), (136, 44), (136, 130)], 6), tp)
     out.append(path(poly_d(mt), art.lin([(0, '#9ade6a'), (.5, '#4cb04a'), (1, '#2a7a34')], 0, 20, 0, 124, user=True)))
-    out.append(path(poly_d(clip(mt, [(70, 0), (128, 0), (128, 40), (70, 40)])), art.lin([(0, '#ffffff'), (1, '#e0ecf4')])))
-    out.append(glass(art, mt, '#c8f0a8', hl=.35, dots=0, edge=.2))
+    snow = smooth_pts([(66, 34), (76, 25), (86, 17.5), (100, 23.5), (122, 39), (112, 42), (102, 36), (92, 44), (84, 37), (74, 40)], 3)
+    out.append(path(poly_d(clip(snow, tp)), art.lin([(0, '#ffffff'), (1, '#dceaf4')])))
     # the track up the slope
-    out.append(path(poly_d(strip_pts([(0, 120), (128, 56)], 4)), art.lin([(0, '#e6eaf0'), (1, '#6e7684')])))
+    out.append(path(poly_d(clip(strip_pts([(-8, 124), (136, 52)], 4), tp)), art.lin([(0, '#e6eaf0'), (1, '#6e7684')])))
     t = f'rotate({num(math.degrees(math.atan2(-64, 128)))} 60 92)'
     parts = []
     car = rounded_pts([(26, 60), (94, 60), (94, 90), (26, 90)], [8, 8, 2, 2], 4)
@@ -257,6 +262,7 @@ def mountain_railway(art):
     for x in (38, 82):
         parts += small_wheel(art, x, 92, 6)
     out.append(group(parts, t))
+    out += tile_coat(art, tp)
     return out
 
 

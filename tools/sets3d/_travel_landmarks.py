@@ -51,7 +51,6 @@ def castle(art):
         out.append(path(poly_d(rrect_pts(cx - 3, 62, 6, 12, 3)), '#3a2e24'))
         out.append(path(capsule_d((cx, 2), (cx, 12), .9), '#5a626e'))
         out.append(path(poly_d([(cx, 2), (cx + 11, 5), (cx, 8)]), art.lin([(0, '#5a9aff'), (1, '#1a4ab8')])))
-    out.append(glass(art, [(6, 44), (122, 44), (122, 114), (6, 114)], '#ffffff', hl=.3, dots=0, edge=0))
     return out
 
 
@@ -64,23 +63,41 @@ def jp_castle(art):
     out.append(path(poly_d(base), art.lin([(0, '#c8c0b0'), (.5, '#9a9282'), (1, '#6a6252')], 0, 0, 1, 0)))
     for y in (92, 102, 112):
         out.append(path(poly_d(strip_pts([(28 - (y - 82) * .3, y), (100 + (y - 82) * .3, y)], 1)), '#5a5242', .45))
+    roof = dict(hi='#b4c8c0', light='#7e9a90', base='#5a766c', shade='#3c5650', deep='#22342e')
+
+    def bez(p0, c, p1, n=6):
+        return [((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * c[0] + t * t * p1[0], (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * c[1] + t * t * p1[1])
+                for t in (k / n for k in range(1, n + 1))]
+
+    def hip(x0, x1, yt, ex, h, ridge=None):
+        """A tiled hip roof over a tier: the eave line sweeping up to pointed tips, the hips curving in to the ridge."""
+        L, R = (x0 - ex, yt - 3), (x1 + ex, yt - 3)
+        r0, r1 = ridge or (x0 + 6, x1 - 6)
+        pts = [L] + bez(L, (x0 - ex * .2, yt + 3), (x0 + 6, yt + 3)) + bez((x1 - 6, yt + 3), (x1 + ex * .2, yt + 3), R)
+        pts += bez(R, (x1 - 1, yt - 3), (r1, yt - h)) + bez((r0, yt - h), (x0 + 1, yt - 3), L)
+        out.append(path(poly_d([(x + 1, y + 2) for x, y in pts]), '#14202e', .22))
+        out.append(path(poly_d(pts), art.lin([(0, roof['hi']), (.45, roof['light']), (1, roof['shade'])], 0, yt - h, 0, yt + 3, user=True)))
+        out.append(path(poly_d(strip_pts(bez(L, (x0 - ex * .2, yt + 3), (x0 + 6, yt + 3)) + [(x1 - 6, yt + 3)] + bez((x1 - 6, yt + 3), (x1 + ex * .2, yt + 3), R), 1.6)), roof['deep'], .55))
+        for f in (.35, .65):
+            y = yt - h * f
+            out.append(path(poly_d(strip_pts([(x0 + 4 - ex * (1 - f) * .5, y), (x1 - 4 + ex * (1 - f) * .5, y)], .8)), roof['deep'], .25))
     tiers = [(32, 96, 64, 80), (40, 88, 44, 58), (48, 80, 26, 38)]
     for i, (x0, x1, yt, yb) in enumerate(tiers):
         out.append(rect(x0, yt, x1 - x0, yb - yt, 0, art.lin([(0, '#ffffff'), (1, '#dfe2e6')], 0, 0, 1, 1)))
         for k in range(2 if i < 2 else 1):
             wx = x0 + 6 + k * (x1 - x0 - 18)
             out.append(rect(wx, yt + 4, 6, 6, .6, '#2a3444'))
-        # the roof over this tier: wide eaves curving up at the ends
-        ex = 12 - i * 2
-        rp = smooth_pts([(x0 - ex - 2, yt - 2), (x0 - ex * .3, yt + 2), ((x0 + x1) / 2, yt + 3), (x1 + ex * .3, yt + 2), (x1 + ex + 2, yt - 2),
-                         (x1 - 2, yt - 10), ((x0 + x1) / 2, yt - 12), (x0 + 2, yt - 10)], 4)
-        out.append(path(poly_d(rp), art.lin([(0, roof['hi']), (.4, roof['base']), (1, roof['shade'])], 0, 0, 0, 1)))
-        out.append(glass(art, rp, '#c8d8e8', hl=.35, dots=0, edge=.15))
-    # the top roof with its gable and gold fish ornaments
-    top = smooth_pts([(42, 26), (52, 14), (64, 10), (76, 14), (86, 26), (64, 22)], 4)
-    out.append(path(poly_d(top), art.lin([(0, roof['hi']), (1, roof['shade'])])))
-    for x in (50, 78):
-        out.append(path(smooth_d([(x - 3, 14), (x, 6), (x + 3, 14)], k=.6), art.ball(GOLD)))
+        hip(x0, x1, yt, 11 - i * 2, 9)
+        if i == 1:                      # a little gable on the front of the middle roof
+            m = (x0 + x1) / 2
+            out.append(path(poly_d([(m - 10, yt + 1), (m, yt - 10), (m + 10, yt + 1)]), art.lin([(0, roof['light']), (1, roof['shade'])], 0, 0, 1, 0)))
+            out.append(path(poly_d([(m - 6, yt), (m, yt - 6), (m + 6, yt)]), '#f4f6f8'))
+    # the top roof: a hip roof under the ridge, and the two gold shachihoko fish curling up at the ridge ends
+    hip(46, 82, 26, 9, 12, ridge=(54, 74))
+    for x, sgn in ((54, 1), (74, -1)):
+        fish = smooth_pts([(x - .4 * sgn, 15), (x - 2.6 * sgn, 11.5), (x - 2.2 * sgn, 7.5), (x - 4 * sgn, 4), (x - 1 * sgn, 5.4),
+                           (x + .6 * sgn, 2.6), (x + .4 * sgn, 7.6), (x + 2.6 * sgn, 11), (x + 2.2 * sgn, 15)], 3)
+        out.append(path(poly_d(fish), art.ball(GOLD, .35, .3, .8)))
     return out
 
 
@@ -202,7 +219,8 @@ def liberty(art):
     # the figure as ONE solid: robe, raised arm, forearm holding the tablet, head, crown spikes
     robe = smooth_pts([(46, 103), (48, 86), (50, 68), (52, 54), (55, 46), (60, 43), (68, 43), (74, 46), (78, 54), (80, 68),
                        (82, 86), (84, 103)], 5)
-    parts = [robe, capsule_pts((56, 50), (45, 30), 5.4, 4.4), capsule_pts((45, 30), (41, 17), 4.4, 3.6),
+    parts = [robe, capsule_pts((57, 50), (44, 37), 5.4, 4.6), capsule_pts((44, 37), (41, 17), 4.4, 3.6),
+             [(57, 46), (52, 40), (45, 40), (41, 46), (48, 50), (54, 55)],
              capsule_pts((76, 54), (82, 66), 4), capsule_pts((82, 66), (74, 74), 3.6), circle_pts(64, 33, 7.5, 32)]
     for i in range(7):
         a_ = -168 + i * 26
@@ -220,6 +238,14 @@ def liberty(art):
     out.append(path(capsule_d((88, 64), (76, 72), 3.4), art.tube(cu, 0, 60, 0, 76, user=True)))
     # the face: a soft shade on the side away from the light
     out.append(circle(66, 34, 6, art.fade(cu['deep'], .25)))
+    for x in (61.4, 66.8):
+        out.append(path(poly_d(strip_pts([(x - 1.6, 32.4), (x, 31.6), (x + 1.6, 32.4)], .9)), cu['deep'], .8))
+    out.append(path(poly_d([(64, 33), (65.4, 36.4), (63.6, 36.8)]), cu['shade'], .6))
+    out.append(path(poly_d(strip_pts([(62.4, 38.6), (64, 39.2), (65.6, 38.6)], .8)), cu['deep'], .6))
+    # the sleeve hanging from the raised arm, more folds of the robe
+    out += crease(art, [(54, 54), (47, 45), (43, 42)], 1.3, cu['deep'], .3)
+    out += crease(art, [(52, 70), (62, 82), (78, 90)], 1.3, cu['deep'], .28)
+    out += crease(art, [(50, 88), (60, 96), (76, 100)], 1.2, cu['deep'], .25)
     # the torch: the handle in her hand, the gilded cup, the flame and its glow
     out.append(glow(art, 40, 7, 13, '#ffd23a', .55))
     out.append(path(poly_d([(35.5, 13), (44.5, 13), (42.5, 18), (37.5, 18)]), art.lin([(0, '#fff2a0'), (1, '#b88a1a')], 35, 0, 45, 0, user=True)))
@@ -240,11 +266,12 @@ def church(art):
     # the nave (the sample house's body, longer) behind
     A, Bp, C, D_, E = (24, 70), (52, 46), (80, 70), (80, 114), (24, 114)
     F, G = (120, 54), (120, 98)
-    out.append(path(poly_d([A, Bp, C, D_, E]), art.lin([(0, '#ffffff'), (1, '#e8e2d8')], 0, 0, 1, 1)))
+    out.append(path(poly_d([A, Bp, C, D_, E]), art.lin([(0, '#f2ece2'), (1, '#d6cdbf')], 0, 0, 1, 1)))
     out.append(path(poly_d([C, F, G, D_]), art.lin([(0, '#d8d0c4'), (1, '#b0a698')], 0, 0, 1, 1)))
     plane = [(52, 42), (92, 26), (124, 52), (84, 72)]
     out.append(path(poly_d(plane), art.lin([(0, roof['light']), (.6, roof['base']), (1, roof['shade'])], 0, 0, 1, 1)))
-    out.append(path(poly_d([(20, 73), (52, 42), (84, 70), (84, 75), (52, 47), (22, 76)]), art.lin([(0, roof['hi']), (1, roof['shade'])])))
+    out.append(path(poly_d([(19, 73), (52, 41), (85, 70), (85, 76.5), (52, 48), (21.5, 77)]), art.lin([(0, roof['light']), (1, roof['base'])], 0, 0, 1, 0)))
+    out.append(path(poly_d([(24, 77), (38, 64), (38, 68), (24, 81)]), '#5a4a3a', .18))
     for u in (.3, .65):
         out.append(path(poly_d(side_quad(80, u, u + .15, 74, 92, 1.33)), art.lin([(0, '#a8d4f0'), (1, '#3e72a8')])))
     # the tower in front
@@ -274,10 +301,14 @@ def mosque(art):
         out.append(path(smooth_d([(x - 7, 26), (x - 5, 18), (x, 8), (x + 5, 18), (x + 7, 26)], k=.8), art.tube(green, x - 7, 0, x + 7, 0, user=True)))
     body = rrect_pts(26, 66, 76, 50, 1)
     out.append(path(poly_d(body), art.lin([(0, white['hi']), (1, white['shade'])], 0, 0, 1, 1)))
-    out.append(path(poly_d(rrect_pts(40, 58, 48, 10, 1)), art.tube(white, 40, 0, 88, 0, user=True)))
-    dome = smooth_pts([(38, 62), (29, 46), (36, 29), (54, 19), (64, 12), (74, 19), (92, 29), (99, 46), (90, 62)], 6)
+    # the drum, narrower than the hall, and the onion dome sitting on it
+    out.append(path(poly_d(rrect_pts(42, 50, 44, 18, 1)), art.tube(white, 42, 0, 86, 0, user=True)))
+    for x in (50, 60, 70, 80):
+        out.append(path(poly_d(rrect_pts(x - 1.6, 55, 3.2, 8, 1.6)), '#5a7a9a', .6))
+    out.append(path(poly_d(rrect_pts(40, 48, 48, 4, 1.5)), art.tube(white, 40, 0, 88, 0, user=True)))
+    dome = smooth_pts([(46, 50), (37, 38), (42, 25), (56, 17), (64, 11), (72, 17), (86, 25), (91, 38), (82, 50)], 6)
     out.append(path(poly_d(dome), art.ball(green, .38, .3, .8)))
-    out.append(glass(art, dome, '#b8f0c8', hl=.5, dots=1))
+    out.append(glass(art, dome, '#b8f0c8', hl=.3, dots=0))
     from sets3d._travel_sky import crescent_pts
     out.append(path(capsule_d((64, 9), (64, 14), 1.4), art.ball(GOLD)))
     out.append(path(poly_d(crescent_pts(64, 6, 5.6, 67.5, 3.6, 4.6, 16)), art.lin([(0, '#fff2a0'), (.5, '#ffc21a'), (1, '#b07a08')])))
@@ -340,14 +371,17 @@ def synagogue(art):
         out.append(rect(cx - 10, 40, 20, 76, 1, art.tube(dict(STONE, hi='#fffaf0', light='#f4ead4', base='#e2d4b4'), cx - 10, 0, cx + 10, 0, user=True)))
         out.append(path(smooth_d([(cx - 11, 40), (cx - 9, 30), (cx, 22), (cx + 9, 30), (cx + 11, 40)], k=.8), art.ball(gold, .35, .3, .8)))
         out.append(path(poly_d(rrect_pts(cx - 3, 56, 6, 14, 3)), art.lin([(0, '#a8d4f0'), (1, '#3e72a8')])))
-    win = smooth_pts([(42, 98), (42, 70), (64, 48), (86, 70), (86, 98)], 6)
-    out.append(path(poly_d(win), art.lin([(0, '#5a9ae8'), (1, '#1a3a8a')], 0, 0, 1, 1)))
-    gold_f = art.lin([(0, '#fff4c8'), (.45, '#ffcc33'), (1, '#b07a08')], 46, 56, 82, 96, user=True)
+    # a round rose window with the Star of David, the door below it
+    out.append(circle(64.6, 75, 21, '#8a7a5a', .25))
+    out.append(circle(64, 74, 21, art.lin([(0, '#fffaf0'), (1, '#c8b898')], 0, 0, 1, 1)))
+    out.append(circle(64, 74, 17.5, art.rad([(0, '#7ab4f4'), (.7, '#2a5ac0'), (1, '#16307a')], .4, .35, .7)))
+    gold_f = art.lin([(0, '#fff4c8'), (.45, '#ffcc33'), (1, '#b07a08')], 50, 60, 78, 88, user=True)
     for k in (0, 1):
-        o = [polar(64, 77, 19, -90 + k * 180 + i * 120) for i in range(3)]
-        n = [polar(64, 77, 12.2, -90 + k * 180 + i * 120) for i in range(3)]
+        o = [polar(64, 74, 15, -90 + k * 180 + i * 120) for i in range(3)]
+        n = [polar(64, 74, 9.4, -90 + k * 180 + i * 120) for i in range(3)]
         out.append(path(poly_d(o) + poly_d(n[::-1]), gold_f))
-    out.append(path(smooth_d([(57, 116), (57, 104), (64, 99), (71, 104), (71, 116)], k=.7), art.lin([(0, '#8a5a2a'), (1, '#4a2a0e')])))
+    out.append(path(poly_d(ellipse_pts(58, 66, 6, 3, 24, rot=-35)), WHITE, .35))
+    out.append(path(smooth_d([(57, 116), (57, 105), (64, 100), (71, 105), (71, 116)], k=.7), art.lin([(0, '#8a5a2a'), (1, '#4a2a0e')])))
     return out
 
 
@@ -399,10 +433,11 @@ def fountain(art):
     jet = art.lin([(0, '#bfeaff'), (.5, '#5ab8f5'), (1, '#2f8ae0', .8)], 0, 0, 0, 1)
     # jets
     for s in (-1, 1):
-        out.append(path(poly_d(strip_pts(bezier_pts((64, 16), (64 + s * 28, -4), (64 + s * 44, 36), n=16), 6.4, 3.4)), jet))
-        out.append(path(poly_d(strip_pts(bezier_pts((64 + s * 16, 52), (64 + s * 36, 42), (64 + s * 50, 84), n=16), 5, 2.6)), jet))
-    out.append(path(capsule_d((64, 4), (64, 24), 4.4), jet))
-    out.append(path(capsule_d((62.5, 6), (62.5, 20), 1.2), '#ffffff', .8))
+        # from the top jet the water arches over and falls into the upper bowl; from its rim it falls into the basin
+        out.append(path(poly_d(strip_pts(bezier_pts((64, 14), (64 + s * 22, -4), (64 + s * 24, 49), n=16), 6, 3)), jet))
+        out.append(path(poly_d(strip_pts(bezier_pts((64 + s * 26, 52), (64 + s * 40, 50), (64 + s * 42, 92), n=16), 5, 2.6)), jet))
+    out.append(path(capsule_d((64, 8), (64, 24), 4.4), jet))
+    out.append(path(capsule_d((62.5, 10), (62.5, 20), 1.2), '#ffffff', .8))
     # the basin
     out.append(path(poly_d([(8, 92)] + [(64 - 56 * math.cos(math.radians(a)), 92 + 14 * math.sin(math.radians(a))) for a in range(0, 181, 12)] + [(120, 92), (118, 108)] +
                            [(64 + 54 * math.cos(math.radians(a)), 108 + 12 * math.sin(math.radians(a))) for a in range(0, 181, 12)] + [(10, 108)]),
@@ -417,7 +452,9 @@ def fountain(art):
     out.append(ellipse(64, 50, 28, 6, art.lin([(0, '#f4f0e6'), (1, '#b8ae9a')])))
     out.append(ellipse(64, 50.5, 24, 4.4, water))
     out.append(path(poly_d(rrect_pts(61, 22, 6, 28, 2)), art.tube(STONE, 61, 0, 67, 0, user=True)))
-    for x, y in ((30, 92), (98, 94), (64, 98)):
+    for x, y in ((22, 93), (106, 93), (40, 49), (88, 49)):
+        out.append(ellipse(x, y, 4.4, 1.4, '#ffffff', .7))
+    for x, y in ((64, 98),):
         out.append(ellipse(x, y, 5, 1.6, '#ffffff', .6))
     return out
 
@@ -436,8 +473,10 @@ def tent(art):
     out.append(path(poly_d([(44, 40), (22, 108), (30, 108)]), art.lin([(0, o['light']), (1, o['shade'])])))
     out.append(path(poly_d([(44, 40), (58, 108), (68, 108)]), art.lin([(0, o['base']), (1, o['deep'])])))
     out.append(path(poly_d(strip_pts([apex, back], 2.4)), o['hi']))
-    for a, b in ((apex, (2, 60)), (back, (126, 46))):
-        out.append(path(poly_d(strip_pts([a, b], .9)), '#7a6a5a', .8))
+    # guy ropes from the ridge ends down to pegs in the ground
+    for a, b in ((apex, (4, 100)), (back, (122, 80))):
+        out.append(path(poly_d(strip_pts([a, b], 1)), '#7a6a5a', .85))
+        out.append(path(poly_d(strip_pts([(b[0] - 1.6, b[1] - 3), (b[0] + 1.2, b[1] + 3)], 2)), '#5a3a1e'))
     out.append(glass(art, [fl, apex, fr], '#ffd090', hl=.35, dots=0, edge=.2))
     return out
 
@@ -486,17 +525,30 @@ def carousel_horse(art):
     out.append(path(d, '#b07a08', .5))
     white = dict(hi='#ffffff', light='#ffffff', base='#f0ebe4', shade='#cdc3b6', deep='#968a7a', bounce='#b4a898')
     # the far legs, a step darker
-    far = solid_d(capsule_pts((76, 70), (90, 76), 4), capsule_pts((90, 76), (86, 88), 3.4),
-                  capsule_pts((44, 72), (34, 90), 4.4), capsule_pts((34, 90), (30, 104), 3.2))
+    def leg(pts, w):                  # a jointed leg: thigh/forearm, cannon, pastern, with knee and fetlock bumps
+        segs = [capsule_pts(a, b, w0, w1) for (a, b), (w0, w1) in zip(zip(pts, pts[1:]), ((w, w * .78), (w * .62, w * .55), (w * .55, w * .5)))]
+        return segs + [circle_pts(pts[1][0], pts[1][1], w * .78, 16), circle_pts(pts[2][0], pts[2][1], w * .62, 16)]
+
+    def hoof(a, b, col):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(dx, dy) or 1
+        ux, uy, nx, ny = dx / L, dy / L, -dy / L, dx / L
+        q = [(b[0] + nx * 2.4, b[1] + ny * 2.4), (b[0] - nx * 2.4, b[1] - ny * 2.4),
+             (b[0] - nx * 3 + ux * 4.4, b[1] - ny * 3 + uy * 4.4), (b[0] + nx * 3 + ux * 4.4, b[1] + ny * 3 + uy * 4.4)]
+        out.append(path(poly_d(rounded_pts(q, 1, 2)), col))
+    far_f, far_h = [(76, 70), (90, 77), (86, 87), (90, 92)], [(44, 72), (34, 86), (30, 98), (26, 103)]
+    far = solid_d(*(leg(far_f, 4) + leg(far_h, 4.4)))
     out.append(path(far, art.lin([(0, '#d8d0c4'), (1, '#a89c8c')], 0, 0, 1, 1)))
+    hoof(far_f[2], far_f[3], '#6a5a48')
+    hoof(far_h[2], far_h[3], '#6a5a48')
+    near_f, near_h = [(80, 70), (92, 79), (88, 90), (92, 95)], [(40, 68), (27, 80), (17, 86), (11, 92)]
     # the horse as ONE solid: barrel, chest, neck, head, near legs
     horse = solid_d(ellipse_pts(60, 64, 27, 13.5, 36), capsule_pts((78, 62), (92, 34), 10, 7.4), capsule_pts((90, 32), (108, 42), 7.4, 5.2),
-                    capsule_pts((80, 70), (94, 82), 4.6), capsule_pts((94, 82), (86, 94), 3.6),
-                    capsule_pts((40, 68), (24, 84), 5), capsule_pts((24, 84), (12, 92), 3.6))
+                    *(leg(near_f, 4.6) + leg(near_h, 5)))
     out.append(path(horse, art.rad([(0, white['hi']), (.45, white['base']), (.8, white['shade']), (1, white['deep'])], 60, 50, 60, user=True)))
     # hooves, ear, eye, nostril
-    for x, y in ((86, 95), (11, 93)):
-        out.append(circle(x, y, 3.4, art.ball(GOLD)))
+    hoof(near_f[2], near_f[3], '#4a3a2a')
+    hoof(near_h[2], near_h[3], '#4a3a2a')
     out.append(path(poly_d([(88, 28), (90, 18), (95, 27)]), art.lin([(0, '#ffffff'), (1, '#cdc3b6')])))
     out.append(circle(97, 34, 2.2, '#2a1a10'))
     out.append(circle(106, 42, 1.2, '#8a7a6a'))
@@ -506,8 +558,10 @@ def carousel_horse(art):
     tail = smooth_pts([(36, 56), (24, 58), (12, 70), (8, 82), (18, 72), (28, 66), (36, 64)], 4)
     out.append(path(poly_d(tail), art.lin([(0, '#fff2a0'), (.5, '#ffc21a'), (1, '#c88a0a')], 0, 0, 1, 1)))
     # the saddle with its gold trim, the stirrup strap, the reins
-    out.append(path(poly_d(smooth_pts([(46, 52), (56, 48), (70, 50), (72, 64), (60, 68), (48, 64)], 4)), art.ball(m_of('#e8303a'), .35, .3, .8)))
-    out.append(path(poly_d(strip_pts(smooth_pts([(46, 54), (58, 50), (72, 52)], 4, closed=False), 1.8)), art.ball(GOLD)))
+    saddle = rounded_pts([(44, 53), (47, 46), (53, 50.5), (64, 51), (70, 45), (74, 50), (72, 63), (58, 67), (46, 63)], [2, 2, 3, 3, 2, 2, 4, 4, 4], 3)
+    out.append(path(poly_d(saddle), art.lin([(0, '#ff7a7a'), (.5, '#e8303a'), (1, '#9a1020')], 0, 0, 1, 1)))
+    out.append(path(poly_d(strip_pts([(46, 62), (58, 66), (72, 62)], 1.8)), art.ball(GOLD)))
+    out.append(path(poly_d(strip_pts([(53, 51), (64, 51.4)], 1.2)), '#ffb0a8', .6))
     out.append(path(poly_d(strip_pts([(62, 66), (62, 80)], 1.2)), '#c88a0a'))
     out.append(path(poly_d(rrect_pts(58.5, 80, 7, 3, 1)), art.ball(GOLD)))
     out.append(path(poly_d(strip_pts(smooth_pts([(104, 44), (90, 48), (74, 52)], 4, closed=False), 1.4)), '#c88a0a'))
@@ -551,16 +605,17 @@ def ferris_wheel(art):
     cols = ['#e8303a', '#ffc21a', '#2fa860', '#2f7fe6', '#e8303a', '#ffc21a', '#2fa860', '#2f7fe6']
     for k in range(8):
         x, y = polar(cx, cy, R, k * 45 + 22.5)
-        out.append(path(capsule_d((x, y), (x, y + 4), .8), '#5a626e'))
-        out.append(path(poly_d(rrect_pts(x - 8.5, y + 3, 17, 13, 4.4)), art.ball(m_of(cols[k]), .35, .3, .85)))
-        out.append(rect(x - 5, y + 6, 10, 3.4, 1, '#ffffff', .6))
+        out.append(path(poly_d(rrect_pts(x - 8.5, y + 4, 17, 13, 4.4)), art.ball(m_of(cols[k]), .35, .3, .85)))
+        out.append(rect(x - 5, y + 7, 10, 3.4, 1, '#ffffff', .6))
+        out.append(path(poly_d(strip_pts([(x - 5.5, y + 4.6), (x, y), (x + 5.5, y + 4.6)], 1.2)), '#4a525e'))
+        out.append(circle(x, y, 2.2, art.ball(CHROME)))
     return out
 
 
 def roller_coaster(art):
     """🎢 a roller coaster: the red track dipping and looping on its white supports, a train of cars rushing down."""
     out = slab(art, 8, 100, 117, .45, STONE_GROUND, m=(4, 4, .45, .2), t=3.5)
-    track = [(0, 40), (20, 30), (38, 36), (56, 84), (72, 100), (88, 92), (98, 70), (92, 50), (78, 48), (74, 62), (86, 76), (110, 82), (128, 70)]
+    track = [(0, 56), (22, 44), (40, 50), (57, 90), (71, 104), (87, 98), (97, 78), (92, 60), (79, 58), (75, 70), (87, 84), (110, 88), (128, 78)]
     curve = smooth_pts(track, 8, closed=False)
     for x, y in curve[::7]:
         if y < 108:
@@ -568,13 +623,22 @@ def roller_coaster(art):
     out.append(path(poly_d(strip_pts(curve, 9)), art.lin([(0, '#ff6a5e'), (.5, '#e8202e'), (1, '#9a0c1a')], 0, 0, 0, 1)))
     out.append(path(poly_d(strip_pts([(x, y - 2.6) for x, y in curve], 2)), '#ffd0c8', .7))
     # the cars on the drop
-    for i, t in enumerate((.135, .18, .225)):
+    # the train on the drop: three cars sitting on the rail, coupled, riders with their arms up
+    spots = []
+    for t in (.07, .107, .144):
         idx = int(t * (len(curve) - 1))
         (x, y), (x2, y2) = curve[idx], curve[idx + 1]
-        ang = math.degrees(math.atan2(y2 - y, x2 - x))
-        car = [circle(-1, -17, 4.4, art.ball(m_of('#ffb08a'))),
-               rect(-9, -15, 18, 12, 3.4, art.ball(m_of('#2f7fe6'), .35, .3, .85)), rect(-6.5, -13, 13, 3.4, 1.2, '#ffffff', .65)]
-        out.append(group(car, f'translate({num(x)} {num(y)}) rotate({num(ang)})'))
+        spots.append((x, y, math.degrees(math.atan2(y2 - y, x2 - x))))
+    for (xa, ya, aa), (xb, yb, ab) in zip(spots, spots[1:]):
+        pa, pb = polar(xa, ya, 6, aa - 90), polar(xb, yb, 6, ab - 90)
+        out.append(path(poly_d(strip_pts([pa, pb], 2.4)), '#3a4250'))
+    skin = art.ball(m_of('#ffc8a0'), .35, .3, .8)
+    for x, y, ang in spots:
+        car = [path(capsule_d((-2.2, -17), (-6.5, -26), 1.3) + capsule_d((2.2, -17), (6.5, -26), 1.3), '#ffb08a'),
+               circle(0, -19.5, 3.8, skin),
+               path(poly_d(rounded_pts([(-10, -4.6), (-9, -15), (9, -15), (11, -4.6)], [2, 3, 3, 2], 3)), art.ball(m_of('#2f7fe6'), .35, .3, .85)),
+               rect(-6.5, -13, 13, 3.2, 1.2, '#ffffff', .65)]
+        out.append(group(car, f'translate({num(x)} {num(y)}) rotate({num(ang)}) scale(.8)'))
     return out
 
 

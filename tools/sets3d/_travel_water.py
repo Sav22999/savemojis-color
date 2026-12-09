@@ -50,20 +50,17 @@ def sailboat(art):
     out.append(path(poly_d(clip(jib, [(0, 78), (128, 78), (128, 86), (0, 86)])), art.lin([(0, '#5a9aff'), (1, '#1a4ab8')])))
     out.append(glass(art, main, '#ffffff', hl=.35, dots=0, edge=.25))
     out.append(glass(art, jib, '#ffffff', hl=.3, dots=0, edge=.25))
-    out += sea(art, 102)
     h = smooth_pts([(6, 88), (122, 88), (112, 104), (96, 110), (24, 110), (14, 102)], 4)
     out.append(hull(art, h, WHITE_M, 88, 110))
     out.append(path(poly_d(clip(h, [(0, 95), (128, 95), (128, 100), (0, 100)])), art.lin([(0, '#ff6a5e'), (1, '#c81a28')])))
     out.append(glass(art, h, '#ffffff', hl=.4, dots=1))
-    return out
+    return sea(art, 102) + scale_about(out, .92, 64, 102)
 
 
 def canoe(art):
     """🛶 a wooden canoe on the water: the long hull curving up at both ends, its gunwale, a paddle across it."""
     out = []
     wood = dict(hi='#f0c890', light='#d8a060', base='#b8783e', shade='#8a5224', deep='#5a3212', bounce='#9a6230')
-    # the paddle, behind and in front
-    out.append(path(capsule_d((30, 40), (96, 100), 2.4), art.tube(wood, 0, 0, 1, 0)))
     out += sea(art, 98)
     h = smooth_pts([(4, 66), (16, 78), (40, 82), (88, 82), (112, 78), (124, 66), (120, 84), (104, 100), (24, 100), (8, 84)], 6)
     out.append(path(poly_d(h), art.lin([(0, wood['light']), (.4, wood['base']), (1, wood['shade'])], 0, 66, 0, 100, user=True)))
@@ -71,10 +68,13 @@ def canoe(art):
                               (18, 82), (6, 72)], k=.8), art.lin([(0, '#ffd8a0'), (1, wood['base'])])))
     out += crease(art, [(14, 90), (64, 94), (114, 90)], 1.6, wood['deep'], .35)
     out.append(glass(art, h, '#ffd090', hl=.4, dots=0))
-    # the blade of the paddle in the water, the grip in front
-    out.append(path(smooth_d([(88, 92), (100, 96), (112, 112), (104, 116), (92, 104)], k=.7), art.lin([(0, wood['light']), (1, wood['shade'])])))
+    # the paddle held over the near side: the shaft in front of the hull, the blade dipping into the water in front
+    out.append(path(capsule_d((30, 40), (94, 98), 2.4), art.tube(wood, 0, 0, 1, 0)))
+    blade = smooth_pts([(88, 94), (100, 97), (110, 112), (103, 117), (92, 104)], 4)
+    out.append(path(poly_d(blade), art.lin([(0, wood['light']), (1, wood['shade'])], 0, 0, 1, 1)))
+    out.append(path(poly_d(clip(blade, [(80, 106), (128, 106), (128, 126), (80, 126)])), '#2fa4e6', .55))
     out.append(path(capsule_d((24, 34), (36, 46), 3), art.tube(wood, 0, 0, 1, 0)))
-    return out
+    return out[:5] + scale_about(out[5:], .93, 64, 98)
 
 
 # ---------------------------------------------------------------- motor boats
@@ -121,7 +121,7 @@ def motor_boat(art):
         out.append(path(poly_d(rrect_pts(x, 81, 7, 4, 2)), '#2a4a7a'))
     out.append(glass(art, h, '#ffffff', hl=.4, dots=1))
     out.append(glass(art, cab, '#ffffff', hl=.3, dots=0))
-    return out
+    return out[:5] + scale_about(out[5:], 0.93, 64, 100)
 
 
 def ferry(art):
@@ -143,7 +143,7 @@ def ferry(art):
     out.append(path(poly_d(rrect_pts(36, 80, 56, 14, 3)), art.lin([(0, '#1a2a48'), (1, '#0a1428')])))
     out.append(path(poly_d(clip(h, [(0, 74), (128, 74), (128, 77), (0, 77)])), '#ffffff', .8))
     out.append(glass(art, h, '#9cd0ff', hl=.4, dots=1))
-    return out
+    return out[:5] + scale_about(out[5:], 0.93, 64, 102)
 
 
 def passenger_ship(art):
@@ -164,7 +164,7 @@ def passenger_ship(art):
             out.append(circle(x, y, 1.9, '#2a4a7a'))
     out.append(path(poly_d(clip(h, [(0, 96), (128, 96), (128, 110), (0, 110)])), art.lin([(0, '#3a5aa0'), (1, '#142a5a')])))
     out.append(glass(art, h, '#ffffff', hl=.4, dots=1))
-    return out
+    return out[:5] + scale_about(out[5:], 0.93, 64, 104)
 
 
 def ship(art):
@@ -187,7 +187,7 @@ def ship(art):
     for x in range(16, 112, 10):
         out.append(circle(x, 80, 1.9, '#fff2b0', .9))
     out.append(glass(art, h, '#9aa2ae', hl=.35, dots=1))
-    return out
+    return out[:5] + scale_about(out[5:], 0.94, 64, 104)
 
 
 # ---------------------------------------------------------------- anchor, buoy, lighthouse
@@ -200,14 +200,13 @@ def anchor(art):
     d += capsule_d((64, 27), (64, 114), 7.4, 6)
     arm = [polar(64, 70, 46, a) for a in range(160, 19, -8)]
     d += poly_d(rounded_pts(strip_pts(arm, 13, 13), 2, 2))
-    for s_, a in ((1, 22), (-1, 158)):
+    for a, sgn in ((22, 1), (158, -1)):      # each arm ends in a clean arrow-shaped fluke, the two mirrored
         tip = polar(64, 70, 46, a)
-        rx, ry = math.cos(math.radians(a)), math.sin(math.radians(a))
-        tx, ty = -ry * s_ * -1, rx * s_ * -1          # along the arm, upwards
-        if ty > 0:
-            tx, ty = -tx, -ty
-        apex = (tip[0] + tx * 24, tip[1] + ty * 24)
-        d += poly_d([apex, (tip[0] + rx * 13 - tx * 2, tip[1] + ry * 13 - ty * 2), (tip[0] - rx * 7.5, tip[1] - ry * 7.5)])
+        ux, uy = .37 * sgn, -.93
+        nx, ny = -uy * sgn, ux * sgn
+        apex = (tip[0] + ux * 19, tip[1] + uy * 19)
+        d += poly_d([apex, (tip[0] - ux * 5 + nx * 11, tip[1] - uy * 5 + ny * 11), (tip[0] + ux * 2, tip[1] + uy * 2),
+                     (tip[0] - ux * 5 - nx * 11, tip[1] - uy * 5 - ny * 11)])
     m = dict(hi='#9fb4d0', light='#6a82a8', base='#3a5480', shade='#243a60', deep='#14223e', bounce='#2a426c')
     out = [path(d, '#0a1428', .18, transform='translate(2 3)')]
     out.append(path(d, art.lin([(0, m['hi']), (.3, m['light']), (.65, m['base']), (1, m['shade'])], 20, 10, 108, 118, user=True)))
@@ -231,7 +230,10 @@ def ring_buoy(art):
     out.append(path(ring, art.rad([(0, '#000000', 0), (r / R * .98, '#000000', .25), (r / R + .12, '#ffffff', .35), (.8, '#ffffff', 0),
                                    (.93, '#000000', .1), (1, '#000000', .3)], .5, .5, .5, fx=.42, fy=.4), evenodd=True))
     out.append(path(ring, art.lin([(0, '#ffffff', .35), (.45, '#ffffff', 0), (.6, '#000000', 0), (1, '#000000', .25)], 0, 0, 1, 1), evenodd=True))
-    # rope loops
+    # the rope running round the ring, and its loops
+    rope = f'M{cx - R + 5.2} {cy}a{R - 5.2} {R - 5.2} 0 1 0 {2 * (R - 5.2)} 0a{R - 5.2} {R - 5.2} 0 1 0 {-2 * (R - 5.2)} 0Z' + \
+           f'M{cx - R + 7.8} {cy}a{R - 7.8} {R - 7.8} 0 1 1 {2 * (R - 7.8)} 0a{R - 7.8} {R - 7.8} 0 1 1 {-2 * (R - 7.8)} 0Z'
+    out.append(path(rope, art.lin([(0, '#f4e2c0'), (1, '#b8955a')], 0, 0, 1, 1), evenodd=True))
     for a in (0, 90, 180, 270):
         p0, p1 = polar(cx, cy, R - 3, a - 8), polar(cx, cy, R - 3, a + 8)
         out.append(path(poly_d(strip_pts(smooth_pts([p0, polar(cx, cy, R + 4, a), p1], 4, closed=False), 3)),

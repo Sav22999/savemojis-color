@@ -25,7 +25,7 @@ def makers():
             continue
         out.update(m.DRAW)
     # the approved sample drawings, unchanged
-    out['1f697'] = _things3d.DRAW['1f697']
+    out['1f697'] = car_windscreen
     out['1f680'] = rocket_flame
     out['1f3e0'] = house_on_slab
     out['1f308'] = _symbols3d.DRAW['1f308']
@@ -40,10 +40,19 @@ def makers():
 
 def rocket_flame(art):
     """🚀 the sample rocket with a bigger, brighter exhaust flame and its glow behind it."""
-    flame = [glow(art, 0, 58, 30, '#ff8a1a', .45),
-             path(smooth_d([(-15, 32), (15, 32), (12, 54), (0, 86), (-12, 54)], k=.8), art.lin([(0, '#ff5a1a'), (.7, '#ff3a1c', .7), (1, '#ff3a1c', 0)], 0, 32, 0, 86, user=True)),
-             path(smooth_d([(-10, 32), (10, 32), (8, 50), (0, 72), (-8, 50)], k=.8), art.lin([(0, '#ffe066'), (.6, '#ffa21a'), (1, '#ff7a1a', 0)], 0, 32, 0, 72, user=True))]
+    flame = [glow(art, 0, 54, 24, '#ff8a1a', .45),
+             path(smooth_d([(-15, 32), (15, 32), (12, 52), (0, 78), (-12, 52)], k=.8), art.lin([(0, '#ff5a1a'), (.7, '#ff3a1c', .7), (1, '#ff3a1c', 0)], 0, 32, 0, 78, user=True)),
+             path(smooth_d([(-10, 32), (10, 32), (8, 48), (0, 66), (-8, 48)], k=.8), art.lin([(0, '#ffe066'), (.6, '#ffa21a'), (1, '#ff7a1a', 0)], 0, 32, 0, 66, user=True))]
     return [group(flame, 'translate(66 62) rotate(45) scale(1.02)')] + _things3d.DRAW['1f680'](art)
+
+
+def car_windscreen(art):
+    """🚗 the sample car with its glasshouse redrawn as crisp side windows with thin pillars and a raked
+    windscreen (the two rounded window blobs read as bug eyes); everything else is the sample as approved."""
+    from sets3d._travel_ground import car_windows
+    from sets3d._travel_k import sky_glass
+    parts = _things3d.DRAW['1f697'](art)
+    return parts[:5] + car_windows(art, sky_glass(art, 40, 62)) + parts[9:]
 
 
 def house_on_slab(art):
@@ -65,9 +74,42 @@ def fire_glow(art):
     return [glow(art, 64, 76, 62, '#ff7a1a', .4)] + _symbols3d.DRAW['1f525'](art)
 
 
+# subjects that touched the tile edge, moved and scaled so they sit inside the 2-unit margin (from their ink box)
+FIT = {
+    '1f3db': 'translate(1.20 0.00) scale(1.000)',
+    '1f3d7': 'translate(-0.70 0.00) scale(1.000)',
+    '1f6d6': 'translate(0.00 2.20) scale(1.000)',
+    '1f3e1': 'translate(2.20 0.00) scale(1.000)',
+    '1f3e2': 'translate(0.00 0.70) scale(1.000)',
+    '1f492': 'translate(0.00 0.70) scale(1.000)',
+    '1f5fd': 'translate(0.00 0.70) scale(1.000)',
+    '26ea': 'translate(0.80 4.67) scale(0.989)',
+    '1f54c': 'translate(0.00 1.70) scale(1.000)',
+    '1f6d5': 'translate(0.00 1.20) scale(1.000)',
+    '26e9': 'translate(2.68 2.85) scale(0.958)',
+    '26fa': 'translate(0.70 0.00) scale(1.000)',
+    '1f6dd': 'translate(-1.70 0.00) scale(1.000)',
+    '1f699': 'translate(1.20 0.22) scale(0.997)',
+    '1f3cd': 'translate(4.63 1.92) scale(0.973)',
+    '1f6f9': 'translate(2.20 0.00) scale(1.000)',
+    '1f6d1': 'translate(0.00 -2.20) scale(1.000)',
+    '2601': 'translate(-1.20 0.00) scale(1.000)',
+    '26c8': 'translate(0.00 -3.70) scale(1.000)',
+    '1f326': 'translate(0.00 0.70) scale(1.000)',
+    '1f329': 'translate(0.00 -5.20) scale(1.000)',
+    '1f32a': 'translate(4.00 3.20) scale(.950)',
+    '1f32c': 'translate(3.68 1.00) scale(0.985)',
+    '26a1': 'translate(0.23 -3.78) scale(0.997)',
+    '2744': 'translate(1.71 1.71) scale(0.973)',
+}
+
+
 def drawings():
     result = {}
     for name, fn in makers().items():
         art = Art(name)
-        result[name] = compact(art.done(fn(art)))
+        parts = fn(art)
+        if name in FIT:
+            parts = [group(parts, FIT[name])]
+        result[name] = compact(art.done(parts))
     return result

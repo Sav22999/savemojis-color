@@ -232,8 +232,6 @@ def hourglass(art, done):
     wood = dict(hi='#f0c890', light='#d8a060', base='#b87a3e', shade='#8a5424', deep='#5a3212', bounce='#9a6230')
     sand_m = dict(hi='#fff4c8', light='#ffd98a', base='#f0b44a', shade='#d08a24', deep='#a86412', bounce='#d8902a')
     out = [contact_shadow(art, 64, 121, 46, 5, .3)]
-    # the back post
-    out.append(rect(cx - 3, 18, 6, 92, 3, art.tube(wood, 0, 0, 1, 0)))
     # the glass bulbs: one smooth outline, wide round bulbs, a narrow neck
     L, T, B = 28, 20, 108
     bulb = [(cx, 64), (cx + 5, 58), (cx + 20, 46), (cx + 28, 32), (cx + 26, 20), (cx - 26, 20), (cx - 28, 32), (cx - 20, 46),
@@ -262,7 +260,10 @@ def hourglass(art, done):
     else:
         out.append(path(poly_d(inside_top(40)), sand))
         out.append(path(poly_d(inside_bottom(97)), sand))
-        out.append(path(poly_d(strip_pts([(cx, 62), (cx, 95)], 2.2)), sand_m['base']))
+        # the thin stream of sand falling through the neck onto the heap, a few grains around it
+        out.append(path(poly_d(strip_pts([(cx, 61), (cx, 94)], 2.6, 2)), art.lin([(0, sand_m['base']), (1, sand_m['shade'])], 0, 0, 0, 1)))
+        for x, y in ((cx - 2.6, 80), (cx + 2.4, 86), (cx - 1.8, 90)):
+            out.append(circle(x, y, .9, sand_m['shade']))
     out.append(glass(art, gp, '#cfefff', hl=.55, edge=.35, dots=1.2, hl_shift=(-6, -4)))
     out.append(path(poly_d(strip_pts([(cx - 19, 30), (cx - 17, 44)], 3)), WHITE, .45))
     out.append(path(poly_d(strip_pts([(cx - 19, 86), (cx - 21, 98)], 3)), WHITE, .35))

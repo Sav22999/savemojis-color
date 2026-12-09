@@ -91,8 +91,10 @@ def small_plane(art):
     out.append(path(poly_d(rounded_pts([(70, 60), (86, 60), (92, 70), (72, 70)], 2.5, 3)), sky_glass(art, 60, 70)))
     out.append(glass(art, body, '#ffffff', hl=.4, dots=1))
     # the high wing (seen edge-on with a little thickness) and its strut
-    out.append(path(poly_d(rounded_pts([(36, 52), (104, 52), (104, 58), (36, 58)], 3, 3)), art.lin([(0, red['light']), (1, red['shade'])])))
-    out.append(path(capsule_d((60, 58), (70, 76), 1.4), '#8a929e'))
+    # the high wing sitting on the cabin roof, a fairing joining them, the strut from the wing down to the fuselage
+    out.append(path(poly_d(rounded_pts([(62, 61), (66, 56), (86, 56), (90, 61)], 2, 2)), art.lin([(0, '#ffffff'), (1, '#b8c2d0')])))
+    out.append(path(poly_d(rounded_pts([(34, 54), (104, 54), (104, 60), (34, 60)], 3, 3)), art.lin([(0, red['light']), (1, red['shade'])])))
+    out.append(path(capsule_d((48, 60), (60, 79), 1.5), '#8a929e'))
     out.append(path(smooth_d([(110, 70), (118, 72), (110, 76)], k=.6), art.ball(CHROME)))
     out.append(ellipse(119, 72, 3.4, 22, art.lin([(0, '#3a3f48', .05), (.5, '#3a3f48', .35), (1, '#3a3f48', .05)])))
     return out
@@ -111,7 +113,10 @@ def helicopter(art):
     # tail boom, fin, tail rotor
     out.append(path(poly_d(rounded_pts([(4, 52), (14, 50), (44, 62), (44, 76), (14, 62), (6, 62)], 2, 3)), art.lin([(0, orange['light']), (1, orange['shade'])], 0, 50, 0, 76, user=True)))
     out.append(path(poly_d(rounded_pts([(4, 34), (12, 34), (16, 56), (6, 56)], 2, 3)), art.lin([(0, orange['light']), (1, orange['shade'])], 0, 0, 1, 1)))
-    out.append(circle(10, 46, 10, art.rad([(0, '#3a3f48', .35), (.85, '#3a3f48', .25), (1, '#3a3f48', 0)])))
+    # the tail rotor: a soft blur disc with two dark blades across it, on its hub
+    out.append(circle(11, 44, 10, art.rad([(0, '#c8d0dc', .55), (.8, '#9aa4b4', .35), (1, '#9aa4b4', 0)])))
+    out.append(path(poly_d(strip_pts([polar(11, 44, 9.5, 35), polar(11, 44, 9.5, 215)], 2.4, 1.4)), '#2a2e36'))
+    out.append(circle(11, 44, 2.2, art.ball(CHROME)))
     # cabin
     cab = smooth_pts([(36, 64), (44, 46), (64, 38), (92, 40), (112, 56), (114, 76), (100, 92), (56, 94), (40, 84)], 6)
     out.append(path(poly_d(cab), art.ball(orange, .4, .28, .85)))
@@ -140,9 +145,9 @@ def parachute(art):
     def lower(i0, i1, k=8):
         return [(xs[i0] + (xs[i1] - xs[i0]) * j / k, rim + math.sin(math.pi * j / k) * 5) for j in range(k + 1)]
     out = []
-    harness = (64, 98)
-    for i in range(n + 1):
-        out.append(path(poly_d(strip_pts([(xs[i], rim + 1), harness], .9)), '#5a626e', .8))
+    for i in range(n + 1):                      # the lines run to the harness at the shoulders
+        sh = (59, 101) if xs[i] < cx else (69, 101) if xs[i] > cx else (64, 100)
+        out.append(path(poly_d(strip_pts([(xs[i], rim + 1), sh], .9)), '#5a626e', .8))
     for i in range(n):
         panel = rib(i) + lower(i, i + 1)[1:-1] + rib(i + 1)[::-1]
         m = m_of(cols[i])
@@ -153,14 +158,17 @@ def parachute(art):
     outline = rib(0)[::-1] + rib(n)[1:][::-1][::-1]
     outline = [p for i in range(n) for p in lower(i, i + 1)[:-1]] + rib(n)[::-1] + rib(0)[1:-1]
     out.append(glass(art, outline, '#ffffff', hl=.45, dots=1))
-    # the parachutist
-    skin = '#ffca3e'
-    out.append(path(poly_d(rounded_pts([(58, 100), (70, 100), (72, 116), (56, 116)], 3, 3)), art.lin([(0, '#5a9aff'), (1, '#1a4ab8')])))
-    out.append(circle(64, 94, 6, art.ball(m_of('#e8303a'))))
-    out.append(path(capsule_d((58, 102), (50, 92), 2.4), art.tube(m_of('#2f7fe6'), 0, 0, 1, 0)))
-    out.append(path(capsule_d((70, 102), (78, 92), 2.4), art.tube(m_of('#2f7fe6'), 0, 0, 1, 0)))
-    for x in (60, 68):
-        out.append(path(capsule_d((x, 114), (x + (x - 64) * .4, 124), 2.4), art.tube(DARK, 0, 0, 1, 0)))
+    # the parachutist: helmet and face, the harness at the shoulders, arms up to the risers, bent legs
+    suit = art.tube(m_of('#2f7fe6'), 0, 0, 1, 0)
+    for x0, x1 in ((60, 56), (68, 72)):
+        out.append(path(capsule_d((x0, 113), (x1, 119), 2.6) + capsule_d((x1, 119), (x0 + (x0 - 64) * .2, 124), 2.3), art.tube(DARK, 0, 0, 1, 0)))
+    out.append(path(poly_d(rounded_pts([(57, 100), (71, 100), (72, 115), (56, 115)], 3, 3)), art.lin([(0, '#5a9aff'), (1, '#1a4ab8')])))
+    out.append(path(capsule_d((58, 102), (55, 93), 2.3) + capsule_d((70, 102), (73, 93), 2.3), suit))
+    out.append(path(poly_d(strip_pts([(57, 101), (64, 108), (71, 101)], 1.4)), '#2a2e36'))
+    out.append(circle(64, 93, 6, art.ball(m_of('#ffcfa0'), .4, .35, .8)))
+    out.append(path(poly_d([polar(64, 93, 6.6, a) for a in range(180, 361, 15)] + [(70.6, 93.6), (57.4, 93.6)]), art.ball(m_of('#e8303a'), .35, .3, .85)))
+    for x in (62, 66):
+        out.append(circle(x, 95.4, .8, '#2a1a10'))
     return out
 
 
@@ -201,12 +209,13 @@ def cabin(art, x, y, w, h, base, windows=3, rot=0):
 
 def mountain_cableway(art):
     """🚠 a mountain cableway: a small red gondola hanging from a cable that climbs over the green mountains."""
-    out = []
-    mt = smooth_pts([(0, 124), (0, 92), (24, 74), (44, 84), (78, 50), (100, 62), (128, 46), (128, 124)], 6)
+    tp, sky = tile(art, ['#7ec0f2', '#cfeafc'], None)          # the scene in a rounded tile, like 🏞️
+    out = [sky]
+    mt = clip(smooth_pts([(-8, 130), (-8, 92), (24, 74), (44, 84), (78, 50), (100, 62), (136, 44), (136, 130)], 6), tp)
     out.append(path(poly_d(mt), art.lin([(0, '#9ade6a'), (.5, '#4cb04a'), (1, '#2a7a34')], 0, 40, 0, 124, user=True)))
-    out.append(glass(art, mt, '#c8f0a8', hl=.3, dots=0, edge=.2))
-    out.append(path(poly_d(strip_pts([(0, 54), (128, 10)], 1.8)), '#3a3f48'))
+    out.append(path(poly_d(clip(strip_pts([(-8, 57), (136, 8)], 1.8), tp)), '#3a3f48'))
     out.append(cabin(art, 44, 56, 40, 32, '#e8303a', 2, rot=0))
+    out += tile_coat(art, tp)
     return out
 
 
@@ -261,8 +270,9 @@ def satellite(art):
         parts.append(glass(art, p, '#bfe0ff', hl=.4, dots=1, edge=.2))
     body = rrect_pts(50, 46, 28, 36, 4)
     parts.append(path(poly_d(body), art.lin([(0, '#fff2a0'), (.4, '#ffc21a'), (.7, '#e8a01a'), (1, '#a86e08')], 0, 0, 1, 1)))
-    parts += crease(art, [(54, 56), (64, 58), (74, 55)], 1.4, '#a86e08', .4)
-    parts += crease(art, [(54, 70), (64, 72), (74, 69)], 1.4, '#a86e08', .4)
+    for y in (57, 70):                          # straight panel seams on the foil
+        parts.append(rect(51, y, 26, 1.3, 0, '#a86e08', .45))
+    parts.append(rect(63.4, 47, 1.2, 34, 0, '#a86e08', .3))
     parts.append(glass(art, body, '#fff2a0', hl=.5, dots=1))
     parts.append(path(capsule_d((64, 46), (64, 36), 1.6), '#8a929e'))
     dish = [polar(64, 40, 14, a) for a in range(200, 341, 10)]

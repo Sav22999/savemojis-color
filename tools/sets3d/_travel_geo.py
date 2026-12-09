@@ -251,24 +251,39 @@ def snow_mountain(art):
 
 
 def mountain(art):
-    """⛰️ a mountain: two brown rocky peaks without snow, green slopes at their foot."""
-    out = [contact_shadow(art, 64, 114, 60, 5, .25)]
-    out += mountain_shape(art, [(44, 34), (88, 22)], ROCK_BROWN, snow=None, green=True)
+    """⛰️ a mountain: two rocky brown peaks without snow, each cut into clear faces (a lit face on the left, a shaded
+    face on the right, a ridge between), on a clean green foot."""
+    out = [contact_shadow(art, 64, 116, 50, 4, .25)]
+
+    def peak(apex, bl, br, kink, rb, lit, shade, top):
+        out.append(path(poly_d(rounded_pts([bl, apex, kink, rb], [2, 1, 2, 2], 2)), art.lin([(0, lit[0]), (1, lit[1])], 0, apex[1], 0, bl[1], user=True)))
+        out.append(path(poly_d(rounded_pts([apex, br, rb, kink], [1, 2, 2, 2], 2)), art.lin([(0, shade[0]), (1, shade[1])], 0, apex[1], 0, br[1], user=True)))
+        ax, ay = apex
+        out.append(path(poly_d([apex, (ax - (ax - bl[0]) * .3, ay + (bl[1] - ay) * .34), kink]), top, .85))
+        out.append(path(poly_d([(kink[0] - 8, kink[1] + 14), kink, (kink[0] + 1, kink[1] + 22)]), shade[1], .35))
+    peak((44, 32), (9, 106), (84, 106), (50, 62), (56, 106), ('#c09a74', '#9a7450'), ('#7e5a3c', '#5e4028'), '#d8b894')
+    peak((86, 20), (38, 110), (119, 110), (93, 56), (99, 110), ('#c8a27a', '#a27a54'), ('#7a5638', '#563a22'), '#e2c29c')
+    foot = smooth_pts([(7, 98), (22, 92.5), (42, 98), (64, 93), (90, 99), (112, 93), (121, 96)], 4, closed=False) + [(121, 111), (7, 111)]
+    out.append(path(poly_d(rounded_pts(foot, 4, 3)), art.lin([(0, '#8ad45a'), (.6, '#5cb53a'), (1, '#3a8a2a')], 0, 92, 0, 112, user=True)))
+    out.append(path(poly_d(strip_pts(smooth_pts([(10, 98), (22, 93.5), (42, 99), (64, 94), (90, 100), (112, 94), (118, 96)], 3, closed=False), 1.6)), '#b8f08a', .6))
     return out
 
 
 def landslide(art):
-    """🛘 a landslide: a steep brown hillside whose slope has given way, the earth and boulders tumbling down to the
-    right in a cloud of dust."""
+    """🛘 a landslide: a steep brown hillside whose slope has given way: a ragged scar of exposed earth, angular
+    stones tumbling down to the right in a cloud of dust."""
     out = []
     hill = smooth_pts([(4, 116), (4, 30), (20, 22), (40, 30), (60, 60), (84, 92), (110, 112), (124, 116)], 5)
     out.append(path(poly_d(hill), art.lin([(0, '#7ac04a'), (.2, '#a07850'), (1, '#6a4a2a')], 0, 20, 0, 116, user=True)))
     out.append(path(poly_d(clip(hill, [(0, 0), (128, 0), (128, 40), (0, 40)])), art.lin([(0, '#8ad45a'), (1, '#4c9a3a')])))
-    scar = smooth_pts([(30, 34), (44, 36), (66, 66), (88, 96), (70, 98), (48, 70)], 5)
-    out.append(path(poly_d(scar), art.lin([(0, '#c89a6a'), (1, '#8a6038')], 0, 0, 1, 1)))
-    for x, y, r in ((78, 66, 9), (96, 84, 11), (64, 86, 7), (108, 100, 8), (86, 104, 6), (58, 52, 5)):
-        out.append(circle(x + 1, y + 2, r, '#2a1a0a', .25))
-        out.append(circle(x, y, r, art.ball(dict(hi='#d8d0c4', light='#b0a698', base='#8a8070', shade='#665e50', deep='#403a30', bounce='#7a7060'), .36, .3, .8)))
+    scar = [(28, 34), (37, 32), (43, 38), (50, 44), (55, 52), (61, 57), (65, 66), (72, 71), (76, 80), (83, 86), (88, 96),
+            (80, 94), (73, 97), (67, 90), (60, 86), (56, 77), (50, 70), (46, 61), (39, 55), (36, 45)]
+    out.append(path(poly_d(scar), art.lin([(0, '#7a5230'), (.5, '#5e3c1e'), (1, '#4a2e14')], 0, 0, 1, 1)))
+    out.append(path(poly_d([(36, 36), (42, 40), (48, 47), (52, 55), (46, 50), (40, 44)]), '#c8a070', .55))
+    for x, y in ((70, 74), (80, 90), (58, 64)):
+        out.append(path(poly_d([(x, y), (x + 4, y + 1), (x + 2, y + 4)]), '#3a2410', .5))
+    for (x, y, r), sd in (((78, 66, 9), 1), ((97, 84, 11), 2), ((64, 87, 7), 3), ((108, 101, 8), 4), ((87, 104, 6), 5), ((58, 51, 5), 6)):
+        out += facet_stone(art, x, y, r, sd)
     for x, y, r in ((100, 70, 10), (114, 84, 8), (84, 52, 7)):
         out.append(circle(x, y, r, art.rad([(0, '#d8c4a8', .7), (.7, '#c8b090', .5), (1, '#c8b090', 0)])))
     out.append(glass(art, hill, '#ffffff', hl=.25, dots=0, edge=.15))

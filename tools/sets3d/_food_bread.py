@@ -149,22 +149,35 @@ def baguette(art):
 # ---------------------------------------------------------------- 🫓 flatbread
 
 def flatbread(art):
-    m = dict(hi='#fff4d6', light='#f8dca0', base='#ecbc6c', shade='#cc8c3c', deep='#8a5420', bounce='#dca458')
-    out = [shadow(art, 64, 106, 58, 6, .28)]
-    # one big naan, a soft teardrop puffed in pale raised bubbles with a few small light-brown blisters
-    tear = [(-62, 0), (-58, -10), (-48, -16), (-34, -22), (-8, -32), (22, -36), (46, -28), (60, -10), (60, 10), (46, 28), (20, 36),
-            (-8, 30), (-34, 22), (-50, 16), (-59, 9)]
-    top = rot_pts([(64 + x * .98, 66 + y * 1.02) for x, y in tear], -28, (64, 66))
-    out.append(path(sd([(x + .4, y + 2.6) for x, y in top]), art.lin([(0, '#d8a060'), (1, '#9a6028')], 0, 0, 0, 1)))
-    out.append(path(sd(top), art.ball(m, .42, .32, .85)))
-    out.append(tone(art, top, [(0, '#7a4418', 0), (.6, '#7a4418', 0), (1, '#7a4418', .3)], (40, 40), (90, 100)))
-    for x, y, r, a in ((30, 92, 7, -30), (48, 76, 9, -30), (70, 56, 9, -30), (92, 40, 8, -30), (62, 88, 8, -30), (84, 70, 9, -30),
-                       (102, 58, 6, -30), (40, 100, 5, -30), (60, 38, 6, -30), (24, 76, 5, -30)):
-        out.append(blob(art, x + r * .3, y + r * .45, r * 1.6, r, '#a86a28', .3, a, mid=.5))
-        out.append(blob(art, x, y, r * 1.5, r * .95, '#fff6dc', .75, a, mid=.5))
-        out.append(blob(art, x + r * .2, y, r * 1.1, r * .7, '#d49448', .45, a, mid=.35))
-        out.append(blob(art, x - r * .45, y - r * .3, r * .45, r * .25, '#ffffff', .7, a))
-    out.append(coat(art, top, '#fff0c8', hl=.45, dots=1, edge=.3))
+    m = dict(hi='#fff4d6', light='#fadc9c', base='#eec070', shade='#d09040', deep='#8a5420', bounce='#dca458')
+    out = [shadow(art, 64, 108, 58, 6, .3)]
+    # naan seen from above at an angle: a wide, thin, slightly irregular teardrop; a second one under it, offset
+    tear = [(-62, 1), (-54, -7), (-40, -15), (-18, -25), (8, -32), (32, -31), (52, -22), (61, -6), (60, 9), (50, 23),
+            (28, 31), (2, 29), (-22, 21), (-42, 13), (-55, 7)]
+
+    def flat(cx, cy, k, rot):
+        return rot_pts([(cx + x * k, cy + y * k * .8) for x, y in tear], rot, (cx, cy))
+    under = flat(68, 72, .92, -6)
+    top = flat(63, 62, .96, -10)
+    for pts, dy in ((under, 3), (top, 3.2)):
+        # the thin edge: a narrow band of darker crust below the face
+        out.append(path(sd([(x, y + dy) for x, y in pts]), art.lin([(0, '#c88a44'), (1, '#8a5020')], 0, 0, 0, 1)))
+        out.append(path(sd(pts), art.ball(m, .42, .32, .85)))
+        # a slightly darker, crisper rim round the soft middle
+        inner = scale_pts(pts, .9, (sum(x for x, _ in pts) / len(pts), sum(y for _, y in pts) / len(pts)))
+        out.append(f'<path d="{sd(pts)}{sd(inner[::-1])}" fill="#b8722c" fill-opacity=".25" fill-rule="evenodd"/>')
+    # the top naan's puffed pale bubbles, of all sizes, most toasted golden-brown in uneven patches on their crests
+    for i, (x, y, rx, ry, a) in enumerate(((22, 62, 6, 4, -20), (40, 50, 10, 6, -15), (64, 42, 7, 4.5, 0), (86, 40, 9, 5, 10),
+                                           (102, 52, 5, 3.6, 20), (38, 72, 8, 4.6, -5), (60, 62, 11, 6.5, -12),
+                                           (84, 60, 7, 4.4, 15), (100, 70, 4.6, 3.4, 0), (52, 82, 6, 3.8, -20),
+                                           (76, 80, 9, 5, 5), (28, 80, 4, 3, 0), (94, 84, 4, 2.8, 10))):
+        out.append(blob(art, x + rx * .2, y + ry * .55, rx * 1.4, ry * 1.2, '#8a5420', .3, a, mid=.5))
+        out.append(blob(art, x, y, rx * 1.3, ry * 1.25, '#fff8e8', .85, a, mid=.55))
+        if i % 4 != 3:
+            ox, oy = (i * 37 % 7 - 3) * rx * .08, -ry * .25
+            out.append(blob(art, x + ox, y + oy, rx * 1.05, ry * .8, '#a85a18', .95, a + 25, mid=.65))
+            out.append(blob(art, x + ox + rx * .25, y + oy - ry * .1, rx * .5, ry * .4, '#4a1e04', .85, a - 20, mid=.5))
+    out.append(coat(art, top, '#fff0c8', hl=.4, dots=1, edge=.3))
     return out
 
 

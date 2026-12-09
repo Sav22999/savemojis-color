@@ -268,34 +268,38 @@ def cloud_puffs(cx, cy, w, h, bumps=None):
     return [(cx + bx * w, cy + by * h, br * w) for bx, by, br in bumps]
 
 
+def offset_pts(pts, e):
+    """A closed outline pushed outward by e (inward for e < 0), each point along its averaged normal."""
+    n = len(pts)
+    sgn = 1 if area(pts) > 0 else -1
+    out = []
+    for k in range(n):
+        ax, ay = pts[k - 1]
+        bx, by = pts[(k + 1) % n]
+        dx, dy = bx - ax, by - ay
+        L = math.hypot(dx, dy) or 1
+        nx, ny = dy / L * sgn, -dx / L * sgn
+        out.append((pts[k][0] + nx * e, pts[k][1] + ny * e))
+    return out
+
+
 def cloud(art, pts, tint='#c4d2e6', base='#f7fafd', dark=False, puffs=()):
-    """A cloud as ONE soft solid lit from the top left: a cool shade towards its base, each puff carved inside it with a
-    soft light on its upper left and a soft shade in the valley between two puffs (no outlines), the glass coat."""
+    """A cloud as ONE soft solid lit from the top left: a crisp cool rim round its silhouette so it reads on white, a
+    cool blue-grey underside, a soft light on the upper left of each puff (no smudges at the joins), the glass coat."""
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     y0, y1 = min(ys), max(ys)
     if dark:
         fill = art.lin([(0, '#d2d8e2'), (.45, '#a4aec0'), (1, '#6a768c')], 0, y0, 0, y1, user=True)
-        tint, lightc, valley = '#7a879c', '#eef2f8', '#4a566c'
+        lightc, rim = '#eef2f8', '#56627a'
     else:
-        fill = art.lin([(0, '#ffffff'), (.4, base), (.78, mix(base, tint, .6)), (1, tint)], 0, y0, 0, y1, user=True)
-        lightc, valley = '#ffffff', deeper(tint, .1)
-    out = [path(poly_d(pts), fill)]
+        fill = art.lin([(0, '#ffffff'), (.38, base), (.7, mix(base, tint, .45)), (1, deeper(tint, .06))], 0, y0, 0, y1, user=True)
+        lightc, rim = '#ffffff', deeper(tint, .12)
+    out = [path(poly_d([(x + .6, y + 1.6) for x, y in offset_pts(pts, 1.1)]), rim, .3 if not dark else .35),
+           path(poly_d(offset_pts(pts, 1.0)), art.lin([(0, mix(rim, '#ffffff', .35)), (1, rim)], 0, y0, 0, y1, user=True)),
+           path(poly_d(pts), fill)]
     for i, (x, y, r) in enumerate(puffs):
-        out.append(circle(x - r * .25, y - r * .28, r * .7, art.fade(lightc, .75 if not dark else .45)))
-    srt = sorted(puffs, key=lambda c: c[0])
-    for (xa, ya, ra), (xb, yb, rb) in zip(srt, srt[1:]):
-        # the valley where two puffs meet: a soft shade just below the notch
-        d = math.hypot(xb - xa, yb - ya) or 1
-        t = (d * d + ra * ra - rb * rb) / (2 * d * d)
-        mx, my = xa + (xb - xa) * t, ya + (yb - ya) * t
-        hgt = math.sqrt(max(0, ra * ra - (t * d) ** 2))
-        nx, ny = (yb - ya) / d, -(xb - xa) / d          # pointing up
-        if ny > 0:
-            nx, ny = -nx, -ny
-        vx, vy = mx + nx * hgt, my + ny * hgt
-        out.append(ellipse(vx + 1, vy + min(ra, rb) * .32, min(ra, rb) * .32, min(ra, rb) * .5,
-                           art.fade(valley, .3 if not dark else .35), rot=(xb - xa) and math.degrees(math.atan2(yb - ya, xb - xa))))
-    out.append(glass(art, pts, '#ffffff', hl=.3, edge=.25 if not dark else .15, dots=0, rim=.4))
+        out.append(circle(x - r * .25, y - r * .28, r * .62, art.fade(lightc, .7 if not dark else .4)))
+    out.append(glass(art, pts, '#ffffff', hl=.3, edge=.2 if not dark else .15, dots=0, rim=.3))
     return out
 
 
@@ -481,3 +485,37 @@ def fit_x(parts, x0, x1, base, lo=2.0, hi=126.0):
     s = (hi - lo) / (x1 - x0)
     k = lambda v: round(v, 2)
     return [group(parts, f'translate({k(lo - s * x0)} {k(base * (1 - s))}) scale({k(s)})')]
+
+
+def scale_about(parts, s, cx, cy):
+    """Parts scaled by s around (cx, cy), as one group."""
+    k = lambda v: round(v, 2)
+    return [group(parts, f'translate({k(cx * (1 - s))} {k(cy * (1 - s))}) scale({k(s)})')]
+
+
+def facet_stone(art, cx, cy, r, seed=0, m=None, n=7, squash=.82, shadow=True):
+    """An angular stone: an irregular polygon cut into flat facets fanned from a point near its lit top left, each
+    facet shaded by which way it faces (light from the top left), with a soft contact shadow."""
+    m = m or dict(hi='#e2ddd2', light='#bab2a4', base='#948a7a', shade='#6e665a', deep='#4a443a')
+    rnd = [((seed * 37 + k * 53) % 17) / 17 for k in range(2 * n)]
+    pts = []
+    for k in range(n):
+        a = math.radians(360 * k / n + rnd[k] * 30 + seed * 11)
+        rr = r * (.82 + .3 * rnd[n + k])
+        pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a) * squash))
+    c = (cx - r * .22, cy - r * .2 * squash)
+    out = []
+    if shadow:
+        out.append(ellipse(cx + r * .15, cy + r * squash * .95, r * 1.05, r * .26, art.fade('#2a1e10', .3)))
+    out.append(path(poly_d(pts), m['deep']))
+    tones = [m['hi'], m['light'], m['base'], m['shade'], m['deep']]
+    for k in range(n):
+        a, b = pts[k], pts[(k + 1) % n]
+        mx, my = (a[0] + b[0]) / 2 - c[0], (a[1] + b[1]) / 2 - c[1]
+        L = math.hypot(mx, my) or 1
+        lit = (-mx * .6 - my * .8) / L            # facing the light (top left) -> 1
+        t = (1 - lit) / 2                          # 0 lit .. 1 dark
+        col = mix(tones[min(3, int(t * 4))], tones[min(4, int(t * 4) + 1)], t * 4 % 1)
+        out.append(path(poly_d([c, a, b]), col))
+    out.append(path(poly_d([c, pts[n - 2], pts[n - 1], pts[0]]), WHITE, .0))
+    return out

@@ -12,6 +12,18 @@ CAR_BODY = [(11, 97), (7, 88), (7.5, 76), (13, 67), (28, 62.5), (41, 60.5), (50,
             (15.5, 96.5)]
 
 
+def car_windows(art, gf):
+    """The sedan's glasshouse in side view: the rear side window, a thin B-pillar, the front side window, a thin
+    A-pillar and the raked windscreen seen edge-on, with crisp corners (no rounded blobs)."""
+    w1 = rounded_pts([(45.5, 59.5), (52.5, 44), (59.5, 39.8), (68.4, 39.8), (68.4, 59.5)], [1.5, 3, 3, 1, 1], 3)
+    w2 = rounded_pts([(71.4, 59.5), (71.4, 39.8), (81, 39.8), (87.6, 43.4), (96.6, 59.5)], [1, 1, 3, 2, 1.5], 3)
+    ws = rounded_pts([(90.4, 43.6), (93.4, 45.2), (103.4, 58.4), (99.8, 59.4)], 1, 2)
+    out = [path(poly_d(w1), gf), path(poly_d(w2), gf), path(poly_d(ws), art.lin([(0, '#bfe0f8'), (1, '#2a5a8a')], 0, 0, 1, 1))]
+    out.append(path(poly_d(clip([(54, 38), (60, 38), (50, 62), (44, 62)], w1)), WHITE, .3))
+    out.append(path(poly_d(clip([(82, 38), (86, 38), (77, 62), (73, 62)], w2)), WHITE, .25))
+    return out
+
+
 def sedan(art, base, roof=None, band=None, light=None, glass_tint=None, shade=None):
     """The sample car's sedan body in another paint (taxi, police car): same profile, windows, trims and wheels.
     roof(out): things on the roof (drawn behind the body); band(out): markings on the doors."""
@@ -25,12 +37,7 @@ def sedan(art, base, roof=None, band=None, light=None, glass_tint=None, shade=No
     if band:
         out += band
     out.append(glass(art, pts, glass_tint or lighter(base, .3), hl=.45, dots=1, hl_shift=(0, -8)))
-    gf = sky_glass(art, 40, 62)
-    w1 = smooth_pts([(46, 59.5), (52.5, 44), (60.5, 39.5), (68.5, 39.5), (68.5, 59.5)], 6)
-    w2 = smooth_pts([(72, 59.5), (72, 39.5), (80.5, 39.5), (90, 44.5), (99.5, 58.5)], 6)
-    out += [path(smooth_d(w1[::3], k=.5), gf), path(smooth_d(w2[::3], k=.5), gf)]
-    out.append(path(poly_d(clip([(54, 38), (61, 38), (50, 62), (43, 62)], w1)), WHITE, .3))
-    out.append(path(poly_d(clip([(82, 38), (87, 38), (77, 62), (72, 62)], w2)), WHITE, .25))
+    out += car_windows(art, sky_glass(art, 40, 62))
     dk = deeper(base, .55)
     out += crease(art, [(70.2, 60), (70.6, 76), (70.2, 93)], 1.3, dk, .6)
     out += crease(art, [(100, 62), (101.5, 74), (100, 84)], 1.2, dk, .45)

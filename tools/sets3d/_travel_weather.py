@@ -145,19 +145,16 @@ def tornado(art):
 
 
 def fog(art):
-    """Fog: a low bank of mist with no edges anywhere, thick and grey-blue at its heart and lit white on top, its
-    upper part rolling in soft billows, its lower part drawn out into long drifting wisps that thin to nothing."""
+    """Fog: layered horizontal bands of mist drifting across, each a soft rounded band, lit on top and cooler below,
+    with a light rim, offset from one another so they read as banks of fog."""
     out = []
-    # the body of the bank: soft billows, the lower and further ones cooler and darker, the upper ones lit
-    for ex, ey, rx, ry, c, op in ((64, 84, 66, 38, '#7a8aa6', .6), (36, 74, 38, 30, '#8e9cb6', .75), (92, 70, 38, 32, '#8e9cb6', .75),
-                                  (64, 58, 40, 28, '#aab6ca', .85), (28, 52, 26, 20, '#c4cedc', .85), (100, 46, 26, 22, '#c4cedc', .85),
-                                  (60, 36, 28, 18, '#e2e8f0', .9), (86, 30, 20, 14, '#f4f7fa', .9), (40, 34, 20, 13, '#f4f7fa', .85),
-                                  (64, 26, 16, 10, '#ffffff', .8)):
-        out.append(mist(art, ex, ey, rx, ry, c, op))
-    # long wisps drifting across it, light on the dark body
-    for ex, ey, rx, ry, c, op in ((56, 66, 60, 6.4, '#f4f7fb', .9), (74, 84, 58, 6, '#e8edf3', .85), (48, 100, 50, 5, '#d8dee8', .8),
-                                  (66, 50, 48, 5, '#ffffff', .75), (80, 114, 40, 4, '#b4bece', .7)):
-        out.append(mist(art, ex, ey, rx, ry, c, op, mid=.4))
+    for y, x0, x1, h, top, bot in ((30, 30, 104, 12, '#f4f7fb', '#c2ccda'), (48, 10, 92, 13, '#eaeff6', '#aebacc'),
+                                   (66, 34, 120, 13, '#e2e8f0', '#a0aec2'), (84, 8, 100, 13, '#dce3ec', '#94a2b8'),
+                                   (102, 30, 116, 12, '#d4dce6', '#8a98ae')):
+        band = capsule_pts((x0 + h / 2, y), (x1 - h / 2, y), h / 2)
+        out.append(path(poly_d([(x + .6, y_ + 1.8) for x, y_ in band]), '#5a6a84', .18))
+        out.append(path(poly_d(band), art.lin([(0, top), (1, bot)], 0, y - h / 2, 0, y + h / 2, user=True)))
+        out.append(path(poly_d(capsule_pts((x0 + h * .7, y - h * .24), (x1 - h * 1.4, y - h * .24), h * .14)), '#ffffff', .7))
     return out
 
 
@@ -166,8 +163,8 @@ def wind_face(art):
     the right as three ribbons of air, the middle one curling."""
     out = []
     air = art.lin([(0, '#3aa0f0'), (.6, '#7ac4ff'), (1, '#b8e2ff')], 76, 0, 126, 0, user=True)
-    for pts, w0, w1 in (([(78, 42), (96, 37), (112, 40), (124, 35)], 8, 2.6), ([(82, 66), (100, 63), (114, 65), (122, 74), (115, 82), (108, 77)], 9, 3),
-                        ([(78, 90), (98, 95), (112, 93), (124, 98)], 8, 2.6)):
+    for pts, w0, w1 in (([(80, 67), (96, 54), (110, 48), (124, 45)], 6, 2.6), ([(82, 70), (100, 68), (114, 70), (122, 78), (115, 86), (108, 81)], 7, 3),
+                        ([(80, 73), (96, 86), (110, 91), (124, 93)], 6, 2.6)):
         out.append(path(poly_d(strip_pts(smooth_pts(pts, 6, closed=False), w0, w1)), air))
     bumps = [(-.34, .12, .2), (-.12, -.14, .27), (.15, -.16, .25), (.34, .1, .2)]
     out += a_cloud(art, 46, 66, 86, 60, bumps)
@@ -411,7 +408,7 @@ def water_wave(art):
     crest = [(14, 100), (24, 88), (32, 70), (42, 50), (56, 32), (74, 20), (92, 17), (107, 22), (117, 33), (121, 47), (118, 60), (111, 68)]
     # under the lip: from its tip back into the curl, then the inner wall down to the sea
     under = [(106, 62), (106, 52), (100, 43), (90, 40), (81, 45), (76, 56), (77, 70), (83, 82), (95, 91), (110, 96), (126, 98)]
-    mass = smooth_pts([(2, 107), (8, 104)] + crest + under + [(127, 105), (127, 118), (124, 121), (4, 121), (1, 118)], 5)
+    mass = smooth_pts([(4, 107.5), (9, 104.5)] + crest + under + [(121, 105), (125.5, 108), (126.5, 113.5), (124, 119), (117, 121), (11, 121), (3.5, 119), (1.5, 113.5), (2.2, 109)], 5)
     mass = [(min(127.5, max(.5, x)), y) for x, y in mass]
     out.append(path(poly_d([(x + 1.2, y + 2) for x, y in mass]), '#08285a', .16))
     out.append(path(poly_d(mass), art.lin([(0, '#c8f6ff'), (.18, '#62d8f6'), (.45, '#22a6e4'), (.72, '#166ccc'), (1, '#0c3c8e')], 0, 16, 0, 121, user=True)))
@@ -423,7 +420,7 @@ def water_wave(art):
     # the far side of the hollow seen under the lip: deep teal at the back, fading out towards the open mouth
     notch = smooth_pts([(108, 64), (106, 52), (100, 43), (90, 40), (81, 45), (76, 56), (77, 70), (83, 82), (95, 91), (108, 95),
                         (113, 86), (113, 74)], 5)
-    out.append(path(poly_d(notch), art.rad([(0, '#0a5a7c'), (.4, '#13789a', .95), (.72, '#36aacc', .7), (1, '#a4ecf8', .45)], 90, 50, 46, user=True)))
+    out.append(path(poly_d(notch), art.rad([(0, '#0e6a8a', .9), (.45, '#1888ac', .8), (.75, '#2aa0d4', .55), (1, '#2aa0e0', .35)], 92, 48, 46, user=True)))
     # the lip: thin water, translucent and lighter turquoise towards its tip
     lip = smooth_pts([(98, 34), (110, 36), (118, 46), (117, 58), (111, 67), (106, 62), (107, 52), (101, 43)], 4)
     out.append(path(poly_d(lip), art.lin([(0, '#7ae8f0', 0), (.5, '#8ef0f4', .55), (1, '#c8fbff', .9)], 98, 36, 114, 66, user=True)))
@@ -443,7 +440,7 @@ def water_wave(art):
     out.append(path(solid_d(*[[(x + .8, y + 2.2) for x, y in p] for p in [band] + claws]), '#7ab0d4', .7))
     out.append(path(solid_d(band, *claws), art.lin([(0, '#ffffff'), (.6, '#f4fbff'), (1, '#d6eefa')], 50, 18, 110, 70, user=True)))
     # spray flying off the lip
-    for x, y, r in ((123, 28, 3.2), (119, 16, 2.4), (109, 9, 2.6), (125, 40, 2)):
+    for x, y, r in ((120.5, 28, 3), (117, 16, 2.4), (108, 9, 2.6), (122.5, 40, 1.8)):
         out.append(circle(x, y, r, art.ball(dict(hi='#ffffff', light='#ffffff', base='#eaf8ff', shade='#bfe6fa', deep='#8acef0',
                                                  bounce='#a8dcf5'))))
     return out

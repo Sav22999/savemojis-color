@@ -363,6 +363,22 @@ def _smooth_left(loc, y0=-20.0, y1=9.0, keep=None):
     return [(side(y) if (x < -8 and y0 < y < y1) else x, y) for x, y in loc]
 
 
+def _x_gap(ip, mp, iw, mw, y_palm=-1.0):
+    """🤞: the open space under the crossing, between the index's right edge and the middle finger's left edge, down
+    to the palm: a hole through the hand (the background shows), its bottom rounded."""
+    def edge(part, side):
+        return [fpt(part, t / 40, side) for t in range(41)]
+    a, b = edge(ip, iw / 2 + .7), edge(mp, -mw / 2 - .7)
+    best = min(((abs(p[0] - q[0]) + abs(p[1] - q[1]), i, j) for i, p in enumerate(a) for j, q in enumerate(b)
+                if p[1] < y_palm and q[1] < y_palm))
+    _, i, j = best
+    top = a[i]
+    left = [p for p in a[:i] if p[1] <= y_palm]
+    right = [q for q in b[:j] if q[1] <= y_palm]
+    bottom = ((left[0][0] + right[0][0]) / 2, y_palm + 1.4)
+    return [bottom] + right + [top] + left[::-1]
+
+
 def crossed(art, tone, mode='full'):
     """🤞 crossed fingers: the palm to the viewer, the middle finger crossed over the back of the index (so from the
     palm the index is in front, leaning right across the middle finger that leans left behind it); the ring and
@@ -374,12 +390,16 @@ def crossed(art, tone, mode='full'):
     from sets3d._hands_pose import skin_shade
     from sets3d._smileys_hands import offset_pts
     from sets3d._flags_cloth import clip_convex
-    f = {'i': ('curl', -2), 'm': ('curl', -2), 'r': ('curl', 0), 'l': ('curl', -1)}
-    ib, ia, il, iw = (-14, -3), 15, 43, 14.2
-    mb, ma, ml, mw = (-2, -6), -20, 49, 14.8
+    # the curled index and middle stand-ins flattened to the knuckle line (they filled the space under the crossing)
+    f = {'i': ('curl', -9), 'm': ('curl', -9), 'r': ('curl', 0), 'l': ('curl', -1)}
+    # an X: the index from the palm on the left (a little lower) leaning right, the middle from the right leaning
+    # left; their axes cross about 40% up, above the palm, so two shafts show under the crossing and two tips above
+    ib, ia, il, iw = (-18, 1), 28, 47, 11.6
+    mb, ma, ml, mw = (2, -3), -28, 51, 12
     index = finger_poly(ib, ia, il, iw)
     middle = finger_poly(mb, ma, ml, mw)
     # the index painted again in front: a hair inside its outline, so its base never pokes past the hand's side
+    ip, mp = ('up', ib, ia, il, iw), ('up', mb, ma, ml, mw)
     front_index = offset_pts(finger_poly((ib[0], ib[1] + 1.5), ia, il + 1.5, iw), -.8)
     fold = ([(-13, 35), (-3, 24), (8, 16), (19, 12)], 13.5)
     side = {}
@@ -387,37 +407,26 @@ def crossed(art, tone, mode='full'):
     def extra(h, shape):
         out = []
         P = h.P
-        mp = ('up', mb, ma, ml, mw)
-        ip = ('up', ib, ia, il, iw)
-        rim_col = skin_shade(h.m, 1.15)
-        if mode == 'full':
-            # the middle finger behind, a step deeper than the hand (its own gradient over its own box)
-            dm = ramp(mix(h.m['base'], h.m['shade'], .5))
-            xs, ys = zip(*P.ps(middle))
-            x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
-            fill = art.rad([(0, dm['light']), (.45, dm['base']), (1, dm['shade'])], .4, .3, .9, user=True,
-                           transform=f'translate({x0:.1f} {y0:.1f}) scale({x1 - x0:.1f} {y1 - y0:.1f})')
-            out += [path(re.sub(r'(\d+\.\d)\d', r'\1', smooth_d(P.ps(middle), k=.9)), fill)]
+        rim_col = mix(h.m['shade'], skin_shade(h.m), .5)     # a soft warm edge, as hand_rim on the smileys
         out += h.l(*fpt(mp, .72, -mw * .1), mw * .17, ml * .18, ma, .34)          # its roundness
         out += h.l(*fpt(mp, .93, -mw * .1), mw * .22, mw * .2, ma, .28)           # the pad of its tip
-        out += h.b(*fpt(mp, .6, mw * .3), mw * .16, ml * .3, ma, .2)
+        out += h.b(*fpt(mp, .6, mw * .3), mw * .16, ml * .3, ma, .14)
         # the index in front: its contact shadow on the middle finger, its rim, then the index itself
         over = lambda d: clip_convex(offset_pts(front_index, d), middle)
-        for d, op in ((4.2, .1), (2.6, .16)):
+        for d, op in ((2.6, .07),):
             ring = over(d)
             if len(ring) > 2:
                 out += [path(poly_d(P.ps(ring)), rim_col, op)]
-        for d, op in ((1.5, .2), (.9, .4)):
+        for d, op in ((1.5, .18), (.9, .42)):
             ring = over(d)
             if len(ring) > 2:
                 out += [path(poly_d(P.ps(ring)), rim_col, op)]
-        out += h.g([fpt(ip, .4, -iw * .6), fpt(ip, .62, -iw * .62), fpt(ip, .8, -iw * .58)], 3.4, .4, taper=(.3, .3))
         if mode == 'full':      # (h.front's smooth_d overshot at the base corners: a knob out of the hand's side)
             y0, y1 = side['span']
             fi = [(max(x, side['side'](y) + .5) if y0 < y < y1 else x, y) for x, y in smooth_pts(front_index, 3)]
             out += [path(poly_d(P.ps(fi)), h.user_fill())]
         out += h.l(*fpt(ip, .55, -iw * .12), iw * .16, il * .28, ia, .3)
-        out += h.b(*fpt(ip, .5, iw * .26), iw * .15, il * .32, ia, .26)
+        out += h.b(*fpt(ip, .5, iw * .26), iw * .15, il * .32, ia, .16)
         out += h.l(*fpt(ip, .9, -iw * .1), iw * .22, iw * .2, ia, .3)
         # a thin crease where each finger leaves the palm
         for part, w in ((ip, iw), (mp, mw)):
@@ -433,7 +442,7 @@ def crossed(art, tone, mode='full'):
     # the index and middle are the crossed fingers drawn as polys: their curled stand-ins in the HandShape get no
     # carving at all (they used to put two nails on the middle of the palm)
     h, out = open_hand(art, tone, mode, f, None, fold=fold, hide='rlim', skip='im', place=Place(68, 62, .92),
-                       polys=[index, middle], extra=extra, light=(.5, .48),
+                       polys=[index, middle], extra=extra, light=(.5, .48), hole=_x_gap(ip, mp, iw, mw),
                        loc_fn=lambda loc: _smooth_left(loc, keep=side))
     return finish(h, out, hl=.04)
 

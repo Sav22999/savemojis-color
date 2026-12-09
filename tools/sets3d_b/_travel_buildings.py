@@ -129,7 +129,7 @@ def houses(art):
     back = house_p(art, blue, ('#f4f8ff', '#dfe8f4', '#c4d0e0', '#9aa8bc'), chimney=False)
     front = house_p(art, ROOF_RED, chimney=True)
     # both on one plot of grass: the second house to the right and a little further back
-    out = slab(art, 6, 89, 112, 1.05, m=(4, 2, .52, .04), shadow='more', more=[(52, 89, 112, 1.05), (6, 48, 112, .62)])
+    out = slab(art, 6, 84, 112, 1.1, m=(4, 2, .52, .04), shadow='more', more=[(52, 89, 112, 1.05), (6, 48, 112, .62)])
     out.append(group(back, 'translate(56 43.3) scale(.55)'))
     out.append(group(front, 'translate(-6.4 41.3) scale(.62)'))
     return out
@@ -137,7 +137,7 @@ def houses(art):
 
 def house_garden(art):
     """🏡 a house with a garden: the sample house a little smaller, a round tree beside it, flowers and a fence."""
-    out = slab(art, 6, 88.4, 111.2, .8, m=(4, 4, 0.52, .16), walk=(53.2, 67.6))
+    out = slab(art, 22, 88.4, 111.2, .8, m=(4, 4, 0.52, .16), walk=(53.2, 67.6))
     out.append(group(house_p(art), 'translate(18 20) scale(.8)'))
     # the tree (one leafy crown, its trunk)
     out.append(path(poly_d(rounded_pts([(14, 76), (20, 76), (21, 112), (13, 112)], 2, 3)), art.lin([(0, '#a86e3a'), (1, '#5a3418')], 0, 0, 1, 0)))
@@ -273,7 +273,7 @@ def hospital(art):
 
 def bank(art):
     """🏦 a bank: a stone building with a pediment and four columns on its front, a golden coin in the pediment."""
-    out = slab(art, 10, 92, 114, 1.0, STONE_GROUND, m=(4, 2, 0.52, .1))
+    out = slab(art, 13, 89, 112, 1.0, STONE_GROUND, m=(4, 2, 0.52, .1))
     x0, x1, yt, yb = 16, 86, 46, 108
     base = '#efe6d4'
     out += tower_block(art, x0, x1, yt, yb, base, 1.0)
@@ -431,7 +431,7 @@ def factory(art):
 def construction_site(art):
     """🏗️ building construction: the steel frame of a building going up in orange girders, the tall tower crane
     with its jib and hook over it."""
-    out = slab(art, 16, 70, 112, .8, STONE_GROUND, m=(10, 8, 0.52, .5))
+    out = slab(art, 14, 102, 112, .5, STONE_GROUND, m=(10, 8, 0.52, .5))
     girder = art.lin([(0, '#ffb84a'), (1, '#e8780a')], 0, 0, 1, 1)
     girder_s = art.lin([(0, '#d8780a'), (1, '#a85006')], 0, 0, 1, 1)
     # the frame: columns and floors (front) and their side

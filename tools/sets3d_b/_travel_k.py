@@ -427,9 +427,9 @@ def solid_d(*polys):
     return d
 
 
-GRASS = dict(top=('#a8e46e', '#74c64a', '#4ea838'), side=('#7a5a34', '#4e3418'), shade='#1e3a10')
+GRASS = dict(top=('#a8e46e', '#74c64a', '#4ea838'), side=('#7a5a34', '#4e3418'), shade='#1e3a10', tuft='#2e7a22')
 STONE_GROUND = dict(top=('#f6f4ef', '#e2ded6', '#c9c3b8'), side=('#a8a196', '#7a7468'), shade='#3a3020')
-DRY = dict(top=('#d4cc84', '#aea85a', '#8a8640'), side=('#7a6440', '#4e3c20'), shade='#2a2a10')
+DRY = dict(top=('#d4cc84', '#aea85a', '#8a8640'), side=('#7a6440', '#4e3c20'), shade='#2a2a10', tuft='#5a5a20')
 
 
 def slab(art, x0, x1, yb, depth=1.0, kind=GRASS, m=(6, 4, .3, .14), t=4.0, r=5.0, walk=None, shadow=True, d=D, more=()):
@@ -449,9 +449,23 @@ def slab(art, x0, x1, yb, depth=1.0, kind=GRASS, m=(6, 4, .3, .14), t=4.0, r=5.0
     out = [path(poly_d([(x, y + t) for x, y in top]), art.lin([(0, kind['side'][0]), (1, kind['side'][1])], 0, yb - 10, 0, yb + 14, user=True))]
     xs, ys = [p[0] for p in top], [p[1] for p in top]
     out.append(path(poly_d(top), art.lin([(0, c0), (.55, c1), (1, c2)], min(xs), min(ys), max(xs), max(ys), user=True)))
+    if kind.get('tuft'):               # a slightly darker tone along the front edge and a few tufts: texture
+        tc = kind['tuft']
+        a, b = P(x0 - ml + 3, -mf + .03), P(x1 + mr - 3, -mf + .03)
+        c, e = P(x1 + mr - 3, -mf + .32), P(x0 - ml + 3, -mf + .32)
+        out.append(path(poly_d([a, b, c, e]), art.lin([(0, tc, 0), (1, tc, .28)], 0, e[1], 0, a[1], user=True)))
+        span_u = x1 + mr - (x0 - ml)
+        for i, (fu, fv) in enumerate(((.08, .3), (.27, .55), (.5, .22), (.66, .62), (.86, .35), (.38, .8), (.95, .7))):
+            if walk and walk[0] - 4 <= x0 - ml + fu * span_u <= walk[1] + 4:
+                continue
+            tx, ty = P(x0 - ml + fu * span_u, -mf * fv + .06)
+            out.append(path(poly_d([(tx - 2.4, ty), (tx - 1.6, ty - 3.2), (tx - .6, ty - .8), (tx, ty - 4.2), (tx + .7, ty - .8),
+                                    (tx + 1.8, ty - 3), (tx + 2.4, ty)]), tc, .45))
     if walk:
         xa, xb = walk
-        out.append(path(poly_d([P(xa, 0), P(xb, 0), P(xb + 2, -mf + .02), P(xa - 2, -mf + .02)]), art.lin([(0, '#f0e4cc'), (1, '#cdbb9a')], 0, yb, 0, yb + 8, user=True)))
+        w = [P(xa, .02), P(xb, .02), P(xb + 1.5, -mf + .05), P(xa - 1.5, -mf + .05)]
+        out.append(path(poly_d([(x + .8, y + .8) for x, y in w]), '#6a5a3a', .25))
+        out.append(path(poly_d(w), art.lin([(0, '#fffaf0'), (1, '#eadcc0')], 0, yb, 0, yb - dy * mf, user=True)))
     if shadow:
         sc = kind['shade']
         for a0, a1, ay, adep in ([(x0, x1, yb, depth)] if shadow is True else []) + list(more):
@@ -466,7 +480,7 @@ def slab(art, x0, x1, yb, depth=1.0, kind=GRASS, m=(6, 4, .3, .14), t=4.0, r=5.0
     return out
 
 
-def roomy(art, out, scale=.85, side=12, front=.46, back=.3, bottom=125.5, width=126.0, lo=.7):
+def roomy(art, out, scale=.85, side=10, front=1.0, back=.3, bottom=125.5, width=126.0, lo=.72):
     """More lawn: the drawing `out` begins with a slab() (recorded on art). The building (everything after the
     slab) is scaled down around the footprint's centre on its base line, the slab is drawn again round the smaller
     footprint with wide margins (side units left and right, front/back along D), and the whole is moved so the plate
@@ -480,10 +494,10 @@ def roomy(art, out, scale=.85, side=12, front=.46, back=.3, bottom=125.5, width=
     s = scale
     if span(s) > width:
         s = max(lo, (width - 2 * side - dx * (front + back)) / (x1 - x0 + dx * dep))
-    sd = side
-    while span(s) > width and sd > 5:
-        sd -= .5
-        side = sd
+    while span(s) > width and side > 6:
+        side -= .5
+    while span(s) > width and front > .6:
+        front -= .05
     X = lambda u: ax + (u - ax) * s
     nx0, nx1, ndep = X(x0), X(x1), dep * s
     left = nx0 - side - dx * front

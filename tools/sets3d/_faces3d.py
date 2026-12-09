@@ -2,13 +2,13 @@
 
 import math
 
-from kit3d import *  # noqa: F401,F403
-from sets3d._hands3d import thinking_hand
+from kit3d_b import *  # noqa: F401,F403
+from sets3d_b._hands3d import thinking_hand
 
 
 def grinning(art):
     return [face_sphere(art),
-            eye_real(art, 45, 50, 8, 10.5, look=(.5, 0)), eye_real(art, 83, 50, 8, 10.5, look=(-.5, 0)),
+            eye_real(art, 45, 49, 9, 12, look=(.5, 0)), eye_real(art, 83, 49, 9, 12, look=(-.5, 0)),
             brow(art, 34, 34, 54, 32, 4.5, -2.5), brow(art, 74, 32, 94, 34, 4.5, -2.5),
             mouth_open(art, 71, 104, 32, curve=2.5)]
 
@@ -129,12 +129,17 @@ def loudly_crying(art):
     return out
 
 
-def thinking(art):
+def thinking_face(art):
+    """The face of 🤔 without its hand (the hand is drawn by sets3d_b._hands_new, see sample.py)."""
     return [face_sphere(art),
-            eye_real(art, 46, 54, 7.5, 10, look=(-1.5, -2)), eye_real(art, 84, 52, 7.5, 10, look=(-1.5, -2)),
+            eye_real(art, 46, 53, 8.5, 11.2, look=(-1.5, -2)), eye_real(art, 84, 51, 8.5, 11.2, look=(-1.5, -2)),
             brow(art, 35, 39, 55, 39, 4.5, 0), brow(art, 73, 32, 95, 28, 5, -4),
-            mouth_line(art, [(58, 84), (70, 82), (84, 77)], 6),
-            thinking_hand(art)]
+            mouth_line(art, [(58, 84), (70, 82), (84, 77)], 6)]
+
+
+def thinking(art):
+    """The previous 🤔 (face + the old hand of _hands3d); the set uses _hands_new.thinking instead."""
+    return thinking_face(art) + [thinking_hand(art)]
 
 
 def zee(art, x, y, s, base):

@@ -3,7 +3,7 @@ eyes and beaks are glossy."""
 
 import math
 
-from kit3d import *  # noqa: F401,F403
+from kit3d_b import *  # noqa: F401,F403
 
 
 def animal_eye(art, cx, cy, rx, ry, iris='#3b2210', slit=False, iris_light=None):
@@ -37,8 +37,6 @@ def dog(art):
                         (64 + s * 50, 94), (64 + s * 45, 89), (64 + s * 42, 80), (64 + s * 36, 64), (64 + s * 30, 46)], 6)
         out.append(path(poly_d(e), art.ball(ear, .3 if s < 0 else .5, .25, .85)))
         out.append(glass(art, e, '#c08a60', hl=.3, dots=0, edge=.35, rim=.5))
-        out += crease(art, [(64 + s * 40, 36), (64 + s * 48, 56), (64 + s * 50, 80)], 1.8, ear['deep'], .4)
-        out += crease(art, [(64 + s * 47, 34), (64 + s * 54, 52), (64 + s * 56, 72)], 1.5, ear['deep'], .3)
     head = smooth_pts([(64, 18), (88, 22), (100, 42), (102, 70), (94, 96), (78, 110), (64, 113), (50, 110), (34, 96),
                        (26, 70), (28, 42), (40, 22)], 6)
     out.append(path(poly_d(head), art.ball(fur, .4, .3, .78)))
@@ -69,11 +67,11 @@ def cat(art):
     for s in (-1, 1):
         def X(pts):
             return [(64 + s * (x - 64), y) for x, y in pts]
-        ear = X([(78, 38), (88, 22), (104, 9), (111, 7), (114, 18), (117, 38), (116, 56), (100, 44)])
+        ear = X([(80, 40), (91, 24), (102, 10), (107, 6.5), (111, 12), (114, 28), (115, 48), (98, 42)])
         out.append(path(smooth_d(ear), art.ball(fur, .4 if s < 0 else .6, .3, .8)))
-        inner = X([(86, 36), (96, 23), (107, 15), (110, 26), (111, 44), (100, 40)])
+        inner = X([(88, 38), (97, 25), (104, 15), (107.5, 22), (109.5, 40), (99, 40)])
         out.append(path(smooth_d(inner), art.lin([(0, '#ffc6cc'), (.6, '#f39aa8'), (1, '#d9707f')])))
-        for a, b, c in (((96, 42), (99, 32), (104, 26)), ((101, 43), (104, 34), (108, 27)), ((106, 45), (108, 37), (110, 31))):
+        for a, b, c in (((100, 41), (102.5, 32), (105.5, 25)),):
             out += crease(art, X([a, b, c]), 1.8, '#fffaf2', .9, soft=False)
     head = smooth_pts([(64, 26), (90, 30), (108, 50), (114, 76), (104, 98), (84, 110), (64, 112), (44, 110), (24, 98),
                        (14, 76), (20, 50), (38, 30)], 6)
@@ -98,7 +96,7 @@ def cat(art):
             path(poly_d([(63.2, 84), (64.8, 84), (64.8, 88), (63.2, 88)]), '#4a2410')]
     # whiskers: thin tapered light strands
     for s in (-1, 1):
-        for a, dy in ((-7, -3), (0, 2), (7, 7)):
+        for a, dy in ((-5, -1), (5, 6)):
             p0 = (64 + s * 26, 88 + dy)
             p1 = (64 + s * 58, 86 + dy + a)
             out.append(path(poly_d(strip_pts([(p0[0], p0[1] + 1.2), (p1[0], p1[1] + 1.2)], 1.6, .4)), '#8a4a14', .45))
@@ -120,7 +118,7 @@ def fox(art):
         out.append(path(smooth_d(ear), art.lin([(0, '#1e120a'), (.25, '#3a1e0e', .95), (.48, '#6a2e0e', 0)], *tip, *base, user=True)))
         inner = X([(84, 38), (94, 26), (104, 16), (108, 26), (110, 44), (100, 40)])
         out.append(path(smooth_d(inner), art.lin([(0, '#3a2418', .0), (.35, '#fff2e2'), (1, '#e9c7a4')], *tip, *base, user=True)))
-        for a_, b_, c_ in (((94, 42), (98, 33), (103, 26)), ((100, 43), (103, 34), (107, 28)), ((105, 45), (107, 37), (109, 31))):
+        for a_, b_, c_ in (((100, 43), (103, 34), (107, 28)),):
             out += crease(art, X([a_, b_, c_]), 1.8, '#fffaf2', .9, soft=False)
     # the head with soft fur ruffs on the cheeks (jagged tufts)
     head = [(64, 30), (90, 34), (106, 48), (114, 62), (122, 72), (114, 75), (119, 82), (108, 83), (110, 90), (98, 92),
@@ -134,7 +132,6 @@ def fox(art):
         ch = X([(115, 75), (104, 74), (92, 76), (82, 82), (72, 92), (67, 104), (65, 114), (70, 109), (78, 104), (84, 98),
                 (92, 96), (96, 91), (104, 90), (106, 85), (113, 83), (110, 79)])
         out.append(path(smooth_d(ch, k=.85), art.ball(white, .4 if s < 0 else .6, .3, .85)))
-        out += crease(art, X([(100, 80), (92, 84), (86, 90)]), 1.4, white['deep'], .35)
     out += animal_eye(art, 44, 62, 6.5, 7, '#b8640e', slit=True, iris_light='#ffc04a')
     out += animal_eye(art, 84, 62, 6.5, 7, '#b8640e', slit=True, iris_light='#ffc04a')
     out += nose_black(art, 64, 111, 7.5, 7)
@@ -226,14 +223,7 @@ def sunflower(art):
                                                           *polar(cx, cy, 18, a), *tip, user=True)))
     # the seed disc: dark, with a spiral of seeds lit from the top left
     out.append(circle(cx, cy, 22, art.rad([(0, '#8a5226'), (.55, '#5a3216'), (.9, '#3a1e0a'), (1, '#2a1406')], .42, .38, .65)))
-    golden = math.radians(137.5)
-    for k in range(1, 70):
-        rr = 2.45 * math.sqrt(k)
-        if rr > 20:
-            break
-        x, y = cx + rr * math.cos(k * golden), cy + rr * math.sin(k * golden)
-        lit = max(0, 1 - math.hypot(x - (cx - 8), y - (cy - 8)) / 30)
-        out.append(circle(x, y, 1.15, mix('#2a1406', '#c98a4a', lit * .8), .9))
+    out.append(circle(cx, cy, 12, art.fade('#9a6236', .5)))                  # the younger, lighter centre
     out.append(glass(art, circle_pts(cx, cy, 22), '#c88a4a', element=lambda f: circle(cx, cy, 22, f), hl=.4, edge=.3))
     return out
 

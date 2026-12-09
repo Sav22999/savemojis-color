@@ -2,7 +2,7 @@
 
 import math
 
-from kit3d import *  # noqa: F401,F403
+from kit3d_b import *  # noqa: F401,F403
 
 
 def red_heart(art):
@@ -196,7 +196,7 @@ def gem(art):
             pts.append(polar(x, y, r, i * 45 - 90))
         return path(poly_d(pts), WHITE, .95)
     outline = [(T[0], top_y), (T[-1], top_y), (G[-1], gird_y), culet, (G[0], gird_y)]
-    out += [glass(art, outline, '#c8f6ff', hl=.45, edge=.4, dots=0, hl_shift=(0, -6)), sparkle(30, 34, 9), sparkle(52, 78, 6)]
+    out += [glass(art, outline, '#c8f6ff', hl=.45, edge=.4, dots=0, hl_shift=(0, -6)), sparkle(32, 36, 8)]
     return out
 
 

@@ -2,7 +2,7 @@
 
 import math
 
-from kit3d import *  # noqa: F401,F403
+from kit3d_b import *  # noqa: F401,F403
 
 METAL = dict(hi='#ffffff', light='#eef1f5', base='#c9ced6', shade='#949ca8', deep='#5e6672', bounce='#a8b0bc')
 CHROME = dict(hi='#ffffff', light='#f4f6f9', base='#b8bec8', shade='#6e7684', deep='#3e4450', bounce='#9aa2ae')
@@ -27,9 +27,6 @@ def apple(art):
     # yellow-green flush on the shoulders and on the right side (real apples are never one red)
     out.append(ellipse(84, 40, 22, 12, art.fade('#d8c94a', .45), rot=15))
     out.append(ellipse(102, 82, 10, 22, art.fade('#e0b03a', .3), rot=-10))
-    # lenticels: tiny pale dots
-    for x, y in ((36, 64), (46, 84), (30, 88), (58, 100), (80, 92), (92, 68), (70, 74), (52, 56), (96, 98), (40, 104)):
-        out.append(circle(x, y, .9, '#ffe0a0', .4))
     # the stem cavity
     out.append(ellipse(64, 38, 12, 6, art.fade('#5a0810', .6)))
     out.append(ellipse(64, 40, 7, 3, art.fade('#c8a03a', .5)))
@@ -64,9 +61,6 @@ def pizza(art):
         out.append(circle(x + 1, y + 1.6, r, '#8a2a10', .35))
         out.append(circle(x, y, r, art.rad([(0, '#e8503a'), (.6, '#c22e1e'), (.88, '#8e1a10'), (1, '#b2301c')], .45, .4, .6)))
         out.append(glass(art, circle_pts(x, y, r, 24), '#ff8a6a', element=lambda f, x=x, y=y, r=r: circle(x, y, r, f), hl=.5, edge=.4))
-        for a in (30, 150, 260):
-            px, py = polar(x, y, r * .5, a)
-            out.append(circle(px, py, r * .1, '#ffb090', .5))
     # basil
     leaf = smooth_pts([(70, 60), (78, 56), (86, 60), (78, 66)], 6)
     out.append(path(poly_d(leaf), art.lin([(0, '#7ac24a'), (1, '#2e7a24')])))
@@ -75,8 +69,6 @@ def pizza(art):
                         (64, 33), (40, 34), (14, 38)], 6)
     out.append(path(poly_d(crust), art.lin([(0, '#f6c77a'), (.35, '#e09a48'), (.75, '#b86a28'), (1, '#8a4a1a')])))
     out.append(path(poly_d(crust), art.lin([(0, WHITE, .15), (.5, WHITE, 0), (1, '#000000', .1)], 0, 0, 1, 0)))
-    for x, y, r in ((30, 22, 3), (58, 18, 2.5), (90, 20, 3.2), (106, 26, 2)):
-        out.append(ellipse(x, y, r * 1.4, r * .8, art.fade('#5a2a0a', .5)))
     out.append(glass(art, crust, '#ffd08a', hl=.5, edge=.3, dots=.8))
     return out
 
@@ -91,8 +83,6 @@ def burger(art):
     # patty
     out.append(path(poly_d(rounded_pts([(10, 80), (118, 80), (116, 100), (12, 100)], 9)),
                     art.lin([(0, '#8a4a28'), (.35, '#6a341a'), (1, '#2e140a')])))
-    for x, y in ((24, 88), (40, 94), (58, 87), (76, 94), (94, 88), (106, 94), (32, 96), (86, 96), (66, 96)):
-        out.append(circle(x, y, 1.6, '#a8683e', .6))
     # cheese with drips
     ch = [(12, 76), (116, 76), (116, 80), (104, 80), (98, 92), (92, 80), (60, 80), (52, 95), (44, 80), (24, 80), (20, 88), (14, 80)]
     out.append(path(smooth_d(ch, k=.4), art.lin([(0, '#ffe066'), (.6, '#ffc21e'), (1, '#e89a0e')])))
@@ -107,10 +97,9 @@ def burger(art):
     dome = smooth_pts([(10, 64), (14, 42), (34, 22), (64, 15), (94, 22), (114, 42), (118, 64), (64, 70)], 8)
     out.append(path(poly_d(dome), art.rad([(0, bun['hi']), (.25, bun['light']), (.55, bun['base']), (.85, bun['shade']),
                                            (1, bun['deep'])], .4, .3, .8)))
-    for x, y, a in ((42, 30, -30), (60, 24, 5), (78, 28, 30), (52, 42, -10), (72, 44, 20), (92, 40, 40), (34, 46, -40),
-                    (88, 54, 10), (46, 56, -15), (66, 58, 5), (100, 50, 50)):
-        out.append(ellipse(x + .8, y + 1.2, 3.2, 1.8, '#8a4a18', .35, a))
-        out.append(ellipse(x, y, 3.2, 1.8, art.lin([(0, '#fffaf0'), (1, '#ead8b0')]), rot=a))
+    for x, y, a in ((44, 32, -30), (64, 26, 5), (84, 32, 30), (54, 46, -10), (76, 46, 20), (36, 50, -40), (94, 50, 40)):
+        out.append(ellipse(x + .8, y + 1.2, 4, 2.3, '#8a4a18', .3, a))
+        out.append(ellipse(x, y, 4, 2.3, art.lin([(0, '#fffaf0'), (1, '#ead8b0')]), rot=a))
     out.append(glass(art, dome, '#ffc880', hl=.55, edge=.4, dots=1, hl_shift=(0, -4)))
     return out
 
@@ -417,9 +406,6 @@ def house(art):
     # roof: the right plane and the thick edge over the gable
     plane = [(54, 32), (84, 20), (124, 52), (92, 68)]
     out.append(path(poly_d(plane), art.lin([(0, roof_m['light']), (.6, roof_m['base']), (1, roof_m['shade'])], 0, 0, 1, 1)))
-    for k in range(1, 5):                      # rows of tiles
-        p, q = lerp((54, 32), (92, 68), k / 5), lerp((84, 20), (124, 52), k / 5)
-        out.append(path(poly_d(strip_pts([p, q], 1.6)), roof_m['deep'], .35))
     out.append(glass(art, plane, '#ffa080', hl=.45, dots=.8))
     edge = [(14, 70), (54, 30), (92, 66), (92, 72), (54, 37), (18, 74)]
     out.append(path(poly_d(edge), art.lin([(0, '#ffb08a'), (1, roof_m['shade'])], 0, 0, 0, 1)))

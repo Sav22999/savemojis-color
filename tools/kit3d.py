@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-SavEmojis Color 3D — the shared kit of the volumetric style (see ../STYLE3D.md).
+SavEmojis Color 3D, version B — the shared kit (see ../STYLE3D-B.md): the kit of version A with a lighter glass,
+gentler volume and fewer, bolder details. Version A is tools/kit3d.py.
 
 Every drawing is built with an `Art` object: it hands out gradient fills (`art.lin()`, `art.rad()` and the material
 helpers `art.ball()`, `art.tube()`, ...) with ids unique to the file, and `art.done(parts)` puts the <defs> in front of
@@ -64,6 +65,13 @@ GOLD = dict(hi='#fff7c2', light='#ffe25a', base='#ffc21a', shade='#f09a0c', deep
 SKIN = dict(hi='#fff3b0', light='#ffe06a', base='#ffca3e', shade='#f5a52a', deep='#e2861c', bounce='#f2a644')
 
 
+def soft(m, k=.45):
+    """Version B: the same material with less contrast (light and shade pulled towards the base colour)."""
+    b = m['base']
+    return dict(hi=mix(m['hi'], b, k), light=mix(m['light'], b, k * .8), base=b, shade=mix(m['shade'], b, k * .7),
+                deep=mix(m['deep'], b, k * .6), bounce=mix(m['bounce'], b, k * .5))
+
+
 def ramp(base):
     """A five-tone material ramp from one colour."""
     return dict(hi=lighter(base, .55), light=lighter(base, .25), base=base, shade=deeper(base, .18),
@@ -114,15 +122,21 @@ class Art:
 
     # -------------------------------------------------- materials (all objectBoundingBox unless said otherwise)
 
-    def ball(self, m, cx=.38, cy=.32, r=.72, gloss=0.0):
+    def ball(self, m, cx=.38, cy=.32, r=.72, gloss=0.0, rich=False):
         """A round body lit from the top left: highlight → base → shade → deep, a thin bounce on the far edge.
-        m is a ramp() dict. Works for any blob (circle, ellipse, organic path)."""
-        stops = [(0, m['hi']), (.22, m['light']), (.5, m['base']), (.8, m['shade']), (.95, m['deep']), (1, m['bounce'])]
+        m is a ramp() dict. Works for any blob (circle, ellipse, organic path).
+        rich=True: version A's full-contrast ramp (used for the hands, see STYLE3D-B.md)."""
+        if rich:
+            stops = [(0, m['hi']), (.22, m['light']), (.5, m['base']), (.8, m['shade']), (.95, m['deep']), (1, m['bounce'])]
+            return self.rad(stops, cx, cy, r)
+        m = soft(m)
+        stops = [(0, m['hi']), (.25, m['light']), (.55, m['base']), (.85, m['shade']), (.97, m['deep']), (1, m['bounce'])]
         return self.rad(stops, cx, cy, r)
 
     def tube(self, m, x1=0, y1=0, x2=1, y2=0, user=False):
         """A cylinder across the given direction (from the lit side to the dark side)."""
-        stops = [(0, m['light']), (.22, m['hi']), (.45, m['base']), (.8, m['shade']), (.94, m['deep']), (1, m['bounce'])]
+        m = soft(m)
+        stops = [(0, m['light']), (.22, m['hi']), (.48, m['base']), (.84, m['shade']), (.96, m['deep']), (1, m['bounce'])]
         return self.lin(stops, x1, y1, x2, y2, user)
 
     def face_lit(self, m, angle=0, soft=False):
@@ -380,8 +394,10 @@ def contact_shadow(art, cx, cy, rx, ry, op=.32, color='#3a2a1a'):
     return ellipse(cx, cy, rx, ry, art.rad([(0, color, op), (.55, color, op * .55), (1, color, 0)]))
 
 
-def spec(art, cx, cy, rx, ry, rot=-35, op=.85, color=WHITE):
-    """A soft specular highlight (shiny materials)."""
+def spec(art, cx, cy, rx, ry, rot=-35, op=.85, color=WHITE, rich=False):
+    """A soft specular highlight (shiny materials). rich=True: version A's strength (hands)."""
+    if not rich:
+        op = op * .55                   # version B: softer
     return ellipse(cx, cy, rx, ry, art.rad([(0, color, op), (.45, color, op * .55), (1, color, 0)]), rot=rot)
 
 
@@ -402,7 +418,8 @@ FC, FR = (64, 64), 58          # face centre and radius
 def face_sphere(art, m=FACE, cx=64, cy=64, r=58):
     """The warm yellow sphere: radial light from the top left, a deeper shade and a bounce at the bottom right, a soft
     specular highlight on the forehead."""
-    fill = art.rad([(0, m['hi']), (.25, m['light']), (.55, m['base']), (.82, m['shade']), (.95, m['deep']),
+    m = soft(m, .4)
+    fill = art.rad([(0, m['hi']), (.3, m['light']), (.6, m['base']), (.86, m['shade']), (.97, m['deep']),
                     (1, m['bounce'])], cx=.42, cy=.38, r=.68)
     return [circle(cx, cy, r, fill), face_glass(art, cx, cy, r)]
 
@@ -564,6 +581,7 @@ DROP_D = 'M0-1C.22-.62 .7-.12 .7 .3C.7 .72 .38 1 0 1C-.38 1-.7 .72-.7 .3C-.7-.12
 def heart3d(art, cx, cy, s, m=RED, rot=0, gloss=True):
     """A puffy glossy heart of half-width s."""
     t = f'translate({num(cx)} {num(cy)}) rotate({num(rot)}) scale({num(s)})'
+    m = soft(m, .35)
     fill = art.rad([(0, m['hi']), (.2, m['light']), (.5, m['base']), (.8, m['shade']), (.96, m['deep']), (1, m['bounce'])],
                    cx=.36, cy=.3, r=.8)
     out = [path(HEART_D, fill, transform=t)]
@@ -637,7 +655,7 @@ def inside(pt, pts):
 
 
 def glass(art, pts, tint, light=(-1, -1), hl=.6, rim=.8, edge=.55, dots=1.0, element=None, hl_size=1.0,
-          hl_shift=(0, 0), dot_at=None):
+          hl_shift=(0, 0), dot_at=None, rich=False):
     """The glass finish on top of a shaded volume whose outline is `pts` (a sampled polygon):
 
     1. a lighter, more saturated translucent tint on the edge away from the light (light passing through the glass);
@@ -645,7 +663,56 @@ def glass(art, pts, tint, light=(-1, -1), hl=.6, rim=.8, edge=.55, dots=1.0, ele
     3. a broad glossy highlight, like a reflection on a glass dome: the shape shrunk and cut by an ellipse on the
        lit side, white fading from `hl` to 0;
     4. one or two small sharp specular dots where the light hits hardest.
-    `element(fill)` can give the exact shape for 1 and 2 (a circle, an ellipse); by default the polygon is used."""
+    `element(fill)` can give the exact shape for 1 and 2 (a circle, an ellipse); by default the polygon is used.
+    rich=True keeps version A's full glass (broad highlight, rim light, two dots): used for the hands only."""
+    if rich:
+        return _glass_a(art, pts, tint, light, hl, rim, edge, dots, element, hl_size, hl_shift, dot_at)
+    # version B: one smaller, weaker dome highlight (peak 0.3-0.4, fading fast), a very faint rim, a subtle translucent
+    # edge, at most one small specular dot and only on shiny things (dots >= 1)
+    hl = min(.38, hl * .6)
+    rim = rim * .18
+    edge = edge * .5
+    hl_size = hl_size * .8
+    shiny = dots >= 1
+    L = math.hypot(*light)
+    lx, ly = light[0] / L, light[1] / L
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    w, h = x1 - x0, y1 - y0
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    el = element or (lambda f: path(poly_d(pts), f))
+    out = []
+    if edge:
+        out.append(el(art.rad([(0, tint, 0), (.74, tint, 0), (.93, tint, edge * .8), (1, tint, edge)],
+                              .5 + lx * .12, .5 + ly * .14, .66)))
+    if rim > .05:
+        out.append(el(art.rad([(0, WHITE, 0), (.88, WHITE, 0), (.97, WHITE, rim), (1, WHITE, rim * .5)],
+                              .5 - lx * .1, .5 - ly * .1, .6)))
+    if hl:
+        k = .9
+        inner = [(cx + (x - cx) * k, cy + (y - cy) * k) for x, y in pts]
+        hx = cx + lx * w * .2 + hl_shift[0]
+        hy = cy + ly * h * .22 + hl_shift[1]
+        rot = math.degrees(math.atan2(ly, lx)) + 90
+        lens = clip(inner, ellipse_pts(hx, hy, w * .36 * hl_size, h * .22 * hl_size, 40, rot))
+        if len(lens) > 2:
+            g = art.lin([(0, WHITE, hl), (.35, WHITE, hl * .35), (.7, WHITE, 0)], .5 + lx * .5, .5 + ly * .5, .5 - lx * .3, .5 - ly * .3)
+            out.append(path(poly_d(lens), g))
+    if dots:
+        s = min(w, h)
+        if dot_at:
+            px, py = cx + dot_at[0] * w, cy + dot_at[1] * h
+        else:
+            px, py = cx + lx * w * .33 + hl_shift[0] * .5, cy + ly * h * .36 + hl_shift[1] * .5
+        qx, qy = px - ly * s * .1 + lx * s * .02, py + lx * s * .1 + ly * s * .02     # beside it, along the highlight
+        for x, y, r, op in ((px, py, .03, .9),):
+            if shiny and inside((x, y), pts):
+                out.append(circle(x, y, max(.9, s * r * dots), WHITE, op))
+    return out
+
+
+def _glass_a(art, pts, tint, light, hl, rim, edge, dots, element, hl_size, hl_shift, dot_at):
+    """Version A's glass coat, unchanged (see tools/kit3d.py): the hands of version B keep it."""
     L = math.hypot(*light)
     lx, ly = light[0] / L, light[1] / L
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]

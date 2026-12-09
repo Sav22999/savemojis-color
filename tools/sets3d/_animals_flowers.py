@@ -218,25 +218,31 @@ def wilted(art):
     lp = leaf_pts((86, 84), (104, 114), 15, .18, .1)
     out += leaf2(art, (86, 84), (104, 114), 15, leafm, bend=.18, asym=.1)
     out.append(tone(art, lp, [(0, '#8a5a24', 0), (.6, '#8a5a24', .2), (1, '#7a4a1a', .85)], (87, 86), (104, 114)))
-    # the head, hanging face down from the neck and seen from the side: the cup of the outer petals from the calyx
-    # down to a limp scalloped rim, the dark heart showing between the rim petals, three petals in front
+    # the head: the rose of 🌹 hanging from the bent neck, seen from below and in front (three-quarter): the cup of
+    # the outer petals under the calyx, two outer petals limp and curling back (their paler undersides browning),
+    # and the face of the bloom with its spiral of petals turned down towards the ground
     g = []
-    back = [(0, -2), (14, 4), (25, 16), (31, 30), (35, 42), (33, 50), (26, 48), (20, 52), (12, 50), (4, 55), (-4, 52),
-            (-12, 55), (-20, 50), (-27, 53), (-34, 48), (-33, 38), (-29, 26), (-23, 14), (-13, 4)]
-    g.append(path(cd(back), art.lin([(0, DULL['base']), (.55, DULL['deep']), (.8, DULL['inside']), (.9, '#6a1a22'),
-                                     (1, '#a8524a')], 0, 0, 0, 1)))
-    front = [[(1, 0), (-12, 6), (-22, 18), (-28, 32), (-29, 44), (-24, 50), (-19, 47), (-14, 51), (-8, 44), (-5, 29),
-              (-2, 13)],
-             [(1, 0), (14, 6), (24, 18), (29, 32), (29, 43), (24, 49), (19, 46), (13, 50), (8, 42), (5, 28), (3, 13)],
-             [(-8, 4), (0, 2), (8, 4), (13, 18), (14, 34), (12, 46), (7, 53), (2, 50), (-3, 54), (-9, 48), (-14, 33),
-              (-13, 18)]]
-    for i, pts in enumerate(front):
-        g.append(path(cd([(x + 1.2, y + 1.6) for x, y in pts]), '#2e060c', .3))     # its soft shadow on the petal under it
-        # the petal: deep at the calyx, its limp edge rolled back at the bottom (a lighter step)
-        g.append(path(cd(pts), art.lin([(0, '#6a1022'), (.35, DULL['base']), (.8, '#96383c'), (.87, '#9e4040'),
-                                        (.91, '#c06a5c'), (1, '#b05a50')], 0, 0, 0, 1)))
-        g.append(path(cd(pts), art.lin([(0, '#ffffff', .2 if i != 1 else .08), (.6, '#ffffff', 0)], 0, 0, 1, .3)))
-    out.append(group(g, 'translate(45 37) rotate(12) scale(1.12)'))
+    cup = [(0, -2), (12, 2), (22, 10), (29, 21), (31, 31), (22, 36), (0, 38), (-22, 36), (-31, 31), (-29, 21), (-22, 10),
+           (-12, 2)]
+    g.append(path(cd(cup), art.lin([(0, '#5a0e1c'), (.5, DULL['base']), (1, DULL['deep'])], 0, 0, .3, 1)))
+    g.append(path(cd(cup), art.lin([(0, '#ffffff', .16), (.55, '#ffffff', 0)], 0, 0, 1, .2)))
+    for sgn in (-1, 1):                         # the outer petals curling back, crumpled at the tip
+        pet = X([(-3, 5), (-14, 9), (-25, 17), (-31, 27), (-35, 33), (-37, 41), (-32, 39), (-29, 44), (-24, 37),
+                 (-16, 27), (-8, 17)], sgn, 0)
+        g.append(path(cd([(x + 1, y + 1.6) for x, y in pet]), '#2e060c', .28))
+        g.append(path(cd(pet), art.lin([(0, '#6a1022'), (.45, DULL['base']), (.75, '#8a3236'), (1, '#9a5a3c')],
+                                       .5 - .5 * sgn, 0, .5 + .5 * sgn, .9)))
+        tip = X([(-30, 30), (-35, 33), (-37, 41), (-32, 39), (-29, 44), (-26, 37)], sgn, 0)      # the curled-back underside
+        g.append(path(cd(tip), art.lin([(0, '#b07058'), (1, '#7a4430')], 0, 0, 0, 1)))
+    front = [(-1, 3), (9, 6), (17, 15), (21, 27), (14, 33), (2, 35), (-11, 33), (-19, 27), (-16, 15), (-9, 6)]
+    g.append(path(cd([(x + .8, y + 1.4) for x, y in front]), '#2e060c', .25))      # one more outer petal in front
+    g.append(path(cd(front), art.lin([(0, '#5a0e1c'), (.5, DULL['base']), (.85, '#8a3236'), (1, '#9a5040')],
+                                     .3, 0, .6, 1)))
+    # the face, turned down: the rings of cupped petals round the tight heart (the rose's spiral), browning rims
+    face = rose_bloom(art, DULL, sepals=False, spread=1.0)
+    g.append(group(face, 'translate(0 37) scale(.9 .62)'))
+    g.append(ellipse(0, 27, 25, 7, art.fade('#2e060c', .4, .45)))           # the shade of the cup on the face's top edge
+    out.append(group(g, 'translate(44 38) rotate(10) scale(1.08)'))
     # the calyx: a small green cup where the neck meets the head, the sepals curled back up along the neck
     for pts in ([(40, 38), (31, 33), (27, 26), (35, 29), (43, 35)], [(50, 39), (59, 35), (63, 28), (56, 30), (48, 36)]):
         out.append(path(cd(pts), art.lin([(0, '#7a8a3a'), (1, '#4a5a1e')], 0, 0, 1, 1)))

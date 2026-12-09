@@ -1061,31 +1061,38 @@ def monkey(art):
 
 
 def gorilla(art):
-    """A silverback gorilla knuckle-walking: massive shoulders and arms, the head low with its crest, black fur, the
-    silver saddle on the back, dark grey skin on the face."""
-    fur = mat('#2c2c33', hi='#6e707c')
-    out = [shadow(art, 64, GROUND, 44, 4.4)]
-    # the far arm behind
-    out.append(far(art, [(54, 60), (52, 80), (52, 98), (52, 108), (50, 112), (50, 116), (66, 116), (66, 110), (66, 96), (66, 78),
-                         (64, 60)], '#1c1c22'))
-    body = [(16, 38), (13, 46), (13, 54), (17, 61), (25, 64), (33, 70),
-            (32, 80), (30, 93), (30, 104), (26, 110), (26, 116), (43, 116), (43, 110), (45, 98), (47, 86), (53, 78),
-            (64, 84), (76, 84),
-            (80, 87), (80, 97), (85, 106), (82, 112), (82, 116), (101, 116), (101, 110), (99, 100), (103, 90), (105, 78), (105, 66),
-            (99, 52), (85, 40), (69, 30), (55, 24), (42, 23), (34, 18), (27, 21), (21, 29), (17, 34)]
-    out += solid(art, body, fur, (.45, .3), .8, '#8a90a8', hl=.35)
+    """A silverback gorilla knuckle-walking in three-quarter view: the domed head with its crest held low in front,
+    the face of dark grey skin (brow ridge, broad nose), massive shoulders and long arms on the knuckles, short legs,
+    black fur with the silver saddle on the back."""
+    fur = mat('#34343c', hi='#7a7c88')
+    out = [shadow(art, 66, GROUND, 44, 4.4)]
+    # far arm and far leg behind
+    out.append(far(art, [(58, 50), (66, 52), (70, 72), (70, 96), (70, 108), (72, 116), (58, 116), (59, 108), (59, 94), (58, 72)],
+                   '#1e1e24'))
+    out.append(far(art, [(80, 80), (88, 82), (90, 96), (92, 110), (94, 116), (80, 116), (80, 108), (80, 94)], '#1e1e24'))
+    body = [(24, 21), (31, 22), (36, 28), (40, 30), (46, 23), (58, 20), (74, 28), (90, 40), (102, 55), (106, 68),
+            (104, 82), (102, 94), (102.6, 106), (105, 111), (104.6, 116), (86, 116), (86, 112), (89, 106), (87, 96), (84, 88),
+            (76, 85), (64, 87),
+            (56, 85), (52, 96), (50, 105), (52, 111), (51, 116), (31, 116), (29.4, 111), (32, 105), (33.4, 92), (35, 79),
+            (36, 70), (31, 66), (22, 65), (15, 61), (11.6, 53), (12.4, 44), (14.6, 34), (18.6, 26)]
+    out += solid(art, body, fur, (.42, .28), .8, '#9aa0b8', hl=.38)
+    # the head as its own rounded volume: a soft shadow where it meets the shoulders and the chest
+    out += [blob(art, 38, 44, 6, 14, '#000000', .45, -15), blob(art, 32, 66, 10, 4, '#000000', .4)]
     # the silver saddle along the back and the rump
-    out.append(rtone(art, body, '#b4b8c2', .95, (84, 50), 22, mid=.55, sx=1.2, sy=.7, rot=28))
-    # the arm in front of the chest: soft shade beside it, light on the shoulder
-    out += [blob(art, 48, 92, 4, 16, '#000000', .35), blob(art, 38, 66, 12, 10, '#ffffff', .12),
-            blob(art, 92, 96, 4, 10, '#000000', .3)]
-    # face: dark grey skin, a heavy brow, the nostrils, small deep eyes
-    face = [(16, 40), (24, 38), (28, 44), (28, 54), (24, 62), (16, 61), (13, 54), (13, 46)]
-    out.append(path(sd(face), art.ball(mat('#46464e', hi='#8a8a96'), .4, .3, .85)))
-    out.append(path(sd([(14, 39), (22, 36), (30, 39), (24, 42), (16, 43)]), '#1c1c22'))
-    out += dot_eye(art, 21, 45.4, 1.9, '#2a1406')
-    out += [ellipse(15.6, 52.4, 1.6, 1.1, '#141418'), ellipse(19.4, 52.6, 1.6, 1.1, '#141418')]
-    out.append(path(sd([(15, 57.6), (19, 58.4), (23, 57.6), (19, 59.2)]), '#141418', .6))
+    out.append(rtone(art, body, '#c4c8d0', .95, (84, 50), 24, mid=.5, sx=1.25, sy=.62, rot=30))
+    # the arm in front of the chest: a soft shade along its back edge, light on the shoulder and the crest
+    out += [blob(art, 55, 94, 4, 16, '#000000', .5), blob(art, 50, 40, 12, 12, '#ffffff', .16),
+            blob(art, 26, 28, 7, 4, '#ffffff', .25), blob(art, 40, 84, 4, 18, '#ffffff', .14),
+            blob(art, 92, 98, 3.4, 9, '#000000', .3)]
+    # the face: grey skin a tone lighter than the fur, a heavy brow ridge, small deep eyes, a broad nose
+    face = [(15, 39), (24, 38), (31, 42), (31.4, 52), (28, 61.6), (20, 64), (13.6, 60), (12, 50), (12.6, 43)]
+    out.append(path(sd(face), art.ball(mat('#5e5e6a', hi='#a4a4b2'), .4, .3, .85)))
+    out.append(path(sd([(12.6, 41.6), (21, 37.6), (31, 40.6), (26, 44), (20, 43), (14, 45)]), '#26262c'))
+    out += dot_eye(art, 17.6, 46.6, 1.7, '#2a1406') + dot_eye(art, 25.4, 46.6, 1.7, '#2a1406')
+    nose = [(18, 49.6), (22.6, 49.6), (25, 54), (21, 56), (16, 54.6)]
+    out.append(path(sd(nose), '#46464f'))
+    out += [ellipse(18.6, 53.8, 1.7, 1.1, '#141418'), ellipse(22.8, 53.8, 1.7, 1.1, '#141418')]
+    out.append(path(sd([(16, 59), (21, 59.8), (26, 58.6), (21, 60.8)]), '#141418', .7))
     return out
 
 

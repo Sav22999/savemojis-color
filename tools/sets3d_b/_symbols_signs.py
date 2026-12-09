@@ -145,11 +145,12 @@ def restroom(art):
 def baby(art):
     """🚼: a baby's face with a curl, ears, a dummy in the mouth."""
     d = dot_d((64, 66), 30) + dot_d((36, 64), 7) + dot_d((92, 64), 7) + band_d(arc_pts(66, 30, 6, 90, 400, 20), 2.6)
-    out = on_button(art, BLUE, d)
-    out += [ellipse(53, 61, 3.6, 4.6, PRINT), ellipse(75, 61, 3.6, 4.6, PRINT),
-            ellipse(47, 74, 5.5, 3.2, '#ff8fa6', .55), ellipse(81, 74, 5.5, 3.2, '#ff8fa6', .55),
-            path(ring_d((64, 80), 6.5, 2.4), PRINT), circle(64, 80, 3, '#ff8fa6')]
-    return out
+
+    def face(art):
+        return [ellipse(53, 61, 3.8, 4.8, PRINT), ellipse(75, 61, 3.8, 4.8, PRINT),
+                ellipse(47, 74, 5.5, 3.2, '#ff8fa6', .55), ellipse(81, 74, 5.5, 3.2, '#ff8fa6', .55),
+                path(ring_d((64, 80), 6.5, 2.4), PRINT), circle(64, 80, 3, '#ff8fa6')]
+    return on_button(art, BLUE, d, overlay=face)
 
 
 def wc(art):
@@ -158,22 +159,23 @@ def wc(art):
 
 def passport(art):
     """🛂: a passport, the globe on its cover."""
-    out = on_button(art, BLUE, rrect_d(38, 22, 52, 78, 8))
-    g = ring_d((64, 52), 14, 1.6) + strokes_d([('L', 64, 38, 64, 66), ('L', 50, 52, 78, 52)], 3)
-    g += band_d([(57, 39), (54, 52), (57, 65)], 1.4)
-    g += band_d([(71, 39), (74, 52), (71, 65)], 1.4)
-    g += capsule_d((50, 82), (78, 82), 3)
-    return out + [path(g, PRINT)]
+    def cover(art):
+        g = ring_d((64, 52), 14, 1.8) + strokes_d([('L', 64, 38, 64, 66), ('L', 50, 52, 78, 52)], 3.2)
+        g += band_d([(57, 39), (54, 52), (57, 65)], 1.5) + band_d([(71, 39), (74, 52), (71, 65)], 1.5)
+        g += capsule_d((50, 82), (78, 82), 3.2)
+        return [path(g, PRINT)]
+    return on_button(art, BLUE, rrect_d(38, 22, 52, 78, 8), overlay=cover)
 
 
 def customs(art):
     """🛃: a suitcase under the magnifying glass of the customs officer."""
     d = suitcase_d(50, 78, 56, 36)
     d += ring_d((86, 42), 15, 5) + capsule_d((97, 53), (107, 64), 5.5)
-    out = on_button(art, BLUE, d)
-    out += [circle(86, 42, 12.5, art.lin([(0, '#bfe0ff', .55), (1, '#7fb8f5', .3)])),
-            ellipse(81, 37, 5, 3, WHITE, .7, -35)]
-    return out
+
+    def lens(art):
+        return [circle(86, 42, 12.5, art.lin([(0, '#bfe0ff', .55), (1, '#7fb8f5', .3)])),
+                ellipse(81, 37, 5, 3, WHITE, .7, -35)]
+    return on_button(art, BLUE, d, overlay=lens)
 
 
 def baggage_claim(art):
@@ -185,14 +187,15 @@ def baggage_claim(art):
 
 
 def left_luggage(art):
-    """🛅: a suitcase locked away: a padlock on it."""
-    d = suitcase_d(52, 64, 58, 44)
-    out = on_button(art, BLUE, d)
-    out += [rect(72, 72, 34, 34, 9, BLUE['base'])]
+    """🛅: a suitcase locked away: a padlock on it, standing clear of the case."""
+    d = suitcase_d(50, 64, 58, 44)
     lock = band_d(arc_pts(89, 80, 8.5, 180, 360), 2.8) + capsule_d((80.5, 80), (80.5, 86), 2.8)
     lock += capsule_d((97.5, 80), (97.5, 86), 2.8) + rrect_d(76, 84, 26, 21, 5)
     lock += hole_d((89, 92.5), 3) + rrect_hole_d(87.6, 93, 2.8, 7, 1.4)
-    return out + emboss(art, lock, BLUE, dx=1.5, dy=3)
+
+    def padlock(art):
+        return [path(rrect_d(71, 70, 36, 39, 9), BLUE['base'])] + emboss(art, lock, BLUE, dx=1.5, dy=3)
+    return on_button(art, BLUE, d + rrect_d(76, 71, 26, 34, 5), overlay=padlock)
 
 
 # ---------------------------------------------------------------- warnings
@@ -201,76 +204,80 @@ YELLOW = PAL['yellow']
 
 
 def warning(art):
-    """⚠️: the yellow warning triangle, a black exclamation mark printed on it."""
-    pts = [(64, 8), (122, 110), (6, 110)]
-    out = plate(art, YELLOW, rpoly_d(pts, 16), rpoly_pts(pts, 16), dots=0)
-    bang = rpoly_d([(56, 42), (72, 42), (68, 80), (60, 80)], 6) + dot_d((64, 94), 7.5)
-    return out + emboss(art, bang, YELLOW, color=DARK, dx=1.2, dy=2.5, op=.3)
+    """⚠️: the yellow warning triangle, a big black exclamation mark printed on it."""
+    pts = [(64, 6), (123, 111), (5, 111)]
+    out = plate(art, YELLOW, rpoly_d(pts, 15), rpoly_pts(pts, 15), dots=0)
+    bang = rpoly_d([(53, 37), (75, 37), (70, 79), (58, 79)], 8) + dot_d((64, 95), 9.5)
+    return out + emboss(art, bang, YELLOW, color=DARK, dx=1.4, dy=2.8, op=.3)
 
 
 def children(art):
     """🚸: the yellow school-crossing sign: two children walking, the elder holding the younger's hand."""
-    pts = [(64, 4), (124, 62), (64, 120), (4, 62)]
-    out = plate(art, YELLOW, rpoly_d(pts, 16), rpoly_pts(pts, 16), dots=0)
+    pts = [(64, 3), (125, 62), (64, 121), (3, 62)]
+    out = plate(art, YELLOW, rpoly_d(pts, 15), rpoly_pts(pts, 15), dots=0)
     d = walker_d(52, 60, 1.0) + walker_d(78, 72, .72) + capsule_d((62, 57), (70, 62), 3)
-    return out + emboss(art, d, YELLOW, color=DARK, dx=1.2, dy=2.5, op=.3)
+    return out + fitted(emboss(art, d, YELLOW, color=DARK, dx=1.2, dy=2.5, op=.3), d, 70, 72, 64, 63)
 
 
 def no_entry(art):
-    """⛔: the red no-entry disc, its white bar."""
-    out = disc_button(art, 'red')
-    return out + emboss(art, rrect_d(24, 51, 80, 20, 10), 'red')
+    """⛔: the red no-entry disc, its broad white bar."""
+    return disc_button(art, 'red') + emboss(art, rrect_d(18, 48, 92, 26, 13), 'red')
 
 
 RING_M = PAL['red']
 
 
-def ring_bar(art, depth=4):
-    d = ring_d((64, 61), 44, 7.5) + capsule_d(polar(64, 61, 44, 225), polar(64, 61, 44, 45), 7.5)
-    pd = ring_d((63.4, 60.4), 44, 3) + capsule_d(polar(64, 61, 40, 225), polar(64, 61, 40, 45), 3)
+def ring_bar(art, depth=4, ring=7.5, bar=7.5, r=44):
+    d = ring_d((64, 61), r, ring) + capsule_d(polar(64, 61, r, 225), polar(64, 61, r, 45), bar)
+    pd = lambda k: ring_d((64, 61), r, ring * k) + capsule_d(polar(64, 61, r - 2, 225), polar(64, 61, r - 2, 45), bar * k)  # noqa
     return solid(art, d, RING_M, depth, pd, sheen=.3)
 
 
 def prohibited(art):
     """🚫: the red ring and bar alone, as a free-standing sign."""
-    return ring_bar(art, 6)
+    return solid_fit(ring_bar(art, 6, 9, 9, 46), ring_d((64, 61), 46, 9), 6)
 
 
-def no_sign(draw_d, extra=None):
-    """A prohibition sign: a white round plate with its thickness, the pictogram printed on it in dark, the red ring
-    and bar raised on top."""
+def no_sign(draw_d, extra=None, box=64):
+    """A prohibition sign as real ones are: a white round plate with its thickness, the pictogram printed big on it
+    in dark, the red ring and a slimmer bar raised on top."""
     def draw(art):
         out = disc_button(art, 'white', hl=.35, dots=0)
         out.insert(2, circle(64, 61, 56, art.rad([(0, '#ffffff', 0), (.75, '#ffffff', 0), (.94, '#9aa4ba', .28),
                                                   (1, '#7f8aa2', .45)], .42, .38, .62)))
-        out += emboss(art, draw_d(), 'white', color=DARK, dx=1, dy=2, op=.25)
+        d = draw_d()
+        parts = emboss(art, d, 'white', color=DARK, dx=1, dy=2, op=.25)
         if extra:
-            out += extra(art)
-        return out + ring_bar(art)
+            parts += extra(art)
+        out += fitted(parts, d, box, box, 64, 61, 1.8)
+        return out + ring_bar(art, 4, 6.5, 4.6, 47.5)
     return draw
 
 
-def cigarette(art):
-    return [rect(26, 61, 54, 14, 3, art.lin([(0, '#3e4456'), (1, '#262a36')])),
-            rect(80, 61, 18, 14, 3, art.lin([(0, '#f7a24a'), (1, '#d9781e')]))]
+def filter_tip(art):
+    return [rect(86, 61, 18, 14, 3, art.lin([(0, '#f7a24a'), (1, '#d9781e')]))]
 
 
 def no_smoking_d():
-    return strokes_d([('C', 40, 54, 32, 46, 48, 40, 40, 30), ('C', 56, 54, 48, 46, 64, 40, 56, 30)], 4.6)
+    smoke = strokes_d([('C', 40, 54, 32, 46, 48, 40, 40, 30), ('C', 56, 54, 48, 46, 64, 40, 56, 30)], 4.6)
+    return smoke + rrect_d(24, 61, 64, 14, 3) + rrect_d(86, 61, 18, 14, 3)
 
 
 def no_litter_d():
-    P = X(63, 60, .7)
-    d = dot_d(P(-20, -30), 8.5 * .7) + capsule_d(P(-22, -16), P(-22, 4), 6.8 * .7)
-    seg = lambda *pts: ''.join(capsule_d(P(*a), P(*b), 4.2 * .7) for a, b in zip(pts, pts[1:]))  # noqa: E731
-    d += seg((-22, 4), (-16, 18), (-16, 33)) + seg((-22, 4), (-29, 18), (-33, 32))
-    d += seg((-20, -13), (-8, -9), (4, -14)) + seg((-24, -12), (-30, 0))
-    d += rpoly_d([P(10, 2), P(38, 2), P(34, 34), P(14, 34)], 3) + rpoly_d([P(8, -22), P(16, -25), P(19, -17), P(11, -14)], 2)
+    """A person dropping a scrap of paper on the ground beside a bin."""
+    P = X(64, 62, 1)
+    d = dot_d(P(-14, -31), 8.5) + capsule_d(P(-16, -17), P(-16, 3), 6.8)
+    seg = lambda *pts: ''.join(capsule_d(P(*a), P(*b), 4.4) for a, b in zip(pts, pts[1:]))  # noqa: E731
+    d += seg((-16, 3), (-10, 17), (-10, 32)) + seg((-16, 3), (-23, 17), (-27, 31))
+    d += seg((-14, -14), (-2, -10), (8, -16)) + seg((-18, -13), (-24, -1))
+    d += rpoly_d([P(16, 0), P(40, 0), P(37, 32), P(19, 32)], 3) + rrect_d(*P(13, -7), 30, 5, 2.5)
+    d += rpoly_d([P(12, -26), P(20, -29), P(23, -21), P(15, -18)], 2)
     return d
 
 
 def no_water_d():
-    return faucet_d(70, 60, .64) + drop_d(74.5, 69, 3) + glass_d(64, 86, .64)
+    """A tap with a drop falling into a glass."""
+    return faucet_d(70, 52, 1) + drop_d(77, 70, 4.5) + glass_d(66, 94, 1)
 
 
 def no_phone_d():
@@ -282,45 +289,46 @@ def under18_d():
 
 
 def radioactive(art):
-    """☢️: the black trefoil on a yellow key."""
+    """☢️: the black trefoil on a yellow key, filling it."""
     d = ''
     for a in (90, 210, 330):
-        p0, p1 = polar(64, 62, 14, a - 30), polar(64, 62, 42, a - 30)
-        q0, q1 = polar(64, 62, 14, a + 30), polar(64, 62, 42, a + 30)
-        d += f'M{pt(p0)}L{pt(p1)}A42 42 0 0 1 {pt(q1)}L{pt(q0)}A14 14 0 0 0 {pt(p0)}Z'
-    d += dot_d((64, 62), 9)
+        p0, p1 = polar(64, 62, 13, a - 30), polar(64, 62, 50, a - 30)
+        q0, q1 = polar(64, 62, 13, a + 30), polar(64, 62, 50, a + 30)
+        d += f'M{pt(p0)}L{pt(p1)}A50 50 0 0 1 {pt(q1)}L{pt(q0)}A13 13 0 0 0 {pt(p0)}Z'
+    d += dot_d((64, 62), 8.5)
     return button(art, YELLOW) + emboss(art, d, YELLOW, color=DARK, dx=1.5, dy=3, op=.3)
 
 
-def lobe_pts(c1, r1, c2, r2, n=28):
-    """Circle 1 minus circle 2 (circle 2 crossing it on its far side) as a sampled outline."""
-    dx, dy = c2[0] - c1[0], c2[1] - c1[1]
-    dd = math.hypot(dx, dy)
-    ux, uy = dx / dd, dy / dd
-    a = (r1 * r1 - r2 * r2 + dd * dd) / (2 * dd)
-    h = math.sqrt(max(0, r1 * r1 - a * a))
-    base = math.degrees(math.atan2(uy, ux))
-    t1 = math.degrees(math.atan2(h, a))                        # half-angle of the crossing points seen from c1
-    t2 = math.degrees(math.atan2(h, a - dd))                   # the same seen from c2
-    out = [polar(*c1, r1, base + t1 + (360 - 2 * t1) * i / n) for i in range(n + 1)]
-    out += [polar(*c2, r2, base - t2 + (2 * t2 - 360) * i / n + 360) for i in range(n + 1)][::-1][::-1]
-    return out
+def biohazard_d(cx=64, cy=63, k=1.0):
+    """The biohazard symbol as one outline with real holes: three circles (the crescents) minus the three inner
+    circles, which cut every crescent they reach, a ring round the middle, a small hole in the centre and three thin
+    gaps from it."""
+    import numpy as np
+    dirs = [math.radians(a) for a in (-90, 30, 150)]
+    R1, D1, R2, D2, RR, RH, R0 = 25 * k, 21.5 * k, 17 * k, 30.5 * k, 19 * k, 3.6 * k, 6 * k
+
+    def sdf(Xa, Ya):
+        Xr, Yr = Xa - cx, Ya - cy
+        dist = np.hypot(Xr, Yr)
+        out = np.abs(dist - RR) - RH
+        for a in dirs:
+            out = np.minimum(out, np.hypot(Xr - D1 * math.cos(a), Yr - D1 * math.sin(a)) - R1)
+        for a in dirs:
+            out = np.maximum(out, -(np.hypot(Xr - D2 * math.cos(a), Yr - D2 * math.sin(a)) - R2))
+        out = np.maximum(out, -(dist - R0))
+        for a in dirs:                       # the gaps run from the centre out towards each inner circle
+            ux, uy = math.cos(a), math.sin(a)
+            t = np.clip(Xr * ux + Yr * uy, 0, D2)
+            gap = np.hypot(Xr - t * ux, Yr - t * uy) - 1.8 * k
+            out = np.maximum(out, -gap)
+        return out
+    return trace_d(sdf, cx - 52 * k, cy - 52 * k, cx + 52 * k, cy + 52 * k, .3, .15)
 
 
 def biohazard(art):
-    """☣️: the biohazard symbol (three interlocking crescents, a ring round the middle, the small gaps) in black on
-    a yellow key."""
-    cx, cy = 64, 63
-    d = ''
-    for a in (-90, 30, 150):
-        d += poly_cw(lobe_pts(polar(cx, cy, 19, a), 22, polar(cx, cy, 27, a), 15))
-    d += ring_d((cx, cy), 16, 3.6)
-    out = button(art, YELLOW) + emboss(art, d, YELLOW, color=DARK, dx=1.5, dy=3, op=.3)
-    cut = mix(YELLOW['base'], YELLOW['light'], .15)
-    out.append(circle(cx, cy, 6, cut))
-    for a in (90, 210, 330):
-        out.append(path(capsule_d(polar(cx, cy, 8, a), polar(cx, cy, 21, a), 1.7), cut))
-    return out
+    """☣️: the biohazard symbol in black on a yellow key, its holes real."""
+    d = biohazard_d(64, 64, 1.1)
+    return button(art, YELLOW) + emboss(art, d, YELLOW, color=DARK, dx=1.5, dy=3, op=.3, evenodd=True)
 
 
 DRAW = {
@@ -342,9 +350,9 @@ DRAW = {
     '26d4': no_entry,
     '1f6ab': prohibited,
     '1f6b3': no_sign(bicycle_d),
-    '1f6ad': no_sign(no_smoking_d, cigarette),
+    '1f6ad': no_sign(no_smoking_d, filter_tip),
     '1f6af': no_sign(no_litter_d),
-    '1f6b1': no_sign(no_water_d),
+    '1f6b1': no_sign(no_water_d, box=58),
     '1f6b7': no_sign(lambda: walker_d(62, 62, 1.12)),
     '1f4f5': no_sign(no_phone_d),
     '1f51e': no_sign(under18_d),

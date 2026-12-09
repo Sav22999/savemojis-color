@@ -93,7 +93,7 @@ def right_tri(x0, x1, cy, h):
     return [(x0, cy - h / 2), (x1, cy), (x0, cy + h / 2)]
 
 
-def av(shapes, flip_x=False, flip_y=False, key=I):
+def av(shapes, flip_x=False, flip_y=False, key=I, fit=(76, 72)):
     """shapes(): list of ('t', points) triangles and ('b', x, y0, y1, w) bars; mirrored with the shadow kept
     down-right."""
     def draw(art):
@@ -113,7 +113,7 @@ def av(shapes, flip_x=False, flip_y=False, key=I):
                 d += bar(x, y0, y1, w)
             else:
                 d += s[1]
-        return on_button(art, key, d)
+        return on_button(art, key, d, fit=fit)
     return draw
 
 
@@ -192,11 +192,12 @@ def vibration(art):
 def phone_off(art):
     """📴: a phone, the power symbol on its dark screen."""
     d = phone_body(64, 62, 42, 78)
-    out = on_button(art, T, d)
-    out += [rect(48, 32, 32, 52, 3, art.lin([(0, '#16584f'), (1, '#0e3f39')]))]
-    power = strokes_d([('A', 64, 60, 11, 300, 600), ('L', 64, 45, 64, 58)], 4.6)
-    out += [path(power, art.lin([(0, '#ffffff'), (1, '#c9f3ec')]))]
-    return out
+
+    def screen(art):
+        power = strokes_d([('A', 64, 60, 11, 300, 600), ('L', 64, 45, 64, 58)], 4.6)
+        return [rect(48, 32, 32, 52, 3, art.lin([(0, '#16584f'), (1, '#0e3f39')])),
+                path(power, art.lin([(0, '#ffffff'), (1, '#c9f3ec')]))]
+    return on_button(art, T, d, overlay=screen)
 
 
 DRAW = {
@@ -224,21 +225,21 @@ DRAW = {
     '1f500': shuffle,
     '1f501': repeat(),
     '1f502': repeat(True),
-    '25b6': av(PLAY),
-    '23e9': av(FAST),
-    '23ed': av(NEXT),
-    '23ef': av(PLAYPAUSE),
-    '25c0': av(PLAY, flip_x=True),
-    '23ea': av(FAST, flip_x=True),
-    '23ee': av(NEXT, flip_x=True),
-    '1f53c': av(SMALL_UP),
-    '23eb': av(FAST_UP),
-    '1f53d': av(SMALL_UP, flip_y=True),
-    '23ec': av(FAST_UP, flip_y=True),
-    '23f8': av(PAUSE),
-    '23f9': av(STOP),
-    '23fa': av(RECORD),
-    '23cf': av(EJECT),
+    '25b6': av(PLAY, fit=(70, 72)),
+    '23e9': av(FAST, fit=(90, 66)),
+    '23ed': av(NEXT, fit=(90, 64)),
+    '23ef': av(PLAYPAUSE, fit=(88, 68)),
+    '25c0': av(PLAY, flip_x=True, fit=(70, 72)),
+    '23ea': av(FAST, flip_x=True, fit=(90, 66)),
+    '23ee': av(NEXT, flip_x=True, fit=(90, 64)),
+    '1f53c': av(SMALL_UP, fit=(74, 60)),
+    '23eb': av(FAST_UP, fit=(78, 88)),
+    '1f53d': av(SMALL_UP, flip_y=True, fit=(74, 60)),
+    '23ec': av(FAST_UP, flip_y=True, fit=(78, 88)),
+    '23f8': av(PAUSE, fit=(68, 70)),
+    '23f9': av(STOP, fit=(64, 64)),
+    '23fa': av(RECORD, fit=(68, 68)),
+    '23cf': av(EJECT, fit=(72, 72)),
     '1f3a6': cinema,
     '1f505': lambda art: on_button(art, T, sun_d(27, 32, 14, 7.5)),
     '1f506': lambda art: on_button(art, T, sun_d(27, 45, 17, 10)),

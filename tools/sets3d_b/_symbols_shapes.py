@@ -34,11 +34,14 @@ def tile(key, size=110):
         x = 64 - size / 2
         y = 62 - size * 108 / 110 / 2
         r = max(7, size * .236)
-        side = 5 * max(.55, size / 110)
-        out = button(art, COL[key], x, y, size, size * 108 / 110, r, side)
+        side = 5 * max(.8, size / 110)
+        m = COL[key]
+        if key == 'white' and size < 70:     # the small white keys: a cooler grey so they read on white
+            m = pal('#fbfcfe', '#dfe4ec', '#b3bccc', '#8a95ac', '#58637d', '#4f5a72', '#ffffff')
+        out = button(art, m, x, y, size, size * 108 / 110, r, side)
         if key == 'white':      # a white key needs its shade to read on white
-            out.insert(2, rect(x, y, size, size * 108 / 110, r, art.rad([(0, '#ffffff', 0), (.72, '#ffffff', 0),
-                                                                           (1, '#8a94ab', .42)], .42, .38, .72)))
+            out.insert(2, rect(x, y, size, size * 108 / 110, r, art.rad([(0, '#ffffff', 0), (.6, '#ffffff', 0),
+                                                                           (1, '#6e7891', .58)], .42, .38, .72)))
         return out
     return draw
 

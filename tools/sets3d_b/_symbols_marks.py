@@ -26,32 +26,32 @@ def loop_pts(fx, n=72):
 
 def female(art):
     items = [('O', 64, 39, 24), ('L', 64, 64, 64, 110), ('L', 45, 90, 83, 90)]
-    return solid_strokes(art, items, 14, PINK_M)
+    return solid_strokes(art, items, 17, PINK_M)
 
 
 def male(art):
-    d = ring_d((50, 76), 25, 7) + capsule_d((67, 59), (94, 32), 7)
+    d = ring_d((50, 76), 25, 8.5) + capsule_d((67, 59), (94, 32), 8.5)
     head = [(110, 16), (110, 50), (76, 16)]
     d += rpoly_d(head, 4)
-    pd = ring_d((50, 76), 25, 3.5) + capsule_d((67, 59), (96, 30), 3.5)
-    return solid(art, d, BLUE_M, 6, pd)
+    return solid(art, d, BLUE_M, 6, lambda k: ring_d((50, 76), 25, 8.5 * k) + capsule_d((67, 59), (96, 30), 8.5 * k))
 
 
 def transgender(art):
     cx, cy = 64, 68
     s2 = math.sqrt(2) / 2
-    d = ring_d((cx, cy), 19, 5.5)
-    pd = ring_d((cx, cy), 19, 2.5)
+    d = ring_d((cx, cy), 19, 6.8)
     along = lambda dist, sx: (cx + sx * dist * s2, cy - dist * s2)  # noqa: E731
     for sx in (-1, 1):
-        d += capsule_d(along(22, sx), along(56, sx), 5)
-        pd += capsule_d(along(22, sx), along(56, sx), 2.4)
+        d += capsule_d(along(22, sx), along(56, sx), 6.2)
         tip = along(76, sx)
         d += rpoly_d([tip, (tip[0] - sx * 25, tip[1]), (tip[0], tip[1] + 25)], 3)
     m = along(40, -1)
-    d += capsule_d((m[0] - 10 * s2, m[1] + 10 * s2), (m[0] + 10 * s2, m[1] - 10 * s2), 5)
-    d += capsule_d((cx, cy + 22), (cx, 118), 5) + capsule_d((cx - 14, 104), (cx + 14, 104), 5)
-    pd += capsule_d((cx, cy + 22), (cx, 118), 2.4)
+    d += capsule_d((m[0] - 11 * s2, m[1] + 11 * s2), (m[0] + 11 * s2, m[1] - 11 * s2), 6.2)
+    d += capsule_d((cx, cy + 22), (cx, 118), 6.2) + capsule_d((cx - 15, 104), (cx + 15, 104), 6.2)
+
+    def pd(k):
+        out = ring_d((cx, cy), 19, 6.8 * k) + capsule_d((cx, cy + 22), (cx, 118), 6.2 * k)
+        return out + ''.join(capsule_d(along(22, sx), along(56, sx), 6.2 * k) for sx in (-1, 1))
     return solid(art, d, PURPLE_M, 5, pd)
 
 
@@ -63,7 +63,7 @@ def heavy(items, t=24, m=SLATE_M, depth=7):
 
 def divide(art):
     d = capsule_d((20, 62), (108, 62), 11) + dot_d((64, 28), 12.5) + dot_d((64, 96), 12.5)
-    pd = capsule_d((20, 62), (108, 62), 5) + dot_d((64, 28), 6) + dot_d((64, 96), 6)
+    pd = lambda k: capsule_d((20, 62), (108, 62), 11 * k) + dot_d((64, 28), 12.5 * k) + dot_d((64, 96), 12.5 * k)  # noqa
     return solid(art, d, SLATE_M, 7, pd)
 
 
@@ -72,7 +72,7 @@ def infinity(art):
         den = 1 + math.sin(u) ** 2
         return 64 + 48 * math.cos(u) / den, 62 + 48 * math.sin(u) * math.cos(u) / den
     pts = loop_pts(fx, 96)
-    return solid(art, band_d(pts, 8), SLATE_M, 6, band_d(pts, 3.6))
+    return solid(art, band_d(pts, 8), SLATE_M, 6, lambda k: band_d(pts, 8 * k))
 
 
 # ---------------------------------------------------------------- punctuation
@@ -83,7 +83,11 @@ def bang_d(x, top=12, bottom=82, w=13, dot_y=None):
 
 
 def bang_pillow(x, top=12, bottom=82, w=13, dot_y=None):
-    return capsule_d((x - 1, top + 6), (x, bottom - 6), w * .38) + dot_d((x - 1, (dot_y or bottom + 20) - 1), w * .4)
+    def pd(k):
+        i = w * (1 - k)
+        quad = [(x - w * k, top + i), (x + w * k, top + i), (x + w * .5 * k, bottom - i * .5), (x - w * .5 * k, bottom - i * .5)]
+        return rpoly_d(quad, w * .55 * k) + dot_d((x, dot_y or bottom + 20), w * .88 * k)
+    return pd
 
 
 def question_items(cx, k=1.0, top=12):
@@ -96,31 +100,32 @@ def question_d(cx, k=1.0, t=20, top=12, dot_y=104):
 
 
 def question_pillow(cx, k=1.0, t=20, top=12, dot_y=104):
-    return strokes_d(question_items(cx, k, top), t * .42) + dot_d((cx - .5, dot_y - 1), t * .26)
+    return lambda w: strokes_d(question_items(cx, k, top), t * w) + dot_d((cx, dot_y), t * .6 * w)
 
 
 def exclamation(m):
-    return lambda art: solid(art, bang_d(64, w=15), m, 7, bang_pillow(64, w=15))
+    return lambda art: solid(art, bang_d(64, w=19), m, 7, bang_pillow(64, w=19))
 
 
 def question(m):
-    return lambda art: solid(art, question_d(64, 1.05, 22), m, 7, question_pillow(64, 1.05, 22))
+    return lambda art: solid(art, question_d(64, 1.05, 27), m, 7, question_pillow(64, 1.05, 27))
 
 
 def double_bang(art):
-    d = bang_d(40, w=13) + bang_d(88, w=13)
-    return solid(art, d, RED_M, 7, bang_pillow(40, w=13) + bang_pillow(88, w=13))
+    d = bang_d(40, w=16) + bang_d(88, w=16)
+    a, b = bang_pillow(40, w=16), bang_pillow(88, w=16)
+    return solid(art, d, RED_M, 7, lambda k: a(k) + b(k))
 
 
 def bang_question(art):
     d = bang_d(30, w=12) + question_d(80, .8, 18, dot_y=102)
-    pd = bang_pillow(30, w=12) + question_pillow(80, .8, 18, dot_y=102)
-    return solid(art, d, RED_M, 7, pd)
+    a, b = bang_pillow(30, w=12), question_pillow(80, .8, 18, dot_y=102)
+    return solid(art, d, RED_M, 7, lambda k: a(k) + b(k))
 
 
 def wavy(art):
     pts = [(14 + i * 2, 62 - 17 * math.sin((i * 2) / 100 * 3 * math.pi)) for i in range(51)]
-    return solid(art, band_d(pts, 7.5), SLATE_M, 6, band_d(pts, 3.4))
+    return solid(art, band_d(pts, 7.5), SLATE_M, 6, lambda k: band_d(pts, 7.5 * k))
 
 
 # ---------------------------------------------------------------- currency
@@ -132,30 +137,33 @@ EURO = (6.4, [('A', 4.2, 3.4, 3.4, 300, 180), ('L', .8, 3.4, .8, 6.6), ('A', 4.2
 
 def dollar(art):
     g = {'$': DOLLAR}
-    return solid(art, text_d('$', 64, 62, 98, 18, glyphs=g), GREEN_M, 7, text_d('$', 63.4, 60.8, 98 * .97, 8, glyphs=g))
+    return solid(art, text_d('$', 64, 62, 98, 18, glyphs=g), GREEN_M, 7,
+                 lambda k: text_d('$', 64, 62, 80 + 18 * k, 18 * k, glyphs=g))
 
 
 def exchange(art):
-    """💱: a green dollar and a blue euro swapping places, two orange arrows turning round them."""
+    """💱: a green dollar and a blue euro side by side, a two-way arrow under them (the sign of a bureau de change)."""
     g = {'$': DOLLAR, '€': EURO}
-    out = solid(art, text_d('$', 40, 42, 58, 11, glyphs=g), GREEN_M, 5, text_d('$', 39.5, 41.4, 57, 5, glyphs=g))
-    out += solid(art, text_d('€', 88, 86, 56, 11, glyphs=g), BLUE_M, 5, text_d('€', 87.5, 85.4, 55, 5, glyphs=g))
-    arrows = (curve_arrow_d(arc_pts(64, 64, 47, -76, -10, 4), 9, 12, 14)
-              + curve_arrow_d(arc_pts(64, 64, 47, 104, 170, 4), 9, 12, 14))
-    out += solid(art, arrows, ORANGE_M, 4, None)
+    out = solid(art, text_d('$', 36, 46, 70, 13, glyphs=g), GREEN_M, 6,
+                lambda k: text_d('$', 36, 46, 57 + 13 * k, 13 * k, glyphs=g))
+    out += solid(art, text_d('€', 92, 46, 66, 13, glyphs=g), BLUE_M, 6,
+                 lambda k: text_d('€', 92, 46, 53 + 13 * k, 13 * k, glyphs=g))
+    out += solid(art, arrow_d((18, 104), (110, 104), 10, 14, 16, both=True), ORANGE_M, 4,
+                 lambda k: capsule_d((30, 104), (98, 104), 5 * k))
     return out
 
 
 # ---------------------------------------------------------------- other symbols
 
 def medical(art):
-    """⚕️ the rod of Asclepius: a wooden staff with a knob, a green snake coiled round it (in front of the staff where
-    the coil comes towards us, behind it where it goes away), its head at the top."""
-    n = 90
-    turns = 2.75
+    """⚕️ the rod of Asclepius: a thick wooden staff with a knob, one green snake coiled round it in less than two
+    turns (in front of the staff where the coil comes towards us, behind it where it goes away), its head at the top.
+    Thick and few, so it reads at 20 px."""
+    n = 60
+    turns = 1.75
     phase = lambda i: i / n * turns * 2 * math.pi + math.pi / 2  # noqa: E731
-    amp = lambda i: 18 - 4 * i / n  # noqa: E731
-    pts = [(64 + amp(i) * math.sin(phase(i)), 110 - i * .98) for i in range(n + 1)]
+    amp = lambda i: 23 - 5 * i / n  # noqa: E731
+    pts = [(64 + amp(i) * math.sin(phase(i)), 106 - i * 1.15) for i in range(n + 1)]
     front = lambda i: math.cos(phase(i)) > 0  # noqa: E731
     runs, cur, side = [], [pts[0]], front(0)
     for i in range(1, n + 1):
@@ -164,20 +172,22 @@ def medical(art):
             runs.append((side, cur))
             cur, side = [pts[i]], front(i)
     runs.append((side, cur))
-    snake_m = pal('#7fe08a', '#38b84f', '#228f3c', '#1d7d35', '#0f5222', '#0b4a1c', '#b4f5a8')
-    back = ''.join(band_d(r, 5.5) for fr, r in runs if not fr)
-    fronts = ''.join(band_d(r, 5.5) for fr, r in runs if fr)
-    out = solid(art, back, deeper_m(snake_m), 3, None, sheen=.15)
-    staff = capsule_d((64, 18), (64, 122), 6.5)
-    wood = pal('#d9a06a', '#b4743f', '#8c552a', '#7a4824', '#4e2a12', '#3e220e', '#f0c79a')
-    out += solid(art, staff + dot_d((64, 15), 9), wood, 3, capsule_d((62, 22), (62, 116), 2.2))
-    out += solid(art, fronts, snake_m, 3, ''.join(band_d(r, 2.2) for fr, r in runs if fr), sheen=.3)
+    snake_m = pal('#86e48e', '#3cbc52', '#239040', '#1d7d35', '#0f5222', '#0b4a1c', '#b4f5a8')
+    hw = 7
+    back = ''.join(band_d(r, hw) for fr, r in runs if not fr)
+    fronts = [r for fr, r in runs if fr]
+    out = solid(art, back, deeper_m(snake_m), 3, None, sheen=.12)
+    wood = pal('#dca46c', '#b4743f', '#8c552a', '#7a4824', '#4e2a12', '#3e220e', '#f0c79a')
+    staff = capsule_d((64, 22), (64, 120), 8) + dot_d((64, 16), 11)
+    out += solid(art, staff, wood, 4, lambda k: capsule_d((64, 22), (64, 120), 8 * k) + dot_d((64, 16), 11 * k))
+    out += solid(art, ''.join(band_d(r, hw) for r in fronts), snake_m, 4,
+                 lambda k: ''.join(band_d(r, hw * k) for r in fronts), sheen=.3)
     hx, hy = pts[-1]
-    head = (f'M{f(hx - 4)} {f(hy + 5)}C{f(hx - 7)} {f(hy - 5)} {f(hx + 6)} {f(hy - 11)} {f(hx + 14)} {f(hy - 7)}'
-            f'C{f(hx + 19)} {f(hy - 4)} {f(hx + 16)} {f(hy + 4)} {f(hx + 7)} {f(hy + 5)}C{f(hx + 3)} {f(hy + 6)} '
-            f'{f(hx - 2)} {f(hy + 7)} {f(hx - 4)} {f(hy + 5)}Z')
-    out += solid(art, head, snake_m, 2.5, None, sheen=.3)
-    out += [circle(hx + 9, hy - 3.5, 2, '#14301a'), circle(hx + 8.4, hy - 4.1, .7, WHITE)]
+    head = (f'M{f(hx - 6)} {f(hy + 7)}C{f(hx - 9)} {f(hy - 6)} {f(hx + 8)} {f(hy - 14)} {f(hx + 18)} {f(hy - 9)}'
+            f'C{f(hx + 25)} {f(hy - 5)} {f(hx + 21)} {f(hy + 5)} {f(hx + 9)} {f(hy + 7)}C{f(hx + 4)} {f(hy + 8)} '
+            f'{f(hx - 3)} {f(hy + 9)} {f(hx - 6)} {f(hy + 7)}Z')
+    out += solid(art, head, snake_m, 3, None, sheen=.3)
+    out += [circle(hx + 12, hy - 4.5, 2.6, '#14301a'), circle(hx + 11.2, hy - 5.3, .9, WHITE)]
     return out
 
 
@@ -191,15 +201,15 @@ def recycling(art):
     cx, cy, r = 64, 68, 52
     v = [polar(cx, cy, r, a) for a in (-90, 30, 150)]
     lerp = lambda a, b, k: (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)  # noqa: E731
-    d = pd = ''
+    d, pd = '', []
     for i in range(3):
         a, b, c = v[i - 1], v[i], v[(i + 1) % 3]
         start = lerp(a, b, .56)
         ci, co = lerp(a, b, .88), lerp(b, c, .12)
         tip = lerp(b, c, .5)
         d += strokes_d([('L', *start, *ci, *co)], 15) + arrow_d(co, tip, 15, 17, 19)
-        pd += strokes_d([('L', *start, *ci, *co)], 6)
-    return solid(art, d, GREEN_M, 6, pd)
+        pd.append([('L', *start, *ci, *co)])
+    return solid(art, d, GREEN_M, 6, lambda k: ''.join(strokes_d(it, 15 * k) for it in pd))
 
 
 def fleur(art):
@@ -208,11 +218,10 @@ def fleur(art):
     right = 'M70 79C91 83 114 70 114 47C114 32 101 24 88 31C98 36 100 50 88 56C77 61 70 67 70 79Z'
     foot = 'M55 88H73L71 104Q64 115 57 104Z'
     tails = strokes_d([('C', 48, 88, 44, 100, 34, 105, 27, 100), ('C', 80, 88, 84, 100, 94, 105, 101, 100)], 9)
-    out = solid(art, petal + left + right + foot + tails, GOLD_M, 6,
-                'M64 16C76 30 77 50 64 70C51 50 52 30 64 16Z')
+    out = solid(art, petal + left + right + foot + tails, GOLD_M, 6, (64, 54, .84))
     band = rrect_d(30, 74, 68, 15, 7.5)
     out += solid(art, band, pal('#ffd060', '#f5a822', '#de8810', '#c8780e', '#8a4e06', '#6e3e04', '#ffe3a0'), 4,
-                 capsule_d((37, 80), (91, 80), 2.6))
+                 lambda k: capsule_d((37.5, 81.5), (90.5, 81.5), 7.5 * k))
     return out
 
 
@@ -222,16 +231,19 @@ def trident(art):
     for x, y in ((64, 6), (34, 12), (94, 12)):
         d += rpoly_d([(x, y), (x + 12, y + 22), (x - 12, y + 22)], 3)
     d += rrect_d(49, 84, 30, 12, 6)
-    return solid(art, d, GOLD_M, 6, strokes_d(items, 4))
+    return solid(art, d, GOLD_M, 6, lambda k: strokes_d(items, 10 * k))
 
 
 def name_badge(art):
-    """📛: the tulip-shaped name tag of Japanese kindergartens: three petal tips on top, a white label on it."""
-    d = ('M12 82V44Q12 26 22 12Q34 22 43 33Q52 18 64 6Q76 18 85 33Q94 22 106 12Q116 26 116 44V82'
-         'Q116 117 64 117Q12 117 12 82Z')
-    m = pal('#ff8a5e', '#f75d32', '#d9431c', '#c23a18', '#82230c', '#6a1c0a', '#ffb898')
-    out = solid(art, d, m, 6, (64, 68, .8), sheen=.3)
-    out += emboss(art, rrect_d(28, 56, 72, 40, 10), m, dx=1.5, dy=3, op=.4)
+    """📛: the tulip-shaped name tag of Japanese kindergartens: a tulip flower, three rounded petals on top (the
+    middle one highest), the two notches between them running down as soft folds, a white label on the cup."""
+    d = ('M14 84L14 52C14 36 18 22 25 12C35 17 42 25 46 36C50 24 56 14 64 7C72 14 78 24 82 36C86 25 93 17 103 12'
+         'C110 22 114 36 114 52L114 84Q114 118 64 118Q14 118 14 84Z')
+    m = pal('#ff8a8e', '#f2445a', '#d22a44', '#bb2440', '#7e1428', '#661020', '#ffb8c0')
+    out = solid(art, d, m, 6, (64, 70, .8), sheen=.3)
+    for x0, x1 in ((46, 43), (82, 85)):
+        out.append(path(capsule_d((x0, 37), (x1, 54), 2.2), art.lin([(0, m['side'][0], .55), (1, m['side'][0], 0)])))
+    out += emboss(art, rrect_d(28, 60, 72, 38, 10), m, dx=1.5, dy=3, op=.4)
     return out
 
 
@@ -245,7 +257,7 @@ def beginner(art):
 
 
 def hollow(art):
-    return solid(art, ring_d((64, 62), 43, 12), RED_M, 7, ring_d((63.4, 61.2), 43, 5.4))
+    return solid(art, ring_d((64, 62), 43, 12), RED_M, 7, lambda k: ring_d((64, 62), 43, 12 * k))
 
 
 def check_box(art):
@@ -270,15 +282,28 @@ def cross_button(art):
 
 
 def curly(two=False):
+    """➰ / ➿: a cursive loop (two loops): the stroke rises, turns over in a round loop, crosses itself and goes on.
+    The stroke is drawn in pieces split where it passes under itself, each piece over the one before, so at every
+    crossing the later strand lies on top with its own thickness and shadow; one light over all the pieces."""
     def draw(art):
         if two:
-            fx = lambda s: (64 + 8 * (s - math.pi) - 22 * math.sin(s), 66 - 26 * math.cos(s))  # noqa: E731
-            ss = [-math.pi + 4 * math.pi * i / 80 for i in range(81)]
+            fx = lambda s: (64 + 7.5 * (s - math.pi) - 27 * math.sin(s), 70 - 30 * math.cos(s))  # noqa: E731
+            hw, s0, s1, splits = 6.5, -math.pi, 3 * math.pi, (-2.33, 2 * math.pi - 2.33)
         else:
-            fx = lambda s: (64 + 13 * s - 34 * math.sin(s), 64 - 30 * math.cos(s))  # noqa: E731
-            ss = [-math.pi + 2 * math.pi * i / 48 for i in range(49)]
-        pts = [fx(s) for s in ss]
-        return solid(art, band_d(pts, 7.5), SLATE_M, 6, band_d(pts, 3.2))
+            fx = lambda s: (64 + 12 * s - 36 * math.sin(s), 70 - 33 * math.cos(s))  # noqa: E731
+            hw, s0, s1, splits = 7.5, -math.pi, math.pi, (-2.28,)
+        bounds = [s0, *splits, s1]
+        pieces = []
+        for a, b in zip(bounds, bounds[1:]):
+            n = max(2, int((b - a) / .09))
+            pieces.append([fx(a + (b - a) * i / n) for i in range(n + 1)])
+        xs = [x for p in pieces for x, _ in p]
+        ys = [y for p in pieces for _, y in p]
+        box = (min(xs) - hw, min(ys) - hw, max(xs) + hw, max(ys) + hw)
+        out = []
+        for p in pieces:
+            out += solid(art, band_d(p, hw), SLATE_M, 6, lambda k, p=p: band_d(p, hw * k), box=box)
+        return out
     return draw
 
 
@@ -307,13 +332,13 @@ def sparkle(art):
 def circled(letter):
     def draw(art):
         d = ring_d((64, 62), 50, 7.5) + text_d(letter, 64, 62, 56, 13)
-        pd = ring_d((63.4, 61), 50, 3.2) + text_d(letter, 63.4, 61, 54, 5.5)
+        pd = lambda k: ring_d((64, 62), 50, 7.5 * k) + text_d(letter, 64, 62, 43 + 13 * k, 13 * k)  # noqa: E731
         return solid(art, d, SLATE_M, 6, pd)
     return draw
 
 
 def trade_mark(art):
-    return solid(art, text_d('TM', 64, 60, 52, 13, 112), SLATE_M, 6, text_d('TM', 63.4, 59, 50, 5.5, 110))
+    return solid(art, text_d('TM', 64, 60, 52, 13, 112), SLATE_M, 6, lambda k: text_d('TM', 64, 60, 39 + 13 * k, 13 * k, 112))
 
 
 def splatter(art):
@@ -375,3 +400,7 @@ DRAW = {
     '2122': trade_mark,
     '1fadf': splatter,
 }
+
+# every free-standing symbol fills the square boldly (the keys ❎ ✳️ ✴️ ❇️ ☑️ fit themselves)
+for _code in [c for c in DRAW if c not in ('274e', '2733', '2734', '2747', '2611')]:
+    DRAW[_code] = (lambda fn: lambda art: auto_fit(fn(art)))(DRAW[_code])

@@ -18,7 +18,8 @@ def keycap(text, size=56, t=11.5, max_w=70):
                rect(19, 14, 90, 88, 17, art.rad([(0, '#ffffff', .14), (.6, '#ffffff', .04), (1, '#ffffff', 0)], .4, .3, .7))]
         out += glass(art, rounded_pts([(8, 8), (120, 8), (120, 118), (8, 118)], 24), KEY['tint'], hl=.45, dots=0,
                      element=lambda f: rect(8, 8, 112, 110, 24, f))
-        out += emboss(art, text_d(text, 64, 57, size, t, max_w), KEY, dx=1.5, dy=3.5, op=.5)
+        d = text_d(text, 64, 57, size, t, max_w)
+        out += fitted(emboss(art, d, KEY, dx=1.5, dy=3.5, op=.5), d, 66, 64, 64, 57, 1.4)
         return out
     return draw
 
@@ -28,31 +29,31 @@ def keycap(text, size=56, t=11.5, max_w=70):
 def two_rows(top, bottom, key='blue', size=32, t=8):
     def draw(art):
         d = text_d(top, 64, 42, size, t, 86) + text_d(bottom, 64, 82, size, t, 86)
-        return on_button(art, key, d)
+        return on_button(art, key, d, fit=(88, 84))
     return draw
 
 
 def word(key, text, size, t, max_w=86, cy=CY):
-    return lambda art: on_button(art, key, text_d(text, 64, cy, size, t, max_w))
+    return lambda art: on_button(art, key, text_d(text, 64, cy, size, t, max_w), fit=(94, 76))
 
 
 def info(art):
     """ℹ️: the lowercase i of information points, with its dot."""
     d = dot_d((64, 30), 9.5) + rrect_d(56, 46, 16, 52, 6) + rrect_d(48, 46, 18, 11, 4) + rrect_d(48, 88, 32, 11, 4)
-    return on_button(art, 'blue', d)
+    return on_button(art, 'blue', d, fit=(60, 82))
 
 
 def circled_m(art):
     d = text_d('M', 64, 61, 56, 12)
-    return disc_button(art, 'blue') + emboss(art, d, 'blue')
+    return disc_button(art, 'blue') + fitted(emboss(art, d, 'blue'), d, 70, 64, 64, 61)
 
 
 def kanji(ch, key, size=74, t=7.5):
-    return lambda art: on_button(art, key, text_d([ch], 64, 62, size, t))
+    return lambda art: on_button(art, key, text_d([ch], 64, 62, size, t), fit=(88, 86))
 
 
 def kanji_disc(ch):
-    return lambda art: disc_button(art, 'red') + emboss(art, text_d([ch], 64, 61, 66, 7), 'red')
+    return lambda art: disc_button(art, 'red') + fitted(emboss(art, text_d([ch], 64, 61, 66, 7), 'red'), text_d([ch], 64, 61, 66, 7), 72, 72, 64, 61)
 
 
 DRAW = {

@@ -16,15 +16,14 @@ def loop_pts(fx, n=60):
 # ---------------------------------------------------------------- religion
 
 def worship(art):
-    """🛐: a person in profile kneeling to pray, sitting back on the heels, the hands joined and raised before the
-    face, on a mat."""
-    d = dot_d((70, 27), 10.5)
-    d += capsule_d((64, 44), (54, 74), 9.5)                    # the back, leaning a little forward
-    d += capsule_d((52, 78), (84, 84), 7.5)                    # the thigh forward to the knee
-    d += capsule_d((84, 88), (40, 92), 5.5)                    # the shin back along the floor
-    d += strokes_d([('L', 64, 50, 78, 62, 86, 42)], 7.5)       # the arm, the joined hands up
-    d += rpoly_d([(83, 46), (88, 30), (92, 46)], 3)            # the fingertips of the joined hands
-    d += rrect_d(24, 99, 82, 8, 4)                             # the mat
+    """🛐: a person in profile kneeling to pray on a prayer rug: sitting back on the heels, the back straight and a
+    little forward, the head bowed, the joined hands raised before the face. The body is one smooth outline."""
+    body = [(62, 40), (55, 47), (51, 60), (50, 74), (46, 84), (38, 90), (29, 96), (30, 101), (60, 101), (92, 101),
+            (98, 96), (95, 89), (84, 87), (70, 85), (66, 74), (68, 58), (72, 47)]
+    d = smooth_d(body, k=.9) + dot_d((72, 29), 11)
+    d += strokes_d([('L', 66, 52, 80, 66, 89, 47)], 9)                # upper arm, forearm up to the hands
+    d += rpoly_d([(85, 50), (90, 30), (95, 49)], 4)                   # the joined hands, fingertips up
+    d += rrect_d(20, 104, 88, 8, 4)                                   # the prayer rug
     return on_button(art, P, d)
 
 
@@ -64,11 +63,9 @@ def dharma(art):
 
 def yin_yang(art):
     """☯️: a raised white disc, the dark half with its two dots."""
-    out = on_button(art, P, dot_d((64, 62), 40))
     dark = 'M64 22A40 40 0 0 1 64 102A20 20 0 0 1 64 62A20 20 0 0 0 64 22Z'
-    out += [path(dark, art.lin([(0, '#5a2a96'), (1, '#3a1868')])), circle(64, 82, 6.5, art.lin([(0, '#5a2a96'), (1, '#3a1868')])),
-            circle(64, 42, 6.5, WHITE)]
-    return out
+    return on_button(art, P, dot_d((64, 62), 40), overlay=lambda art: [path(dark, art.lin([(0, '#5a2a96'), (1, '#3a1868')])), circle(64, 82, 6.5, art.lin([(0, '#5a2a96'), (1, '#3a1868')])),
+            circle(64, 42, 6.5, WHITE)])
 
 
 def latin_cross(art):
@@ -99,12 +96,13 @@ def menorah(art):
         items.append(('A', 64, 46, r, 0, 180))
         items += [('L', 64 - r, 46, 64 - r, 40), ('L', 64 + r, 46, 64 + r, 40)]
     d = strokes_d(items, 6) + rrect_d(46, 90, 36, 11, 5.5)
-    out = on_button(art, P, d)
-    flame = art.rad([(0, '#fff6b0'), (.5, '#ffd64a'), (1, '#ff9a1e')], .5, .7, .6)
-    for dx in (-41, -31, -21, -11, 0, 11, 21, 31, 41):
-        x, y = 64 + dx, (29 if dx else 22)
-        out.append(path(drop_flame(x, y), flame))
-    return out
+
+    def flames(art):
+        flame = art.rad([(0, '#fff6b0'), (.5, '#ffd64a'), (1, '#ff9a1e')], .5, .7, .6)
+        return [path(''.join(drop_flame(64 + dx, 29 if dx else 22) for dx in (-41, -31, -21, -11, 0, 11, 21, 31, 41)),
+                     flame)]
+    full = d + ''.join(drop_flame(64 + dx, 29 if dx else 22) for dx in (-41, 0, 41))
+    return button(art, P) + fitted(emboss(art, d, P) + flames(art), full)
 
 
 def drop_flame(x, y, s=4.6):
@@ -116,17 +114,20 @@ def dotted_star(art):
     """🔯: a six-pointed star with a dot in its middle."""
     pts = [polar(64, 63, 47 if i % 2 == 0 else 27, -90 + i * 30) for i in range(12)]
     d = rpoly_d(pts, 3) + hole_d((64, 63), 10)
-    out = on_button(art, P, d)
-    return out + [circle(64, 63, 6, art.lin([(0, '#ffffff'), (1, '#eadcff')]))]
+    return on_button(art, P, d, overlay=lambda art: [circle(64, 63, 6, art.lin([(0, '#ffffff'), (1, '#eadcff')]))])
 
 
 def khanda(art):
-    """🪯: the khanda: the double-edged sword in the middle, the ring (chakkar) round it, the two curved swords."""
-    blade = rpoly_d([(64, 12), (71, 28), (71, 84), (57, 84), (57, 28)], 2)
-    d = blade + ring_d((64, 62), 23, 4.8)
-    d += strokes_d([('C', 74, 106, 32, 102, 14, 74, 26, 36), ('C', 54, 106, 96, 102, 114, 74, 102, 36)], 6.5)
-    d += strokes_d([('L', 46, 90, 82, 90), ('L', 64, 90, 64, 104)], 7.5)
-    return on_button(art, P, d)
+    """🪯: the khanda: the double-edged sword (khanda) upright in the middle, the ring (chakkar) round it, the two
+    curved swords (kirpans) crossing below. Few, thick parts; the sword is raised over the ring with its own shadow,
+    so the three read apart even at 20 px."""
+    ring = ring_d((64, 64), 25, 6)
+    swords = strokes_d([('C', 76, 108, 30, 104, 12, 76, 24, 36), ('C', 52, 108, 98, 104, 116, 76, 104, 36)], 8)
+    hilts = capsule_d((48, 104), (80, 104), 4.5)
+    blade = rpoly_d([(64, 10), (73, 28), (73, 92), (55, 92), (55, 28)], 3) + rrect_d(50, 90, 28, 9, 4.5)
+    back = ring + swords + hilts
+    parts = emboss(art, back, P) + emboss(art, blade, P, dx=2.5, dy=4)
+    return button(art, P) + fitted(parts, back + blade, 92, 88)
 
 
 # ---------------------------------------------------------------- zodiac (the flat set's glyphs)

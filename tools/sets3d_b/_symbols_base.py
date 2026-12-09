@@ -116,38 +116,55 @@ def ramp3(base):
                 ink=deeper(base, .7), tint=lighter(base, .45))
 
 
-def solid(art, d, m, depth=6, pillow=None, sheen=.34, evenodd=False, edge=True, mid=False):
+PILLOW = ((.78, -.4, -.8, .13), (.52, -.8, -1.5, .14), (.28, -1.2, -2.2, .15))
+
+
+def solid(art, d, m, depth=6, pillow=None, sheen=.34, evenodd=False, edge=True, mid=False, box=None):
     """A free-standing symbol: the block's thickness straight under it, the face lit from the top left, a soft pillow of
-    light along it (pillow = the path of a thinner copy, drawn a little up-left, or (cx, cy, k): the shape shrunk) and
-    one overlay for the sheen at the top left and the translucent edge at the bottom right."""
+    light along it and one overlay for the sheen at the top left and the translucent edge at the bottom right.
+
+    The pillow is built of three faint layers, each narrower and a little nearer the light, so it has no hard inner
+    edge: pillow = a function k -> the path of the same symbol k times as thick (strokes), or (cx, cy, k): the shape
+    itself shrunk around (cx, cy) down to k. box=(x0, y0, x1, y1): the gradients over that box instead of the
+    shape's own (pieces of one object drawn separately keep one light)."""
     m = PAL[m] if isinstance(m, str) else m
-    out = [path(d, side_fill(art, m), transform=f'translate(0 {num(depth)})', evenodd=evenodd)]
+
+    def lin(stops, x1=0, y1=0, x2=0, y2=1):
+        if not box:
+            return art.lin(stops, x1, y1, x2, y2)
+        bx0, by0, bx1, by1 = box
+        X = lambda u: bx0 + (bx1 - bx0) * u  # noqa: E731
+        Y = lambda v: by0 + (by1 - by0) * v  # noqa: E731
+        return art.lin(stops, X(x1), Y(y1), X(x2), Y(y2), user=True)
+    out = [path(d, lin([(0, m['side'][0]), (1, m['side'][1])]), transform=f'translate(0 {num(depth)})', evenodd=evenodd)]
     if mid:
         out.append(path(d, m['side'][0], transform=f'translate(0 {num(depth / 2)})', evenodd=evenodd))
-    out.append(path(d, art.lin([(0, m['light']), (.5, m['base']), (1, m['shade'])], 0, 0, .35, 1), evenodd=evenodd))
+    out.append(path(d, lin([(0, m['light']), (.5, m['base']), (1, m['shade'])], 0, 0, .35, 1), evenodd=evenodd))
     if pillow:
-        pf = art.lin([(0, lighter(m['light'], .35), .42), (.6, m['light'], .12), (1, m['light'], 0)], 0, 0, .3, 1)
-        if isinstance(pillow, tuple):            # (cx, cy, k): the shape itself shrunk around (cx, cy)
-            cx, cy, k = pillow
-            t = f'matrix({num(k)} 0 0 {num(k)} {num(cx * (1 - k) - .8)} {num(cy * (1 - k) - 1.6)})'
-            out.append(path(d, pf, transform=t, evenodd=evenodd))
-        else:
-            out.append(path(pillow, pf, transform='translate(-.6 -1.2)', evenodd=evenodd))
+        hi = lighter(m['light'], .35)
+        for k, dx, dy, op in PILLOW:
+            pf = lin([(0, hi, op), (.55, hi, op * .55), (1, hi, 0)], 0, 0, .3, 1)
+            if isinstance(pillow, tuple):        # (cx, cy, k): the shape shrunk
+                cx, cy, kk = pillow
+                ks = 1 - (1 - kk) * (1 - k) / (1 - .52)
+                t = f'matrix({num(ks)} 0 0 {num(ks)} {num(cx * (1 - ks) + dx)} {num(cy * (1 - ks) + dy)})'
+                out.append(path(d, pf, transform=t, evenodd=evenodd))
+            else:
+                out.append(path(pillow(k), pf, transform=f'translate({num(dx)} {num(dy)})', evenodd=evenodd))
     stops = []
     if sheen:
         stops += [(0, WHITE, sheen), (.3, WHITE, sheen * .3), (.48, WHITE, 0)]
     if edge:
         stops += [(.78, m['tint'], 0), (1, m['tint'], .3)]
     if stops:
-        out.append(path(d, art.lin(stops, 0, 0, .6, 1), evenodd=evenodd))
+        out.append(path(d, lin(stops, 0, 0, .6, 1), evenodd=evenodd))
     return out
 
 
-def solid_strokes(art, items, t, m, depth=6, ox=0, oy=0, s=1, sheen=.34, pillow=.5, extra=''):
+def solid_strokes(art, items, t, m, depth=6, ox=0, oy=0, s=1, sheen=.34, pillow=True, extra=''):
     """solid() of pen strokes, with the pillow drawn as the same strokes thinner."""
     d = strokes_d(items, t, ox, oy, s) + extra
-    pd = strokes_d(items, t * pillow, ox, oy, s) if pillow else None
-    return solid(art, d, m, depth, pd, sheen)
+    return solid(art, d, m, depth, (lambda k: strokes_d(items, t * k, ox, oy, s)) if pillow else None, sheen)
 
 
 def ball(art, cx, cy, r, m, hl=.6, dots=1.0):
@@ -547,6 +564,208 @@ def rot_pts(points, angle, cx=CX, cy=CY):
     return [(cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c) for x, y in points]
 
 
-def on_button(art, key, d, color=WHITE, evenodd=False, **kw):
-    """The most common emoji of the set: a glyph raised on a key."""
-    return button(art, key) + emboss(art, d, key, color, evenodd=evenodd, **kw)
+# ---------------------------------------------------------------- bold glyphs: fit a glyph to its key
+
+def _arc_pts(x0, y0, rx, ry, phi, large, sweep, x1, y1, n=12):
+    """Points along an SVG elliptical arc (endpoint parametrisation → centre)."""
+    if rx == 0 or ry == 0 or (x0, y0) == (x1, y1):
+        return [(x1, y1)]
+    c, s_ = math.cos(math.radians(phi)), math.sin(math.radians(phi))
+    dx, dy = (x0 - x1) / 2, (y0 - y1) / 2
+    x1p, y1p = c * dx + s_ * dy, -s_ * dx + c * dy
+    rx, ry = abs(rx), abs(ry)
+    lam = x1p ** 2 / rx ** 2 + y1p ** 2 / ry ** 2
+    if lam > 1:
+        rx, ry = rx * math.sqrt(lam), ry * math.sqrt(lam)
+    num_ = rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p
+    den = rx * rx * y1p * y1p + ry * ry * x1p * x1p
+    co = math.sqrt(max(0, num_ / den)) * (-1 if large == sweep else 1)
+    cxp, cyp = co * rx * y1p / ry, -co * ry * x1p / rx
+    cx, cy = c * cxp - s_ * cyp + (x0 + x1) / 2, s_ * cxp + c * cyp + (y0 + y1) / 2
+    ang = lambda ux, uy, vx, vy: math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)  # noqa: E731
+    t1 = ang(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry)
+    dt = ang((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry)
+    if not sweep and dt > 0:
+        dt -= 2 * math.pi
+    elif sweep and dt < 0:
+        dt += 2 * math.pi
+    out = []
+    for i in range(1, n + 1):
+        t = t1 + dt * i / n
+        out.append((cx + rx * math.cos(t) * c - ry * math.sin(t) * s_, cy + rx * math.cos(t) * s_ + ry * math.sin(t) * c))
+    return out
+
+
+def d_bbox(d):
+    """The bounding box of a path made of absolute M L H V C Q A Z commands (as this module writes them)."""
+    toks = re.findall(r'[MLHVCQAZ]|-?\d*\.?\d+(?:e-?\d+)?', d)
+    pts, i, cmd, cur = [], 0, None, (0, 0)
+    while i < len(toks):
+        t = toks[i]
+        if t.isalpha():
+            cmd = t
+            i += 1
+            if cmd == 'Z':
+                continue
+            continue
+        v = lambda k: float(toks[i + k])  # noqa: E731
+        if cmd in 'ML':
+            cur = (v(0), v(1)); pts.append(cur); i += 2
+        elif cmd == 'H':
+            cur = (v(0), cur[1]); pts.append(cur); i += 1
+        elif cmd == 'V':
+            cur = (cur[0], v(0)); pts.append(cur); i += 1
+        elif cmd == 'C':
+            p0, p1, p2, p3 = cur, (v(0), v(1)), (v(2), v(3)), (v(4), v(5))
+            pts += cubic_pts(p0, p1, p2, p3, 8)
+            cur = p3; i += 6
+        elif cmd == 'Q':
+            p0, p1, p2 = cur, (v(0), v(1)), (v(2), v(3))
+            pts += [((1 - u) ** 2 * p0[0] + 2 * (1 - u) * u * p1[0] + u * u * p2[0],
+                     (1 - u) ** 2 * p0[1] + 2 * (1 - u) * u * p1[1] + u * u * p2[1]) for u in (k / 8 for k in range(9))]
+            cur = p2; i += 4
+        elif cmd == 'A':
+            pts += _arc_pts(cur[0], cur[1], v(0), v(1), v(2), int(v(3)), int(v(4)), v(5), v(6))
+            cur = (v(5), v(6)); i += 7
+        else:
+            i += 1
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def fit_matrix(d, w=90, h=86, cx=CX, cy=CY, kmax=1.7, kmin=.5, extra=0):
+    """The transform that scales the glyph d (its box grown by `extra` at the bottom, for a solid's thickness) to fill
+    a w x h box centred on (cx, cy)."""
+    x0, y0, x1, y1 = d_bbox(d)
+    y1 += extra
+    k = max(kmin, min(kmax, w / max(1, x1 - x0), h / max(1, y1 - y0)))
+    gx, gy = (x0 + x1) / 2, (y0 + y1) / 2
+    return f'matrix({num(k)} 0 0 {num(k)} {num(cx - gx * k)} {num(cy - gy * k)})', k
+
+
+def fitted(parts, d, w=90, h=86, cx=CX, cy=CY, kmax=1.7, extra=0):
+    """parts (drawn around the glyph d) scaled and centred so the glyph fills its key boldly."""
+    t, k = fit_matrix(d, w, h, cx, cy, kmax, extra=extra)
+    if abs(k - 1) < .01 and 'matrix(1 0 0 1 0 0)' == t:
+        return parts
+    body = ''.join(p for p in _flat(parts) if p)
+    return [f'<g transform="{t}">{body}</g>']
+
+
+def _flat(parts):
+    out = []
+    for p in parts:
+        if isinstance(p, (list, tuple)):
+            out += _flat(p)
+        elif p:
+            out.append(p)
+    return out
+
+
+def on_button(art, key, d, color=WHITE, evenodd=False, fit=(90, 86), overlay=None, **kw):
+    """The most common emoji of the set: a glyph raised on a key, filling it boldly (fit=(w, h): the box the glyph
+    is scaled into; None keeps it as drawn). overlay(art): details drawn over the glyph, scaled with it."""
+    parts = emboss(art, d, key, color, evenodd=evenodd, **kw)
+    if overlay:
+        parts += overlay(art)
+    if fit:
+        parts = fitted(parts, d, *fit)
+    return button(art, key) + parts
+
+
+def auto_fit(parts, w=116, h=114, cy=62, kmax=1.5):
+    """A free-standing symbol (one or more solids) scaled up and centred to fill the emoji square: its box is found from
+    its untransformed paths, its thickness from the translate of its sides."""
+    flat = _flat(parts)
+    ds = [m.group(1) for p in flat if p.startswith('<path') and 'transform=' not in p
+          for m in [re.search(r' d="([^"]+)"', p)] if m]
+    depth = max([float(m.group(1)) for p in flat for m in [re.search(r'translate\(0 ([\d.]+)\)', p)] if m] or [0])
+    return fitted(flat, ''.join(ds), w, h, 64, cy, kmax, extra=depth)
+
+
+def solid_fit(parts, d, depth=6, w=116, h=114, cy=62):
+    """A free-standing solid scaled up to fill the emoji square (its thickness counted)."""
+    return fitted(parts, d, w, h, 64, cy, 1.5, extra=depth)
+
+
+# ---------------------------------------------------------------- shapes from a distance field (real holes)
+
+def trace_d(sdf, x0, y0, x1, y1, step=.25, tol=.12):
+    """The outline of the region sdf(X, Y) < 0 (numpy arrays in, numpy array out) by marching squares, as a path for
+    fill-rule evenodd: every hole is a real hole."""
+    import numpy as np
+    xs = np.arange(x0, x1 + step, step)
+    ys = np.arange(y0, y1 + step, step)
+    X, Y = np.meshgrid(xs, ys)
+    V = sdf(X, Y)
+    V = np.pad(V, 1, constant_values=1.0)
+    xs = np.concatenate([[xs[0] - step], xs, [xs[-1] + step]])
+    ys = np.concatenate([[ys[0] - step], ys, [ys[-1] + step]])
+    ny, nx = V.shape
+
+    def ep(e):
+        """The crossing point on a grid edge ('h', i, j): (i, j)-(i, j+1); ('v', i, j): (i, j)-(i+1, j)."""
+        k, i, j = e
+        if k == 'h':
+            a, b = V[i, j], V[i, j + 1]
+            t = a / (a - b)
+            return xs[j] + t * step, ys[i]
+        a, b = V[i, j], V[i + 1, j]
+        t = a / (a - b)
+        return xs[j], ys[i] + t * step
+    nbr = {}
+
+    def link(a, b):
+        nbr.setdefault(a, []).append(b)
+        nbr.setdefault(b, []).append(a)
+    ins = V < 0
+    for i in range(ny - 1):
+        for j in range(nx - 1):
+            c = (ins[i, j] << 3) | (ins[i, j + 1] << 2) | (ins[i + 1, j + 1] << 1) | ins[i + 1, j]
+            if c in (0, 15):
+                continue
+            T, R, B, L = ('h', i, j), ('v', i, j + 1), ('h', i + 1, j), ('v', i, j)
+            segs = {1: [(L, B)], 2: [(B, R)], 3: [(L, R)], 4: [(T, R)], 6: [(T, B)], 7: [(L, T)], 8: [(L, T)],
+                    9: [(T, B)], 11: [(T, R)], 12: [(L, R)], 13: [(B, R)], 14: [(L, B)]}
+            if c in (5, 10):
+                centre = (V[i, j] + V[i, j + 1] + V[i + 1, j] + V[i + 1, j + 1]) / 4 < 0
+                if c == 5:
+                    segs[5] = [(L, T), (B, R)] if centre else [(T, R), (L, B)]
+                else:
+                    segs[10] = [(T, R), (L, B)] if centre else [(L, T), (B, R)]
+            for a, b in segs[c]:
+                link(a, b)
+    seen, d = set(), ''
+    for start in list(nbr):
+        if start in seen:
+            continue
+        loop, prev, cur = [start], None, start
+        seen.add(start)
+        while True:
+            nxt = [n for n in nbr[cur] if n != prev and (n not in seen or (n == start and len(loop) > 2))]
+            if not nxt:
+                break
+            prev, cur = cur, nxt[0]
+            if cur == start:
+                break
+            seen.add(cur)
+            loop.append(cur)
+        pts = _rdp([ep(e) for e in loop] + [ep(loop[0])], tol)[:-1]
+        if len(pts) > 2:
+            d += 'M' + 'L'.join(pt(p) for p in pts) + 'Z'
+    return d
+
+
+def _rdp(pts, tol):
+    if len(pts) < 3:
+        return pts
+    (ax, ay), (bx, by) = pts[0], pts[-1]
+    L = math.hypot(bx - ax, by - ay)
+    best, idx = -1, 0
+    for i, (x, y) in enumerate(pts[1:-1], 1):
+        dd = abs((bx - ax) * (ay - y) - (ax - x) * (by - ay)) / L if L else math.hypot(x - ax, y - ay)
+        if dd > best:
+            best, idx = dd, i
+    if best <= tol:
+        return [pts[0], pts[-1]]
+    return _rdp(pts[:idx + 1], tol)[:-1] + _rdp(pts[idx:], tol)

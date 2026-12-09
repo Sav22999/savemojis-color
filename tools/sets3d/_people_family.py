@@ -184,32 +184,39 @@ def mitten(art, m, wr, tip, w, grooves=3):
 
 @reg('1fac2')
 def hugging(art, tone, g):
-    """🫂 people hugging: two people cheek to cheek, eyes closed in a happy smile, in clearly different clothes (a
-    blue top, a coral top) and different hair, so they read as two. The one in front wraps an arm round the other
-    (the hand flat on the back), the other's hand comes over the front one's shoulder from behind; the front one
-    casts a soft shadow on the other."""
-    from sets3d._people_hands import hand
-    from sets3d._people_engine import SHIRT
-    blue, coral = '#3a78d8', '#ff7a52'
-    wa = Who('', 'n', hair='person')
-    wb = Who('', 'w', hair='wb', color='black')
-    t_b = dict(dx=50, dy=26, s=.74, rot=-10, cx=64, cy=100)
-    t_a = dict(dx=-12, dy=28, s=.74, rot=10, cx=64, cy=100)
-    out = [tr(side_bust(art, wb, -.7, 'happy', coral), **t_b)]
-    # the soft shadow of the front person on the one behind
-    sil = [(x, min(y, 134)) for x, y in SHIRT] + [(64, 100)]
-    shade = [path(cd(sil), '#3a1a10', .16), ellipse(64, 52, 36, 42, '#3a1a10', .14)]
-    out.append(tr(shade, t_a['dx'] + 3, t_a['dy'] + 1, .74, rot=10, cx=64, cy=100))
-    out.append(tr(side_bust(art, wa, .7, 'happy', blue), **t_a))
-    # the front one's arm round the other's back: a blue sleeve across, the hand flat on the back
-    c = cloth_(blue)
-    arm = (('limb', ((70, 104), (88, 100), (104, 96)), (8.4, 7.2, 6.0), ((.7, .4), (.5, .3))),)
-    reg_ = biggest(outline(arm, 1.4, .45))
-    out += pcrease(art, [(74, 112), (90, 108), (104, 104)], 3.2, '#7a3018', .3)
-    out += vol(art, list(reg_[0]), c, lighter(blue, .4), .4, .25, .9, edge=.35, hl=.2, bs=True)
-    out += hand(art, wa.m, 'back', 103, 95, 118, .86, spread=.1)
-    # the other's hand over the front one's far shoulder, from behind
-    out += hand(art, wb.m, 'back', 16, 96, 158, .86, flip=True, spread=.1, deep=.06)
+    """🫂 people hugging: two faceless silhouettes (the family of 👤 👥) holding each other close, the heads leaning
+    together, in two clearly different colours: a clear blue one behind, a warm coral one in front. The front one's
+    arm wraps round the other's back, one solid with its body, the hand flat on the back; the blue one's hand comes
+    over the coral one's shoulder from behind. The front figure casts a soft shadow on the one behind."""
+    a = dict(hi='#d6e6fa', light='#8ab2ec', base='#3a7bd5', shade='#2c64b8', deep='#1c468a', bounce='#3470c8')
+    b = dict(hi='#ffe6d4', light='#f9b48a', base='#f08a4b', shade='#d86e32', deep='#a24a1a', bounce='#e47c40')
+    out = []
+    left = (('ell', 47, 44, 18, 20, 14), ('cap', (50, 60), (52, 74), 8, 9),
+            ('spoly', ((6, 128), (8, 98), (18, 80), (40, 72), (62, 76), (72, 92), (74, 128))))
+    reg_ = biggest(outline(left, 2.0, .5))
+    out += vol(art, list(reg_[0]), a, '#f0f6ff', .38, .28, .85, edge=.4, hl=.3, bs=True)
+    # the coral figure: body, head, the arm round the blue one's back and its flat hand, ONE silhouette
+    d = (13 - 30, 87 - 93)
+    L = math.hypot(*d)
+    u = (d[0] / L, d[1] / L)
+    n = (-u[1], u[0])
+
+    def P(p, q):
+        return 30 + u[0] * p + n[0] * q, 93 + u[1] * p + n[1] * q
+    hand_pts = (P(-3, -5.6), P(L * .5, -6.6), P(L * .9, -5), P(L, 0), P(L * .9, 5), P(L * .5, 6.6), P(-3, 5.6))
+    right = (('ell', 81, 48, 18, 20, -14), ('cap', (78, 64), (78, 78), 8, 9),
+             ('spoly', ((50, 128), (52, 100), (62, 84), (80, 78), (102, 82), (116, 100), (120, 128))),
+             ('limb', ((66, 92), (46, 96), (30, 93)), (8.6, 7.2, 6.2), ((.8, .4), (.6, .3))),
+             ('spoly', hand_pts))
+    # its soft shadow on the blue figure: along the body's edge and under the arm
+    out += pcrease(art, [(60, 86), (58, 104), (60, 124)], 4.4, a['deep'], .38)
+    out += pcrease(art, [(62, 102), (44, 105), (28, 101)], 3.6, a['deep'], .42)
+    reg_ = biggest(outline(right, 1.6, .5))
+    out += vol(art, list(reg_[0]), b, '#fff4ec', .38, .28, .85, edge=.4, hl=.3, bs=True)
+    out += pcrease(art, [(64, 99), (50, 101), (36, 99)], 1.8, b['deep'], .35)
+    for k in (-2.2, 0, 2.2):
+        out += pcrease(art, [P(L * .5, k), P(L * .92, k * .9)], 1.1, b['deep'], .4, soft=False)
+    out += mitten(art, a, (108, 74), (101, 94), 13)
     return out
 
 

@@ -223,13 +223,14 @@ def o_mouth(art, cx, cy, rx, ry, tongue=True, teeth=False):
 
 
 @marked('tongue')
-def tongue_out(art, cx, top, w=13, l=20, rot=0, groove=True):
+def tongue_out(art, cx, top, w=13, l=20, rot=0, groove=True, root='round'):
     """A tongue sticking out of the mouth: a rounded pink lobe hanging from y=top, a groove down its middle, the
-    shade of the lip on its root. rot turns it around its root."""
+    shade of the lip on its root. rot turns it around its root. root='straight' cuts the root flat, for a tongue
+    coming out from under a line mouth (round, its top bulges above the line); 'round' for an open mouth."""
     pts = [(cx - w, top), (cx - w * 1.02, top + l * .5), (cx - w * .7, top + l * .9), (cx, top + l), (cx + w * .7, top + l * .9),
            (cx + w * 1.02, top + l * .5), (cx + w, top)]
-    # open curve + straight root: closed, the curve bulged above the root and showed over the line of the mouth
-    out = [path(smooth_d(pts, closed=False, k=.9) + 'Z', art.rad([(0, '#ffb3bc'), (.45, TONGUE[1]), (1, TONGUE[2])], cx=.4, cy=.35, r=.75)),
+    body = smooth_d(pts, closed=False, k=.9) + 'Z' if root == 'straight' else smooth_d(pts, k=.9)
+    out = [path(body, art.rad([(0, '#ffb3bc'), (.45, TONGUE[1]), (1, TONGUE[2])], cx=.4, cy=.35, r=.75)),
            path(smooth_d([(cx - w * .95, top), (cx - w * .5, top + 4), (cx + w * .5, top + 4), (cx + w * .95, top)], closed=False) + 'Z',
                 '#a8304a', .4)]
     if groove:

@@ -72,7 +72,7 @@ def smile_tear(art):
 def savoring(art):
     """😋 face savoring food: yum: happy closed eyes, a contented smile, the tongue licking the corner of the lips."""
     out = [face(art), blush(art, 76, 38, 10, 6, .4), happy_pair(art, 54, 20, 10, 6), brows(art, 36, 20, 18, 0, -2, 4.2)]
-    out += tongue_out(art, 78, 82, 13, 22, -36)
+    out += tongue_out(art, 78, 82, 13, 22, -36, root='straight')
     out += ink(art, [(36, 75), (52, 87), (68, 89), (82, 84), (94, 75)], 6.6)
     return out
 
@@ -80,7 +80,7 @@ def savoring(art):
 def tongue(art):
     """😛 face with tongue: open eyes, a playful smile, the tongue stuck straight out."""
     out = [face(art), eyes(art, 49, 19, 8.8, 11.8), brows(art, 32, 20, 18, 0, -2.5, 4.4)]
-    out += tongue_out(art, 66, 82, 17, 38)
+    out += tongue_out(art, 66, 82, 17, 38, root='straight')
     out += ink(art, [(34, 76), (50, 84), (66, 85.5), (82, 84), (96, 76)], 6.6)
     return out
 
@@ -89,7 +89,7 @@ def wink_tongue(art):
     """😜 winking face with tongue: cheeky: one eye open wide, the other winking, the tongue out to one side."""
     out = [face(art), eye_real(art, 45, 49, 9.4, 12.6, look=(.6, 0)), closed_eye(art, 84, 54, 10, 6.2, up=True, rot=-6),
            brow(art, 34, 31, 55, 29, 4.6, -3), brow(art, 74, 38, 94, 42, 4.6, -1.5)]
-    out += tongue_out(art, 70, 82, 16, 36, -16)
+    out += tongue_out(art, 70, 82, 16, 36, -16, root='straight')
     out += ink(art, [(36, 79), (52, 86), (68, 87), (84, 83), (95, 74)], 6.6)
     return out
 

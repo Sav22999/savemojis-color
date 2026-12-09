@@ -2,7 +2,7 @@
 data/emoji-test.txt.
 
 `drawings()` returns {file name: list of SVG elements}, like sample.py. The seven emojis of the approved sample
-(🍎 🍕 🍔 ☕ 🎂 ⚽ 🎁) come unchanged from _things3d; every other drawing is in the modules _food_*.py (one maker per
+(🍎 ☕ 🎂 ⚽ 🎁) come unchanged from _things3d, 🍕 and 🍔 from _food_sample (the same drawings, bolder); every other drawing is in the modules _food_*.py (one maker per
 emoji, each drawn from the real food or object), which share the helpers of _food_k.py."""
 
 import importlib
@@ -33,6 +33,8 @@ def makers():
         out.update(m.DRAW)
     for code in SAMPLE:                  # the approved sample, as it is
         out[code] = _things3d.DRAW[code]
+    from sets3d_b import _food_sample   # 🍕 and 🍔: the sample drawings with bolder essential elements
+    out.update(_food_sample.DRAW)
     return out
 
 
@@ -45,5 +47,5 @@ def drawings():
         except Exception as e:
             print(f'food: {name} failed: {e!r}', file=sys.stderr)
             continue
-        result[name] = parts if name in SAMPLE else compact(parts)
+        result[name] = parts if name in SAMPLE and name not in ('1f355', '1f354') else compact(parts)
     return result

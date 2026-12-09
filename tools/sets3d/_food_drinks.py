@@ -167,34 +167,87 @@ def sake(art):
 # ---------------------------------------------------------------- 🍾 bottle with popping cork
 
 def popping_bottle(art):
-    green = dict(hi='#a8e0a0', light='#3e9a4a', base='#1e6a2e', shade='#124a1e', deep='#06240c', bounce='#18582a')
-    out = [shadow(art, 50, 120, 36, 5, .3)]
-    g = []
-    prof = [(10, 8), (32, 9), (48, 18), (60, 22), (122, 22)]
-    pts = lathe(64, prof, .2, smooth=True)
-    g.append(path(poly_d(pts), art.tube(green, 42, 0, 86, 0, user=True)))
-    g.append(path(poly_d(pts), art.lin([(0, '#ffffff', 0), (.7, '#000000', 0), (1, '#000000', .3)], 0, 10, 0, 124, user=True)))
-    g.append(streak(art, 52, 52, 116, 4, .55))
-    g.append(streak(art, 58, 14, 40, 2.4, .5))
-    # the label and the gold foil round the neck
-    g.append(path(poly_d(lathe(64, [(74, 22.4), (102, 22.4)], .2, smooth=False)), art.tube(dict(hi='#ffffff', light='#ffffff',
-                 base='#f4ecd8', shade='#d8c8a8', deep='#9a8a68', bounce='#c8b898'), 41.6, 0, 86.4, 0, user=True)))
-    g.append(path(poly_d(lathe(64, [(82, 22.6), (86, 22.6)], .2, smooth=False)), '#c8a030'))
-    g.append(path(poly_d(lathe(64, [(8, 9.4), (40, 13)], .2, smooth=True)), art.tube(dict(hi='#fff8d0', light='#ffe07a',
-                 base='#e8b030', shade='#b07a10', deep='#6a4404', bounce='#c88a20'), 51, 0, 77, 0, user=True)))
-    out.append(group(g, 'rotate(28 64 70) translate(-6 6)'))
-    # the cork flying off, a burst of foam and spray
-    out.append(path(sd([(72, 36), (84, 16), (100, 6), (114, 12), (120, 26), (108, 40), (90, 44)], .8),
-                    art.ball(dict(hi='#ffffff', light='#f8fafc', base='#e6ecf2', shade='#bcc8d4', deep='#7e8c9c',
-                                  bounce='#b0bccA'.lower()), .4, .35, .85)))
-    for x, y, r in ((96, 12, 2.4), (112, 26, 2), (86, 28, 1.8), (104, 34, 1.6), (118, 6, 1.4)):
-        out.append(circle(x, y, r, '#c8d8e4'))
-    cork = rot_pts([(102, 2), (118, 2), (115, 20), (105, 20)], 40, (110, 11))
-    out.append(path(sd(cork, .5), art.lin([(0, '#f0d09a'), (.5, '#c8985a'), (1, '#8a5a28')], 0, 0, 1, 0)))
-    out.append(ellipse(112, 6, 6, 2.6, '#a87a40', rot=40))
-    for a, b in (((96, 20), (88, 30)), ((104, 24), (100, 34)), ((92, 14), (82, 18))):
-        out.append(path(poly_d(strip([a, b], 2.4, .6)), '#ffd84a'))
-    out += sparkle_set()
+    green = dict(hi='#8ad890', light='#2e8a3e', base='#165a26', shade='#0c4018', deep='#04200a', bounce='#12502a')
+    gold = dict(hi='#fff8d0', light='#ffe07a', base='#e8b030', shade='#b07a10', deep='#6a4404', bounce='#c88a20')
+    A, k, T = 35, .7, (32, 107)                      # the tilt, the size, where the bottom of the bottle stands
+    ca, sa = math.cos(math.radians(A)), math.sin(math.radians(A))
+
+    def W(p):                                         # the bottle's own coordinates (upright, x = 64) to the tile's
+        x, y = (p[0] - 64) * k, (p[1] - 120) * k
+        return T[0] + x * ca - y * sa, T[1] + x * sa + y * ca
+
+    def rr(y):                                        # the bottle's radius: lip, long neck, rounded shoulder, body
+        if y < 14:
+            return 7.8
+        if y < 42:
+            return 6.4 + (y - 14) * .04
+        if y < 68:
+            t = (y - 42) / 26
+            return 7.5 + 14.5 * (3 * t * t - 2 * t ** 3) ** .8
+        return 22
+    ys = [8, 10, 14, 16] + list(range(20, 69, 4)) + [80, 100, 118]
+    left = [(64 - rr(y), y) for y in ys]
+    right = [(64 + rr(y), y) for y in ys[::-1]]
+    bottom = [(64 - 22 * math.cos(t / 10 * math.pi), 118 + 4.4 * math.sin(t / 10 * math.pi)) for t in range(1, 10)]
+    bottle = left + bottom + right
+    out = [shadow(art, 46, 121, 32, 4.5, .3)]
+    g = [path(sd(bottle, .5), art.tube(green, 42, 0, 86, 0, user=True)),
+         path(sd(bottle, .5), art.lin([(0, '#000000', 0), (.72, '#000000', 0), (1, '#000000', .45)], 0, 8, 0, 123, user=True))]
+    # a hint of the punt at the base, one soft glass highlight down the body and up the neck
+    g.append(ellipse(64, 117.5, 14, 2.6, art.fade('#000000', .35)))
+    g.append(streak(art, 50, 70, 112, 5, .6))
+    g.append(streak(art, 59.5, 20, 46, 2.2, .45))
+    # the gold foil wrapping the neck down to the shoulder, its lower edge crinkled
+    fy = [8, 10, 14, 16, 22, 30, 38, 44, 48, 52]
+    crinkle = [(64 - rr(52) * math.cos(t / 12 * math.pi), 52 + 2.2 * math.sin(t / 12 * math.pi) + (1.6 if t % 2 else -1.2))
+               for t in range(1, 12)]
+    foil = [(64 - rr(y) - .5, y) for y in fy] + crinkle + [(64 + rr(y) + .5, y) for y in fy[::-1]]
+    g.append(path(poly_d(r1(foil)), art.tube(gold, 50, 0, 78, 0, user=True)))
+    for y in (24, 34, 44):
+        g += line(art, [(64 - rr(y) + 1, y), (64, y + 1.2), (64 + rr(y) - 1, y)], 1.2, '#8a5a08', .5)
+    g.append(ellipse(64, 8.4, 7.8, 1.8, art.lin([(0, '#fff2b0'), (1, '#c08a20')])))
+    # the label: a cream oval with a thin gold border, a small red emblem and two gold lines of lettering
+    g.append(ellipse(64, 92, 16, 15, art.lin([(0, '#fff0a0'), (1, '#b88418')], 0, 0, 1, 1)))
+    g.append(ellipse(64, 92, 14.4, 13.4, art.tube(dict(hi='#ffffff', light='#fffcf0', base='#f6eedc', shade='#d8ccb0',
+                                                       deep='#9a8a68', bounce='#c8b898'), 49.6, 0, 78.4, 0, user=True)))
+    g.append(path(poly_d(r1([(60, 84), (68, 84), (68, 89), (64, 92.5), (60, 89)])), '#c8202e'))
+    g.append(ellipse(64, 86.4, 2.4, 1.2, '#ffd84a'))
+    for y, w in ((97, 9), (101, 6)):
+        g += line(art, [(64 - w, y), (64 + w, y)], 1.6, '#b88418', .9)
+    out.append(group(g, f'translate({num(T[0])} {num(T[1])}) rotate({A}) scale({k}) translate(-64 -120)'))
+    # the spray: foam spurting from the mouth in the direction of the tilt, curved streams and rounded droplets
+    M = W((64, 8))
+    ux, uy = sa, -ca
+    nx, ny = -uy, ux
+
+    def F(d, s):                                      # d along the spray, s across it; the streams arc over a little
+        return M[0] + ux * d + nx * s + d * d * .004, M[1] + uy * d + ny * s + d * d * .006
+    for s0, s1, d1 in ((-1, -15, 28), (0, -5, 22), (1, 14, 26)):
+        pts = [F(d, s0 + (s1 - s0) * (d / d1) ** 1.3) for d in (0, d1 * .35, d1 * .7, d1)]
+        out.append(path(poly_d(strip(pts, 7.5, 2.2)), art.lin([(0, '#f2d070'), (.5, '#f8e4a4'), (1, '#fff6dc')], 0, 0, 1, 0)))
+        out += line(art, [(x + .8, y + .8) for x, y in pts], 1.4, '#c8a040', .55)
+    for d, s, r in ((5, 0, 5.4), (11, -5, 4.2), (11, 5, 4.2), (18, -11, 3.2), (20, 9, 3), (27, 15, 2.4), (30, -17, 2.4),
+                    (34, -7, 2), (16, 1, 2.6), (24, -3, 1.8)):
+        x, y = F(d, s)
+        out.append(circle(x, y, r, art.rad([(0, '#ffffff'), (.55, '#fbf0d0'), (1, '#c8a860')], .38, .32, .7)))
+        out.append(circle(x - r * .3, y - r * .32, r * .3, WHITE, .9))
+    # the mushroom cork in its wire cage, flying off with a clear gap, tilted, with motion marks behind it
+    C = F(32, 2)
+    cork = [group([path(sd([(-4.4, 6), (-4.8, -1), (-8.6, -3.6), (-8, -9), (0, -11.4), (8, -9), (8.6, -3.6), (4.8, -1), (4.4, 6)], .6),
+                        art.lin([(0, '#f2d6a0'), (.55, '#c8985a'), (1, '#8a5a28')], 0, 0, 1, 0)),
+                   ellipse(0, 6, 4.4, 1.5, '#a87a40'),
+                   path(poly_d(r1(strip([(-7.6, -5), (0, -7.4), (7.6, -5)], 1, 1))), '#9aa2ae'),
+                   path(poly_d(r1(strip([(-4.2, 2.5), (4.2, 2.5)], 1.1, 1.1))), '#9aa2ae'),
+                   path(poly_d(r1(strip([(-3, -10.4), (-4.4, 2.6)], .9, .9))), '#b8c0cc'),
+                   path(poly_d(r1(strip([(3, -10.4), (4.4, 2.6)], .9, .9))), '#b8c0cc'),
+                   circle(0, -10.6, 1.6, '#c8d0da')],
+                  f'translate({num(C[0])} {num(C[1])}) rotate(50) scale(1.1)')]
+    out += cork
+    for o, d0 in ((-7, 12), (0, 16), (7, 12)):
+        p0 = (C[0] - ux * d0 + nx * o + 9, C[1] - uy * d0 + ny * o - 2)
+        out.append(path(poly_d(r1(strip([p0, (p0[0] + 5, p0[1] - 3)], 1.3, 1.3))), '#a8b2c0', .75))
+    for x, y, s_ in ((C[0] - 14, C[1] - 6, 4.4), (C[0] + 14, C[1] + 6, 3.6), (M[0] - 14, M[1] - 8, 3.6), (M[0] + 26, M[1] + 10, 3)):
+        out.append(sparkle(x, y, s_, .95, '#ffc21a'))
     return out
 
 

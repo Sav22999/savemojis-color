@@ -34,7 +34,6 @@ FIT = {
     '1f52b': 'translate(5.5 0)',
     '1f35c': 'translate(6.4 3) scale(.9)',
     '1f37b': 'translate(8.3 8.3) scale(.87)',
-    '1f37e': 'translate(7.7 7.7) scale(.88)',
     '1f3c6': 'translate(9 9.5) scale(.86)',
     '1f34d': 'translate(0.0 4.4) scale(0.973)',
     '1f958': 'translate(1.5 0.0) scale(0.98)',

@@ -34,29 +34,28 @@ def angry(art):
     return [face(art), glare(art, 55, .32, (0, 0), -8), smile_line(art, 64, 110, 19, 6, 238, 302)]
 
 
-def grawlix(art, x0=36, x1=92, y0=78, y1=100):
-    """The censored swear words: a black bar over the mouth with bright symbols (# ! * @)."""
-    out = [rect(x0 - 1, y0 + 1.5, x1 - x0 + 2, y1 - y0, 7, '#5a0a06', .35),
-           rect(x0, y0, x1 - x0, y1 - y0, 7, art.lin([(0, '#3a3a40'), (.5, '#1a1a1e'), (1, '#0a0a0c')]))]
+def grawlix(art, x0=30, x1=98, y0=77, y1=101):
+    """The censored swear words: a black bar over the mouth with four clean bold symbols: # ! @ *."""
+    out = [rect(x0 - 1, y0 + 1.8, x1 - x0 + 2, y1 - y0, 8, '#5a0a06', .35),
+           rect(x0, y0, x1 - x0, y1 - y0, 8, art.lin([(0, '#3e3e46'), (.5, '#1a1a1e'), (1, '#08080a')])),
+           rect(x0 + 3, y0 + 1.6, x1 - x0 - 6, 3, 1.5, WHITE, .12)]
     cy = (y0 + y1) / 2
-    W = ('#ffffff', '#ffd23a')
-    # '#'
-    x = x0 + 9
-    for d in (-2.8, 2.8):
-        out += ink(art, [(x + d + 1.2, cy - 7), (x + d - 1.2, cy + 7)], 2.6, .9, 0, W)
-        out += ink(art, [(x - 6, cy + d), (x + 6, cy + d)], 2.6, .9, 0, W)
-    # '!'
-    x = x0 + 23
-    out += ink(art, [(x, cy - 7.5), (x, cy + 2.5)], 3.6, .5, 0, ('#ff6a5a', '#ff3a2a'))
-    out.append(circle(x, cy + 6, 2, '#ff4a3a'))
-    # '*'
-    x = x0 + 36
+    WH, YE, RE = ('#ffffff', '#dfe6ee'), ('#fff3a0', '#ffc81e'), ('#ff7a6a', '#ff3a2a')
+    x = x0 + 10                                                              # '#'
+    for d in (-2.9, 2.9):
+        out += ink(art, [(x + d + 1.4, cy - 7.4), (x + d - 1.4, cy + 7.4)], 2.8, 1, 0, WH, k=2)
+        out += ink(art, [(x - 6.4, cy + d), (x + 6.4, cy + d)], 2.8, 1, 0, WH, k=2)
+    x = x0 + 25                                                              # '!'
+    out += ink(art, [(x, cy - 8), (x, cy + 2.6)], 4.2, .55, 0, RE, k=2)
+    out.append(circle(x, cy + 6.6, 2.3, '#ff4a3a'))
+    x = x0 + 42                                                              # '@': a small 'a' inside an open ring
+    out += ink(art, [polar(x, cy, 3.3, a) for a in range(0, 361, 30)], 2.6, 1, 0, WH, k=3)
+    tail = [(x + 3.4, cy - 3.6), (x + 3.4, cy + 1.6), (x + 5.4, cy + 3.6), (x + 7.6, cy + 1.4)]
+    tail += [polar(x, cy, 8, a) for a in range(-10, -321, -25)]
+    out += ink(art, tail, 2.6, 1, 0, WH, k=3)
+    x = x0 + 58                                                              # '*'
     for a in (90, 30, 150):
-        out += ink(art, [polar(x, cy, 7, a), polar(x, cy, 7, a + 180)], 2.8, .9, 0, ('#fff6b0', '#ffd23a'))
-    # '@'-like swirl
-    x = x0 + 49
-    out += ink(art, [polar(x, cy, 6.6, a) for a in range(20, 380, 40)], 2.6, .9, 0, ('#ffffff', '#cfe8ff'), k=3)
-    out.append(circle(x, cy, 2.2, '#cfe8ff'))
+        out += ink(art, [polar(x, cy, 7.4, a), polar(x, cy, 7.4, a + 180)], 3, 1, 0, YE, k=2)
     return out
 
 

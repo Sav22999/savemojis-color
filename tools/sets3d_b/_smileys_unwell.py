@@ -177,22 +177,29 @@ def exploding(art):
 
 # ---------------------------------------------------------------- face-hat, face-glasses
 
+HAT = [(2, 27), (14, 34), (30, 38), (31, 24), (37, 12), (48, 5), (57, 7), (64, 10), (71, 7), (80, 5), (91, 12),
+       (97, 24), (98, 38), (114, 34), (126, 27), (124, 37), (112, 47), (90, 53), (64, 55), (38, 53), (16, 47), (4, 37)]
+
+
 def cowboy(art):
-    """🤠 cowboy hat face: a happy grin under a brown leather cowboy hat: tall creased crown, wide brim curled up at
-    the sides, a darker band."""
-    leather = dict(hi='#e8b27a', light='#c8874a', base='#a8632c', shade='#874a1e', deep='#5e3112', bounce='#7a4420')
-    out = [face(art, cy=70, r=55), eyes(art, 62, 18, 8.2, 11), brows(art, 48, 19, 17, 0, -2, 4.2),
-           mouth_open(art, 80, 108, 25, curve=2.4)]
-    crown = [(30, 38), (32, 22), (40, 9), (52, 4), (60, 8), (64, 6), (68, 8), (76, 4), (88, 9), (96, 22), (98, 38)]
-    out += [path(smooth_d(crown + [(64, 42)]), art.ball(leather, .35, .25, .85)),
-            path(smooth_d([(60, 9), (64, 14), (68, 9), (66, 26), (62, 26)], k=.6), leather['deep'], .45),
-            path(poly_d(strip_pts(bezier_pts((31, 31), (64, 37), (97, 31), n=12), 7)), art.lin([(0, '#5a3214'), (1, '#3a1e0a')]))]
-    brim = [(2, 26), (12, 34), (30, 40), (64, 44), (98, 40), (116, 34), (126, 26), (124, 36), (112, 46), (90, 52), (64, 54),
-            (38, 52), (16, 46), (4, 36)]
-    out += [path(smooth_d([(x + 1, y + 4) for x, y in brim]), FACE['deep'], .35),
-            path(smooth_d(brim), art.lin([(0, leather['light']), (.5, leather['base']), (1, leather['deep'])], 0, 0, 0, 1)),
-            path(smooth_d([(12, 34), (30, 40), (64, 44), (98, 40), (116, 34), (98, 44), (64, 48), (30, 44)]), leather['deep'], .4),
-            glass(art, smooth_pts(crown + [(64, 42)], 5), '#ffd8a8', hl=.35, dots=0, edge=0)]
+    """🤠 cowboy hat face: a happy grin under a brown leather cowboy hat, the whole hat one solid: the tall crown
+    pinched at the front, the band, the wide brim curling up at the sides, its shadow on the forehead."""
+    leather = dict(hi='#eab680', light='#c8874a', base='#a8632c', shade='#874a1e', deep='#5e3112', bounce='#7a4420')
+    out = [face(art, cy=70, r=55), eyes(art, 67, 18, 8.2, 11), brows(art, 53, 19, 17, 0, -2, 4.2),
+           mouth_open(art, 83, 109, 24, curve=2.4)]
+    out += [ellipse(64, 59, 46, 9, art.fade('#a8520a', .55))]                                  # the brim's shadow
+    out += [path(smooth_d([(x + 1, y + 3) for x, y in HAT]), '#5a2a0a', .3),
+            path(smooth_d(HAT), art.ball(leather, .4, .3, .85))]
+    # the brim: shade where the crown meets it, the underside of the near edge darker
+    out += [path(smooth_d([(14, 35), (30, 39), (64, 43), (98, 39), (114, 35), (98, 44), (64, 48), (30, 44)]), leather['deep'], .35),
+            path(smooth_d([(8, 39), (30, 47), (64, 51), (98, 47), (120, 39), (112, 47), (90, 53), (64, 55), (38, 53), (16, 47)]),
+                 art.lin([(0, leather['deep'], 0), (1, leather['deep'], .55)]))]
+    # the crown: the front pinch, the dent on top, a soft light on its lit side, the band
+    out += [path(smooth_d([(58, 9), (64, 14), (70, 9), (67, 30), (61, 30)], k=.6), leather['deep'], .4),
+            ellipse(64, 9, 10, 2.5, art.fade(leather['deep'], .5)),
+            ellipse(46, 19, 6, 12, art.fade(WHITE, .25), rot=8)]
+    out.append(path(poly_d(strip_pts(bezier_pts((31, 31), (64, 38), (97, 31), n=12), 6.6)), art.lin([(0, '#5a3214'), (1, '#341a08')])))
+    out.append(glass(art, smooth_pts(HAT, 5), '#ffd8a8', hl=.3, dots=0, edge=0))
     return out
 
 

@@ -5,11 +5,11 @@ from sets3d_b._smileys_kit import *  # noqa: F401,F403
 
 
 def big_eyes(art):
-    """😃 grinning face with big eyes: wide-open tall eyes and lifted brows (more excited than 😀), the same wide
-    open grin."""
-    return [face(art), eyes(art, 46, 19.5, 10.5, 15, look=(0, -.6)),
-            brows(art, 25, 20, 19, 0, -3.5, 4.6),
-            mouth_open(art, 72, 106, 31, curve=2.5)]
+    """😃 grinning face with big eyes: thrilled: much bigger, taller wide-open eyes than 😀 (the white showing all
+    round the iris), brows lifted high, the grin opened wider and rounder."""
+    return [face(art), eyes(art, 45, 20, 11.6, 17, look=(0, -.4)),
+            brows(art, 20, 20, 18, 0, -4, 4.6),
+            mouth_open(art, 71, 110, 30, curve=1.8)]
 
 
 def smiling_eyes(art):

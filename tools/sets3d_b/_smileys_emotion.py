@@ -60,13 +60,13 @@ def stroke_pts(pts, t, ends=.3, k=8):
 
 
 def anger(art):
-    """💢 anger symbol: the throbbing-vein mark: four bold red curved strokes, each bent with its corner toward the
-    centre, a gap between them."""
+    """💢 anger symbol: the throbbing-vein mark: four bold red strokes, each bowed like a bracket with its rounded corner
+    toward the centre and its arms curving out, a gap between them."""
     out = []
     for i in range(4):
         a = 45 + i * 90
-        pts = stroke_pts([polar(64, 64, 54, a - 30), polar(64, 64, 30, a - 14), polar(64, 64, 22, a),
-                          polar(64, 64, 30, a + 14), polar(64, 64, 54, a + 30)], 15, .3)
+        pts = stroke_pts([polar(64, 64, 57, a - 37), polar(64, 64, 42, a - 22), polar(64, 64, 30, a - 9), polar(64, 64, 26, a),
+                          polar(64, 64, 30, a + 9), polar(64, 64, 42, a + 22), polar(64, 64, 57, a + 37)], 14, .25)
         out += [path(poly_d([(x + 1.4, y + 2.4) for x, y in pts]), '#7a0a14', .3), path(poly_d(pts), art.ball(LIP, .4, .3, .9))]
     out.append(spec(art, 40, 40, 6, 3, -45, .5))
     return out

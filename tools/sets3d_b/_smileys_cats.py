@@ -182,7 +182,7 @@ def pouting_cat(art):
 
 MFUR = dict(hi='#d9a878', light='#b47c4c', base='#8e5a32', shade='#6e4020', deep='#4a2810', bounce='#5e3618')
 MSKIN = dict(hi='#fff0dc', light='#fbd8b4', base='#eebf92', shade='#d9a274', deep='#b47c52', bounce='#c89064')
-MHAND = dict(hi='#f0c8a0', light='#d09a68', base='#b07848', shade='#8e5a30', deep='#643a1a', bounce='#7e4e2a')
+MHAND = dict(hi='#ffe2c8', light='#f4bf98', base='#e09a72', shade='#c27650', deep='#8e4a2c', bounce='#b0684a')
 MONKEY = [(64, 10), (86, 13), (102, 26), (106, 40), (112, 43), (121, 46), (126, 58), (124, 72), (116, 80), (107, 79),
           (108, 92), (98, 110), (80, 120), (64, 122), (48, 120), (30, 110), (20, 92), (21, 79), (12, 80), (4, 72), (2, 58),
           (7, 46), (16, 43), (22, 40), (26, 26), (42, 13)]
@@ -217,24 +217,24 @@ def monkey_eyes(art, y=60, wide=False):
 def see_no_evil(art):
     """🙈 see-no-evil monkey: a hand pressed over each eye, fingers up to the brows, a sheepish grin below."""
     out = monkey_head(art, 'smile')
-    out += flat_hand(art, (45, 70), 16, .5, back=True, m=MHAND, shadow=False, lite=True)
-    out += flat_hand(art, (83, 70), -16, .5, flip=True, back=True, m=MHAND, shadow=False, lite=True)
+    out += flat_hand(art, (45, 70), 16, .5, back=True, m=MHAND, shadow='#3a1a08', lite=True)
+    out += flat_hand(art, (83, 70), -16, .5, flip=True, back=True, m=MHAND, shadow='#3a1a08', lite=True)
     return out
 
 
 def hear_no_evil(art):
     """🙉 hear-no-evil monkey: hands clapped over its ears, eyes wide, mouth in a little 'oh'."""
     out = monkey_head(art, 'o') + monkey_eyes(art, 58, True)
-    out += flat_hand(art, (14, 70), 8, .5, back=True, m=MHAND, shadow=False, lite=True)
-    out += flat_hand(art, (114, 70), -8, .5, flip=True, back=True, m=MHAND, shadow=False, lite=True)
+    out += flat_hand(art, (14, 70), 8, .5, back=True, m=MHAND, shadow='#3a1a08', lite=True)
+    out += flat_hand(art, (114, 70), -8, .5, flip=True, back=True, m=MHAND, shadow='#3a1a08', lite=True)
     return out
 
 
 def speak_no_evil(art):
     """🙊 speak-no-evil monkey: both hands pressed over its mouth, eyes wide above them."""
     out = monkey_head(art, 'o') + monkey_eyes(art, 56, True)
-    out += flat_hand(art, (52, 114), 14, .48, back=True, m=MHAND, shadow=False, lite=True)
-    out += flat_hand(art, (77, 114), -14, .48, flip=True, back=True, m=MHAND, shadow=False, lite=True)
+    out += flat_hand(art, (52, 114), 14, .48, back=True, m=MHAND, shadow='#3a1a08', lite=True)
+    out += flat_hand(art, (77, 114), -14, .48, flip=True, back=True, m=MHAND, shadow='#3a1a08', lite=True)
     return out
 
 

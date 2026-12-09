@@ -79,11 +79,16 @@ def goblin(art):
         out.append(path(smooth_d(b), art.lin([(0, '#ffffff'), (1, '#d8d8d8')])))
     st = [(64, 86), (76, 82), (92, 86), (100, 96), (88, 92), (74, 92), (64, 94), (54, 92), (40, 92), (28, 96), (36, 86), (52, 82)]
     out.append(path(smooth_d(st), art.lin([(0, '#3a3a3a'), (1, '#101010')])))
-    nose = [(56, 58), (66, 56), (84, 62), (104, 74), (117, 84), (120, 92), (114, 95), (98, 90), (78, 82), (60, 76), (54, 68)]
-    m = soft(RED_SKIN, .3)
-    out += [path(smooth_d([(x + 1, y + 6) for x, y in nose]), '#8a1a0a', .3),
-            path(smooth_d(nose), art.lin([(0, m['hi']), (.35, m['light']), (.7, m['base']), (1, m['deep'])], 0, 0, .4, 1)),
-            ellipse(112, 86, 4, 2.4, art.fade(WHITE, .7), rot=30), ellipse(88, 70, 16, 2.2, art.fade(WHITE, .5), rot=28)]
+    # the long nose grows out of the face between the eyes: its root is the face's own red (a soft blend, a shade
+    # where it leaves the face), turning lighter and glossier toward the tip; a soft cast shadow on the cheek
+    nose = [(54, 54), (64, 50), (76, 56), (96, 68), (113, 80), (120, 88), (116, 95), (104, 92), (84, 84), (64, 78),
+            (52, 70), (50, 61)]
+    m = soft(RED_SKIN, .25)
+    out += [ellipse(90, 92, 20, 6, art.fade('#7a1206', .5), rot=28), ellipse(70, 84, 16, 6, art.fade('#7a1206', .35), rot=20),
+            path(smooth_d(nose), art.lin([(0, m['light']), (.5, m['base']), (1, m['deep'])], 0, 0, .35, 1)),
+            path(smooth_d(nose), art.lin([(0, RED_SKIN['base'], .95), (.22, RED_SKIN['base'], 0)], 50, 60, 120, 92, user=True)),
+            ellipse(57, 64, 7, 10, art.fade('#9a1a0a', .35)),
+            ellipse(113, 85, 4.4, 2.6, art.fade(WHITE, .7), rot=34), ellipse(88, 70, 15, 2.4, art.fade(WHITE, .5), rot=30)]
     return out
 
 

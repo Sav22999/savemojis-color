@@ -7,17 +7,19 @@ FEAR = '#3f7cf2'
 
 
 def confused(art):
-    """😕 confused face: puzzled: one brow up, one down, the mouth a crooked line sloping down to one side."""
-    out = [face(art), eyes(art, 51, 19, 8.6, 11.6, look=(.5, 0)), brow(art, 34, 34, 55, 37, 4.4, -1.5),
-           brow(art, 73, 38, 94, 33, 4.4, -1)]
-    out += ink(art, [(46, 86), (58, 85), (72, 88), (84, 93)], 5.8)
+    """😕 confused face: puzzled, not sure what is going on: one brow up and one knitted, the eyes glancing up to the
+    side, the mouth a wobbly curve that sags at one corner."""
+    out = [face(art), eyes(art, 52, 19, 8.6, 11.6, look=(-2, -2.4)), brow(art, 34, 36, 55, 39, 4.6, -1),
+           brow(art, 73, 34, 94, 27, 4.6, -3.5)]
+    out += ink(art, [(44, 88), (52, 85), (62, 86), (72, 90), (82, 96)], 5.8)
     return out
 
 
 def diagonal_mouth(art):
-    """🫤 face with diagonal mouth: unsure, meh: a straight mouth tilted on a slant, a level gaze."""
-    return [face(art), eyes(art, 51, 19, 8.6, 11.6), brows(art, 35, 20, 18, 0, -.5, 4.4),
-            ink(art, [(44, 92), (64, 87), (84, 82)], 6, .6)]
+    """🫤 face with diagonal mouth: meh, unimpressed: a level, half-lidded gaze, flat brows, the mouth one perfectly
+    straight line on a steep slant."""
+    return [face(art), eyes(art, 52, 19, 8.6, 11.4, lid=.3), brows(art, 37, 20, 18, 0, 0, 4.4),
+            ink(art, [(42, 96), (64, 88), (86, 80)], 6, .75)]
 
 
 def worried(art):
@@ -109,14 +111,14 @@ def anguished(art):
 def fearful(art):
     """😨 fearful face: scared: the colour drained from the forehead (blue), eyes wide, brows up, the mouth open
     and stretched down."""
-    return [face(art), wash(art, FEAR, True, .5, .95), eyes(art, 54, 19, 9.6, 12.6), brows(art, 37, 20, 18, 7, 1.5, 4.6),
+    return [face(art), fear_wash(art, end=78), eyes(art, 54, 19, 9.6, 12.6), brows(art, 37, 20, 18, 7, 1.5, 4.6),
             frown_mouth(art, 64, 82, 102, 20, teeth=True)]
 
 
 def anxious_sweat(art):
     """😰 anxious face with sweat: in a cold sweat: blue forehead, a big drop of sweat, worried eyes, the mouth open
     and down."""
-    return [face(art), wash(art, FEAR, True, .48, .95), eyes(art, 55, 19, 9, 12, look=(-.6, .4)), brows(art, 39, 20, 18, 7, 1.5, 4.6),
+    return [face(art), fear_wash(art, end=76), eyes(art, 55, 19, 9, 12, look=(-.6, .4)), brows(art, 39, 20, 18, 7, 1.5, 4.6),
             frown_mouth(art, 64, 84, 101, 17), tear3d(art, 104, 34, 12.5, -12)]
 
 

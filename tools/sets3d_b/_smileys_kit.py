@@ -344,3 +344,19 @@ def wet_eye(art, cx, cy, rx, ry, look=(0, 0), well=.5):
     out += [glint(cx - rx * .05 + look[0], cy + ry * .22, rx * .2, .9), glint(cx + rx * .4 + look[0], cy - ry * .2, rx * .12, .85)]
     out.append(path(poly_d(strip_pts(ellipse_pts(cx, cy + 1, rx * .95, ry * .95, 10, a0=30, a1=150), 1.6, .6)), WHITE, .7))
     return out
+
+
+def fear_wash(art, end=76, op=.95, color='#3f7cf2'):
+    """Fear draining the colour from the forehead: a blue fading out downwards that keeps the sphere's roundness: a
+    deeper blue crescent along the top rim (tapering to nothing at its ends, so there is no edge), and the face's glass
+    highlight laid again on top."""
+    k = end / 128
+    out = [circle(64, 64, 58, art.lin([(0, color, op), (k * .45, color, op * .85), (k * .8, color, op * .3), (k, color, 0)]))]
+    outer = ellipse_pts(64, 64, 58, 58, 40, a0=180, a1=360)
+    inner = [(x, y + 22) for x, y in ellipse_pts(64, 64, 58, 58, 40, a0=360, a1=180)]
+    cres = clip(outer + inner, circle_pts(64, 64, 57.8, 72))
+    out.append(path(poly_d(cres), art.rad([(0, '#1a3aa0', 0), (.78, '#1a3aa0', 0), (.93, '#1a3aa0', .28), (1, '#1a3aa0', .45)],
+                                          64, 64, 58, user=True)))
+    disc = circle_pts(64, 64, 58, 72)
+    out.append(glass(art, disc, '#cfe2ff', element=lambda f: circle(64, 64, 58, f), hl=.7, edge=0, dot_at=(-.25, -.36)))
+    return out

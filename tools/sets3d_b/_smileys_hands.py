@@ -17,19 +17,24 @@ from sets3d_b._hands3d import tone, open_hand_contour
 FACE_PTS = circle_pts(64, 64, 58, 96)
 FACE_SHADOW = '#b5600a'
 
-# the flat hand, fingers together, palm to the viewer, thumb out on the left (local coordinates, wrist at y ≈ 42)
-FLAT = [(-15, 42), (-21, 30), (-26, 20), (-32, 10), (-37.5, 0), (-39, -7), (-36, -12), (-31, -11), (-26, -4), (-21, 2),
-        (-19, -6),                                                         # the web between thumb and index
-        (-20.5, -20), (-20.5, -34), (-19, -45), (-15, -50.5), (-10, -50.5), (-7.4, -46),   # index
-        (-6.6, -42),                                                       # notch
-        (-5.4, -51), (-1.6, -56), (3.2, -56), (6.6, -51.5),                # middle
-        (7.6, -44),
-        (8.8, -50), (12.8, -53.4), (17.4, -52.2), (20, -47),               # ring
-        (20.8, -39),
-        (22.6, -42.4), (26.6, -42.6), (29.4, -37.6), (29.8, -28),          # little
-        (29, -12), (27.4, 6), (24, 24), (18, 42), (2, 45)]
-FLAT_NOTCH = [(-6.6, -42), (7.6, -44), (20.8, -39)]
-FLAT_TIPS = [(-12.6, -47.5, -4), (0.8, -52.4, 0), (14.6, -49.6, 6), (26.4, -38.8, 10)]
+# the flat hand, fingers together, palm to the viewer, thumb out on the left (local coordinates, wrist at y ≈ 42):
+# four tapering fingers of different lengths whose rounded ends part in deep notches, so the silhouette says "fingers"
+THUMB_OUT = [(-15, 42), (-20, 30), (-25, 20), (-31, 10), (-36.5, 1), (-38.5, -6), (-36, -11.5), (-31, -10.5), (-26, -4),
+             (-21, 1), (-19, -6)]
+THUMB_TUCKED = [(-15, 42), (-20, 28), (-21.6, 12), (-21, -4)]
+FINGERS = [(-19.6, -20), (-19.4, -36), (-18.6, -45), (-16.4, -50), (-12.6, -52.2), (-8.8, -50.4), (-7.4, -45),   # index
+           (-6.6, -37),                                                                                           # notch
+           (-6, -48), (-4.4, -54.6), (-.4, -57.6), (3.6, -55.2), (5.4, -49),                                     # middle
+           (6.2, -40),
+           (7, -47), (9, -51.8), (12.8, -53.6), (16.6, -51.6), (18.2, -46),                                      # ring
+           (19, -35),
+           (19.8, -39.6), (22, -43), (25.4, -43.2), (28.4, -39.6), (29.6, -32),                                  # little
+           (29.6, -18), (28.4, 0), (25, 22), (18, 42), (2, 45)]
+FLAT = THUMB_OUT + FINGERS
+FLAT_TUCK = THUMB_TUCKED + FINGERS
+FLAT_NOTCH = [(-6.6, -37), (6.2, -40), (19, -35)]
+FLAT_TIPS = [(-12.6, -52.2, -3), (-.4, -57.6, 0), (12.8, -53.6, 4), (25.2, -43.2, 8)]
+FLAT_AXES = [(-13.2, -50, -14), (-.4, -55, -16), (12.6, -51, -14), (24.4, -40, -10)]     # finger axis: tip, knuckle y
 
 
 def simplify(pts, eps):
@@ -99,7 +104,7 @@ class Hand:
     def nail(self, x, y, rx, ry, rot=0):
         return self.h.nail(*self.P(x, y), rx * self.s, ry * self.s, self.ang(rot))
 
-    def shadow_on_face(self, dx=2.4, dy=3.2, op=.3):
+    def shadow_on_face(self, dx=2.4, dy=3.2, op=.3, color=FACE_SHADOW):
         """The soft shadow of the hand on the face (down right, away from the light): the silhouette offset in three
         widening, fading layers, clipped to the face."""
         ring = [self.P(x, y) for x, y in smooth_pts(self.local, 2)]
@@ -107,33 +112,49 @@ class Hand:
         for k, o in ((1.7, op * .55), (.8, op)):
             pts = clip([(x + dx * k, y + dy * k) for x, y in ring], FACE_PTS)
             if len(pts) > 2:
-                out.append(path(poly_d(pts), FACE_SHADOW, o))
+                out.append(path(poly_d(pts), color, o))
         return out
 
 
 # ---------------------------------------------------------------- the three hands
 
-def flat_hand(art, at, rot=0, scale=.6, flip=False, back=False, m=None, shadow=True, lite=False):
+def flat_hand(art, at, rot=0, scale=.6, flip=False, back=False, m=None, shadow=True, lite=False, tucked=False):
     """Fingers together. back=True: the back of the hand to the viewer (nails, knuckles); else the palm.
-    lite=True leaves out the finest carving (two hands in one small file)."""
-    H = Hand(art, FLAT, at, rot, scale, flip, m)
-    out = H.shadow_on_face() if shadow else []
+    tucked=True: the thumb folded along the palm (a salute). lite=True leaves out the finest carving."""
+    H = Hand(art, FLAT_TUCK if tucked else FLAT, at, rot, scale, flip, m)
+    out = (H.shadow_on_face(color=shadow) if isinstance(shadow, str) else H.shadow_on_face()) if shadow else []
     out += H.body()
-    for (nx, ny), x1 in zip(FLAT_NOTCH, (-7.6, 7.2, 20)):
-        out += H.groove([(nx, ny + 1), (x1 + (nx - x1) * .5, ny + 14), (x1, ny + 30)], 4, .85, taper=(0, .7))
+    # the fingers: deep soft grooves from the notches down to the knuckles, a light along the top of each finger
+    for (nx, ny), x1 in zip(FLAT_NOTCH, (-7, 6.4, 19.4)):
+        out += H.groove([(nx, ny + 1), (x1 + (nx - x1) * .5, ny + 12), (x1, ny + 26)], 4.2, .95, taper=(0, .75))
+    for x, y0, y1 in FLAT_AXES:
+        out += H.light(x - 1.6, (y0 + y1) / 2 + 2, 2.4, (y1 - y0) * .42, 0, .38)
     if back:
-        for x, y, rx, ry in ((-13, -14, 5, 3.6), (1, -15, 5, 3.6), (14, -13, 4.6, 3.4), (25, -8, 4, 3)):
-            out += H.light(x, y, rx, ry, 0, .45)
-        out += H.blob(6, 18, 18, 14, 0, .16)
+        for (x, y0, y1), w in zip(FLAT_AXES if not lite else (), (5.6, 5.8, 5.6, 4.8)):
+            jy = y0 + (y1 - y0) * .45
+            out += H.groove([(x - w * .5, jy), (x + w * .5, jy + .6)], 1.8, .55, taper=(.3, .3))      # the middle joint
+        for x, y, rx, ry in ((-13, -14, 4.6, 3.2), (-.4, -16, 4.6, 3.2), (12.6, -14, 4.4, 3), (24, -8, 3.6, 2.8)):
+            out += H.light(x, y, rx, ry, 0, .5)                                                     # the knuckles
+        if not lite:
+            out += H.blob(6, 18, 18, 14, 0, .16)
         for x, y, a in FLAT_TIPS:
-            out += H.nail(x, y + 3.5, 3.1, 4.2, a)
-        out += H.nail(-36, -6.6, 2.6, 3.4, -30)
+            out += H.nail(x, y + 6.6, 3.2, 4.4, a)
+        if not tucked:
+            out += H.nail(-35.6, -6, 2.6, 3.4, -30)
     else:
         out += H.blob(5, 10, 15, 14, 0, .22)
-        out += H.light(-22, 20, 7, 12, 25, .4)
-        out += H.groove([(-20, 0), (-14, 14), (-8, 30)], 3.4, .45, taper=(.3, .4))
+        if tucked:
+            out += H.groove([(-17, 34), (-15, 16), (-12, 0), (-9, -10)], 4, .5, taper=(.2, .4))   # the folded thumb's edge
+            out += H.light(-19, 14, 3, 12, 6, .4)
+        else:
+            out += H.light(-22, 20, 7, 12, 25, .4)
+            out += H.groove([(-20, 0), (-14, 14), (-8, 30)], 3.4, .45, taper=(.3, .4))
+        for (x, y0, y1), w in zip(FLAT_AXES, (5.6, 5.8, 5.6, 4.8)):
+            for k in (.32, .6):
+                jy = y0 + (y1 - y0) * k
+                out += H.groove([(x - w * .45, jy), (x + w * .45, jy)], 1.5, .4, taper=(.3, .3))   # finger creases
         for x, y, a in FLAT_TIPS:
-            out += H.light(x, y + 3, 3.8, 3, a, .45)
+            out += H.light(x, y + 4, 3.4, 2.8, a, .5)
     if not lite:
         out += H.groove([(26, -26), (27.6, -4), (24, 20)], 4, .35, taper=(.3, .3))     # the shade side of the palm
     out += H.glass()
@@ -224,8 +245,8 @@ def peeking(art):
     """🫣 face with peeking eye: too scary to watch: both hands up in front of the face, fingers together, one
     covering an eye, the other lower so the other eye peeks out over the fingertips."""
     out = [face(art), eye_real(art, 44, 47, 8.6, 11.4, look=(1.6, .6)), brow(art, 33, 32, 53, 29, 4.4, -2)]
-    out += flat_hand(art, (88, 82), 4, .78, flip=True, back=True)
-    out += flat_hand(art, (42, 100), -6, .7, back=True)
+    out += flat_hand(art, (88, 82), 4, .78, flip=True, back=True, lite=True)
+    out += flat_hand(art, (42, 100), -6, .7, back=True, lite=True)
     return out
 
 
@@ -238,11 +259,12 @@ def shushing(art):
 
 
 def saluting(art):
-    """🫡 saluting face: at your service: a firm look, a straight mouth, the right hand raised to the brow, fingers
-    together."""
-    out = [face(art), eyes(art, 56, 19, 8.6, 11.4, look=(-.6, 0)), brows(art, 42, 20, 18, -1, 0, 4.6),
-           ink(art, [(48, 90), (64, 92), (80, 90)], 6)]
-    out += flat_hand(art, (110, 37), -75, .56)
+    """🫡 saluting face: at your service: a firm look and a straight mouth, the right hand raised in a crisp salute:
+    fingers straight and together, the thumb tucked, the edge of the hand at the brow, the forearm going down and
+    out of the picture."""
+    out = [face(art), eyes(art, 58, 19, 8.6, 11.4, look=(.6, 0)), brow(art, 74, 41, 94, 42, 4.8, -.5),
+           ink(art, [(48, 92), (64, 93.5), (80, 92)], 6)]
+    out += flat_hand(art, (26, 37), 66, .6, tucked=True)
     return out
 
 
@@ -272,7 +294,7 @@ def sneezing(art):
 def screaming(art):
     """😱 face screaming in fear: terrified: the face drained blue, eyes huge, the mouth a long scream, both hands
     pressed to the cheeks."""
-    out = [face(art), wash(art, '#3f7cf2', True, .55, .95), eyes(art, 46, 20, 10.6, 14), brows(art, 26, 20, 17, 6, 1, 4.4),
+    out = [face(art), fear_wash(art, end=82), eyes(art, 46, 20, 10.6, 14), brows(art, 26, 20, 17, 6, 1, 4.4),
            o_mouth(art, 64, 92, 11, 18, tongue=True)]
     out += open_hand(art, (18, 98), 10, .42, back=True)
     out += open_hand(art, (110, 98), -10, .42, flip=True, back=True)

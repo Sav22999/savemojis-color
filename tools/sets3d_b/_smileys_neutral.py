@@ -60,17 +60,19 @@ def no_mouth(art):
 
 
 def dotted(art):
-    """🫥 dotted line face: fading out of sight: the face nearly transparent, its outline breaking into dashes,
-    the eyes faint and the mouth gone."""
+    """🫥 dotted line face: fading out of sight: the face half transparent, its outline breaking into bold dashes, the
+    eyes still there, the mouth gone."""
     m = soft(FACE, .4)
-    out = [circle(64, 64, 55, art.rad([(0, m['hi'], .5), (.6, m['light'], .45), (1, m['base'], .4)], .42, .38, .68))]
-    n = 18
+    out = [circle(64, 64, 55, art.rad([(0, m['hi'], .75), (.6, m['light'], .62), (1, m['base'], .55)], .42, .38, .68))]
+    n = 16
     for i in range(n):
         a0 = i * 360 / n + 4
-        pts = [polar(64, 64, 56, a0 + 12 * j / 3) for j in range(4)]
-        out += ink(art, pts, 5.2, .6, 0, ('#ffd24a', '#f09a1e'), k=4)
+        pts = [polar(64, 64, 56.5, a0 + 13 * j / 3) for j in range(4)]
+        out += ink(art, pts, 6.4, .7, 0, ('#ffbf2a', '#e8860e'), k=4)
+    out.append(glass(art, circle_pts(64, 64, 55), '#ffe46a', element=lambda f: circle(64, 64, 55, f), hl=.5, dots=0, edge=0))
     for x in (45, 83):
-        out += [ellipse(x, 56, 7.6, 10, '#fdf8ee', .75), ellipse(x, 57.5, 5, 5.6, '#5a3519', .6), circle(x - 1.6, 55.5, 1.6, WHITE, .7)]
+        out += [ellipse(x, 56, 8, 10.6, '#fffaf0', .9), ellipse(x, 58, 5.4, 6, art.rad([(0, '#8a5a33'), (1, '#3a2210')]), .85),
+                circle(x - 1.8, 55.5, 1.8, WHITE, .9)]
     return out
 
 
@@ -127,19 +129,22 @@ def exhaling(art):
     return out
 
 
+NOSE = dict(hi='#ffdcaa', light='#ffb866', base='#ef9638', shade='#cf7220', deep='#984a0e', bounce='#c46a24')
+
+
 def lying(art):
-    """🤥 lying face (Pinocchio): the nose grown long and straight out to the side, eyes glancing away, an uneasy
-    smile."""
-    nose = [(55, 59), (80, 57), (103, 56), (117, 55.5), (124, 58.5), (124, 64.5), (117, 67.5), (102, 68.4),
-            (80, 70), (56, 74)]
-    m = soft(FACE, .35)
-    out = [face(art), eyes(art, 48, 19, 8.6, 11.4, look=(-3, 0), lid=.15), brows(art, 32, 20, 18, 2, -1.5, 4.4)]
-    out += ink(art, [(42, 90), (56, 94), (72, 93), (84, 88)], 5.6)
-    out += [ellipse(84, 77, 34, 5.5, art.fade('#b5600a', .55)),
-            path(smooth_d(nose, k=.8), art.lin([(0, m['light']), (.3, m['base']), (.75, m['shade']), (1, FACE['deep'])], 0, 0, 0, 1)),
-            path(smooth_d(nose, k=.8), art.lin([(0, '#ffffff', 0), (.8, '#ffffff', 0), (1, '#c86a10', .5)], 0, 0, 1, 0)),
-            ellipse(56, 66, 6.5, 8.5, art.fade(m['shade'], .55)),
-            ellipse(118, 59.5, 4.5, 2, art.fade(WHITE, .7)), ellipse(92, 60, 22, 1.8, art.fade(WHITE, .5))]
+    """🤥 lying face (Pinocchio): the nose grown long and straight out to the side, a deeper warm tone than the face
+    so it stands out, casting its shadow on the cheek; eyes glancing away, an uneasy smile."""
+    nose = [(56, 57.5), (80, 56.5), (104, 55.5), (117, 55), (124.5, 58.5), (124.5, 66), (117, 69.5), (103, 70),
+            (80, 71.5), (57, 75)]
+    out = [face(art), eyes(art, 46, 19, 8.6, 11.4, look=(-3, 0), lid=.15), brows(art, 30, 20, 18, 2, -1.5, 4.4)]
+    out += ink(art, [(42, 92), (56, 96), (72, 95), (84, 90)], 5.6)
+    out += [ellipse(84, 79, 32, 6.5, art.fade('#a8520a', .5)), ellipse(98, 77, 14, 4, art.fade('#a8520a', .4)),
+            ellipse(58, 66, 9, 11, art.fade('#a8520a', .45)),
+            path(smooth_d(nose, k=.8), art.lin([(0, NOSE['hi']), (.25, NOSE['light']), (.6, NOSE['base']), (.9, NOSE['shade']), (1, NOSE['deep'])],
+                                              0, 0, 0, 1)),
+            path(smooth_d(nose, k=.8), art.lin([(0, FACE['base'], .9), (.18, FACE['base'], 0)], 0, 0, 1, 0)),
+            ellipse(119, 59.5, 4, 2, art.fade(WHITE, .75)), ellipse(94, 59.5, 22, 1.8, art.fade(WHITE, .55))]
     return out
 
 

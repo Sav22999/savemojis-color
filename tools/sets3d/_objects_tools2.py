@@ -184,15 +184,23 @@ def toolbox(art):
 
 
 def magnet(art):
-    out = [shadow(art, 64, 116, 44, 5, .22)]
-    red = M('#e8303a', '#ffb0b0')
-    # a horseshoe magnet: the red U, the two steel pole ends
-    u = [(18, 72), (18, 52), (28, 32), (44, 22), (64, 19), (84, 22), (100, 32), (110, 52), (110, 72)]
-    out += pipe(art, u, 27, red, hi=.45, lo=.35)
+    out = [shadow(art, 64, 118, 46, 5, .24)]
+    # the classic horseshoe magnet: ONE thick U, its left arm and half the bend glossy red, the right arm and the
+    # other half blue, meeting at the middle of the bend; steel pole tips at both ends with the dark gap between
+    cx, cy, ro, ri = 64, 66, 60, 32
+    k = ri / ro
+    for a0, a1, col, hi in ((180, 270, '#e8303a', '#ffb0b0'), (270, 360, '#2f6fe0', '#b8d0ff')):
+        m = soft(M(col, hi))
+        pts = ellipse_pts(cx, cy, ro, ro, 18, a0=a0, a1=a1) + ellipse_pts(cx, cy, ri, ri, 12, a0=a1, a1=a0)
+        out.append(path(poly_d([(x + 1.5, y + 3) for x, y in pts]), '#2a0a10', .2))
+        out.append(path(poly_d(pts), rg(art, [(k, m['deep']), (k + .08, m['shade']), (k + .22, m['light']), (k + .3, m['hi']),
+                                              (.86, m['base']), (1, m['shade'])], cx, cy, ro)))
+    out.append(path(band_d(cx, cy, 50, 5, 200, 255), WHITE, .45))
+    out.append(path(band_d(cx, cy, 50, 5, 285, 330), WHITE, .3))
     for x in (18, 110):
-        out.append(path(poly_d(rrect_pts(x - 14, 68, 28, 34, 3)), lg(art, [(0, '#ffffff'), (.5, '#c9ced6'), (1, '#4a525e')], (x - 14, 0), (x + 14, 0))))
-        out.append(rect(x - 14, 68, 28, 4, 1.5, '#3a3f48', .6))
-        out.append(rect(x - 10, 74, 4, 24, 2, WHITE, .7))
+        out.append(path(poly_d(rrect_pts(x - 14, 64, 28, 38, 4)), lg(art, [(0, '#ffffff'), (.45, '#c9ced6'), (1, '#4a525e')], (x - 14, 0), (x + 14, 0))))
+        out.append(rect(x - 14, 64, 28, 3.6, 1.5, '#2a2e35', .55))
+        out.append(rect(x - 9.5, 70, 4, 27, 2, WHITE, .75))
     return out
 
 

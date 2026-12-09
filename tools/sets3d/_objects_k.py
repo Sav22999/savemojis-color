@@ -230,7 +230,7 @@ def _offset(curve, d):
     return out
 
 
-def pipe(art, pts, w, m, w1=None, smooth=True, hi=.5, lo=.4, per=8):
+def pipe(art, pts, w, m, w1=None, smooth=True, hi=.5, lo=.4, per=6):
     """A bent tube of any shape (brass tubing, cables, rims, handles): ONE strip in the base tone, a soft light
     along its lit side and a shade along the other, so it reads round wherever it turns."""
     w1 = w if w1 is None else w1

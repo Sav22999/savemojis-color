@@ -401,44 +401,49 @@ def droplet(art):
 
 
 def water_wave(art):
-    """🌊 a breaking wave: the wall of water rises from the left, its crest curls over to the right in one clean
-    spiral that thins to the lip, the hollow tube opens below the lip; white foam rides along the crest."""
-    cx, cy = 76, 60
+    """🌊 a breaking wave, the classic composition, ONE water mass: the back of the wave sweeps up from the sea at
+    the lower left to the crest, which curls over to the right and down, so the lip hangs over the hollow; the
+    hollow is the inside of the wave, a deep teal concave wall you look into, lighter where it opens and the water
+    thins; the lip thins out to a translucent turquoise tip; soft claw-like foam fingers ride the crest and curl
+    forward over the lip, with a few drops of spray flying off it; the sea runs along the bottom."""
     out = []
-
-    def r_out(a):
-        u = (a - 145) / 305
-        return 54 - 34 * u
-
-    def thick(a):
-        u = (a - 145) / 305
-        return 36 * (1 - u) ** 1.35
-    A = [145 + 305 * i / 48 for i in range(49)]
-    # the back of the wave is a long slope up to the crest, then the spiral takes over
-    back = smooth_pts([(8, 110), (20, 100), (30, 84), (37, 64), (42, 46)] + [polar(cx, cy, r_out(a), a) for a in (240, 256, 272)], 5, closed=False)
-    outer = back + [polar(cx, cy, r_out(a), a) for a in A if a > 274]
-    inner = [polar(cx, cy, r_out(a) - thick(a), a) for a in A][::-1]
-    face = smooth_pts([inner[-3], inner[-1], (63, 82), (68, 94), (90, 103), (124, 105)], 4, closed=False)[5:]
-    body = outer + inner[1:] + face + [(125, 112), (123, 119), (117, 121), (11, 121), (5, 119), (4, 114)]
-    out.append(path(poly_d(body), art.lin([(0, '#8ae0fa'), (.3, '#3ab0ec'), (.65, '#1a7ad0'), (1, '#0e4a98')], 0, 12, 0, 122, user=True)))
-    # the lip is thin water: lighter and greener where the light passes through it
-    lip = [polar(cx, cy, r_out(a) - thick(a) * .1, a) for a in A[18:]] + [polar(cx, cy, r_out(a) - thick(a), a) for a in A[18:]][::-1]
-    out.append(path(poly_d(lip), art.lin([(0, '#a8f4ee', .0), (1, '#a8f4ee', .55)], 0, 0, 1, 0)))
-    # depth: the wall darkens towards the hollow and the trough
-    shade = [polar(cx, cy, r_out(a) - thick(a) + 5, a) for a in A[6:30]] + [polar(cx, cy, r_out(a) - thick(a), a) for a in A[6:30]][::-1]
-    out.append(path(poly_d(shade), '#0a3a7a', .14))
-    out.append(path(poly_d(smooth_pts([(64, 82), (66, 92), (90, 103), (122, 106), (122, 111), (86, 108), (60, 94)], 3)), '#0a3a7a', .22))
-    # foam riding the crest, thick on top and thinning to both ends, a few drops of spray off the lip
-    fa = [240 + 104 * i / 30 for i in range(31)]
-    fo = [polar(cx, cy, r_out(a) + .8, a) for a in fa]
-    fi = []
-    for i, a in enumerate(fa):              # the foam's lower edge is ragged: little scallops of spray
-        w = 9 * max(0, math.sin(math.pi * (a - 240) / 104)) ** .7 * (1 + .14 * math.sin(i * 1.3))
-        fi.append(polar(cx, cy, r_out(a) - 1 - w, a))
-    out.append(path(poly_d(fo + fi[::-1]), art.rad([(0, '#ffffff'), (.6, '#f4fbff'), (.85, '#cdeefc'), (1, '#9ad6f4')],
-                                                     cx, cy, r_out(240), user=True)))
-    out.append(spec(art, 40, 70, 7, 20, rot=20, op=.5))
-    for x, y, r in ((118, 42, 3.2), (123, 52, 2.4), (110, 32, 2)):
+    # the crest line: the back of the wave from the sea up and over, to the tip of the lip
+    crest = [(14, 100), (24, 88), (32, 70), (42, 50), (56, 32), (74, 20), (92, 17), (107, 22), (117, 33), (121, 47), (118, 60), (111, 68)]
+    # under the lip: from its tip back into the curl, then the inner wall down to the sea
+    under = [(106, 62), (106, 52), (100, 43), (90, 40), (81, 45), (76, 56), (77, 70), (83, 82), (95, 91), (110, 96), (126, 98)]
+    mass = smooth_pts([(2, 107), (8, 104)] + crest + under + [(127, 105), (127, 118), (124, 121), (4, 121), (1, 118)], 5)
+    mass = [(min(127.5, max(.5, x)), y) for x, y in mass]
+    out.append(path(poly_d([(x + 1.2, y + 2) for x, y in mass]), '#08285a', .16))
+    out.append(path(poly_d(mass), art.lin([(0, '#c8f6ff'), (.18, '#62d8f6'), (.45, '#22a6e4'), (.72, '#166ccc'), (1, '#0c3c8e')], 0, 16, 0, 121, user=True)))
+    # the hollow: the inside of the curl, deep at the back under the lip, lighter towards its open mouth
+    hol = smooth_pts([(106, 56), (100, 43), (90, 40), (81, 45), (76, 56), (77, 70), (83, 82), (95, 91), (110, 96), (122, 98),
+                      (110, 102), (88, 99), (70, 90), (60, 74), (59, 56), (66, 40), (80, 30), (96, 29), (106, 38)], 5)
+    out.append(path(poly_d(hol), art.rad([(0, '#04405c'), (.3, '#0a5a78'), (.55, '#12809e', .85), (.8, '#1c98c0', .4), (1, '#2aa8d0', 0)],
+                                         90, 50, 44, user=True)))
+    # the far side of the hollow seen under the lip: deep teal at the back, fading out towards the open mouth
+    notch = smooth_pts([(108, 64), (106, 52), (100, 43), (90, 40), (81, 45), (76, 56), (77, 70), (83, 82), (95, 91), (108, 95),
+                        (113, 86), (113, 74)], 5)
+    out.append(path(poly_d(notch), art.rad([(0, '#0a5a7c'), (.4, '#13789a', .95), (.72, '#36aacc', .7), (1, '#a4ecf8', .45)], 90, 50, 46, user=True)))
+    # the lip: thin water, translucent and lighter turquoise towards its tip
+    lip = smooth_pts([(98, 34), (110, 36), (118, 46), (117, 58), (111, 67), (106, 62), (107, 52), (101, 43)], 4)
+    out.append(path(poly_d(lip), art.lin([(0, '#7ae8f0', 0), (.5, '#8ef0f4', .55), (1, '#c8fbff', .9)], 98, 36, 114, 66, user=True)))
+    # the sea surface: a soft lighter crest line along it
+    out.append(path(poly_d(smooth_pts([(5, 109), (30, 105.5), (60, 107.5), (92, 104.5), (123, 106), (123, 108.5), (92, 108), (60, 111), (30, 109), (5, 112)], 4)),
+                    '#c8f4ff', .6))
+    # a glossy streak along the face
+    out.append(path(poly_d(smooth_pts([(30, 86), (38, 64), (50, 44), (62, 33), (56, 42), (44, 62), (36, 84)], 4)), WHITE, .45))
+    # foam: a band riding the crest with claw-like fingers curling forward and down over the lip
+    band = smooth_pts([(46, 46), (56, 33), (74, 21), (92, 18), (107, 23), (117, 34), (121, 47), (114, 46), (106, 38), (94, 33),
+                       (80, 33), (66, 38), (54, 46)], 4)
+    claws = []
+    for (bx, by), ang, L in (((62, 36), 34, 21), ((88, 26), 52, 22), ((111, 36), 96, 20)):
+        c, s_ = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+        loc = [(-8, -6), (2, -8.5), (L * .62, -7), (L, 0), (L * .97, 8), (L * .74, 11.5), (L * .8, 5), (L * .5, 3.5), (0, 7)]
+        claws.append(smooth_pts([(bx + x * c - y * s_, by + x * s_ + y * c) for x, y in loc], 4))
+    out.append(path(solid_d(*[[(x + .8, y + 2.2) for x, y in p] for p in [band] + claws]), '#7ab0d4', .7))
+    out.append(path(solid_d(band, *claws), art.lin([(0, '#ffffff'), (.6, '#f4fbff'), (1, '#d6eefa')], 50, 18, 110, 70, user=True)))
+    # spray flying off the lip
+    for x, y, r in ((123, 28, 3.2), (119, 16, 2.4), (109, 9, 2.6), (125, 40, 2)):
         out.append(circle(x, y, r, art.ball(dict(hi='#ffffff', light='#ffffff', base='#eaf8ff', shade='#bfe6fa', deep='#8acef0',
                                                  bounce='#a8dcf5'))))
     return out

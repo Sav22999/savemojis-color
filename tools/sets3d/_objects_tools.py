@@ -130,16 +130,30 @@ def boomerang(art):
 
 
 def bow_and_arrow(art):
-    out = [shadow(art, 64, 116, 50, 4, .2)]
-    # the bow string, the curved wooden bow, the arrow across it pointing to the top right
-    out.append(path(poly_d(strip_pts([(24, 22), (106, 104)], 1.4)), '#f6efe0'))
-    out += pipe(art, [(24, 22), (40, 18), (70, 30), (98, 58), (110, 88), (106, 104)], 7, WOOD, w1=7)
-    out.append(rect(78, 40, 12, 14, 3, '#5a2e10', rot=(45, 84, 47)))
-    a, b = (22, 106), (104, 24)
-    out.append(path(poly_d(strip_pts([a, b], 3)), lg(art, [(0, '#c89a5a'), (1, '#8a6030')], (0, 20), (0, 110))))
-    out.append(path(poly_d([(98, 18), (116, 12), (110, 30)]), lg(art, [(0, '#ffffff'), (1, '#6e7684')], (98, 12), (116, 30))))
-    for d in (0, 7):
-        out.append(path(poly_d([(22 + d, 106 - d), (12 + d, 104 - d), (16 + d, 96 - d), (28 + d, 98 - d)]), '#ee3a3a'))
+    out = [shadow(art, 66, 118, 50, 4, .2)]
+    # the curved wooden bow, its string drawn back to the nock of the arrow (so it is ready to shoot), the arrow
+    # resting on the bow's grip and pointing to the top right; symmetric fletching and a nock at the tail
+    top, bot, nock = (24, 20), (108, 104), (36, 92)
+    for a_, b_ in ((top, nock), (nock, bot)):
+        out.append(path(poly_d(strip_pts([a_, b_], 2.8)), '#7a6a50'))
+        out.append(path(poly_d(strip_pts([a_, b_], 1.5)), '#fffaf0'))
+    out += pipe(art, [top, (40, 15), (70, 26), (98, 56), (112, 86), (108, 104)], 7.5, WOOD, w1=7.5)
+    tip = (110, 18)
+    L = math.dist(nock, tip)
+    d = ((tip[0] - nock[0]) / L, (tip[1] - nock[1]) / L)
+    n = (-d[1], d[0])
+    P = lambda t, o=0: (nock[0] + d[0] * t + n[0] * o, nock[1] + d[1] * t + n[1] * o)
+    out.append(path(poly_d(strip_pts([P(2), P(L - 12)], 3.2)), lg(art, [(0, '#d8aa6a'), (1, '#8a6030')], P(0, -2), P(0, 2))))
+    out.append(path(poly_d([P(L - 16, -6), P(L, 0), P(L - 16, 6), P(L - 13, 0)]), lg(art, [(0, '#ffffff'), (1, '#5e6672')], P(L - 16, -6), P(L, 6))))
+    out.append(rect(80, 41, 11, 15, 3, '#5a2e10', rot=(45, 85, 48)))
+    # the vanes: one each side, a soft curved feather from the shaft, the third one seen edge-on in the middle
+    for side in (-1, 1):
+        vane = [P(5, side * 1.4), P(7, side * 6), P(14, side * 9), P(24, side * 7.5), P(28, side * 1.4)]
+        out.append(path(smooth_d(vane, k=.5), lg(art, [(0, '#ff7a6a'), (1, '#c81a2a')], P(5, 0), P(28, side * 9))))
+        out.append(path(poly_d(strip_pts([P(8, side * 3), P(24, side * 4.5)], .9)), '#8a0a14', .4))
+    out.append(path(poly_d(strip_pts([P(6), P(27)], 2.4)), '#ffb0a0'))
+    out.append(path(capsule_d(P(-2), P(5), 2.6), '#2a2e35'))
+    out.append(path(poly_d([P(-3, -1.2), P(0.5, 0), P(-3, 1.2)]), '#fffaf0'))
     return out
 
 

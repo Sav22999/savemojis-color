@@ -28,7 +28,7 @@ SCALE = 0.5             # px per unit in the test render
 CELL = int((128 + 2 * M) * SCALE)
 COLS = 40
 PER_PAGE = 800
-TMP = os.path.join(ROOT, 'preview', 'clip3d')
+TMP = os.path.join(ROOT, 'preview', 'clip3d', str(os.getpid()))  # one folder per run: runs may overlap
 
 
 def render(files, page):
@@ -82,6 +82,9 @@ def main():
             if max(sides) >= args.min:
                 found.append((sum(sides), f, sides))
     found.sort(reverse=True)
+    for f in os.listdir(TMP):
+        os.remove(os.path.join(TMP, f))
+    os.rmdir(TMP)
     names = ('left', 'top', 'right', 'bottom')
     for total, f, sides in found:
         where = ', '.join(f'{n} {v}' for n, v in zip(names, sides) if v >= args.min)

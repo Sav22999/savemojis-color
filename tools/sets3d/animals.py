@@ -36,12 +36,33 @@ def makers():
     return out
 
 
+# drawings that ran past the tile (tools/clip3d.py): scaled and moved to sit inside it with about 2 units of margin
+FIT = {
+    '1fab3': (.932, .6, 6.7),
+    '1f33e': (.954, 3, 7.2),
+    '1f413': (1, -3.5, 0),
+    '1f9a5': (.929, 4.8, 4.6),
+    '1f985': (.925, 3.9, 4.8),
+    '1f99c': (.939, 2, 3.9),
+}
+
+
+def _fit(name, parts):
+    if name not in FIT:
+        return parts
+    k, dx, dy = FIT[name]
+    defs = [p for p in parts if p.startswith('<defs>')]
+    rest = [p for p in parts if not p.startswith('<defs>')]
+    t = f'translate({dx} {dy})' + (f' scale({k})' if k != 1 else '')
+    return defs + [f'<g transform="{t}">' + ''.join(rest) + '</g>']
+
+
 def drawings():
     result = {}
     for name, fn in makers().items():
         art = Art(name)
         try:
-            result[name] = art.done(fn(art))
+            result[name] = _fit(name, art.done(fn(art)))
         except Exception as e:
             print(f'animals: {name} failed: {e!r}', file=sys.stderr)
     return result

@@ -185,10 +185,12 @@ def rose_bloom(art, pal, sepals=True, spread=1.0):
     g += ring(art, 0, 0, petal, petal_fill(art, rim, mid, heart, .4), 5, 0, .9 * spread, .25)
     g += ring(art, 0, 0, petal, petal_fill(art, rim, mid, heart, .45), 5, 36, .64 * spread, .25)
     g += ring(art, 0, 0, petal, petal_fill(art, rim, mid, heart, .5), 4, 10, .42, .25)
-    # the tight spiral in the heart: arcs of petal edges, light rims over dark gaps
-    for r, a0, a1 in ((8.5, 200, 480), (4.5, 40, 320)):
-        g.append(path(band_d(.6, .8, r, 3.4, a0, a1), heart, .8))
-        g.append(path(band_d(0, 0, r, 2.1, a0, a1), rim))
+    # the heart: small petals still curled round the bud, each one cupped (lit rim, deep base), and the bud itself
+    g.append(circle(.8, 1.2, 10, art.fade(heart, .55, .5)))
+    g += ring(art, 0, 0, petal, petal_fill(art, rim, mid, heart, .55), 3, 70, .27, .3)
+    bud = [(-6, 1), (-5, -5), (0, -7.5), (5, -5), (6.5, 1), (2, 5), (-3, 5)]
+    g.append(path(cd(bud), art.lin([(0, rim), (.45, mid), (1, heart)], .2, 0, .7, 1)))
+    g.append(path(cd([(-6, 1), (-3, -2.4), (2, -2.6), (6.5, 1), (2, 5), (-3, 5)]), art.lin([(0, heart, .0), (1, heart, .75)], 0, 0, 0, 1)))
     out.append(group(g, 'scale(1 .84)'))
     return out
 
@@ -205,27 +207,43 @@ def rose(art):
 
 
 def wilted(art):
-    """The same rose as 🌹, wilted: the head nods down from the bent stem, its petals dulled to wine red with brown
-    rims, the outer ones limp and opening, two hanging loose; two fallen petals and a drooping leaf."""
-    out = [shadow(art, 62, 124, 44, 3.5, .18)]
+    """The rose of 🌹, wilted: the stem rises, bends over at the top and the head hangs down from it, face to the
+    ground, its petals dulled to wine red; the calyx where the neck meets the head, a drooping browning leaf, two
+    fallen petals lying on the ground."""
+    out = [shadow(art, 62, 122, 42, 3.5, .18)]
     dull_stem = mat('#6a7a32', hi='#b8c080', deep='#3a4416')
     leafm = mat('#7e8a36', hi='#c8cc88', deep='#454a16')
-    out += stem2(art, [(74, 126), (76, 98), (79, 70), (74, 46), (60, 34)], 6, 5, dull_stem)
+    out += stem2(art, [(84, 122), (87, 96), (86, 64), (80, 36), (68, 22), (55, 23), (47, 32)], 6.2, 5, dull_stem)
     # the wilted leaf hangs from the stem, its tip browning
-    lp = leaf_pts((77, 88), (96, 118), 15, .18, .1)
-    out += leaf2(art, (77, 88), (96, 118), 15, leafm, bend=.18, asym=.1)
-    out.append(tone(art, lp, [(0, '#8a5a24', 0), (.6, '#8a5a24', .2), (1, '#7a4a1a', .85)], (78, 90), (96, 118)))
-    for x, y, rot in ((60, 30, 40), (66, 31, -10)):                       # sepals at the top of the head, curled back
-        out.append(path(cd([(x, y), (x - 4, y - 6), (x - 2, y - 11), (x + 1, y - 5)]), '#5a6a26', transform=f'rotate({rot} {x} {y})'))
-    # the limp petals hanging loose under the head
-    hang = mat(DULL['base'], hi=DULL['hi'], deep=DULL['deep'])
-    for pts in ([(31, 69), (23, 80), (21, 92), (27, 97), (32, 93), (37, 97), (40, 87), (38, 75)], [(52, 76), (47, 85), (49, 93), (53, 90), (57, 93), (59, 83)]):
-        out.append(path(cd(pts), art.lin([(0, DULL['base']), (.6, '#8a3a34'), (1, DULL['hi'])], 0, 0, 0, 1)))
-        out.append(path(cd(pts), art.rad([(0, '#ffffff', .18), (1, '#ffffff', 0)], .35, .3, .6)))
-    # the head: the rose bloom nodding forward and down (squashed, tilted), opening a little more than 🌹
-    out.append(group(rose_bloom(art, DULL, sepals=False, spread=1.08), 'translate(44 53) rotate(24) scale(1.16 .86)'))
-    for x, y, rot in ((24, 117, -18), (46, 121, 26)):
-        pts = [(x - 7, y), (x - 2, y - 4), (x + 5, y - 3), (x + 7, y), (x, y + 2.5)]
+    lp = leaf_pts((86, 84), (104, 114), 15, .18, .1)
+    out += leaf2(art, (86, 84), (104, 114), 15, leafm, bend=.18, asym=.1)
+    out.append(tone(art, lp, [(0, '#8a5a24', 0), (.6, '#8a5a24', .2), (1, '#7a4a1a', .85)], (87, 86), (104, 114)))
+    # the head, hanging face down from the neck and seen from the side: the cup of the outer petals from the calyx
+    # down to a limp scalloped rim, the dark heart showing between the rim petals, three petals in front
+    g = []
+    back = [(0, -2), (14, 4), (25, 16), (31, 30), (35, 42), (33, 50), (26, 48), (20, 52), (12, 50), (4, 55), (-4, 52),
+            (-12, 55), (-20, 50), (-27, 53), (-34, 48), (-33, 38), (-29, 26), (-23, 14), (-13, 4)]
+    g.append(path(cd(back), art.lin([(0, DULL['base']), (.55, DULL['deep']), (.8, DULL['inside']), (.9, '#6a1a22'),
+                                     (1, '#a8524a')], 0, 0, 0, 1)))
+    front = [[(1, 0), (-12, 6), (-22, 18), (-28, 32), (-29, 44), (-24, 50), (-19, 47), (-14, 51), (-8, 44), (-5, 29),
+              (-2, 13)],
+             [(1, 0), (14, 6), (24, 18), (29, 32), (29, 43), (24, 49), (19, 46), (13, 50), (8, 42), (5, 28), (3, 13)],
+             [(-8, 4), (0, 2), (8, 4), (13, 18), (14, 34), (12, 46), (7, 53), (2, 50), (-3, 54), (-9, 48), (-14, 33),
+              (-13, 18)]]
+    for i, pts in enumerate(front):
+        g.append(path(cd([(x + 1.2, y + 1.6) for x, y in pts]), '#2e060c', .3))     # its soft shadow on the petal under it
+        # the petal: deep at the calyx, its limp edge rolled back at the bottom (a lighter step)
+        g.append(path(cd(pts), art.lin([(0, '#6a1022'), (.35, DULL['base']), (.8, '#96383c'), (.87, '#9e4040'),
+                                        (.91, '#c06a5c'), (1, '#b05a50')], 0, 0, 0, 1)))
+        g.append(path(cd(pts), art.lin([(0, '#ffffff', .2 if i != 1 else .08), (.6, '#ffffff', 0)], 0, 0, 1, .3)))
+    out.append(group(g, 'translate(45 37) rotate(12) scale(1.12)'))
+    # the calyx: a small green cup where the neck meets the head, the sepals curled back up along the neck
+    for pts in ([(40, 38), (31, 33), (27, 26), (35, 29), (43, 35)], [(50, 39), (59, 35), (63, 28), (56, 30), (48, 36)]):
+        out.append(path(cd(pts), art.lin([(0, '#7a8a3a'), (1, '#4a5a1e')], 0, 0, 1, 1)))
+    out.append(path(cd([(39, 37), (45, 30), (52, 32), (53, 38), (46, 42)]), art.ball(dull_stem, .4, .3, .85)))
+    # two fallen petals lying flat on the ground
+    for x, y, rot in ((28, 118, -10), (52, 121, 16)):
+        pts = [(x - 8, y), (x - 3, y - 3.4), (x + 5, y - 3), (x + 8, y), (x, y + 2.4)]
         out.append(path(cd(pts), art.lin([(0, DULL['hi']), (.5, '#8a3036'), (1, DULL['deep'])], 0, 0, 1, 1),
                         transform=f'rotate({rot} {x} {y})'))
     return out
@@ -305,13 +323,13 @@ def hyacinth(art):
     out += stem2(art, [(64, 84), (64, 104), (64, 126)], 5.5, 6.5, STEM_M)
     # florets: little bells hanging out from the spike, their six tips curling back (three show from the side);
     # the ones in the middle face us and show the open star of the tips
-    bell = [(0, -12), (9, -10), (11, 2), (17, 12), (10, 11), (6, 17), (0, 12), (-6, 17), (-10, 11), (-17, 12), (-11, 2),
-            (-9, -10)]
+    bell = [(0, -13), (6, -11), (8, -2), (10, 5), (14, 8), (13, 12), (8, 11), (3.5, 14), (0, 12), (-3.5, 14), (-8, 11),
+            (-13, 12), (-14, 8), (-10, 5), (-8, -2), (-6, -11)]
     db = cd(bell, dec=0)
-    star = [polar(0, 0, 15 if i % 2 == 0 else 9, -90 + i * 30) for i in range(12)]
-    ds = cd(star, k=1.1, dec=0)
-    bfill = art.lin([(0, '#4a1e96'), (.45, '#8650e0'), (1, '#dcc4ff')], 0, 0, 0, 1)
-    sfill = art.rad([(0, '#3e1888'), (.25, '#ecdcff'), (.65, '#9a64ec'), (1, '#5a28b0')], .5, .5, .55)
+    star = [polar(0, 0, 14 if i % 2 == 0 else 10.5, -90 + i * 30) for i in range(12)]     # six rounded tepals
+    ds = cd(star, k=1.0, dec=0)
+    bfill = art.lin([(0, '#5a28a8'), (.5, '#8a56e2'), (.78, '#b896f4'), (1, '#e4d4ff')], 0, 0, 0, 1)
+    sfill = art.rad([(0, '#3e1888'), (.2, '#5a2aa8'), (.32, '#ecdcff'), (.7, '#a070ee'), (1, '#6a36c0')], .5, .5, .55)
     for j, y in enumerate(range(88, 10, -9)):
         half = 20 - (88 - y) * .16
         sw = 1 if j % 2 else -1
@@ -354,6 +372,12 @@ def bouquet(art):
     out.append(ellipse(64, 98, 5, 4.5, art.ball(rib, .4, .3, .8)))
     return out
 
+
+# drawings that touched the tile edge: moved or scaled to sit about 2 units inside it (animals.py merges this)
+FIT = {
+    '1f940': (1, 6, 0),
+    '1f33a': (.96, 2.5, 2.4),
+}
 
 DRAW = {
     '1f338': cherry_blossom,

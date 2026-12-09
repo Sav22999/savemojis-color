@@ -130,6 +130,8 @@ def ant(art):
     out += solid(art, node, body, (.4, .3), .8, glass=False)
     thorax = [(44, 58), (56, 53), (68, 57), (75, 64), (70, 70), (56, 70), (46, 68)]
     out += solid(art, thorax, body, (.4, .3), .8, glass=False)
+    out.append(strip(art, [(34, 48), (33, 30)], 2.6, 2.3, far))      # the far antenna, elbowed, behind the head
+    out.append(strip(art, [(33, 30), (24, 22), (16, 20)], 2.3, 2.8, far))
     head = grow([(18, 51), (31, 46), (42, 52), (46, 62), (40, 72), (28, 74), (18, 68), (13, 59)], (32, 62), 1.1)
     out += solid(art, head, body, (.4, .3), .8, '#c08870', hl=.35)
     out.append(path(sd([(16, 66), (8, 70), (5, 76), (10, 75), (18, 71)], k=.6), '#2a160e'))
@@ -311,7 +313,7 @@ def scorpion(art):
     out.append(coat(art, body, '#ffe0a0', hl=.45, dots=1))
     out += [glint(61, 32, 1.4), glint(67, 32, 1.4)]
     # the tail: five segments in one arching band, then the bulb and the curved sting
-    tail_c = [(64, 80), (72, 96), (90, 101), (106, 88), (110, 66), (101, 47)]
+    tail_c = [(64, 80), (72, 96), (90, 102), (107, 91), (112, 72), (104, 56)]   # the bulb clear of the claw
     out.append(blob(art, 80, 96, 26, 8, '#3a1e08', .25))
     tail = limb(tail_c, [13, 12.5, 12, 11.5, 11, 10])
     out += solid(art, tail, amber, (.4, .3), .85, glass=False)
@@ -321,9 +323,9 @@ def scorpion(art):
         out.append(blob(art, p[0], p[1], 5, 2.2, amber['deep'], .5,
                         math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) + 90))
     out.append(coat(art, tail, '#ffe0a0', hl=.35))
-    bulb = [(104, 50), (96, 50), (89, 44), (89, 35), (96, 30), (104, 33), (107, 42)]
+    bulb = [(x + 1, y + 9) for x, y in [(104, 50), (96, 50), (89, 44), (89, 35), (96, 30), (104, 33), (107, 42)]]
     out += solid(art, bulb, amber, (.4, .3), .85, '#ffe0a0', hl=.4)
-    out.append(path(sd([(91, 37), (84, 36), (77, 41), (75, 48), (79, 44), (85, 42), (92, 43)], k=.7),
+    out.append(path(sd([(x + 1, y + 9) for x, y in [(91, 37), (84, 36), (77, 41), (75, 48), (79, 44), (85, 42), (92, 43)]], k=.7),
                     art.lin([(0, '#5a3010'), (1, '#1e0e04')])))
     return out
 
@@ -412,8 +414,9 @@ def worm(art):
         out.append(ellipse(p[0], p[1], 7, 1.2, pink['deep'], .4, ang))
     # the clitellum: a smooth, paler, slightly thicker band towards the head
     band = curve[n - 12:n - 6]
-    out.append(path(poly_d(r1(strip_pts(band, 17, 17))), art.lin([(0, '#f27a78'), (1, '#c8445a')])))
-    out.append(path(poly_d(r1(strip_pts([(x - 1, y - 2.5) for x, y in band], 5, 5))), '#ffffff', .25))
+    b0, b1 = curve[n - 11], curve[n - 7]
+    out.append(tone(art, outl, [(0, '#e0606a', 0), (.3, '#e0606a', .75), (.7, '#e0606a', .75), (1, '#e0606a', 0)],
+                    b0, b1))
     out.append(coat(art, outl, '#ffd0d0', hl=.5, dots=1))
     return out
 
@@ -479,11 +482,13 @@ def caterpillar(art):
     for i in range(2, n - 1, 2):
         p = axis[i]
         out.append(circle(p[0] + 1, p[1] + 1, 2.8, '#ffe23a'))
-    for i in range(1, n - 1, 2):
+    for i in range(2, n - 2, 3):              # the segment grooves: soft bands across the body, kept inside it
         a, b = axis[i - 1], axis[i + 1]
-        ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) + 90
+        L = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+        ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
         p = axis[i]
-        out.append(ellipse(p[0], p[1] - 3, 2.6, 10, green['deep'], .45, ang))
+        out.append(tone(art, outline, [(0, green['deep'], 0), (.5, green['deep'], .5), (1, green['deep'], 0)],
+                        (p[0] - ux * 2.6, p[1] - uy * 2.6), (p[0] + ux * 2.6, p[1] + uy * 2.6)))
     out.append(coat(art, outline, '#e0ffa0', hl=.45, dots=1))
     head = [(30, 52), (40, 50), (47, 58), (46, 70), (38, 76), (28, 74), (22, 64), (24, 56)]
     out += solid(art, head, mat('#9ad04a', hi='#ecffc0'), (.4, .3), .85, '#e0ffa0', hl=.4)

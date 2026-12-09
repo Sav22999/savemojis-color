@@ -145,11 +145,11 @@ def rooster(art):
     body = [(26, 20), (36, 14), (46, 18), (50, 28), (54, 44), (66, 52), (82, 52), (94, 44), (102, 34), (112, 40), (112, 56),
             (106, 76), (94, 92), (74, 100), (54, 96), (40, 84), (34, 68), (30, 52), (26, 40), (18, 34), (19, 25)]
     out += solid(art, body, body_m, (.36, .3), .85, '#ff9a70')
-    out.append(patch(art, body, '#1e3a34', (110, 46), 16, .4, .95))
     # golden-orange hackles from the nape over the shoulders, a dark green-black breast
+    out.append(tone(art, body, [(0, '#24302c', 0), (.42, '#24302c', 0), (.56, '#24302c', .92), (1, '#1a2420', .95)],
+                    (72, 66), (40, 92)))                                    # the green-black breast
     hackle = [(40, 18), (50, 26), (56, 42), (64, 52), (70, 62), (60, 66), (52, 62), (44, 54), (38, 42)]
     out.append(path(sd(hackle), art.lin([(0, '#ffd27a'), (.6, '#f09a2a'), (1, '#c8601a', .6)], 0, 0, .3, 1)))
-    out.append(patch(art, body, '#2a1a16', (40, 92), 22, .3, .85))
     wing = [(64, 62), (80, 58), (96, 62), (104, 72), (98, 84), (82, 86), (68, 78)]
     out.append(blob(art, 86, 84, 20, 5, '#3a0a04', .35, 8))
     out.append(path(sd(wing), art.lin([(0, '#c84a2a', .3), (.4, '#8e2614', .9), (1, '#5a160a')], 0, 0, 1, .7)))
@@ -270,24 +270,35 @@ def hatching_chick(art):
 # ---------------------------------------------------------------- dove and eagle
 
 def dove(art):
-    """🕊️ a white dove flying left (the dove of peace): both wings raised in a V, the near wing large in front, the far
-    wing behind it a tone deeper, the primaries as a few soft feather tips, a fanned tail, a small round head with a
-    dark eye and a small pinkish-grey beak; cool grey-blue shading so it reads on a white page."""
-    white = dict(WHITE_COOL, base='#f4f7fb', shade='#a4b2c8', deep='#5e6e88', bounce='#b0bcd2')
+    """🕊️ a white dove flying left (the dove of peace) with the olive sprig in its beak: both wings raised in a V, the
+    near wing large in front, the far wing behind it a tone deeper, the primaries as a few soft feather tips, a fanned
+    tail, a small round head with a dark eye and a small pinkish-grey beak; cool grey-blue shading (the underside, the
+    far wing, the feather tips) so it reads on a white page."""
+    white = dict(WHITE_COOL, base='#eef2f8', light='#f8fafd', shade='#94a4be', deep='#56688a', bounce='#a4b2cc')
     out = []
     far = [(44, 62), (40, 48), (33, 30), (26, 13), (30, 6), (36, 9), (37, 17), (43, 13), (45, 23), (51, 21), (51, 33),
            (58, 37), (58, 56)]
-    out += solid(art, far, dict(white, base='#c4cedc', light='#d8e0ea', hi='#eef2f7', shade='#98a6bc'), (.4, .3), .85,
+    out += solid(art, far, dict(white, base='#b6c2d6', light='#cdd6e4', hi='#e2e8f1', shade='#8494b0'), (.4, .3), .85,
                  glass=False)
-    out.append(rtone(art, far, '#6a7a94', .4, (32, 10), 14))
+    out.append(rtone(art, far, '#5a6a88', .5, (32, 10), 15))
     body = [(17, 59), (23, 51), (32, 49), (41, 54), (50, 58), (53, 46), (61, 29), (75, 13), (91, 4), (97, 7), (92, 14),
             (103, 15), (96, 22), (107, 27), (96, 31), (102, 38), (88, 41), (80, 53), (82, 62), (92, 66), (106, 63), (120, 59),
             (125, 69), (123, 80), (110, 84), (96, 80), (80, 84), (60, 84), (42, 80), (30, 73), (23, 67), (17, 65)]
-    out += solid(art, body, white, (.38, .32), .85, '#e8f0ff', hl=.35)
-    out.append(rtone(art, body, '#6a7a94', .45, (98, 18), 16))            # the primaries a tone cooler
-    out.append(rtone(art, body, '#6a7a94', .35, (122, 70), 12))           # the tail feathers
-    out.append(blob(art, 70, 72, 22, 6, '#4a5a78', .4, 5))                # the wing's shadow on the body
-    out.append(rtone(art, body, '#ffffff', .8, (72, 22), 18))             # the near wing, bright white
+    out += solid(art, body, white, (.36, .3), .85, '#e8f0ff', hl=.3)
+    out.append(rtone(art, body, '#5a6a88', .55, (99, 17), 17))            # the primaries a tone cooler
+    out.append(rtone(art, body, '#5a6a88', .45, (122, 72), 13))           # the tail feathers
+    out.append(rtone(art, body, '#5a6a88', .45, (66, 88), 30, sx=1.5, sy=.4))     # the cool underside
+    out.append(blob(art, 70, 71, 21, 5, '#46587a', .45, 5))               # the wing's shadow on the body
+    # the olive sprig held in the beak: a thin twig hanging down-left, narrow grey-green leaves, two olives
+    olive = mat('#5c8a2e', hi='#b8d878')
+    out.append(strip(art, [(14, 61), (12, 70), (15, 80), (21, 89)], 1.8, 1.1, '#7a5a2a'))
+    for base, tip in (((13, 66), (4, 70)), ((12, 72), (20, 75)), ((13, 78), (5, 85)), ((16, 83), (25, 86)),
+                      ((19, 87), (17, 97))):
+        out.append(path(sd(leaf_pts(base, tip, 4.8, .08)), art.lin([(0, olive['light']), (.5, olive['base']),
+                                                                    (1, olive['deep'])], 0, 0, .7, 1)))
+    for x, y in ((9, 77.5), (22, 80.5)):
+        out += [circle(x, y, 2.4, art.rad([(0, '#6a8a3a'), (.6, '#3e5a1c'), (1, '#24360e')], .4, .35, .7)),
+                circle(x - .8, y - .8, .7, WHITE, .6)]
     out += beak(art, [(18, 56), (10, 59.5), (18, 63)], mat('#c09aa0', hi='#f2dfe2'))
     out += dot_eye(art, 27, 56, 2.8)
     return out
@@ -339,7 +350,7 @@ def duck(art):
     out.append(patch(art, body, '#0e8a46', (37, 34), 20, .72))
     out.append(rtone(art, body, '#5ef0a0', .55, (34, 28), 9))
     out.append(strip(art, [(27, 51), (40, 56), (53, 53)], 5, 3.4, '#ffffff'))
-    out.append(patch(art, body, '#7a3a20', (36, 76), 17, .55, sx=.9))
+    out.append(patch(art, body, '#7a3a20', (30, 72), 22, .62, sx=.95, sy=1.05))      # the chestnut breast
     out.append(patch(art, body, '#1e1e24', (116, 62), 9, .5))
     out.append(strip(art, [(110, 56), (112, 48), (106, 46)], 2.6, 1, '#2a2a30'))
     wing = [(58, 64), (76, 62), (96, 64), (110, 70), (100, 80), (80, 82), (64, 76)]
@@ -355,7 +366,7 @@ def duck(art):
 def swan(art):
     """🦢 a mute swan floating: white, the neck in a gentle S, the orange bill with the black knob at its base, the
     folded wings raised a little at the back."""
-    white = WHITE_COOL
+    white = dict(WHITE_COOL, shade='#aab6c8', deep='#76849c')
     out = water(art, 74, 100, 52, 7)
     # the S of the neck: a centreline from the head down to the breast, the neck thin (7-8) and widening only where it
     # joins the breast
@@ -380,7 +391,8 @@ def swan(art):
     out.append(path(sd(wing), art.lin([(0, '#ffffff', .9), (.6, '#e8edf4', .8), (1, '#c4ccda', .6)], 0, 0, 1, 1)))
     out += [strip(art, [(78, 75), (96, 67), (114, 52)], 2, .6, '#8a96aa', .35), strip(art, [(82, 81), (100, 75), (116, 62)], 2, .6,
                                                                                        '#8a96aa', .3)]
-    out.append(rtone(art, body, '#6a7a90', .35, (44, 60), 9))              # the neck turning away from the light
+    out.append(rtone(art, body, '#6a7a90', .42, (46, 58), 9, sx=.7, sy=1.5))      # the neck turning away from the light
+    out.append(rtone(art, body, '#6a7a90', .4, (82, 96), 30, sx=1.4, sy=.35))     # the underside on the water
     out += beak(art, [(24, 12), (15, 15), (6, 23), (8, 28), (17, 25), (25, 22)], mat('#ff7a12', hi='#ffc87a'))
     out.append(path(sd([(20, 13), (22.5, 10.5), (25, 13), (24.5, 19), (21.5, 18)]), '#1e1a1a'))
     out.append(path(sd([(24, 13), (27, 12), (26, 19), (24, 19)]), '#2a2626', .6))
@@ -479,15 +491,16 @@ def flamingo(art):
     out.append(strip(art, [(81, 76), (83, 98), (80, 116)], 4.6, 3.4, fill))
     out.append(circle(83, 98, 3, legm['base']))
     out.append(path(sd([(82, 115), (74, 116), (68, 118), (74, 119.5), (84, 119), (86, 117)], .8), fill))
-    out.append(strip(art, [(90, 76), (102, 95), (86, 89)], 3.2, 2.2, art.lin([(0, legm['shade']), (1, legm['deep'])], 0, 0, 1, 0)))
-    out.append(circle(102, 95, 2.2, legm['shade']))
+    out.append(strip(art, [(97, 80), (104, 96), (88, 90)], 3.2, 2.2, art.lin([(0, legm['shade']), (1, legm['deep'])], 0, 0, 1, 0)))
+    out.append(circle(104, 96, 2.2, legm['shade']))
     body = [(36, 12), (44, 11), (49, 17), (51, 27), (46, 40), (45, 50), (52, 57), (62, 49), (82, 44), (100, 46), (114, 55),
-            (121, 64), (110, 72), (92, 79), (72, 80), (58, 74), (46, 68), (37, 56), (35, 42), (38, 30), (32, 24), (30, 17)]
+            (121, 64), (110, 72), (102, 76), (100.5, 83), (95, 83), (90, 79.5), (72, 80), (58, 74), (46, 68), (37, 56), (35, 42), (38, 30), (32, 24), (30, 17)]
     out += solid(art, body, pink, (.4, .3), .85, '#ffd0dc')
     wing = [(66, 56), (84, 50), (102, 52), (116, 60), (108, 70), (88, 74), (72, 70)]
     out.append(blob(art, 92, 74, 22, 4, '#a03050', .3))
     out.append(path(sd(wing), art.lin([(0, '#ff9ab4', .4), (.6, '#f25082', .9), (1, '#d0305e')], 0, 0, 1, 1)))
     out.append(path(sd([(100, 60), (114, 62), (120, 66), (108, 68)]), '#2a1a1e', .8))
+    out.append(rtone(art, body, '#a03050', .4, (97, 77), 6, sy=.6))          # the short thigh of the folded leg
     out += beak(art, [(33, 14), (25, 15), (19, 19), (16, 27), (18, 34), (21, 31), (23, 25), (31, 24)], mat('#f6e2d4', hi='#ffffff'))
     out.append(path(sd([(19, 21), (16, 27), (18, 34), (21, 31), (22, 25)]), '#1e1416'))
     out += round_eye(art, 39, 17, 2.2, '#f2c020', '#fff08a', .5)
@@ -522,8 +535,7 @@ def peacock(art):
             (51, 72), (56, 58), (56, 46), (51, 42)]
     out += solid(art, body, mat('#1e5ad8', hi='#8ac0ff'), (.4, .3), .85, '#9ad0ff', hl=.4)
     out.append(rtone(art, body, '#26b0c8', .45, (60, 60), 12))
-    out.append(patch(art, body, '#b8946a', (76, 94), 12, .4, sx=.6))
-    out.append(patch(art, body, '#b8946a', (52, 94), 10, .3, sx=.5))
+    out.append(rtone(art, body, '#0e2a7a', .45, (70, 100), 12, sx=.8))         # the lower body turning away
     out.append(path(sd([(57, 36), (63, 34), (66, 38), (61, 38)]), '#ffffff', .9))
     for dx, h in ((-3, 12), (0, 14), (3, 12)):
         x0 = 60 + dx * .3
@@ -599,32 +611,47 @@ def feather(art):
 
 def wing(art):
     """🪽 a single feathered wing: the rounded shoulder at the top right, the leading edge arching to the wing tip, the
-    long flight feathers fanning out to a scalloped edge, a row of coverts over their bases."""
-    white = dict(WHITE_COOL, base='#dde4ee', light='#eef2f7', shade='#97a6bd', deep='#5a6a86', bounce='#a8b4c8')
-    sx, sy = 114, 26
+    long flight feathers fanning out with rounded tips apart (each inner feather lying over the next outer one, with a
+    soft shade where it overlaps), two scalloped rows of coverts over their bases; white with a cool grey-blue shade
+    so it reads on a white page."""
+    white = dict(WHITE_COOL, base='#d6deea', light='#eaeff6', shade='#8898b4', deep='#52627e', bounce='#a0aec6')
+    sx, sy = 114, 28
     angles = [192, 178, 164, 150, 136, 122, 108, 96]
     radii = [98, 102, 100, 95, 88, 80, 72, 66]
-    tips = []
-    for i, (a, r) in enumerate(zip(angles, radii)):
-        tips += [polar(sx, sy, r - 3, a + 3), polar(sx, sy, r, a), polar(sx, sy, r - 4, a - 3.5)]
-        if i < len(angles) - 1:
-            tips.append(polar(sx, sy, (r + radii[i + 1]) / 2 - 18, (a + angles[i + 1]) / 2))
-    outline = [(118, 14), (100, 8), (72, 6), (46, 8)] + tips + [(112, 94), (122, 66), (124, 40)]
-    out = [shadow(art, 70, 118, 40, 4, .14)]
-    out += solid(art, outline, white, (.45, .3), .85, '#e0ecff', hl=.4)
-    for i in range(len(angles) - 1):
-        a = (angles[i] + angles[i + 1]) / 2
-        r = (radii[i] + radii[i + 1]) / 2 - 18
-        out.append(strip(art, [polar(sx, sy, 50, a), polar(sx, sy, r + 1, a)], 3.4, .6, '#3e4e70', .55))
-    # the coverts: a lighter row over the bases of the flight feathers, scalloped, with a soft shadow under it
-    cov = [(118, 16), (100, 10), (72, 9), (46, 11)]
-    for i, a in enumerate([190, 174, 158, 142, 126, 110, 98]):
-        cov += [polar(sx, sy, 56, a), polar(sx, sy, 47, a - 8)]
-    cov += [(120, 52), (122, 34)]
-    out.append(path(sd([(x + 1.5, y + 3) for x, y in cov]), '#3e4e6e', .28))
-    out.append(path(sd([(x + .8, y + 1.5) for x, y in cov]), '#3e4e6e', .22))
-    out.append(path(sd(cov), art.rad([(0, '#ffffff'), (.6, '#f6f8fc'), (1, '#d6dfec')], .65, .3, .8)))
-    out.append(rtone(art, outline, '#3e4e6e', .3, (70, 96), 34))
+    out = [shadow(art, 70, 120, 40, 4, .14)]
+    top = [(118, 14), (100, 8), (72, 6), (46, 8), (26, 26), (16, 44), (40, 60), (90, 70), (112, 92), (122, 66), (124, 40)]
+    out.append(path(sd(top), art.ball(white, .45, .3, .85)))
+    feathers = []
+    for a, r in zip(angles, radii):
+        b_, t_ = polar(sx, sy, 38, a), polar(sx, sy, r - 7, a)
+        m_ = polar(sx, sy, (38 + r) / 2, a)
+        feathers.append((a, r, limb([b_, m_, t_], [11, .21 * r, .19 * r])))
+    for i, (a, r, f) in enumerate(feathers):
+        k = i / (len(feathers) - 1)
+        out.append(path(sd(f), art.lin([(0, '#f4f7fb'), (.55, mix('#dfe6f0', '#c9d3e2', k)), (1, mix('#9aa8c0', '#7f8eaa', k))],
+                                       .2, 0, .8, 1)))
+        if i + 1 < len(feathers):                       # the shade of the next (inner) feather lying over this one
+            a2, r2, _ = feathers[i + 1]
+            u = math.radians(a2)
+            nx, ny = -math.sin(u), math.cos(u)          # toward this (outer) feather
+            mx, my = polar(sx, sy, (38 + r2) / 2 + 6, a2)
+            e = .105 * r2
+            out.append(path(sd(f), art.lin([(0, '#2e3c58', .5), (1, '#2e3c58', 0)], mx + nx * (e - 1), my + ny * (e - 1),
+                                           mx + nx * (e + 6), my + ny * (e + 6), user=True)))
+        out += crease(art, [polar(sx, sy, 56, a + 1.5), polar(sx, sy, r - 10, a + 1)], 1.8, '#ffffff', .45, soft=False)
+    # the coverts: two scalloped rows of short rounded feathers over the bases of the flight feathers, the upper row
+    # lighter, a soft shadow along each scalloped edge
+    for rr, angs, tone_ in ((56, [190, 175, 160, 145, 130, 115, 100], '#e4eaf2'), (38, [172, 150, 128, 106], '#f6f8fc')):
+        row = ([(124, 40), (122, 24), (116, 15), (100, 9), (72, 7.5), (46, 9.5), (28, 24), (24, 36)] if rr > 50 else
+               [(122, 34), (120, 20), (110, 13), (92, 11), (74, 12.5), (60, 18)])
+        step = (angs[0] - angs[1]) / 2
+        for a in angs:
+            row += [polar(sx, sy, rr - 3, a + step), polar(sx, sy, rr + 2, a + step * .55), polar(sx, sy, rr + 4, a),
+                    polar(sx, sy, rr + 2, a - step * .55)]
+        row += [polar(sx, sy, rr - 3, angs[-1] - step), (118, 28 + rr * .7)]
+        out.append(path(sd([(x - .5, y + 2.4) for x, y in row]), '#33425e', .2))
+        out.append(path(sd(row), art.rad([(0, '#ffffff'), (.55, tone_), (1, '#bcc8da')], .62, .28, .85)))
+    out.append(rtone(art, top, '#ffffff', .5, (96, 16), 22, sy=.5))
     return out
 
 
@@ -650,6 +677,14 @@ def phoenix(art):
     out += round_eye(art, 28, 45, 2.6, '#c81e14', '#ff8a4a', .5)
     return out
 
+
+# drawings moved or scaled to sit inside the tile (merged by animals.py)
+FIT = {
+    '1f54a': (1, 0, 10),
+    '1fabd': (1, 0, 1),
+    '1f983': (.92, 6, 8),
+    '1f9a4': (.93, 3, 6),
+}
 
 DRAW = {
     '1f426': bird,

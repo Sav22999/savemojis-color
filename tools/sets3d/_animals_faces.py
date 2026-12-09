@@ -187,12 +187,12 @@ def tiger_face(art):
 
 # ---------------------------------------------------------------- bears
 
-def _bear(art, fur, inner, muzzle, glass_tint):
+def _bear(art, fur, inner, muzzle, glass_tint, hl=.45):
     out = []
     head = [(64, 28), (82, 29), (90, 22), (98, 14), (110, 14), (118, 24), (118, 36), (112, 45), (117, 60), (116, 80),
             (106, 102), (86, 114), (64, 117), (42, 114), (22, 102), (12, 80), (11, 60), (16, 45), (10, 36), (10, 24),
             (18, 14), (30, 14), (38, 22), (46, 29)]
-    out += solid(art, head, fur, (.42, .3), .8, glass_tint)
+    out += solid(art, head, fur, (.42, .3), .8, glass_tint, hl=hl)
     for s in (-1, 1):
         out.append(blob(art, 64 + s * 40, 26, 10, 10, inner, 1, mid=.7))
         out.append(blob(art, 64 + s * 36, 41, 10, 3, fur['deep'], .3, s * -30))
@@ -203,7 +203,7 @@ def _bear(art, fur, inner, muzzle, glass_tint):
 
 def bear_face(art):
     fur = mat('#a0623a', hi='#d9a676')
-    out = _bear(art, fur, '#e8b07a', mat('#e4b98a', hi='#fbe6cc'), '#d8a070')
+    out = _bear(art, fur, '#e8b07a', mat('#e4b98a', hi='#fbe6cc'), '#c89068', hl=.2)   # matte fur: a faint dome only
     out += animal_eye(art, 45, 62, 5.6, 6.4) + animal_eye(art, 83, 62, 5.6, 6.4)
     out += nose_black(art, 64, 84, 11.5, 9.5)
     out += w_mouth(art, 64, 97, 6, 2.6, ('#5a2e14', '#2a1406'))
@@ -510,30 +510,54 @@ def frog_face(art):
 
 
 def dragon_face(art):
+    """Chinese dragon head from the front: a red-orange spiky mane round it, swept-back golden horns, green spiky
+    cheek frills, a long green snout with flared nostrils on top, two white fangs from the upper lip, golden slit
+    eyes under heavy brows, long golden whiskers."""
     scale = mat('#3cae4a', hi='#b8ec8a')
-    cream = mat('#f4e2a8', hi='#fffbe6')
     horn = mat('#f2d58a', hi='#fff6d8')
     out = []
+    # the mane: a ring of flame-like spikes behind the head, red at the root, orange-yellow at the tips
+    pts = []
+    n = 13
+    for i in range(2 * n + 1):
+        t = i / (2 * n)
+        a = 155 + 230 * t
+        r = (58 if i % 2 == 0 else 42) if 0 < i < 2 * n else 34
+        pts.append(polar(64, 64, r, a))
+    pts = [(x, max(y, 6)) for x, y in pts]
+    pts += [(96, 96), (64, 100), (32, 96)]
+    out.append(path(poly_d(r1(rounded_pts(pts, 2.5))), art.rad([(0, '#a8141e'), (.55, '#d8301e'), (.8, '#f2621e'),
+                                                                 (1, '#ffb42a')], 64, 64, 60, user=True)))
+    # the horns, swept back and up, tips inside the tile
     for s in (-1, 1):
-        out += solid(art, X([(78, 31), (86, 16), (97, 5), (111, 0), (107, 10), (98, 24), (91, 39)], s), horn, (.4, .3), .85,
-                     glass=False)
-    head = [(64, 26), (84, 28), (100, 38), (110, 48), (124, 52), (114, 60), (122, 70), (110, 74), (104, 82), (96, 100),
-            (86, 114), (64, 120), (42, 114), (32, 100), (24, 82), (18, 74), (6, 70), (14, 60), (4, 52), (18, 48), (28, 38),
-            (44, 28)]
-    out += solid(art, head, scale, (.42, .3), .8, '#b8f09a', dots=1)
-    # the cheek frills a tone deeper, the cream snout plate, the brow ridges
+        out += solid(art, X([(74, 30), (82, 18), (90, 9), (99, 4), (97, 12), (91, 22), (86, 34)], s), horn, (.4, .3),
+                     .85, glass=False)
+    # the green spiky cheek frills
     for s in (-1, 1):
-        out.append(tone(art, X([(104, 50), (124, 52), (114, 60), (122, 70), (106, 72), (100, 62)], s),
-                        [(0, '#1e7a34', .7), (1, '#1e7a34', 0)], X([(122, 60)], s)[0], X([(100, 60)], s)[0]))
-        out.append(path(sd(X([(68, 52), (80, 46), (94, 48), (100, 54), (88, 54), (74, 58)], s)), '#2a8a3a'))
-    snout = [(64, 70), (80, 72), (90, 86), (88, 104), (78, 114), (64, 117), (50, 114), (40, 104), (38, 86), (48, 72)]
-    out.append(path(sd(snout), art.ball(cream, .42, .3, .8)))
-    out += animal_eye(art, 44, 62, 6.5, 7, '#e8a010', slit=True, iris_light='#ffe85a')
-    out += animal_eye(art, 84, 62, 6.5, 7, '#e8a010', slit=True, iris_light='#ffe85a')
+        fr = X([(98, 48), (118, 42), (110, 54), (122, 60), (110, 66), (118, 78), (100, 76)], s)
+        out.append(path(sd(fr, .6), art.lin([(0, '#1e7a34'), (1, '#4cbc54')], X([(120, 60)], s)[0][0], 60,
+                                            X([(100, 60)], s)[0][0], 60, user=True)))
+    head = [(64, 24), (84, 26), (100, 36), (106, 52), (103, 68), (94, 80), (91, 94), (88, 108), (80, 117), (64, 121),
+            (48, 117), (40, 108), (37, 94), (34, 80), (25, 68), (22, 52), (28, 36), (44, 26)]
+    out += solid(art, head, scale, (.42, .3), .8, '#b8f09a', hl=.4)
+    # the long snout: a paler front plate, a bridge running up between the eyes
+    snout = [(64, 62), (74, 66), (84, 76), (87, 92), (84, 108), (76, 116), (64, 118), (52, 116), (44, 108), (41, 92),
+             (44, 76), (54, 66)]
+    out.append(path(sd(snout), art.rad([(0, '#d8f4a0'), (.6, '#a6dc6c'), (1, '#6cbc4a', .9)], .45, .35, .7)))
+    out.append(rtone(art, snout, '#1e6a2a', .3, (64, 112), 18, sy=.5))
     for s in (-1, 1):
-        out.append(path(sd(X([(67, 86), (76, 81), (82, 88), (73, 93)], s)), '#2a1c08'))
-        out.append(strip(art, X([(80, 97), (98, 103), (110, 115), (116, 126)], s), 3.6, 1.2, '#f2c030'))
-    out.append(path(band_d(64, 100, 12, 2.4, 35, 145), '#7a5a20'))
+        out.append(path(sd(X([(67, 50), (80, 43), (96, 45), (101, 52), (88, 51), (73, 56)], s)), '#1e7a30'))   # brows
+        out.append(path(sd(X([(66, 82), (73, 76), (79, 80), (76, 86), (70, 86)], s)), '#2e7a26', .5))  # nostril mound
+        out.append(path(sd(X([(68, 82.5), (73, 79), (76, 82), (72, 84.5)], s)), '#1a2c08'))          # flared nostril
+    out += animal_eye(art, 45, 60, 6.5, 7, '#e8a010', slit=True, iris_light='#ffe85a')
+    out += animal_eye(art, 83, 60, 6.5, 7, '#e8a010', slit=True, iris_light='#ffe85a')
+    # the mouth line across the snout and two white fangs hanging from the upper lip
+    out.append(path(sd([(44, 98), (54, 102), (64, 103), (74, 102), (84, 98), (74, 104.5), (64, 105.5), (54, 104.5)],
+                       .8), '#1a3a10'))
+    for s in (-1, 1):
+        out.append(path(sd(X([(70, 102.5), (77, 101), (74.5, 112)], s), .5), art.lin([(0, '#ffffff'), (1, '#d8d2c4')])))
+    for s in (-1, 1):
+        out.append(strip(art, X([(86, 94), (100, 98), (112, 108), (116, 120)], s), 3.2, 1.2, '#f2c030'))
     return out
 
 

@@ -27,6 +27,7 @@ def makers():
             print(f'animals: {mod} skipped: {e!r}', file=sys.stderr)
             continue
         out.update(m.DRAW)
+        FIT.update(getattr(m, 'FIT', {}))     # a module may fit its own drawings too
     out.update(_animals3d.DRAW)          # the approved sample...
     try:                                 # ...with its defining features made more evident (the owner's later rule)
         from sets3d import _animals_sample
@@ -44,6 +45,31 @@ FIT = {
     '1f9a5': (.929, 4.8, 4.6),
     '1f985': (.925, 3.9, 4.8),
     '1f99c': (.939, 2, 3.9),
+    # the drawings that still touched an edge (the review of December 2026), about 2 units in
+    '1f33b': (1, 0, -4),
+    '1fab9': (.98, 2.5, 1.5),
+    '1faba': (.98, 2.5, 1.5),
+    '1f339': (1, 0, -2),
+    '1f343': (.996, 2, 0),
+    '1f984': (.984, 1, 0),
+    '1f990': (1, 2, 0),
+    '1f3f5': (.992, .5, -.5),
+    '1f409': (1, -1.5, 1),
+    '1f415-200d-1f9ba': (.996, 1.5, .3),
+    '1f41f': (1, -1.5, 0),
+    '1f421': (1, -1.5, 0),
+    '1f490': (1, 0, -1.5),
+    '1f989': (.992, -.5, .5),
+    '1f991': (.976, 1.5, 1.5),
+    '1f998': (1, -1.5, 0),
+    '1f337': (1, 0, -1),
+    '1f426-200d-1f525': (1, -1, 0),
+    '1f42c': (.988, .5, .6),
+    '1f434': (1, -1, -1),
+    '1f4ae': (.996, .3, -.5),
+    '1f980': (1, 0, 1),
+    '1fabb': (1, 0, -1),
+    '1face': (.984, 1, 1),
 }
 
 

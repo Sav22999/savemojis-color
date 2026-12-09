@@ -377,15 +377,17 @@ def deciduous_tree(art):
     tp = tree_outline(trunk)
     out += solid(art, tp, BARK, (.4, .4), .7, '#d8b090', hl=0, k=.6)
     out.append(rtone(art, tp, '#3a2210', .35, (72, 108), 12, sx=.6, k=.6))
-    canopy = _lobes(64, 50, 60, 46, [1, .97, 1, .97, 1, .97, 1], -100, .12)
+    canopy = _lobes(64, 50, 58, 45, [1, .96, 1, .96, 1, .96, 1], -100, .16)
     out += solid(art, canopy, leaves, (.4, .3), .8, '#c8f0a0', hl=.35)
     out.append(rtone(art, canopy, '#145214', .55, (70, 98), 44, sy=.5, mid=.6))
-    # the clumps: soft light on their tops, soft shade under them (tone steps, no outlines)
-    for x, y, rx, ry, col, op in ((44, 28, 20, 14, '#e8fab8', .6), (82, 24, 17, 12, '#dcf6ac', .5),
-                                  (28, 58, 15, 11, '#dcf6ac', .45), (66, 54, 18, 11, '#dcf6ac', .4), (100, 56, 14, 10, '#dcf6ac', .35),
-                                  (60, 42, 28, 6, '#145a18', .38), (36, 74, 18, 5, '#145a18', .4), (94, 70, 18, 6, '#145a18', .4),
-                                  (64, 86, 36, 6, '#104a14', .45)):
-        out.append(blob(art, x, y, rx, ry, col, op))
+    # the clumps: the lobes of the outline continue inside as rounded tone steps: a light cap on each upper lobe,
+    # fading down into the mass, and the soft shade under the clumps
+    for x, y, rx, ry, col, op in ((40, 26, 18, 13, '#e8fab8', .55), (80, 22, 16, 11, '#dcf6ac', .48),
+                                  (22, 52, 12, 10, '#dcf6ac', .4), (62, 50, 17, 10, '#dcf6ac', .36),
+                                  (104, 50, 11, 9, '#dcf6ac', .32)):
+        out.append(rtone(art, canopy, col, op, (x, y), rx, mid=.75, sy=ry / rx))       # kept inside the canopy
+    for x, y, rx, ry, op in ((60, 40, 26, 5, .32), (34, 70, 16, 5, .36), (92, 68, 16, 5, .36), (64, 84, 34, 6, .42)):
+        out.append(rtone(art, canopy, '#145a18', op, (x, y), rx, sy=ry / rx))
     return out
 
 
@@ -454,7 +456,7 @@ def palm_tree(art):
     crown = (61, 44)
     for ctrl, tip in (((42, 4), (16, 16)), ((84, 2), (110, 14)), ):
         out += frond(crown, ctrl, tip, 27, back_m)
-    for ctrl, tip, w in (((24, 20), (2, 64), 30), ((102, 20), (126, 62), 30), ((34, 46), (24, 94), 25),
+    for ctrl, tip, w in (((26, 20), (7, 64), 30), ((100, 20), (121, 62), 30), ((34, 46), (24, 94), 25),
                          ((90, 46), (102, 94), 25)):
         out += frond(crown, ctrl, tip, w, front_m)
     nut = mat('#7a4a22', hi='#c8925e')

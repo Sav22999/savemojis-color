@@ -172,7 +172,7 @@ def fish(art):
                     (60, 60), (127, 60)))
     out.append(tone(art, body, [(0, '#1a4e9e', .8), (.3, '#1a4e9e', .45), (.48, '#1a4e9e', 0)], (70, 19), (70, 48)))
     out.append(tone(art, body, [(0, '#1a4e9e', .8), (.4, '#1a4e9e', 0)], (72, 98), (72, 84)))
-    for a, b in (((110, 56), (123, 38)), ((112, 64), (124, 64)), ((110, 72), (122, 90)), ((62, 24), (64, 40)),
+    for a, b in (((110, 56), (121, 40)), ((110, 64), (117, 64)), ((110, 72), (120, 88)), ((62, 24), (64, 40)),
                  ((72, 22), (72, 40)), ((70, 95), (70, 88))):
         out.append(soft_line(art, [a, b], 1.3, '#a8d4ff', .55))
     pec = [(42, 67), (50, 64), (59, 67), (64, 74), (56, 74), (46, 72)]
@@ -203,7 +203,9 @@ def tropical_fish(art):
     out.append(tone(art, body, [(0, '#e88a10', .6), (.3, '#e88a10', 0)], (74, 101), (74, 76)))
     out.append(tone(art, body, [(0, '#ffffff', 0), (.84, '#ffffff', 0), (.9, '#fff4c0', .55), (1, '#ffe680', .3)],
                     (60, 60), (126, 60)))
-    out += round_eye(art, 27, 56, 4.2, '#1c1c28', '#5a5a6a', .6)
+    # the eye sits in the black band: a pale ring and a golden iris make it read on the black
+    out.append(circle(27, 56, 6.4, art.rad([(0, '#fff6d0'), (.7, '#ffe680'), (1, '#e0a020')], .4, .35, .7)))
+    out += round_eye(art, 27, 56, 4.6, '#f0b820', '#fff0a0', .55)
     out.append(soft_line(art, [(4, 63.5), (8, 64), (11, 63.5)], 1.3, '#7a4a08', .7))
     return out
 
@@ -454,25 +456,47 @@ def shrimp(art):
 # ---------------------------------------------------------------- shell, coral, oyster
 
 def spiral_shell(art):
-    """A sea snail's spiral shell standing on its base: the spire stepping up to the top right, the big body whorl, a
-    long pink aperture with a flared lip on the front, brown spiral bands following the whorls."""
-    m = mat('#f3d9b4', hi='#fff8ec')
-    out = [shadow(art, 66, 120, 42, 4, .2)]
-    shell = [(90, 6), (95, 16), (99, 21), (103, 31), (107, 36), (111, 50), (114, 60), (115, 76), (109, 96), (96, 110),
-             (84, 120), (75, 125), (72, 117), (52, 115), (32, 105), (18, 87), (16, 67), (24, 51), (38, 43), (50, 37), (57, 30),
-             (64, 26), (71, 19), (79, 15), (85, 9)]
-    out += solid(art, shell, m, (.42, .3), .85, '#fff4e0', hl=.4, dots=1)
-    for a in ([(85, 12), (90, 16), (95, 17)], [(71, 21), (88, 28), (102, 30)], [(54, 33), (82, 44), (109, 46)]):
-        out.append(soft_line(art, a, 2.8, '#7a4a20', .85))
-    for a, w in (([(77, 18), (92, 22), (99, 24)], 3), ([(60, 30), (84, 36), (105, 38)], 4.4),
-                 ([(32, 52), (70, 60), (112, 62)], 6), ([(20, 76), (66, 82), (113, 80)], 6.5), ([(30, 98), (70, 102), (104, 98)], 5)):
-        out.append(strip(art, a, w, w * .7, '#b0662a', .75))
-    lip = [(44, 48), (56, 56), (62, 74), (62, 96), (58, 110), (46, 116), (32, 110), (24, 94), (24, 74), (32, 56)]
-    lip = [(x + 6, y) for x, y in lip]
-    out.append(path(sd(lip), art.ball(mat('#fbe6d0', hi='#ffffff'), .4, .3, .85)))
-    hole = [(43, 56), (52, 64), (55, 80), (54, 96), (49, 108), (40, 108), (33, 96), (31, 78), (35, 64)]
-    hole = [(x + 6, y) for x, y in hole]
-    out.append(path(sd(hole), art.rad([(0, '#a83a50'), (.45, '#de6e88'), (.8, '#f6aebe'), (1, '#ffd6de')], .62, .5, .65)))
+    """A sea snail's spiral shell (a whelk) lying tilted, the apex up to the right: the whorls of the spire step up
+    and taper, each one a bulge with a winding suture under it; the big body whorl ends in a flared lip that makes the
+    left edge of the silhouette, the pink aperture opening inside it, the siphonal canal at the bottom."""
+    m = mat('#f3d9b4', hi='#fff8ec', deep='#a8794a')
+    # drawn upright in a local frame (apex at the top, axis x = 0), then turned and fitted into the tile
+    # a right-handed (dextral) shell: seen with the aperture in front, it opens on the right of the axis
+    ang = math.radians(-16)
+    ca, sa = math.cos(ang), math.sin(ang)
+
+    def T(pts):
+        return [(62 + (-x * ca - y * sa), 63 + (-x * sa + y * ca)) for x, y in pts]
+
+    right = [(0, -61), (5, -56), (7.5, -51), (7.6, -48), (13, -45), (16.5, -40), (16.6, -35.5), (24, -30), (28.5, -23),
+             (28.6, -18), (38, -12), (44, -2), (46, 12), (43, 26), (35, 39), (22, 49), (9, 56), (4, 62)]
+    left = [(-1, 60), (-12, 56), (-28, 50), (-41, 38), (-48, 22), (-49, 6), (-44, -7), (-34, -13), (-28.6, -18),
+            (-28.5, -23), (-24, -30), (-16.6, -35.5), (-16.5, -40), (-13, -45), (-7.6, -48), (-7.5, -51), (-5, -56)]
+    shell = T(right + left)
+    out = [shadow(art, 60, 118, 40, 4, .2)]
+    out += solid(art, shell, m, (.42, .3), .85, glass=False)
+    # whorls: each one shaded just under its suture (the groove) and lit on its bulge
+    sutures = [(-48, 7.6, 2.5), (-35.5, 16.6, 4), (-18, 28.6, 6)]
+    for y, hw, sag in sutures[:3]:
+        groove = [(-hw * .97, y), (-hw * .5, y + sag * .8), (0, y + sag + 1), (hw * .5, y + sag * .9), (hw * .97, y + 1.5)]
+        out.append(soft_line(art, T(groove), 2.4, '#7a4a20', .7))
+        out.append(rtone(art, shell, '#8a5a2a', .38, T([(0, y + sag + 4)])[0], hw * .9, sx=1, sy=.35, rot=-16 - 6))
+        out.append(rtone(art, shell, WHITE, .45, T([(-hw * .25, y - 5)])[0], hw * .7, sx=1, sy=.3, rot=-16 - 6))
+    # brown spiral bands winding round the body whorl (they run under the lip)
+    for y, sag, w in ((-6, 5, 5), (12, 6, 6), (30, 5, 5.5)):
+        band = T([(-46, y - 3), (-10, y + sag), (20, y + sag + 1), (44, y + 1)])
+        out.append(path(poly_d(r1(clip(strip_pts(smooth_pts(band, 5, closed=False), w, w * .8),
+                                       T(ellipse_pts(0, 15, 43, 42, 40))))), '#b0662a', .55))
+    out.append(rtone(art, shell, '#6a3e1a', .4, T([(-30, 34)])[0], 40, mid=.6))
+    out.append(coat(art, shell, '#fff4e0', hl=.38))
+    # the flared outer lip: a pale rim along the left edge of the body whorl, rolling into the aperture
+    lip = T([(-49, 4), (-44, -8), (-30, -12), (-14, -6), (-6, 8), (-4, 28), (-8, 46), (-14, 56), (-30, 50),
+             (-43, 38), (-49, 22)])
+    out.append(path(sd(lip), art.rad([(0, '#ffffff'), (.6, '#fbe8d4'), (1, '#e8c8a4')], .35, .3, .8)))
+    hole = T([(-40, 4), (-32, -4), (-20, -2), (-12, 10), (-10, 28), (-13, 44), (-18, 50), (-28, 44), (-37, 32),
+              (-41, 18)])
+    out.append(path(sd(hole), art.rad([(0, '#9a3048'), (.4, '#d4627e'), (.8, '#f4a8b8'), (1, '#ffd6de')], .62, .55, .7)))
+    out.append(rtone(art, hole, '#5a1424', .35, T([(-14, 20)])[0], 16, sx=.5, rot=-16))
     return out
 
 
@@ -541,6 +565,14 @@ def oyster(art):
     out.append(circle(72, 83, 2.6, '#ffe8f0', .75))
     return out
 
+
+# drawings that touched the tile edge: scaled and moved to sit about 2 units inside it (animals.py merges this)
+FIT = {
+    '1f40b': (1, -3, 0),
+    '1f9ad': (.94, 5.8, 4.2),
+    '1f419': (.947, 3.4, 4.6),
+    '1f99e': (.976, 1.5, 2.5),
+}
 
 DRAW = {
     '1f40b': whale,

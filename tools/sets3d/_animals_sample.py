@@ -4,6 +4,7 @@ muzzle and tongue; the cat's pinker ears and bolder stripes; the fox's black ear
 beak and feet; the butterfly's bluer wings with thicker borders; the sunflower's bigger dark face. The drawings are
 otherwise the sample's own (tools/sets3d/_animals3d.py, unchanged)."""
 
+import math
 from kit3d import *  # noqa: F401,F403
 from sets3d._animals3d import animal_eye, nose_black  # noqa: F401
 
@@ -205,7 +206,10 @@ def sunflower(art):
     # the seed disc: dark, with a spiral of seeds lit from the top left
     out.append(circle(cx, cy, 27, art.rad([(0, '#7a4420'), (.55, '#4a2810'), (.9, '#2e1606'), (1, '#200e04')], .42, .38, .65)))
     out.append(circle(cx, cy, 14, art.fade('#9a6236', .5)))                  # the younger, lighter centre
-    out.append(glass(art, circle_pts(cx, cy, 27), '#c88a4a', element=lambda f: circle(cx, cy, 27, f), hl=.4, edge=.3))
+    # matte (no gloss: a seed head is not shiny): a soft ring of open florets near the rim, a soft light
+    out.append(circle(cx, cy, 27, art.rad([(0, '#a86a34', 0), (.8, '#a86a34', 0), (.88, '#a86a34', .55),
+                                           (.96, '#a86a34', .2), (1, '#a86a34', 0)])))
+    out.append(circle(cx - 7, cy - 8, 16, art.fade('#ffffff', .1)))
     return out
 
 DRAW = {

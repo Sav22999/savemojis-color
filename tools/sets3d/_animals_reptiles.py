@@ -72,7 +72,7 @@ def crocodile(art):
     out.append(ellipse(33, 60.5, 3.2, 2.7, art.rad([(0, '#ffe680'), (.7, '#c8a020'), (1, '#6a5008')], .45, .5, .6)))
     out.append(ellipse(33, 60.5, .8, 2.3, '#140c04'))
     out.append(path(band_d(33, 62, 4, 1.5, 200, 340), '#34481a'))
-    return [group(out, 'translate(0 -12)')]
+    return [group(out, 'translate(64 66) scale(.95 1.18) translate(-64 -78)')]     # a little taller, the tail inside
 
 
 # ---------------------------------------------------------------- lizard
@@ -186,18 +186,24 @@ def snake(art):
 # ---------------------------------------------------------------- dinosaurs and dragon
 
 def sauropod(art):
-    """A sauropod walking left: small head on a long rising neck, a heavy body on four pillar legs, a long tail."""
+    """A sauropod walking left: small head on a long rising neck, a heavy body on four pillar legs, a long tail. The
+    near legs are part of the body's outline, set apart by a soft shade at the top of each; the far legs behind, a
+    tone deeper, shaded as rounded pillars."""
     m = mat('#62a85a', hi='#c4e8a0')
     out = [shadow(art, 76, 117, 44, 4, .22)]
-    for p in ([(66, 92), (72, 104), (74, 114), (62, 114), (60, 100)], [(104, 88), (110, 102), (112, 114), (100, 114), (98, 98)]):
-        out.append(path(sd(p), deeper(m['base'], .3)))
+    fm = mat(deeper(m['base'], .25), hi=deeper(m['light'], .2))
+    for p in ([(64, 90), (72, 104), (74, 114), (62, 114), (60, 100)], [(100, 86), (110, 102), (112, 114), (100, 114), (98, 98)]):
+        out.append(path(sd(p), uball(art, fm, p[0][0] + 2, 98, 22)))
+        out.append(rtone(art, p, '#1a3a14', .55, (p[0][0] + 2, p[0][1]), 10, sy=.8))
     body = [(8, 18), (13, 9), (24, 5), (34, 8), (37, 16), (40, 30), (47, 46), (57, 56), (72, 52), (88, 53), (100, 59),
-            (110, 62), (120, 64), (127, 63), (124, 69), (112, 75), (104, 84), (102, 97), (103, 110), (105, 116), (88, 116),
+            (110, 62), (118, 63), (124, 61), (122, 67), (112, 75), (104, 84), (102, 97), (103, 110), (105, 116), (88, 116),
             (88, 104), (84, 95), (70, 96), (64, 98), (64, 110), (66, 116), (50, 116), (50, 104), (47, 92), (40, 80), (33, 63),
             (27, 44), (24, 28), (18, 24), (10, 24)]
     out += solid(art, body, m, (.42, .3), .85, '#c8f0a0', hl=.4)
-    out.append(rtone(art, body, '#e4f0b0', .6, (72, 90), 26, mid=.5, sy=.25))
-    out.append(rtone(art, body, '#2e5a24', .35, (60, 100), 10))
+    out.append(rtone(art, body, '#2e5a24', .4, (76, 98), 14, sx=1.1, sy=.32))            # the belly's underside
+    out.append(rtone(art, body, '#2e5a24', .5, (62, 104), 6, sx=.45, sy=1.4))            # the back of the front leg
+    out.append(rtone(art, body, '#2e5a24', .5, (88, 101), 6, sx=.45, sy=1.4))            # the front of the hind leg
+    out.append(rtone(art, body, '#2e5a24', .35, (102, 104), 6, sx=.45, sy=1.6))          # the back of the hind leg
     for x, y, r in ((72, 62, 3), (86, 61, 3.4), (98, 67, 3)):
         out.append(blob(art, x, y, r * 1.3, r, '#3a6e2e', .45))
     out += dot_eye(art, 24, 12, 2.8)
@@ -205,30 +211,58 @@ def sauropod(art):
     return out
 
 
+def _rex_leg(dx=0.0, dy=0.0):
+    """The hind leg of the T-Rex, as the anchors of its outline from the back of the thigh down and round the toes up
+    to the front of the thigh: the big drumstick thigh, the knee forward, the shin going back to the ankle, the
+    metatarsus down to the foot, three clawed toes fanning forward (the near one lowest)."""
+    pts = [(102, 79), (104, 89), (97, 99), (95, 104), (97, 111), (94, 118.4), (86, 121.2), (71, 121.6), (69.5, 120),
+           (72, 118.9), (79, 118.4), (73.5, 116.6), (72.6, 115.2), (76, 114.4), (81, 114.6), (78, 112.6), (78.6, 111.3),
+           (83, 110.6), (85, 107.5), (80, 102.5), (72, 98), (66, 91), (64, 85)]
+    return [(x + dx, y + dy) for x, y in pts]
+
+
+REX_CLAWS = ((69.5, 120.6), (72.6, 115.8), (78.6, 111.9))
+
+
 def t_rex(art):
-    """A T-Rex in profile facing left: a big head with open jaws and teeth, tiny arms, powerful hind legs, the tail
-    held out behind."""
+    """A T-Rex in profile facing left: a big head with open jaws and teeth, tiny two-fingered arms, the powerful hind
+    legs (a big muscular thigh, the shin going back to the ankle, three clawed toes forward), the tail held out behind.
+    The near leg and the arm are part of the body's one outline; the far leg, a tone deeper, comes out from under the
+    hip behind it."""
     m = mat('#5a9e46', hi='#bce48a')
-    out = [shadow(art, 84, 122, 30, 3.5, .22)]
-    out.append(path(sd([(100, 82), (104, 96), (108, 108), (112, 116), (98, 118), (96, 104), (92, 92)]), deeper(m['base'], .3)))
+    out = [shadow(art, 88, 122, 32, 3.5, .22)]
+
+    def claws(dx, dy, col):
+        return [path(sd([(x + 1.6 + dx, y - 1.5 + dy), (x - 3.4 + dx, y + .5 + dy), (x + 1.4 + dx, y + 1.5 + dy)], .6), col)
+                for x, y in REX_CLAWS]
+    # the far leg: the same leg a step behind, a tone deeper, its thigh hidden under the hip
+    far = [(98, 70), (109, 77), (115, 83), (118, 89.5)] + _rex_leg(18, -1.6)[2:-4] + [(88, 92), (86, 78)]
+    fm = mat(deeper(m['base'], .22), hi=deeper(m['light'], .15))
+    out.append(path(sd(far), uball(art, fm, 98, 96, 30)))
+    out.append(rtone(art, far, '#12280a', .6, (104, 76), 14, sy=.7))          # the body's shadow on the far thigh
     out.append(path(sd([(8, 35), (38, 40), (10, 52)]), art.lin([(0, '#8a1e1e'), (1, '#3a0808')])))
-    body = [(8, 34), (6, 28), (14, 20), (30, 15), (46, 15), (55, 22), (60, 32), (76, 40), (94, 50), (110, 62), (127, 80),
-            (123, 84), (106, 75), (92, 73), (91, 83), (87, 95), (90, 106), (93, 114), (99, 119), (95, 122), (73, 122), (69, 118),
-            (78, 114), (77, 104), (71, 94), (62, 84), (52, 74), (46, 62), (42, 57), (32, 58), (18, 57), (8, 54), (9, 50),
-            (26, 47), (38, 40), (24, 38), (12, 37)]
-    out += solid(art, body, m, (.4, .28), .85, '#c8f0a0', hl=.4)
-    out.append(rtone(art, body, '#e2eeb0', .55, (54, 70), 20, mid=.5, sx=.6, rot=-35))
-    out.append(rtone(art, body, '#2a5a1e', .35, (82, 92), 14))         # the thigh's shade
-    for x, y in ((66, 38), (78, 44), (90, 52), (102, 60), (114, 70)):
-        out.append(blob(art, x, y + 1, 4.5, 2.6, '#2e6a22', .5, -30))
+    body = ([(8, 34), (6, 28), (14, 20), (30, 15), (46, 15), (55, 22), (60, 32), (76, 40), (94, 50), (108, 61), (118, 71),
+             (124, 79), (120, 82), (108, 78)] + _rex_leg() +
+            [(60, 78), (60, 81), (56, 86), (50.5, 87.6), (50, 85.4), (53.5, 83), (55, 80), (52, 73), (46, 62), (42, 57),
+             (32, 58), (18, 57), (8, 54), (9, 50), (26, 47), (38, 40), (24, 38), (12, 37)])
+    out += solid(art, body, m, (.4, .28), .85, '#c8f0a0', hl=.3)
+    out.append(rtone(art, body, '#e2eeb0', .55, (54, 66), 18, mid=.5, sx=.6, rot=-35))     # the pale throat and chest
+    # the thigh: a big rounded muscle lit on its upper front; a soft crease in front of it and its shadow on the shin
+    out.append(rtone(art, body, '#d8f2a6', .4, (77, 80), 14, mid=.35, sx=.9, rot=25))   # light on its upper front
+    out.append(rtone(art, body, '#1e4a16', .32, (66, 90), 8, mid=.4, sx=.55, rot=-25))  # where it meets the belly
+    out.append(rtone(art, body, '#1e4a16', .28, (98, 80), 9, mid=.4, sy=.6))            # where it meets the tail
+    out.append(rtone(art, body, '#1e4a16', .5, (90, 102), 10, sx=1.4, sy=.55, rot=-30))
+    out.append(rtone(art, body, '#1e4a16', .4, (102, 86), 7, sx=.5))
+    out.append(rtone(art, body, '#1e4a16', .4, (80, 117), 8, sx=1.5, sy=.6))
+    out.append(rtone(art, body, '#1e4a16', .4, (57, 79), 5, sx=.6))                      # the arm against the chest
+    for x, y in ((66, 38), (78, 44), (90, 52), (102, 60), (112, 69)):
+        out.append(blob(art, x, y + 2.5, 4.5, 2.4, '#2e6a22', .5, -30))
+    out += claws(0, 0, '#f6f0da')
+    for tx, ty in ((50, 87.4), (51.6, 85)):
+        out.append(path(sd([(tx + 1.4, ty - 1.2), (tx - 2.6, ty + .6), (tx + 1, ty + 1.4)], .6), '#f6f0da'))
     out += teeth((12, 18.5, 25, 31.5), 37.4, 5.2, w=3.8) + teeth((15, 21.5, 28), 49, 4.6, down=False, w=3.6)
-    arm_ = arm([(52, 70), (60, 77), (60, 85)], 6, 4)
-    out.append(path(sd(arm_), uball(art, m, 40, 50, 60)))      # the tiny arm
-    out.append(blob(art, 55, 72, 4.5, 3, '#2a5a1e', .35))
-    for tx, ty in ((58, 88), (62, 88)):
-        out.append(path(poly_d([(tx - 1.3, ty - 2.5), (tx + 1.3, ty - 2.5), (tx, ty + 1.5)]), '#f4eed8'))
     out += round_eye(art, 40, 26, 3.4, '#e8a010', '#ffe070', .5)
-    out.append(blob(art, 40, 21, 6, 2.2, '#2a5a1e', .5, -10))
+    out.append(blob(art, 40, 21, 6, 2.2, '#2a5a1e', .5, -10))                           # the brow ridge
     out.append(ellipse(10, 27, 1.6, 1, '#1e3a12'))
     return out
 

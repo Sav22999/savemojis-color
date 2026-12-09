@@ -1,0 +1,185 @@
+"""SavEmojis Color 3D — smileys: face-costume (💩 🤡 👹 👺 👻 👽 👾 🤖)."""
+
+from sets3d_b._smileys_kit import *  # noqa: F401,F403
+
+POO = dict(hi='#d9a878', light='#b07a48', base='#8a5530', shade='#6c3e1e', deep='#4a2810', bounce='#5e3618')
+POO_PTS = [(64, 118), (30, 118), (12, 114), (6, 104), (11, 94), (22, 89), (17, 80), (21, 70), (33, 64), (30, 56),
+           (36, 47), (48, 42), (54, 34), (60, 24), (62, 14), (66, 7), (73, 8), (76, 18), (72, 30), (80, 38), (92, 44),
+           (98, 54), (96, 63), (107, 69), (111, 80), (106, 89), (117, 94), (122, 104), (116, 114), (98, 118)]
+
+
+def poo(art):
+    """💩 pile of poo: a glossy brown swirl of three coils ending in a curled tip, with a cheerful face."""
+    pts = smooth_pts(POO_PTS, 6)
+    out = [contact_shadow(art, 64, 119, 54, 4, .25),
+           path(smooth_d(POO_PTS), art.ball(POO, .42, .3, .8))]
+    for y, x0, x1, bend in ((89, 22, 106, 5), (64, 33, 96, 4), (42, 48, 80, 3)):
+        out += crease(art, [(x0, y), ((x0 + x1) / 2, y + bend), (x1, y)], 4.2, POO['deep'], .55)
+        out += crease(art, [(x0 + 6, y - 6), ((x0 + x1) / 2, y - 6 + bend * .6), (x1 - 6, y - 6)], 4, POO['hi'], .35, soft=False)
+    out.append(glass(art, pts, '#e0a070', hl=.55, dots=1))
+    out += [eye_real(art, 48, 76, 8, 9.6, look=(.5, 0)), eye_real(art, 80, 76, 8, 9.6, look=(-.5, 0))]
+    mp = smile_pts(46, 82, 92, 93, 106)
+    out += mouth_hole(art, mp, rim=False) + teeth_band(art, mp, 86, 96) + tongue_in(art, mp, 65, 106, 10, 5)
+    return out
+
+
+def clown(art):
+    """🤡 clown face: white face paint, a shiny red ball nose, a big red painted smile, blue diamonds over the eyes,
+    tufts of bright orange hair on both sides."""
+    paint = dict(hi='#ffffff', light='#ffffff', base='#f7f4f0', shade='#e2dcd4', deep='#c9c0b4', bounce='#d8d0c4')
+    hair = dict(hi='#ffc28a', light='#ff9a4a', base='#f2702a', shade='#d2521a', deep='#a03810', bounce='#c84a18')
+    out = []
+    for d in (-1, 1):
+        out += puff(art, 64 + d * 47, 52, 16, 25, 6, .2, .4 if d < 0 else 1.2, m=hair, gloss=False)
+    out += face(art, paint, '#ffffff', r=54)
+    for x in (44, 84):
+        out.append(path(poly_d([(x, 32), (x + 8, 50), (x, 70), (x - 8, 50)]), art.lin([(0, '#7ab8ff'), (1, '#2a6ad8')])))
+    out += [eye_real(art, 44, 50, 7.4, 9.6), eye_real(art, 84, 50, 7.4, 9.6),
+            brow(art, 35, 34, 53, 30, 4, -3), brow(art, 75, 30, 93, 34, 4, -3)]
+    lips = smile_pts(32, 96, 78, 84, 108)
+    out += [path(poly_d([(64 + (x - 64) * 1.12, 93 + (y - 93) * 1.25) for x, y in lips]), art.lin([(0, '#ff5a5a'), (1, '#c81e2e')]))]
+    mp = smile_pts(38, 90, 82, 86, 102)
+    out += mouth_hole(art, mp, rim=False) + teeth_band(art, mp, 80, 89) + tongue_in(art, mp, 64, 102, 10, 5)
+    out += [circle(66, 75, 13, '#8a1020', .3), circle(64, 72, 12.5, art.ball(RED, .38, .3, .75)),
+            glass(art, circle_pts(64, 72, 12.5), '#ff9a9a', element=lambda f: circle(64, 72, 12.5, f), hl=.6)]
+    return out
+
+
+def ogre(art):
+    """👹 ogre: a red oni demon mask: two cream horns, thick dark brows in a scowl, fierce yellow eyes, a wide mouth
+    with tusks pointing up."""
+    bone = dict(hi='#ffffff', light='#fff8e6', base='#f0e2c0', shade='#d4bf92', deep='#a8905e', bounce='#c8b080')
+    out = []
+    for d in (-1, 1):
+        pts = [(64 + d * 22, 24), (64 + d * 30, 14), (64 + d * 36, 5.5), (64 + d * 39.5, 9), (64 + d * 39.5, 21), (64 + d * 36, 29)]
+        out.append(path(smooth_d(pts), art.ball(bone, .35, .25, .9)))
+    out += face(art, RED_SKIN, '#ff9a70')
+    for x in (44, 84):
+        out += [ellipse(x, 56, 10, 9, '#3a0a04', .4), ellipse(x, 55, 9, 8, art.rad([(0, '#fff6a0'), (.6, '#ffd23a'), (1, '#e09a10')])),
+                circle(x, 55.5, 4.2, '#1a0a04'), glint(x - 3, 52, 1.8)]
+    out += [brow(art, 26, 38, 56, 50, 7.4, 1), brow(art, 72, 50, 102, 38, 7.4, 1)]
+    out += nose_bump(art, 64, 72, 8, .5)
+    mp = smooth_pts([(30, 86), (64, 82), (98, 86), (94, 104), (64, 110), (34, 104)], 6)
+    out += mouth_hole(art, mp)
+    out += teeth_band(art, mp, 78, 90, True, (46, 56, 64, 72, 82), .3)
+    for x, s in ((40, 1), (88, -1)):
+        out.append(path(smooth_d([(x - 5, 108), (x + 5, 108), (x + 2 * s, 88), (x - 1 * s, 87)], k=.5), art.lin([(0, '#fffaf0'), (1, '#d8c8a8')])))
+    return out
+
+
+def goblin(art):
+    """👺 goblin: a red tengu mask: a very long red nose jutting out, bushy white brows in a fierce frown, golden
+    eyes, a black moustache."""
+    out = [face(art, RED_SKIN, '#ff9a70')]
+    for x in (42, 86):
+        out += [ellipse(x, 54, 10, 8, '#3a0a04', .4), ellipse(x, 53, 9, 7, art.rad([(0, '#fff6a0'), (.6, '#ffc83a'), (1, '#d08a10')])),
+                circle(x + (2 if x < 64 else -2), 53.5, 3.8, '#1a0a04'), glint(x - 2, 51, 1.6)]
+    for d in (-1, 1):
+        b = [(64 - d * 6, 46), (64 - d * 22, 32), (64 - d * 40, 30), (64 - d * 50, 36), (64 - d * 36, 38), (64 - d * 20, 44)]
+        out.append(path(smooth_d(b), art.lin([(0, '#ffffff'), (1, '#d8d8d8')])))
+    st = [(64, 86), (76, 82), (92, 86), (100, 96), (88, 92), (74, 92), (64, 94), (54, 92), (40, 92), (28, 96), (36, 86), (52, 82)]
+    out.append(path(smooth_d(st), art.lin([(0, '#3a3a3a'), (1, '#101010')])))
+    nose = [(56, 58), (66, 56), (84, 62), (104, 74), (117, 84), (120, 92), (114, 95), (98, 90), (78, 82), (60, 76), (54, 68)]
+    m = soft(RED_SKIN, .3)
+    out += [path(smooth_d([(x + 1, y + 6) for x, y in nose]), '#8a1a0a', .3),
+            path(smooth_d(nose), art.lin([(0, m['hi']), (.35, m['light']), (.7, m['base']), (1, m['deep'])], 0, 0, .4, 1)),
+            ellipse(112, 86, 4, 2.4, art.fade(WHITE, .7), rot=30), ellipse(88, 70, 16, 2.2, art.fade(WHITE, .5), rot=28)]
+    return out
+
+
+GHOST = [(64, 8), (88, 12), (104, 30), (108, 56), (110, 78), (116, 92), (122, 104), (112, 108), (104, 116), (94, 110),
+         (84, 120), (74, 112), (62, 122), (52, 112), (40, 120), (32, 108), (22, 110), (22, 96), (20, 80), (14, 70), (4, 62),
+         (6, 54), (18, 54), (22, 34), (38, 14)]
+
+
+def ghost(art):
+    """👻 ghost: a playful white sheet ghost floating, one arm raised, its hem in soft ripples, a mischievous face
+    with the tongue out."""
+    m = dict(hi='#ffffff', light='#ffffff', base='#f2f5fb', shade='#d0d9ea', deep='#a8b4cc', bounce='#c4cee2')
+    pts = smooth_pts(GHOST, 6)
+    out = [path(smooth_d(GHOST), art.ball(m, .4, .28, .82)),
+           ellipse(56, 104, 30, 10, art.fade('#9aa8c4', .25)),
+           glass(art, pts, '#ffffff', hl=.5, dots=0, edge=.3)]
+    for x, y, r in ((48, 50, 7.4), (78, 48, 8.4)):
+        out += [ellipse(x, y, r, r * 1.3, art.rad([(0, '#3a3a4a'), (1, '#0e0e16')], .45, .6, .6)), glint(x - r * .3, y - r * .5, r * .32)]
+    mp = ellipse_pts(64, 76, 9, 8, 32)
+    out += mouth_hole(art, mp, rim=False)
+    out += tongue_out(art, 66, 80, 7, 12, 10)
+    return out
+
+
+def alien(art):
+    """👽 alien: the classic grey visitor: a big smooth domed head tapering to a small chin, huge black slanted
+    eyes, a tiny mouth."""
+    m = dict(hi='#eaf6e0', light='#c4e2b4', base='#9ccb8c', shade='#78ac6a', deep='#527e48', bounce='#6c9a60')
+    head = [(64, 6), (92, 10), (112, 30), (116, 54), (108, 78), (92, 100), (76, 118), (64, 122), (52, 118), (36, 100),
+            (20, 78), (12, 54), (16, 30), (36, 10)]
+    pts = smooth_pts(head, 6)
+    out = [path(smooth_d(head), art.ball(m, .42, .3, .8)), glass(art, pts, '#e8ffd8', hl=.6, dots=1)]
+    for d in (-1, 1):
+        e = [(64 + d * 8, 66), (64 + d * 14, 54), (64 + d * 28, 44), (64 + d * 40, 46), (64 + d * 40, 56), (64 + d * 30, 68),
+             (64 + d * 16, 74)]
+        out += [path(smooth_d([(x + .5, y + 2) for x, y in e]), m['deep'], .5),
+                path(smooth_d(e), art.rad([(0, '#3a4a4a'), (.6, '#141c1e'), (1, '#050808')], .45, .4, .7)),
+                ellipse(64 + d * 30, 52, 5, 2.6, WHITE, .75, d * -25), circle(64 + d * 22, 64, 1.6, WHITE, .5)]
+    out += ink(art, [(58, 100), (64, 101), (70, 100)], 3.6, .5, .25)
+    return out
+
+
+INVADER = ['..X.....X..', '...X...X...', '..XXXXXXX..', '.XX.XXX.XX.', 'XXXXXXXXXXX', 'X.XXXXXXX.X', 'X.X.....X.X',
+           '...XX.XX...']
+
+
+def invader(art):
+    """👾 alien monster: the pixel space monster from old arcade games, built as a chunky purple block of glossy
+    cubes (each row one piece), with a darker depth beneath."""
+    cell, x0, y0 = 10.4, 64 - 5.5 * 10.4, 22
+    grad = art.lin([(0, '#d8b0ff'), (.4, '#a46af0'), (1, '#6a32c8')], 0, y0, 0, y0 + 8 * cell, user=True)
+    side = '#3e1a8a'
+    runs = []
+    for r, row in enumerate(INVADER):
+        c = 0
+        while c < len(row):
+            if row[c] == 'X':
+                c1 = c
+                while c1 < len(row) and row[c1] == 'X':
+                    c1 += 1
+                runs.append((r, c, c1))
+                c = c1
+            else:
+                c += 1
+    out = [contact_shadow(art, 64, 116, 50, 4, .2)]
+    for r, c0, c1 in runs:
+        out.append(rect(x0 + c0 * cell + 2.4, y0 + r * cell + 3.6, (c1 - c0) * cell, cell, 2.2, side))
+    for r, c0, c1 in runs:
+        out.append(rect(x0 + c0 * cell, y0 + r * cell, (c1 - c0) * cell, cell + .4, 2.2, grad))
+    for r, c0, c1 in runs:
+        out.append(rect(x0 + c0 * cell + 1.6, y0 + r * cell + 1.2, (c1 - c0) * cell - 3.2, 2.2, 1.1, WHITE, .35))
+    out.append(spec(art, x0 + 3 * cell, y0 + 2.5 * cell, 12, 4, -10, .5))
+    return out
+
+
+def robot(art):
+    """🤖 robot: a friendly robot head in brushed silver: rounded box head, a dark glass visor with glowing cyan eyes
+    and smile, ear bolts, an antenna with a red light."""
+    metal = dict(hi='#ffffff', light='#eef1f5', base='#cfd5dd', shade='#a9b2bd', deep='#7c8693', bounce='#98a2ae')
+    out = [path(capsule_d((64, 10), (64, 24), 2.6), side_gradient(art, metal, (64, 10), (64, 24), 3)),
+           circle(64, 9, 6, art.ball(RED, .38, .3, .75)), glint(62, 7, 1.6)]
+    for d in (-1, 1):
+        out.append(rect(64 + d * 56 - 6, 54, 12, 26, 5, art.lin([(0, metal['light']), (1, metal['deep'])], 0, 0, 1, 1)))
+    out += [rect(12, 24, 104, 94, 30, metal['deep'], .4), rect(12, 20, 104, 94, 30, art.ball(metal, .4, .25, .9))]
+    out.append(glass(art, rounded_pts([(12, 20), (116, 20), (116, 114), (12, 114)], 30), '#ffffff',
+                     element=lambda f: rect(12, 20, 104, 94, 30, f), hl=.55, dots=1))
+    out += [rect(22, 40, 84, 58, 20, '#5a6470', .5), rect(22, 38, 84, 58, 20, art.lin([(0, '#3a4656'), (.5, '#1a222c'), (1, '#0c1016')]))]
+    cyan = art.lin([(0, '#c8fbff'), (1, '#38d8f0')])
+    for x in (46, 82):
+        out += [ellipse(x, 60, 11, 11, art.fade('#38e0ff', .35)), ellipse(x, 60, 6, 7.5, cyan)]
+    out += [path(band_d(64, 70, 13, 4.2, 35, 145), cyan), ellipse(64, 84, 18, 6, art.fade('#38e0ff', .2))]
+    out.append(path(poly_d(clip([(24, 38), (60, 38), (40, 96), (24, 96)], rounded_pts([(22, 38), (106, 38), (106, 96), (22, 96)], 20))), WHITE, .08))
+    return out
+
+
+DRAW = {
+    '1f4a9': poo, '1f921': clown, '1f479': ogre, '1f47a': goblin, '1f47b': ghost, '1f47d': alien, '1f47e': invader,
+    '1f916': robot,
+}

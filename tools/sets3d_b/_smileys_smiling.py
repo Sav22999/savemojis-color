@@ -1,0 +1,176 @@
+"""SavEmojis Color 3D — smileys: the subgroup face-smiling (😃 😄 😁 😆 😅 🤣 🙂 🙃 🫠 🫫 😉 😊 😇).
+😀 and 😂 are the approved sample drawings (smileys.py takes them from _faces3d)."""
+
+from sets3d_b._smileys_kit import *  # noqa: F401,F403
+
+
+def big_eyes(art):
+    """😃 grinning face with big eyes: wide-open tall eyes and lifted brows (more excited than 😀), the same wide
+    open grin."""
+    return [face(art), eyes(art, 46, 19.5, 10.5, 15, look=(0, -.6)),
+            brows(art, 25, 20, 19, 0, -3.5, 4.6),
+            mouth_open(art, 72, 106, 31, curve=2.5)]
+
+
+def smiling_eyes(art):
+    """😄 grinning face with smiling eyes: the eyes squeezed into happy arcs by the cheeks, a big open laugh, a light
+    blush."""
+    return [face(art), blush(art, 76, 38, 10, 6, .38), happy_pair(art, 52, 20, 10, 6.2),
+            brows(art, 31, 20, 19, 0, -2.5, 4.4),
+            mouth_open(art, 69, 106, 34, curve=2.2, tongue_w=.5)]
+
+
+def beaming(art):
+    """😁 beaming face with smiling eyes: happy squeezed eyes over a very wide grin showing both rows of teeth,
+    clenched (no open mouth, no tongue)."""
+    pts = smile_pts(25, 103, 70, 77, 103)
+    out = [face(art), blush(art, 72, 41, 9, 5.5, .35), happy_pair(art, 51, 20, 9.5, 6.4),
+           brows(art, 31, 20, 19, 0, -2.5, 4.4)]
+    out += mouth_hole(art, pts)
+    out.append(path(poly_d(pts), art.lin([(0, '#efe8df'), (.25, WHITE), (.55, '#fbf8f4'), (.62, '#e6ddd2'), (.7, WHITE), (1, '#e9e1d6')])))
+    out.append(path(poly_d(pts), art.lin([(0, '#6a3a20', 0), (.6, '#6a3a20', 0), (1, '#6a3a20', .3)])))
+    out += ink(art, [(29, 73.5), (46, 83), (64, 87.5), (82, 83), (99, 73.5)], 3.4, .15, 0, ('#6a4434', '#4a2a1a'))           # the line between the rows
+    for x, y0, y1 in ((46, 79, 96), (64, 81, 100), (82, 79, 96)):
+        out.append(path(poly_d(strip_pts([(x, y0), (x, y1)], 1.3, 1)), '#b8a898', .35))
+    out.append(path(poly_d(clip(pts, [(0, 60), (128, 60), (128, 77), (0, 77)])), art.lin([(0, '#5a3020', .3), (1, '#5a3020', 0)])))
+    return out
+
+
+def squinting(art):
+    """😆 grinning squinting face: the eyes shut tight as '>' '<' with laughter, the mouth wide open, the tongue
+    showing."""
+    return [face(art), blush(art, 76, 40, 9, 5.5, .35), squint_pair(art, 51, 21, 12.5, 6.6),
+            brows(art, 30, 21, 18, 0, -2.5, 4.2),
+            mouth_open(art, 68, 109, 35, curve=2, tongue_w=.55)]
+
+
+def sweat_smile(art):
+    """😅 grinning face with sweat: a nervous laugh: happy eyes, brows lifted a little in the middle, the open
+    grin, a big cold drop of sweat on the forehead."""
+    return [face(art), happy_pair(art, 54, 20, 10, 6), brows(art, 35, 20, 19, 4, -1, 4.4),
+            mouth_open(art, 71, 104, 31, curve=2.5),
+            tear3d(art, 104, 30, 13, -12)]
+
+
+def rofl(art):
+    """🤣 rolling on the floor laughing: the whole face tipped over on its side (the features turned, the light
+    staying top left), eyes squeezed shut, a huge laugh, tears flying off."""
+    feats = [squint_pair(art, 50, 21, 12, 6.6), brows(art, 30, 21, 18, 0, -2.5, 4.2),
+             mouth_open(art, 67, 108, 36, curve=2, tongue_w=.55),
+             tear3d(art, 14, 54, 11, 80), tear3d(art, 114, 54, 11, -80)]
+    return [face(art), group(feats, 'rotate(-28 64 64)'), tear3d(art, 24, 108, 7, 40)]
+
+
+def slight_smile(art):
+    """🙂 slightly smiling face: calm open eyes, relaxed brows, a small closed smile."""
+    return [face(art), eyes(art, 50, 19, 8.6, 11.6), brows(art, 34, 20, 18, 0, -1.5, 4.2),
+            smile_line(art, 64, 62, 25, 5.6, 42, 138)]
+
+
+def upside_down(art):
+    """🙃 upside-down face: 🙂 turned over (the light stays at the top left)."""
+    feats = [eyes(art, 50, 19, 8.6, 11.6), brows(art, 34, 20, 18, 0, -1.5, 4.2),
+             smile_line(art, 64, 62, 25, 5.6, 42, 138)]
+    return [face(art), group(feats, 'rotate(180 64 64)')]
+
+
+MELT = [(64, 9), (86, 13), (102, 26), (108, 44), (107, 62), (104, 74), (105, 84), (111, 91), (121, 98), (126, 107),
+        (121, 116), (104, 119.5), (64, 120.5), (24, 119.5), (6, 116), (2.5, 108), (8, 100), (19, 93), (24, 82), (21, 66),
+        (20, 46), (27, 27), (42, 14)]
+
+
+def melting(art):
+    """🫠 melting face: the upper half of the head still round, the rest sagging down the sides into a glossy puddle,
+    the eyes and the smile sliding down with it."""
+    m = soft(FACE, .4)
+    pts = smooth_pts(MELT, 8)
+    fill = art.rad([(0, m['hi']), (.3, m['light']), (.62, m['base']), (.88, m['shade']), (.98, m['deep']), (1, m['bounce'])],
+                   cx=.4, cy=.32, r=.72)
+    out = [path(smooth_d(MELT), fill),
+           # the puddle: its flat top catches the light, a soft shade where the face sags into it
+           path(smooth_d([(6, 106), (22, 99), (42, 101), (64, 103), (88, 101), (108, 98), (124, 106), (110, 111), (64, 112), (18, 111)]),
+                art.lin([(0, FACE['hi'], .7), (1, FACE['light'], 0)])),
+           ellipse(64, 97, 34, 6, art.fade(FACE['deep'], .3)),
+           ellipse(38, 104, 14, 2, art.fade(WHITE, .6)), ellipse(104, 103, 8, 1.6, art.fade(WHITE, .5)),
+           glass(art, pts, '#ffe46a', hl=.7, dot_at=(-.2, -.38))]
+    out += [lidded(art, 47, 52, 8.4, 11, (0, 1.5), .26, -.2), lidded(art, 81, 55, 8.4, 11, (0, 1.5), .26, -.2),
+            brow(art, 37, 37, 55, 37, 4, -1), brow(art, 72, 39, 90, 41, 4, -1)]
+    out += ink(art, [(44, 80), (57, 88), (73, 88), (87, 82)], 5.6)
+    return out
+
+
+CRACKS = [[(30, 15), (36, 26), (33, 34), (41, 41), (39, 48)], [(36, 26), (45, 28), (52, 24)],
+          [(112, 40), (102, 44), (104, 52), (95, 57)], [(84, 8), (80, 18), (86, 24)]]
+
+
+def crack(art, pts, w=3):
+    """A crack in the shell: a dark jagged groove with its lit lower edge (the chipped side catching the light)."""
+    disc = circle_pts(64, 64, 56.5, 64)
+    lit = clip(strip_pts([(x + .9, y + 1.1) for x, y in pts], w * .9, w * .2), disc)
+    dark = clip(strip_pts(pts, w, w * .25), disc)
+    return [path(poly_d(lit), '#fff1b0', .9), path(poly_d(dark), art.lin([(0, '#7a4412'), (1, '#4a2408')]))]
+
+
+def cracking(art):
+    """🫫 cracking face: someone at breaking point: cracks run through the shell of the head from the edges, the
+    eyes wide and strained under worried brows, the mouth a tense wavy line."""
+    out = [face(art)]
+    for i, c in enumerate(CRACKS):
+        out += crack(art, c, 3.2 if i in (0, 2) else 2.4)
+    out += [eyes(art, 56, 19, 8.6, 11.6), brows(art, 40, 20, 17, 5, 1, 4.4)]
+    out += ink(art, [(42, 90), (50, 85), (58, 90), (66, 85), (74, 90), (82, 85), (88, 89)], 5)
+    return out
+
+
+def winking(art):
+    """😉 winking face: one eye open, the other squeezed shut with its cheek raised and its brow lowered, a
+    lopsided smile."""
+    out = [face(art), eye_real(art, 45, 50, 8.8, 11.8, look=(.6, 0)), closed_eye(art, 84, 54, 10, 6.2, up=True, rot=-6),
+           brow(art, 35, 34, 55, 32, 4.5, -2.5), brow(art, 74, 37, 94, 41, 4.5, -1.5)]
+    out += ink(art, [(40, 80), (52, 89), (66, 91), (80, 87), (90, 78)], 6)
+    return out
+
+
+def smiling_blush(art):
+    """😊 smiling face with smiling eyes: a warm, shy smile: the eyes closed into happy arcs, rosy cheeks, a wide
+    closed smile."""
+    return [face(art), blush(art, 77, 37, 12, 7.5, .7), happy_pair(art, 56, 20, 10, 6),
+            brows(art, 38, 20, 18, 0, -2, 4.2), smile_line(art, 64, 64, 26, 6, 34, 146)]
+
+
+def halo(art, front):
+    cx, cy, rx, ry, w = 64, 12.5, 42, 10.5, 8.5
+    a0, a1 = (0, 180) if front else (180, 360)
+    outer = ellipse_pts(cx, cy, rx, ry, 32, a0=a0, a1=a1)
+    inner = ellipse_pts(cx, cy + .6, rx - w, ry - w * .45, 32, a0=a1, a1=a0)
+    pts = outer + inner
+    col = [(0, '#e6f9ff'), (.45, '#9fe2ff'), (1, '#49aef0')] if front else [(0, '#7cc6f0'), (1, '#4aa0e0')]
+    out = [path(poly_d(pts), art.lin(col))]
+    if front:
+        out.append(path(poly_d(strip_pts(ellipse_pts(cx, cy + 2, rx - 3.5, ry - 2.6, 16, a0=150, a1=30), 1.6, .4)), WHITE, .7))
+    return out
+
+
+def halo_face(art):
+    """😇 smiling face with halo: the gentle 😊 smile under a ring of pale blue light floating above the head (its
+    back half behind the head, the front half over the forehead)."""
+    return [circle(64, 14, 46, art.fade('#9fe2ff', .25)), halo(art, False), face(art), blush(art, 78, 37, 11, 7, .5),
+            happy_pair(art, 57, 20, 10, 6), brows(art, 40, 20, 18, 0, -2, 4.2),
+            smile_line(art, 64, 66, 25, 6, 34, 146), halo(art, True)]
+
+
+DRAW = {
+    '1f603': big_eyes,
+    '1f604': smiling_eyes,
+    '1f601': beaming,
+    '1f606': squinting,
+    '1f605': sweat_smile,
+    '1f923': rofl,
+    '1f642': slight_smile,
+    '1f643': upside_down,
+    '1fae0': melting,
+    '1faeb': cracking,
+    '1f609': winking,
+    '1f60a': smiling_blush,
+    '1f607': halo_face,
+}

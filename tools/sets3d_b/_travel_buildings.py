@@ -243,19 +243,19 @@ def civic(art, base, emblem, roof='#e8402a', cols=4, rows=2, x0=16, x1=86, yt=48
 
 def post_office(art):
     """🏤 a post office: the building with the big envelope sign on its front."""
-    env = [path(poly_d(rrect_pts(36, 26, 30, 20, 2.5)), art.lin([(0, '#ffffff'), (1, '#d6dce6')], 0, 0, 1, 1)),
-           path(poly_d([(37, 27.5), (51, 38), (65, 27.5)]), '#b8c2d0'),
-           path(poly_d(strip_pts([(37, 27.5), (51, 38), (65, 27.5)], 1.6)), '#8a96aa')]
-    sign = [path(poly_d(rrect_pts(30, 20, 42, 32, 5)), art.ball(m_of('#e8402a'), .35, .3, .85))] + env
-    sign.append(glass(art, rrect_pts(30, 20, 42, 32, 5), '#ffffff', hl=.4, dots=0))
+    env = [path(poly_d(rrect_pts(32, 18, 38, 26, 3)), art.lin([(0, '#ffffff'), (1, '#d6dce6')], 0, 0, 1, 1)),
+           path(poly_d([(33, 19.5), (51, 33), (69, 19.5)]), '#b8c2d0'),
+           path(poly_d(strip_pts([(33, 19.5), (51, 33), (69, 19.5)], 2)), '#8a96aa')]
+    sign = [path(poly_d(rrect_pts(25, 10, 52, 42, 6)), '#2a1a10', .2, transform='translate(1 2)'),
+            path(poly_d(rrect_pts(25, 10, 52, 42, 6)), art.ball(m_of('#e8402a'), .35, .3, .85))] + env
+    sign.append(glass(art, rrect_pts(25, 10, 52, 42, 6), '#ffffff', hl=.4, dots=0))
     return civic(art, '#f6ead8', sign, '#e8402a', yt=56)
 
 
 def jp_post_office(art):
     """🏣 a Japanese post office: a white building with a red band, the red 〒 postal mark on a round sign."""
-    mark = [path(capsule_d((42, 30), (60, 30), 2.4), '#e8302a'), path(capsule_d((42, 36), (60, 36), 2.4), '#e8302a'),
-            path(capsule_d((51, 36), (51, 50), 2.4), '#e8302a')]
-    sign = sign_disc(art, 51, 38, 17, '#ffffff', mark)
+    mark = [path(capsule_d((40, 24), (62, 24), 3.4) + capsule_d((40, 32), (62, 32), 3.4) + capsule_d((51, 32), (51, 50), 3.4), '#e8302a')]
+    sign = sign_disc(art, 51, 34, 23, '#ffffff', mark)
     return civic(art, '#f4f6f8', sign, '#e8302a', yt=56, band='#e8302a')
 
 
@@ -264,10 +264,10 @@ def hospital(art):
     blue windows, the glass entrance."""
     cross = []
     red = art.lin([(0, '#ff6a6a'), (1, '#c81a28')], 0, 0, 1, 1)
-    cross.append(path(poly_d(rrect_pts(36, 12, 30, 30, 5)), art.ball(m_of('#ffffff'), .35, .3, .85)))
-    cross.append(path(poly_d(rrect_pts(46.5, 16, 9, 22, 1.5)), red))
-    cross.append(path(poly_d(rrect_pts(40, 22.5, 22, 9, 1.5)), red))
-    cross.append(glass(art, rrect_pts(36, 12, 30, 30, 5), '#ffffff', hl=.4, dots=0))
+    cross.append(path(poly_d(rrect_pts(30, 2, 42, 42, 6)), '#2a1a10', .18, transform='translate(1 2)'))
+    cross.append(path(poly_d(rrect_pts(30, 2, 42, 42, 6)), art.ball(m_of('#ffffff'), .35, .3, .85)))
+    cross.append(path(poly_d(rrect_pts(44.5, 7, 13, 32, 2)) + poly_d(rrect_pts(35, 16.5, 32, 13, 2)), red))
+    cross.append(glass(art, rrect_pts(30, 2, 42, 42, 6), '#ffffff', hl=.4, dots=0))
     return civic(art, '#f4f6f9', cross, '#2f7fe6', cols=4, rows=3, yt=44)
 
 
@@ -278,13 +278,15 @@ def bank(art):
     base = '#efe6d4'
     out += tower_block(art, x0, x1, yt, yb, base, 1.0)
     # pediment (front) and its roof slope on the side
-    ped = [(x0 - 3, yt), (51, 24), (x1 + 3, yt)]
-    out.append(path(poly_d([(51, 24), (81, 12), (x1 + 33, yt - 12), (x1 + 3, yt)]), art.lin([(0, '#bfe0d4'), (1, '#6aa898')], 0, 0, 1, 1)))
+    ped = [(x0 - 3, yt), (51, 14), (x1 + 3, yt)]
+    out.append(path(poly_d([(51, 14), (81, 2), (x1 + 33, yt - 12), (x1 + 3, yt)]), art.lin([(0, '#bfe0d4'), (1, '#6aa898')], 0, 0, 1, 1)))
     out.append(path(poly_d(ped), art.lin([(0, '#fffaf0'), (1, '#e0d4bc')], 0, 0, 1, 1)))
-    out.append(path(poly_d(strip_pts([(x0 - 3, yt), (51, 24), (x1 + 3, yt)], 2.4)), '#c8b898', .8))
+    out.append(path(poly_d(strip_pts([(x0 - 3, yt), (51, 14), (x1 + 3, yt)], 2.4)), '#c8b898', .8))
     out.append(path(poly_d(rrect_pts(x0 - 3, yt, x1 - x0 + 6, 5, 1)), art.lin([(0, '#ffffff'), (1, '#d8ccb4')])))
-    out.append(circle(51, 36, 6.5, art.ball(GOLD, .35, .3, .8)))
-    out.append(circle(51, 36, 4, art.rad([(0, '#c88a0a'), (1, '#ffd84a')])))
+    out.append(circle(52, 34, 10.5, '#5a3a06', .25))
+    out.append(circle(51, 33, 10.5, art.ball(GOLD, .35, .3, .8)))
+    out.append(path(f'M44 33a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM46 33a5 5 0 1 1 10 0a5 5 0 1 1 -10 0Z', '#b07a08', .7, evenodd=True))
+    out.append(path(poly_d(rrect_pts(49.6, 28, 2.8, 10, 1)), '#b07a08', .8))
     # columns
     for x in (24, 40, 62, 78):
         out.append(path(poly_d(rrect_pts(x - 4, yt + 5, 8, yb - yt - 9, 1)), art.tube(dict(hi='#ffffff', light='#ffffff', base='#ebe2cf',
@@ -308,18 +310,19 @@ def hotel(art, love=False):
     out += door(art, 43, yb - 16, 18, 16, glass_=True)
     out.append(path(poly_d(rrect_pts(38, yb - 20, 28, 4, 1.5)), '#e8402a' if not love else '#c8306a'))
     # the sign on the roof
-    sx, sy = 52, 14
+    sx, sy = 52, 15
     col = '#ff4a8a' if love else '#e8402a'
     out.append(path(poly_d(strip_pts([(sx - 10, sy + 12), (sx - 10, yt)], 2)), '#6a7280'))
     out.append(path(poly_d(strip_pts([(sx + 10, sy + 12), (sx + 10, yt)], 2)), '#6a7280'))
-    board = rrect_pts(sx - 17, sy - 12, 34, 26, 6)
+    board = rrect_pts(sx - 22, sy - 13, 44, 30, 7)
+    out.append(path(poly_d(board), '#2a1a10', .2, transform='translate(1 2)'))
     out.append(path(poly_d(board), art.ball(m_of(col), .35, .3, .85)))
     if love:
-        out += heart_shape(art, sx, sy + 1, 10)
+        out += heart_shape(art, sx, sy + 2, 13)
     else:
         h = art.lin([(0, '#ffffff'), (1, '#e6eaf0')], 0, 0, 0, 1)
-        out += [path(capsule_d((sx - 6, sy - 6), (sx - 6, sy + 8), 2.6), h), path(capsule_d((sx + 6, sy - 6), (sx + 6, sy + 8), 2.6), h),
-                path(capsule_d((sx - 6, sy + 1), (sx + 6, sy + 1), 2.4), h)]
+        out += [path(capsule_d((sx - 8, sy - 6), (sx - 8, sy + 10), 3.4) + capsule_d((sx + 8, sy - 6), (sx + 8, sy + 10), 3.4)
+                     + capsule_d((sx - 8, sy + 2), (sx + 8, sy + 2), 3), h)]
     out.append(glass(art, board, '#ffffff', hl=.45, dots=1))
     return out
 
@@ -337,9 +340,9 @@ def store(art):
     out = paving(art, 66, 116, 62, 10)
     x0, x1, yt, yb = 10, 88, 54, 112
     out += tower_block(art, x0, x1, yt, yb, '#f4f6f8', 1.0)
-    for y, c in ((yt + 2, '#2fa860'), (yt + 8, '#ff8a1e'), (yt + 12, '#e8303a')):
-        out.append(rect(x0, y, x1 - x0, 6 if c == '#2fa860' else 4, 0, c))
-        out.append(path(poly_d(side_quad(x1, 0, 1, y, y + (6 if c == '#2fa860' else 4))), deeper(c, .25)))
+    for y, h, c in ((yt + 1, 8, '#1fa856'), (yt + 9, 5, '#ff8a1e'), (yt + 14, 6, '#e8303a')):
+        out.append(rect(x0, y, x1 - x0, h, 0, art.lin([(0, lighter(c, .2)), (1, c)])))
+        out.append(path(poly_d(side_quad(x1, 0, 1, y, y + h)), deeper(c, .25)))
     # shopfront glass and door
     out.append(path(poly_d(rrect_pts(x0 + 4, yt + 22, 46, 32, 2)), '#5a6474'))
     out.append(path(poly_d(rrect_pts(x0 + 6, yt + 24, 42, 28, 1.5)), sky_glass(art, yt + 24, yt + 52)))
@@ -367,10 +370,9 @@ def school(art):
     rf = [(tx0 - 3, 30), (51, 14), (tx1 + 3, 30)]
     out.append(path(poly_d([(51, 14), (58, 11), (tx1 + 16, 24.6), (tx1 + 3, 30)]), art.lin([(0, '#6a8ac8'), (1, '#2a4a8a')])))
     out.append(path(poly_d(rf), art.lin([(0, '#8ab0f0'), (1, '#3a62b0')], 0, 0, 1, 1)))
-    out.append(circle(51, 42, 8, '#ffffff'))
-    out.append(circle(51, 42, 6.5, art.rad([(0, '#ffffff'), (1, '#dfe4ea')])))
-    out.append(path(capsule_d((51, 42), (51, 37.5), .9), '#1f2a44'))
-    out.append(path(capsule_d((51, 42), (54.5, 43.5), .9), '#1f2a44'))
+    out.append(circle(51, 42, 10, art.ball(GOLD, .35, .3, .8)))
+    out.append(circle(51, 42, 8, art.rad([(0, '#ffffff'), (1, '#dfe4ea')])))
+    out.append(path(capsule_d((51, 42), (51, 36), 1.3) + capsule_d((51, 42), (55.5, 44), 1.3), '#1f2a44'))
     return out
 
 
@@ -407,8 +409,8 @@ def factory(art):
         out.append(path(poly_d(rrect_pts(x, h, 9, 60, 1)), art.tube(m_of('#c8604a'), 0, 0, 1, 0)))
         for y in (h + 6, h + 16):
             out.append(rect(x, y, 9, 3, 0, '#ffffff', .9))
-    for x, y, r, op in ((98, 10, 7, .9), (88, 4, 6, .7), (112, 14, 8, .9), (120, 6, 6, .7)):
-        out.append(circle(x, y, r, art.rad([(0, '#ffffff', op), (.7, '#e6ecf2', op), (1, '#c8d2de', 0)], .4, .35, .6)))
+    for x, y, r, op in ((97, 11, 8, 1), (86, 6, 7, .85), (111, 13, 9, 1), (121, 6, 7, .85)):
+        out.append(circle(x, y, r, art.rad([(0, '#ffffff', op), (.6, '#d8e0ea', op), (.9, '#a8b4c4', op * .8), (1, '#a8b4c4', 0)], .4, .35, .6)))
     out += tower_block(art, x0, x1, yt, yb, base, 1.0)
     # saw-tooth roof seen from the front: three teeth with glazed vertical faces
     for i in range(3):

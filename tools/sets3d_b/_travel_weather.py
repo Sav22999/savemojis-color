@@ -8,7 +8,7 @@ BIG = [(-.31, .12, .19), (-.1, -.12, .25), (.16, -.2, .26), (.35, .06, .18)]
 
 def a_cloud(art, cx, cy, w, h, bumps=BIG, dark=False, tint=None):
     pts = cloud_shape(cx, cy, w, h, bumps)
-    return cloud(art, pts, tint or ('#7a879c' if dark else '#b8c8e0'), dark=dark, puffs=cloud_puffs(cx, cy, w, h, bumps))
+    return cloud(art, pts, tint or ('#7a879c' if dark else '#98aeca'), dark=dark, puffs=cloud_puffs(cx, cy, w, h, bumps))
 
 
 def rain(art, drops, s=6):
@@ -27,8 +27,8 @@ def bolt(art, x, y, s=1.0):
     """A lightning bolt with a little thickness (its deeper side offset down right), a lit face and the glass."""
     pts = bolt_pts(x, y, s)
     pts_r = rounded_pts(pts, 1.2 * s)
-    m = dict(hi='#fffbe0', light='#ffef7a', base='#ffd21e', shade='#f5a50e', deep='#c87806', bounce='#f0a83a')
-    out = [path(poly_d([(px + 1.6 * s, py + 2.4 * s) for px, py in pts_r]), art.lin([(0, '#e8900a'), (1, '#b86006')]))]
+    m = dict(hi='#fff4a0', light='#ffe03a', base='#ffc21a', shade='#f5a50e', deep='#c87806', bounce='#f0a83a')
+    out = [path(poly_d([(px + 1.8 * s, py + 2.6 * s) for px, py in pts_r]), art.lin([(0, '#e07a06'), (1, '#a85004')]))]
     out.append(path(poly_d(pts_r), art.lin([(0, m['hi']), (.4, m['light']), (1, m['base'])], 0, 0, .6, 1)))
     out.append(glass(art, pts_r, '#fff6a0', hl=.45, dots=1, edge=.3))
     return out
@@ -47,8 +47,8 @@ def flake(art, cx, cy, r, branches=True, rot=0):
                 b = polar(cx, cy, r * t, a)
                 for sgn in (-1, 1):
                     d += capsule_d(b, polar(b[0], b[1], r * L, a + sgn * 45), w * .8, w * .65)
-    m = dict(hi='#ffffff', light='#e8f8ff', base='#9fdcff', shade='#5ab4f0', deep='#2f86d0', bounce='#5aaee8')
-    out = [path(d, art.rad([(0, m['hi']), (.35, m['light']), (.7, m['base']), (1, m['shade'])], cx, cy, r, user=True))]
+    m = dict(hi='#ffffff', light='#bfe8ff', base='#6ac2f5', shade='#2f8ee0', deep='#1a64b8', bounce='#5aaee8')
+    out = [path(d, art.rad([(0, m['light']), (.3, m['base']), (.75, m['shade']), (1, m['deep'])], cx, cy, r, user=True))]
     out.append(circle(cx, cy, w * 1.4, art.rad([(0, '#ffffff'), (1, m['light'])])))
     return out
 
@@ -80,19 +80,19 @@ def sun_large_cloud(art):           # 🌥️
 def sun_rain_cloud(art):            # 🌦️
     out = sun_disc(art, 88, 34, 22, ray_len=1.5)
     out += a_cloud(art, 58, 66, 100, 46, tint='#a8b8d0')
-    out += rain(art, [(38, 104), (60, 112), (82, 102)], 6.4)
+    out += rain(art, [(36, 104), (60, 112), (84, 102)], 9)
     return out
 
 
 def rain_cloud(art):                # 🌧️
     out = a_cloud(art, 64, 54, 112, 52, dark=True)
-    out += rain(art, [(34, 102), (58, 112), (82, 100), (104, 110)], 6.4)
+    out += rain(art, [(32, 102), (56, 113), (80, 100), (104, 111)], 9)
     return out
 
 
 def snow_cloud(art):                # 🌨️
     out = a_cloud(art, 64, 54, 112, 52, tint='#b0c0d8')
-    for x, y, r in ((34, 102, 9), (64, 112, 10), (96, 100, 9)):
+    for x, y, r in ((32, 102, 12), (64, 112, 12.5), (96, 100, 12)):
         out += flake(art, x, y, r, branches=False)
     return out
 
@@ -105,50 +105,59 @@ def lightning_cloud(art):           # 🌩️
 
 def storm_cloud(art):               # ⛈️
     out = a_cloud(art, 64, 50, 112, 52, dark=True)
-    out += rain(art, [(30, 98), (92, 104), (108, 92)], 6)
-    out += bolt(art, 50, 64, 1.0)
+    out += rain(art, [(26, 100), (92, 106), (110, 94)], 8.4)
+    out += bolt(art, 44, 58, 1.15)
     return out
 
 
 # ---------------------------------------------------------------- tornado, fog, wind, cyclone
 
 def tornado(art):
-    """A funnel of whirling air: one bent cone (wide at the top, a thin tail at the ground), lit on the left,
-    the turns of the whirl as soft light and shade bands, dust where it touches the ground."""
-    out = [ellipse(70, 116, 30, 6, art.fade('#9a8a70', .45)), ellipse(70, 116, 18, 3.6, art.fade('#6a5a40', .35))]
-    ys = [12 + i * 13 for i in range(8)]
-    centre = [(64 + 10 * math.sin(i * .55) * (i / 7), y) for i, y in enumerate(ys)]
-    widths = [54, 46, 38, 30, 23, 16, 10, 5]
-    left = [(x - w, y) for (x, y), w in zip(centre, widths)]
-    right = [(x + w, y) for (x, y), w in zip(centre, widths)]
-    tail = (72, 116)
-    outline = smooth_pts([left[0]] + left[1:] + [tail] + right[::-1][:-1] + [right[0]], 4, closed=True)
-    m = dict(hi='#f4f6fa', light='#dde2ea', base='#b8c0cc', shade='#8a94a4', deep='#606a7a', bounce='#7a8494')
-    out.append(path(poly_d(outline), art.lin([(0, m['light']), (.25, m['hi']), (.55, m['base']), (.9, m['shade']),
-                                            (1, m['deep'])], 0, 0, 1, 0)))
-    # the top: a soft rim of the whirl
-    out.append(ellipse(centre[0][0], ys[0] + 1, widths[0], 7, art.lin([(0, '#ffffff'), (1, '#c8d0dc')])))
-    for i in range(1, 7):
-        (x, y), w = centre[i], widths[i]
-        arc = ellipse_pts(x, y - 2, w * .96, max(2, w * .16), 4, a0=10, a1=170)
-        out += crease(art, arc, max(1.4, w * .1), '#5a6474', .35)
-        arc2 = ellipse_pts(x, y - 4.5, w * .9, max(2, w * .14), 4, a0=20, a1=150)
-        out += crease(art, arc2, max(1.2, w * .08), '#ffffff', .5)
-    out.append(glass(art, outline, '#ffffff', hl=.35, dots=0, edge=.2))
+    """🌪️ a tornado: a funnel of whirling air, wide and open at the top, bending like a rope as it narrows down to
+    the ground; its turns show as tilted rings of light and shade winding round it; dust and debris swirl at its
+    foot."""
+    out = [ellipse(78, 116, 34, 7, art.fade('#8a7a5a', .5))]
+    N = 16
+    T = [i / N for i in range(N + 1)]
+    axis = [(62 - 10 * math.sin(t * 3.4) + 20 * t * t, 14 + 100 * t) for t in T]
+    widths = [52 * (1 - t) ** 1.5 + 2.6 for t in T]
+    left = [(x - w, y) for (x, y), w in zip(axis, widths)]
+    right = [(x + w, y) for (x, y), w in zip(axis, widths)]
+    outline = smooth_pts(left + right[::-1], 3)
+    m = dict(hi='#eef1f6', light='#ccd4de', base='#9ca6b6', shade='#6c7688', deep='#465062', bounce='#5a6476')
+    out.append(path(poly_d(outline), art.lin([(0, m['light']), (.22, m['hi']), (.55, m['base']), (.88, m['shade']), (1, m['deep'])], 10, 0, 118, 0, user=True)))
+    # the open top of the whirl
+    x, y = axis[0]
+    out.append(ellipse(x, y, widths[0], 7, art.lin([(0, '#7a8496'), (1, '#c8d0dc')])))
+    # tilted rings winding round it: a shade arc on the front of each turn and a light arc just above
+    dd, dl = '', ''
+    for i in range(1, N - 1, 2):
+        (x, y), w = axis[i], widths[i]
+        h = max(1.6, w * .2)
+        dd += poly_d(strip_pts(ellipse_pts(x, y, w * .97, h, 8, rot=-10, a0=15, a1=165), max(.8, w * .08), max(.5, w * .03)))
+        dl += poly_d(strip_pts(ellipse_pts(x, y - h - 2, w * .9, h, 8, rot=-10, a0=30, a1=140), max(.7, w * .06), .4))
+    out.append(path(dd, '#3a4456', .38))
+    out.append(path(dl, '#ffffff', .6))
+    for x, y, r in ((60, 110, 2.6), (100, 108, 2.2), (68, 102, 1.8), (94, 117, 2), (54, 117, 1.6), (106, 114, 1.4)):
+        out.append(circle(x, y, r, '#6a5a40', .85))
+    out.append(glass(art, outline, '#ffffff', hl=.3, dots=0, edge=.2))
     return out
 
 
 def fog(art):
-    """Banks of mist: long soft wavy layers, lit on top, thinning out to nothing at their ends, drifting past each other."""
+    """Fog: a low bank of mist with no edges anywhere, thick and grey-blue at its heart and lit white on top, its
+    upper part rolling in soft billows, its lower part drawn out into long drifting wisps that thin to nothing."""
     out = []
-    for x0, x1, y, h, ph in ((18, 116, 30, 15, 0), (6, 96, 52, 15, 1.5), (30, 124, 74, 15, 3), (10, 104, 96, 15, 4.5)):
-        top = [(x0 + (x1 - x0) * i / 12, y - h / 2 + 2 * math.sin(i * .9 + ph)) for i in range(13)]
-        bot = [(x, yy + h - 1.5 * math.sin(i * .7 + ph)) for i, (x, yy) in enumerate(top)][::-1]
-        pts = smooth_pts(top, 3, closed=False) + smooth_pts(bot, 3, closed=False)
-        fill = art.lin([(0, '#ffffff'), (.45, '#e8edf3'), (1, '#b4c0d0')], 0, y - h / 2, 0, y + h / 2, user=True)
-        out.append(path(poly_d(pts), fill))
-        out.append(path(poly_d(pts), art.lin([(0, '#ffffff', 1), (.18, '#ffffff', 0), (.82, '#ffffff', 0), (1, '#ffffff', 1)],
-                                             x0, 0, x1, 0, user=True)))
+    # the body of the bank: soft billows, the lower and further ones cooler and darker, the upper ones lit
+    for ex, ey, rx, ry, c, op in ((64, 84, 66, 38, '#7a8aa6', .6), (36, 74, 38, 30, '#8e9cb6', .75), (92, 70, 38, 32, '#8e9cb6', .75),
+                                  (64, 58, 40, 28, '#aab6ca', .85), (28, 52, 26, 20, '#c4cedc', .85), (100, 46, 26, 22, '#c4cedc', .85),
+                                  (60, 36, 28, 18, '#e2e8f0', .9), (86, 30, 20, 14, '#f4f7fa', .9), (40, 34, 20, 13, '#f4f7fa', .85),
+                                  (64, 26, 16, 10, '#ffffff', .8)):
+        out.append(mist(art, ex, ey, rx, ry, c, op))
+    # long wisps drifting across it, light on the dark body
+    for ex, ey, rx, ry, c, op in ((56, 66, 60, 6.4, '#f4f7fb', .9), (74, 84, 58, 6, '#e8edf3', .85), (48, 100, 50, 5, '#d8dee8', .8),
+                                  (66, 50, 48, 5, '#ffffff', .75), (80, 114, 40, 4, '#b4bece', .7)):
+        out.append(mist(art, ex, ey, rx, ry, c, op, mid=.4))
     return out
 
 
@@ -156,17 +165,17 @@ def wind_face(art):
     """A cloud blowing: closed eyes, a puffed pink cheek, rounded lips at its right edge, and the gust streaming out to
     the right as three ribbons of air, the middle one curling."""
     out = []
-    air = art.lin([(0, '#8ccfff'), (.6, '#bfe6ff'), (1, '#e6f6ff')], 76, 0, 126, 0, user=True)
-    for pts, w0, w1 in (([(80, 44), (96, 40), (112, 42), (122, 38)], 6, 2), ([(84, 66), (100, 64), (114, 66), (120, 74), (114, 80), (108, 76)], 7, 2.4),
-                        ([(80, 88), (98, 92), (112, 90), (122, 94)], 6, 2)):
+    air = art.lin([(0, '#3aa0f0'), (.6, '#7ac4ff'), (1, '#b8e2ff')], 76, 0, 126, 0, user=True)
+    for pts, w0, w1 in (([(78, 42), (96, 37), (112, 40), (124, 35)], 8, 2.6), ([(82, 66), (100, 63), (114, 65), (122, 74), (115, 82), (108, 77)], 9, 3),
+                        ([(78, 90), (98, 95), (112, 93), (124, 98)], 8, 2.6)):
         out.append(path(poly_d(strip_pts(smooth_pts(pts, 6, closed=False), w0, w1)), air))
     bumps = [(-.34, .12, .2), (-.12, -.14, .27), (.15, -.16, .25), (.34, .1, .2)]
     out += a_cloud(art, 46, 66, 86, 60, bumps)
-    out += closed_eye(art, 32, 58, 5.5, 3.2, up=False)
-    out += closed_eye(art, 54, 56, 5.5, 3.2, up=False)
-    out.append(ellipse(56, 74, 11, 9, art.fade('#ff9aa8', .45)))
-    out.append(ellipse(76, 70, 6.5, 6, art.lin([(0, '#c07a8a'), (1, '#7a3a4a')])))
-    out.append(ellipse(77, 70, 3.2, 3, '#4a1a2a'))
+    out += closed_eye(art, 31, 58, 7, 4, up=False)
+    out += closed_eye(art, 54, 56, 7, 4, up=False)
+    out.append(ellipse(56, 75, 13, 10, art.fade('#ff8a9a', .6)))
+    out.append(ellipse(76, 70, 8, 7.4, art.lin([(0, '#d0808e'), (1, '#7a3a4a')])))
+    out.append(ellipse(77.5, 70, 4, 3.8, '#3a1020'))
     return out
 
 
@@ -253,7 +262,7 @@ def umbrella_rain(art):
     out = j_handle(art, 64, 60, 110)
     c, _ = canopy(art, 64, 22, 52, 40)
     out = c + out
-    out += rain(art, [(18, 14), (44, 6), (84, 4), (110, 14), (14, 90), (114, 92)], 5.6)
+    out += rain(art, [(16, 16), (44, 8), (84, 6), (112, 16), (14, 88), (114, 90), (30, 112), (100, 114)], 9)
     return out
 
 
@@ -296,9 +305,8 @@ def beach_umbrella(art):
 # ---------------------------------------------------------------- ice and snow
 
 def snowflake(art):
-    out = [glow(art, 64, 64, 60, '#bfe8ff', .35)]
-    out += flake(art, 64, 64, 54)
-    out.append(glass(art, circle_pts(64, 64, 20), '#ffffff', hl=.3, dots=1, edge=0))
+    out = [glow(art, 64, 64, 62, '#9fd8ff', .4)]
+    out += flake(art, 64, 64, 57)
     return out
 
 
@@ -348,19 +356,23 @@ def snowman(art, snowing):
 # ---------------------------------------------------------------- comet, meteor, drop, wave
 
 def comet(art):
-    """☄️ a glowing icy nucleus at the bottom left and its long tail of gas and dust streaming to the top right."""
+    """☄️ a comet: the bright icy head at the bottom left in its blue halo, the long tail of gas and dust streaming
+    away to the top right, wide and blue on the outside, a white-gold core streak down the middle."""
     out = []
-    for (x1, y1), w, stops in (((124, 2), 54, [(0, '#9fdcff', .9), (.5, '#5ab4f0', .45), (1, '#5ab4f0', 0)]),
-                               ((118, 14), 30, [(0, '#ffffff', 1), (.4, '#fff2b0', .7), (1, '#ffd86a', 0)])):
-        x0, y0 = 38, 90
+    x0, y0 = 36, 92
+    for (x1, y1), w, stops in (((126, 2), 60, [(0, '#6ac4ff', .95), (.45, '#2f8ae8', .55), (1, '#2f8ae8', 0)]),
+                               ((120, 10), 34, [(0, '#e8f8ff', 1), (.45, '#9fdcff', .7), (1, '#9fdcff', 0)]),
+                               ((110, 22), 14, [(0, '#ffffff', 1), (.5, '#fff2b0', .8), (1, '#ffe08a', 0)])):
         L = math.hypot(x1 - x0, y1 - y0)
         nx, ny = -(y1 - y0) / L, (x1 - x0) / L
-        pts = [(x0 + nx * w / 2, y0 + ny * w / 2), ((x0 + x1) / 2 + nx * w * .3, (y0 + y1) / 2 + ny * w * .3), (x1, y1),
-               ((x0 + x1) / 2 - nx * w * .3, (y0 + y1) / 2 - ny * w * .3), (x0 - nx * w / 2, y0 - ny * w / 2)]
+        pts = [(x0 + nx * w / 2, y0 + ny * w / 2), ((x0 + x1) / 2 + nx * w * .32, (y0 + y1) / 2 + ny * w * .32), (x1, y1),
+               ((x0 + x1) / 2 - nx * w * .32, (y0 + y1) / 2 - ny * w * .32), (x0 - nx * w / 2, y0 - ny * w / 2)]
         out.append(path(smooth_d(pts, k=.6), art.lin(stops, x0, y0, x1, y1, user=True)))
-    out.append(glow(art, 36, 92, 34, '#9fdcff', .7))
-    out.append(circle(36, 92, 17, art.rad([(0, '#ffffff'), (.5, '#fff6d0'), (.85, '#ffd86a'), (1, '#ffb02a')], .4, .38, .62)))
-    out.append(glass(art, circle_pts(36, 92, 17), '#ffffff', element=lambda f: circle(36, 92, 17, f), hl=.5, dots=1))
+    out.append(glow(art, x0, y0, 36, '#5ab4f0', .75))
+    out.append(circle(x0, y0, 19, art.rad([(0, '#ffffff'), (.45, '#fffbe6'), (.8, '#ffe08a'), (1, '#ffb02a')], .4, .38, .62)))
+    out.append(glass(art, circle_pts(x0, y0, 19), '#ffffff', element=lambda f: circle(x0, y0, 19, f), hl=.5, dots=1))
+    for x, y, s_ in ((96, 70, 4), (70, 22, 3), (112, 46, 2.6)):
+        out.append(sparkle(x, y, s_))
     return out
 
 
@@ -384,29 +396,49 @@ def meteor(art):
 
 def droplet(art):
     out = [contact_shadow(art, 64, 120, 30, 4, .2, '#1a4a8a')]
-    out += drop(art, 64, 70, 46)
+    out += drop(art, 64, 68, 52, dict(hi='#f0fbff', light='#8ad8ff', base='#2fa4f0', shade='#1478d0', deep='#0c52a0', bounce='#2a8ae0'))
     return out
 
 
 def water_wave(art):
-    """🌊 a breaking wave: the blue wall of water rising to a curl, the hollow under the lip, white foam on the crest."""
+    """🌊 a breaking wave: the wall of water rises from the left, its crest curls over to the right in one clean
+    spiral that thins to the lip, the hollow tube opens below the lip; white foam rides along the crest."""
+    cx, cy = 76, 60
     out = []
-    body = [(4, 120), (4, 96), (14, 78), (24, 56), (38, 34), (58, 18), (82, 12), (104, 18), (118, 32), (120, 46), (110, 54),
-            (98, 50), (92, 40), (82, 36), (72, 42), (68, 56), (76, 72), (96, 84), (124, 92), (124, 120)]
-    sp = smooth_pts(body, 6)
-    out.append(path(poly_d(sp), art.lin([(0, '#6fd0f5'), (.35, '#2fa4e6'), (.7, '#1a78c8'), (1, '#0f4e98')], 0, 10, 0, 120,
-                                        user=True)))
-    # the face of the wave: lighter, translucent where it is thin under the curl
-    out.append(path(smooth_d([(70, 54), (76, 72), (96, 84), (124, 92), (124, 104), (90, 96), (66, 80), (60, 62)], k=.8),
-                    art.lin([(0, '#9fe6ff', .6), (1, '#9fe6ff', 0)], 0, 0, 1, 1)))
-    # the hollow under the lip
-    out.append(path(smooth_d([(72, 42), (82, 36), (92, 40), (98, 50), (90, 50), (80, 46), (74, 50)], k=.8), '#0a3a78', .45))
-    # foam along the crest and the curl tip
-    foam = [(20, 62), (30, 44), (46, 28), (64, 18), (84, 14), (104, 20), (116, 32), (119, 44), (112, 50), (108, 40), (98, 30),
-            (84, 26), (66, 30), (50, 40), (36, 56), (26, 72)]
-    out.append(path(smooth_d(foam, k=.8), art.lin([(0, '#ffffff'), (.7, '#eaf8ff'), (1, '#bfe6fa')], 0, 0, 1, 1)))
-    out.append(glass(art, sp, '#bff0ff', hl=.45, dots=1, edge=.3))
-    for x, y, r in ((114, 54, 3), (106, 60, 2.2), (120, 60, 1.8)):
+
+    def r_out(a):
+        u = (a - 145) / 305
+        return 54 - 34 * u
+
+    def thick(a):
+        u = (a - 145) / 305
+        return 36 * (1 - u) ** 1.35
+    A = [145 + 305 * i / 48 for i in range(49)]
+    # the back of the wave is a long slope up to the crest, then the spiral takes over
+    back = smooth_pts([(8, 110), (20, 100), (30, 84), (37, 64), (42, 46)] + [polar(cx, cy, r_out(a), a) for a in (240, 256, 272)], 5, closed=False)
+    outer = back + [polar(cx, cy, r_out(a), a) for a in A if a > 274]
+    inner = [polar(cx, cy, r_out(a) - thick(a), a) for a in A][::-1]
+    face = smooth_pts([inner[-3], inner[-1], (63, 82), (68, 94), (90, 103), (124, 105)], 4, closed=False)[5:]
+    body = outer + inner[1:] + face + [(125, 112), (123, 119), (117, 121), (11, 121), (5, 119), (4, 114)]
+    out.append(path(poly_d(body), art.lin([(0, '#8ae0fa'), (.3, '#3ab0ec'), (.65, '#1a7ad0'), (1, '#0e4a98')], 0, 12, 0, 122, user=True)))
+    # the lip is thin water: lighter and greener where the light passes through it
+    lip = [polar(cx, cy, r_out(a) - thick(a) * .1, a) for a in A[18:]] + [polar(cx, cy, r_out(a) - thick(a), a) for a in A[18:]][::-1]
+    out.append(path(poly_d(lip), art.lin([(0, '#a8f4ee', .0), (1, '#a8f4ee', .55)], 0, 0, 1, 0)))
+    # depth: the wall darkens towards the hollow and the trough
+    shade = [polar(cx, cy, r_out(a) - thick(a) + 5, a) for a in A[6:30]] + [polar(cx, cy, r_out(a) - thick(a), a) for a in A[6:30]][::-1]
+    out.append(path(poly_d(shade), '#0a3a7a', .14))
+    out.append(path(poly_d(smooth_pts([(64, 82), (66, 92), (90, 103), (122, 106), (122, 111), (86, 108), (60, 94)], 3)), '#0a3a7a', .22))
+    # foam riding the crest, thick on top and thinning to both ends, a few drops of spray off the lip
+    fa = [240 + 104 * i / 30 for i in range(31)]
+    fo = [polar(cx, cy, r_out(a) + .8, a) for a in fa]
+    fi = []
+    for i, a in enumerate(fa):              # the foam's lower edge is ragged: little scallops of spray
+        w = 9 * max(0, math.sin(math.pi * (a - 240) / 104)) ** .7 * (1 + .14 * math.sin(i * 1.3))
+        fi.append(polar(cx, cy, r_out(a) - 1 - w, a))
+    out.append(path(poly_d(fo + fi[::-1]), art.rad([(0, '#ffffff'), (.6, '#f4fbff'), (.85, '#cdeefc'), (1, '#9ad6f4')],
+                                                     cx, cy, r_out(240), user=True)))
+    out.append(spec(art, 40, 70, 7, 20, rot=20, op=.5))
+    for x, y, r in ((118, 42, 3.2), (123, 52, 2.4), (110, 32, 2)):
         out.append(circle(x, y, r, art.ball(dict(hi='#ffffff', light='#ffffff', base='#eaf8ff', shade='#bfe6fa', deep='#8acef0',
                                                  bounce='#a8dcf5'))))
     return out

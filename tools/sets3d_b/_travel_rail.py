@@ -24,8 +24,8 @@ def locomotive(art):
     out = rail(art)
     blk = dict(hi='#8a929e', light='#5a606a', base='#353a44', shade='#22262e', deep='#121418', bounce='#2a2e36')
     # smoke from the chimney
-    for x, y, r, op in ((98, 18, 9, .9), (86, 10, 11, .8), (70, 8, 9, .6)):
-        out.append(circle(x, y, r, art.rad([(0, '#ffffff', op), (.7, '#dfe6ee', op), (1, '#c8d2de', 0)], .4, .35, .6)))
+    for x, y, r, op in ((101, 16, 10, 1), (86, 10, 13, .95), (66, 10, 11, .85), (48, 14, 8, .7)):
+        out.append(circle(x, y, r, art.rad([(0, '#ffffff', op), (.6, '#d8e0ea', op), (.9, '#a8b4c4', op * .8), (1, '#a8b4c4', 0)], .4, .35, .6)))
     # the chimney and dome
     out.append(path(poly_d(rounded_pts([(94, 48), (96, 34), (92, 26), (110, 26), (106, 34), (108, 48)], 2, 3)), art.tube(blk, 0, 0, 1, 0)))
     out.append(path(poly_d(rrect_pts(90, 23, 22, 5, 2)), art.tube(RED, 0, 0, 0, 1)))
@@ -108,33 +108,34 @@ def high_speed(art):
 
 
 def bullet_train(art):
-    """🚅 a bullet train rushing towards us at three-quarters: the long rounded nose in front (lower left), the
-    dark windscreen on top of it, the white body running back to the top right with its blue stripe and window row,
-    the rails converging beneath it."""
-    out = []
-    # rails in perspective
-    for a, b in (((0, 112), (128, 50)), ((20, 126), (128, 62))):
-        out.append(path(poly_d([a, b, (b[0], b[1] + 2.5), (a[0], a[1] + 4)]), art.lin([(0, '#e6eaf0'), (1, '#6e7684')])))
-    out.append(path(poly_d([(0, 114), (128, 56), (128, 70), (10, 128), (0, 128)]), '#3a2a1a', .12))
-    white = dict(hi='#ffffff', light='#ffffff', base='#eef2f7', shade='#c4ccd8', deep='#8a96a8', bounce='#b0bac8')
-    body = smooth_pts([(6, 98), (10, 84), (24, 70), (44, 58), (70, 46), (100, 34), (128, 22), (128, 50), (100, 64), (70, 80), (42, 98),
-                       (24, 110), (12, 110)], 6)
-    out.append(path(poly_d([(x + 2, y + 5) for x, y in body]), '#1a2a40', .15))
-    out.append(path(poly_d(body), art.lin([(0, '#f4f7fb'), (.3, '#ffffff'), (.6, '#e2e8f0'), (1, '#8a96aa')], 48, 44, 66, 100, user=True)))
-    # the roof light and the side in soft shade
-    out.append(path(smooth_d([(14, 86), (28, 74), (50, 62), (80, 49), (128, 30), (128, 38), (80, 58), (50, 72), (26, 86), (16, 94)], k=.7),
-                    art.lin([(0, '#ffffff', .8), (1, '#ffffff', 0)], 0, 0, 0, 1)))
-    # window row and blue stripe, tapering back
-    out.append(path(smooth_d([(40, 76), (70, 62), (100, 50), (128, 38), (128, 42), (100, 55), (70, 68), (42, 82)], k=.4),
-                    art.lin([(0, '#3a6a9a'), (1, '#16304e')])))
-    out.append(path(smooth_d([(14, 102), (40, 92), (72, 77), (100, 63), (128, 50), (128, 54), (100, 68), (72, 82), (42, 97), (20, 107)], k=.5),
-                    art.lin([(0, '#5a9aff'), (1, '#1a4ab8')])))
-    # windscreen on the nose
-    ws = smooth_pts([(18, 80), (28, 70), (44, 62), (46, 68), (34, 78), (22, 86)], 6)
-    out.append(path(poly_d(ws), art.lin([(0, '#8ac0e8'), (.5, '#2a5a8a'), (1, '#16304e')])))
-    out.append(path(poly_d(clip([(26, 66), (32, 66), (26, 86), (20, 86)], ws)), WHITE, .35))
-    out.append(ellipse(12, 98, 4, 2.6, art.rad([(0, '#ffffff'), (.6, '#fff2b0'), (1, '#b89a5a')]), rot=-20))
-    out.append(glass(art, body, '#b8c8e0', hl=.45, dots=1, edge=.8, hl_shift=(-10, 0)))
+    """🚅 a bullet train (Shinkansen), side view facing right like every vehicle of the set: the front car with its
+    very long, low aerodynamic nose that slopes from the roof down to a rounded tip just over the rails, the
+    cockpit window set into the slope, the white body with the blue stripe sweeping down along the nose, the small
+    passenger windows, the skirt hiding the bogies; soft speed streaks trail behind it."""
+    out = rail(art)
+    for x in (22, 64):
+        out += bogie(art, x, gap=16, r=6)
+    prof = [(-4, 98), (-4, 46), (0, 43), (44, 43), (58, 44), (76, 49), (96, 60), (112, 74), (122, 86), (126, 93), (124, 97), (116, 99)]
+    pts = smooth_pts(prof, 6)
+    out.append(path(poly_d([(x + 1, y + 2.4) for x, y in pts]), '#1a2a40', .18))
+    out.append(path(poly_d(pts), art.lin([(0, '#cfd7e2'), (.08, '#ffffff'), (.45, '#f2f5f9'), (.8, '#d4dbe6'), (1, '#9aa6ba')], 0, 43, 0, 100, user=True)))
+    # skirt
+    out.append(path(poly_d(clip(pts, [(-8, 94), (130, 94), (130, 104), (-8, 104)])), art.lin([(0, '#8a96aa'), (1, '#4a5466')])))
+    # the blue stripe along the side, sweeping down the nose to the tip; a thin second line under it
+    def along(y0, y1):
+        band = [(-8, y0), (70, y0), (96, y0 + 4), (118, y0 + 12), (130, y0 + 16), (130, y1 + 16), (118, y1 + 12), (96, y1 + 4), (70, y1), (-8, y1)]
+        return clip(smooth_pts(band, 4), prof)
+    out.append(path(poly_d(along(76, 81)), art.lin([(0, '#3a7aff'), (1, '#1a44b0')], 0, 76, 0, 82, user=True)))
+    out.append(path(poly_d(along(84.5, 86.2)), '#2a5ad8'))
+    # the cockpit window in the slope of the nose, and the passenger windows
+    ws = smooth_pts([(72, 50), (84, 51), (96, 58), (100, 63), (88, 63), (76, 58)], 5)
+    out.append(path(poly_d(ws), art.lin([(0, '#a8d0f0'), (.4, '#3a6a9a'), (1, '#16304e')], 0, 0, 1, 1)))
+    out.append(path(poly_d(clip([(80, 50), (85, 50), (80, 63), (76, 63)], ws)), WHITE, .35))
+    for x in (2, 15, 28, 41):
+        out += win_band(art, rrect_pts(x, 54, 9, 10, 2.4), 54, 64)
+    out.append(rect(54, 50, 9, 24, 2, '#c4ccd8', .6))
+    out.append(ellipse(117, 87, 3.4, 1.8, art.rad([(0, '#ffffff'), (.6, '#fff2b0'), (1, '#b89a5a')]), rot=35))
+    out.append(glass(art, pts, '#c8d6ea', hl=.4, dots=0, edge=.3, hl_shift=(0, -8)))
     return out
 
 

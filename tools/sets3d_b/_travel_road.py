@@ -16,21 +16,21 @@ def bus_stop(art):
     out.append(pole(art, 64, 40, 120))
     out.append(path(poly_d(rrect_pts(46, 120, 36, 4, 2)), '#6a7280', .6))
     # the timetable
-    out.append(path(poly_d(rrect_pts(68, 62, 26, 34, 3)), art.lin([(0, '#5a9aff'), (1, '#1a4ab8')], 0, 0, 1, 1)))
-    out.append(path(poly_d(rrect_pts(71, 65, 20, 28, 2)), art.lin([(0, '#ffffff'), (1, '#d6dce6')], 0, 0, 1, 1)))
-    for i in range(5):
-        out.append(rect(74, 69 + i * 5, 14 - (i % 2) * 4, 2, 1, '#8a96aa'))
+    out.append(path(poly_d(rrect_pts(68, 72, 22, 28, 3)), art.lin([(0, '#5a9aff'), (1, '#1a4ab8')], 0, 0, 1, 1)))
+    out.append(path(poly_d(rrect_pts(71, 75, 16, 22, 2)), art.lin([(0, '#ffffff'), (1, '#d6dce6')], 0, 0, 1, 1)))
+    out.append(path(''.join(poly_d(rrect_pts(73.5, 79 + i * 5, 11 - (i % 2) * 4, 2, 1)) for i in range(4)), '#8a96aa'))
     # the sign: a green disc with a white rim and a little white bus
-    cx, cy, R = 64, 30, 26
-    out.append(circle(cx + 1.5, cy + 2.5, R, '#14301e', .2))
+    cx, cy, R = 64, 34, 31
+    out.append(circle(cx + 1.5, cy + 2.5, R, '#14301e', .25))
     out.append(circle(cx, cy, R, art.ball(m_of('#ffffff'), .35, .3, .8)))
-    out.append(circle(cx, cy, R - 4, art.ball(m_of('#1fa856'), .38, .32, .78)))
-    bus = rounded_pts([(50, 20), (78, 20), (78, 38), (50, 38)], 4, 3)
+    out.append(circle(cx, cy, R - 4.5, art.ball(m_of('#12a04a'), .38, .32, .78)))
+    bus = rounded_pts([(45, 19), (83, 19), (83, 44), (45, 44)], 5, 3)
     out.append(path(poly_d(bus), '#ffffff'))
-    out.append(path(poly_d(rrect_pts(53, 23, 22, 7, 1.5)), '#1fa856'))
-    for x in (55, 73):
-        out.append(circle(x, 39, 3, '#ffffff'))
-        out.append(circle(x, 39, 1.4, '#1fa856'))
+    out.append(path(poly_d(rrect_pts(49, 23, 13.5, 10, 1.6)) + poly_d(rrect_pts(66, 23, 13.5, 10, 1.6)), '#12a04a'))
+    out.append(path(poly_d(rrect_pts(48, 37.5, 5, 3, 1)) + poly_d(rrect_pts(75, 37.5, 5, 3, 1)), '#ffd23a'))
+    for x in (53, 75):
+        out.append(circle(x, 45, 4.4, '#ffffff'))
+        out.append(circle(x, 45, 2, '#12a04a'))
     out.append(glass(art, circle_pts(cx, cy, R), '#ffffff', element=lambda f: circle(cx, cy, R, f), hl=.5, dots=1))
     return out
 
@@ -114,19 +114,21 @@ def fuel_pump(art):
     red = dict(hi='#ffb0a8', light='#ff6a5e', base='#e8303a', shade='#b01826', deep='#760c18', bounce='#c42634')
     out = [contact_shadow(art, 60, 120, 44, 5, .3)]
     # hose and nozzle on the right side
-    hose = [(84, 30), (104, 30), (108, 50), (106, 90), (98, 106), (88, 104)]
-    out.append(path(poly_d(strip_pts(smooth_pts(hose, 6, closed=False), 5)), art.lin([(0, '#5a606a'), (1, '#14171c')], 0, 0, 1, 0)))
-    out.append(path(poly_d(rounded_pts([(100, 26), (114, 26), (116, 34), (112, 46), (106, 46), (104, 34)], 2, 3)),
-                    art.tube(DARK, 0, 0, 1, 0)))
+    hose = [(86, 60), (104, 62), (112, 80), (108, 100), (96, 110), (86, 106)]
+    out.append(path(poly_d(strip_pts(smooth_pts(hose, 6, closed=False), 7)), art.lin([(0, '#5a606a'), (1, '#14171c')], 0, 0, 1, 0)))
+    # the nozzle hanging in its holster on the side: grip, trigger guard, spout
+    noz = rounded_pts([(88, 34), (104, 30), (110, 34), (110, 62), (100, 64), (98, 44), (88, 44)], 2.5, 3)
+    out.append(path(poly_d(noz), art.lin([(0, '#6a707a'), (.4, '#3a3f48'), (1, '#121418')], 88, 0, 110, 0, user=True)))
+    out.append(path(poly_d(strip_pts([(90, 32), (90, 22), (84, 18)], 3.4, 2.6)), art.tube(CHROME, 0, 0, 1, 0)))
+    out.append(path(poly_d(rounded_pts([(86, 46), (96, 46), (96, 52), (86, 52)], 2, 3)), '#16181c'))
     cab = rrect_pts(18, 12, 70, 104, 8)
     out.append(path(poly_d(cab), art.lin([(0, red['light']), (.3, red['base']), (1, red['shade'])], 0, 0, 1, 0)))
     out.append(glass(art, cab, '#ff9a8a', hl=.5, dots=1))
     out.append(path(poly_d(rrect_pts(26, 22, 54, 30, 4)), '#1e2228'))
     out.append(path(poly_d(rrect_pts(29, 25, 48, 24, 3)), art.lin([(0, '#bff0ff'), (1, '#4ab4e8')], 0, 0, 1, 1)))
-    out.append(rect(34, 31, 26, 4, 1, '#1a4a6a', .6))
-    out.append(rect(34, 39, 18, 4, 1, '#1a4a6a', .6))
-    out.append(path(poly_d(rrect_pts(30, 64, 46, 20, 4)), art.lin([(0, '#ffffff'), (1, '#d6dce6')], 0, 0, 1, 1)))
-    out.append(path(poly_d(rounded_pts([(46, 68), (58, 68), (58, 80), (46, 80)], 2, 3)), '#e8303a', .85))
+    out.append(path(poly_d(rrect_pts(34, 30, 30, 5, 1)) + poly_d(rrect_pts(34, 39, 20, 5, 1)), '#1a4a6a', .7))
+    out.append(path(poly_d(rrect_pts(28, 60, 50, 40, 5)), art.lin([(0, '#ffffff'), (1, '#d6dce6')], 0, 0, 1, 1)))
+    out += drop(art, 53, 82, 16, dict(hi='#ffe0d8', light='#ff8a7a', base='#e8303a', shade='#b01826', deep='#760c18', bounce='#c42634'))
     out.append(path(poly_d(rrect_pts(14, 110, 78, 8, 3)), art.lin([(0, '#6a7280'), (1, '#2a2e36')])))
     return out
 
@@ -179,28 +181,28 @@ def traffic_light(art, vertical=True):
     """🚦 / 🚥 a traffic light: the dark housing with a visor over each lamp; vertical: red lit at the top;
     horizontal: green lit at the right."""
     on = dict(red=('#ffd0c8', '#ff3a2a', '#a8100a'), amber=('#fff0b0', '#ffb01a', '#a86006'), green=('#d8ffc8', '#3ad04a', '#0a7a1a'))
-    off = dict(red=('#8a3a3a', '#5a1a1a', '#2a0a0a'), amber=('#8a6a2a', '#5a4010', '#2a1e06'), green=('#3a6a3a', '#1a3a1a', '#0a1a0a'))
+    off = dict(red=('#b05a52', '#7a2a24', '#3a0e0a'), amber=('#b08a3a', '#7a5a16', '#3a2a08'), green=('#4a8a4a', '#24522a', '#0c2a10'))
     lit = 'red' if vertical else 'green'
     out = []
     if vertical:
         out.append(contact_shadow(art, 66, 122, 26, 4, .3))
         out.append(pole(art, 64, 100, 122, 4))
-        box = rrect_pts(38, 4, 52, 100, 14)
-        centres = [(64, 22, 'red'), (64, 54, 'amber'), (64, 86, 'green')]
+        box = rrect_pts(34, 2, 60, 102, 16)
+        centres = [(64, 20, 'red'), (64, 53, 'amber'), (64, 86, 'green')]
     else:
-        box = rrect_pts(4, 38, 120, 52, 14)
-        centres = [(28, 64, 'red'), (64, 64, 'amber'), (100, 64, 'green')]
+        box = rrect_pts(4, 36, 120, 56, 16)
+        centres = [(25, 64, 'red'), (64, 64, 'amber'), (103, 64, 'green')]
     out.append(path(poly_d(box), art.lin([(0, '#5a606a'), (.4, '#3a3f48'), (1, '#16181c')], 0, 0, 1, 1)))
     out.append(glass(art, box, '#9aa2ae', hl=.4, dots=0, edge=.2))
     for x, y, c in centres:
         col = on[c] if c == lit else off[c]
         if c == lit:
-            out.append(glow(art, x, y, 24, col[1], .45))
-        out.append(circle(x, y + 1, 12.5, '#0a0c10'))
-        out.append(circle(x, y, 11, art.rad([(0, col[0]), (.45, col[1]), (1, col[2])], .4, .38, .62)))
-        out.append(glint(x - 4, y - 4.5, 2.2 if c == lit else 1.4, .9 if c == lit else .4))
+            out.append(glow(art, x, y, 30, col[1], .6))
+        out.append(circle(x, y + 1, 14.5, '#0a0c10'))
+        out.append(circle(x, y, 13, art.rad([(0, col[0]), (.45, col[1]), (1, col[2])], .4, .38, .62)))
+        out.append(glint(x - 4.6, y - 5.2, 2.6 if c == lit else 1.4, .9 if c == lit else .4))
         # the visor: a dark hood over the top of the lamp
-        visor = [polar(x, y, 15, a) for a in range(195, 346, 15)] + [polar(x, y, 12, a) for a in range(340, 199, -15)]
+        visor = [polar(x, y, 16.5, a) for a in range(200, 341, 14)] + [polar(x, y, 14, a) for a in range(340, 199, -14)]
         out.append(path(poly_d(visor), art.lin([(0, '#4a505a'), (1, '#16181c')])))
     return out
 

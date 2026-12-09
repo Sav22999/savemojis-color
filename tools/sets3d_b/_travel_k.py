@@ -400,3 +400,28 @@ def is_convex(pts):
 
 def rrect_pts(x, y, w, h, r, per=4):
     return rounded_pts([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], r, per)
+
+
+def mist(art, ex, ey, rx, ry, color, op, clip_pts=None, mid=.55):
+    """A soft puff of mist: an ellipse of colour that thins out to nothing at its edge (no hard outline anywhere).
+    With clip_pts (a convex outline, e.g. the scene tile) the ellipse is cut to it and the fade stays in place."""
+    fill = art.rad([(0, color, op), (mid, color, op * .75), (1, color, 0)], 0, 0, 1, user=True,
+                   transform=f'translate({num(ex)} {num(ey)}) scale({num(rx)} {num(ry)})')
+    pts = ellipse_pts(ex, ey, rx, ry, 28)
+    if clip_pts:
+        pts = clip(pts, clip_pts)
+        if len(pts) < 3:
+            return ''
+    return path(poly_d(pts), fill)
+
+
+def solid_d(*polys):
+    """Several outlines joined into ONE path that fills as one solid (nonzero rule): every outline is turned to run
+    the same way round, so where they overlap they add up instead of cancelling into holes."""
+    d = ''
+    for pts in polys:
+        pts = list(pts)
+        if area(pts) < 0:
+            pts = pts[::-1]
+        d += poly_d(pts)
+    return d

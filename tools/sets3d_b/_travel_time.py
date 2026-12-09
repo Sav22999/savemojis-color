@@ -29,18 +29,18 @@ def dial(art, cx, cy, r, hours, minutes, face='#ffffff', ticks=True, numerals_bo
         for i in range(12):
             a = i * 30 - 90
             if i % 3 == 0:
-                p0, p1 = polar(cx, cy, r * .86, a), polar(cx, cy, r * .68, a)
-                out.append(path(capsule_d(p0, p1, r * .055), '#2a3550'))
+                p0, p1 = polar(cx, cy, r * .88, a), polar(cx, cy, r * .75, a)
+                out.append(path(capsule_d(p0, p1, r * .04), '#5a6680'))
             else:
-                x, y = polar(cx, cy, r * .8, a)
-                out.append(circle(x, y, r * .045, '#5a6680'))
+                x, y = polar(cx, cy, r * .82, a)
+                out.append(circle(x, y, r * .035, '#8a96aa'))
     ah = (hours % 12) * 30 + minutes * .5
     am = minutes * 6
-    out += hand(art, cx, cy, ah, r * .5, r * .075, r * .05, color=hand_color)
-    out += hand(art, cx, cy, am, r * .76, r * .06, r * .035, color=hand_color)
+    out += hand(art, cx, cy, ah, r * .54, r * .12, r * .08, color=hand_color)
+    out += hand(art, cx, cy, am, r * .8, r * .095, r * .06, color=hand_color)
     if seconds is not None:
         out += hand(art, cx, cy, seconds, r * .8, r * .02, r * .015, tail=r * .16, color=centre, shadow=False)
-    out.append(circle(cx, cy, r * .09, art.ball(m_of(centre), .35, .3, .8)))
+    out.append(circle(cx, cy, r * .13, art.ball(m_of(centre), .35, .3, .8)))
     return out
 
 
@@ -191,33 +191,35 @@ def timer_clock(art):
 # ---------------------------------------------------------------- the mantelpiece clock
 
 def mantel_clock(art):
-    """A wooden mantel clock with the classic arched 'camel-back' top, a brass bezel, small feet."""
-    wood = dict(hi='#e8b07a', light='#c8844a', base='#a0602e', shade='#7a441c', deep='#4e2a10', bounce='#8a4e22')
-    out = [contact_shadow(art, 64, 116, 58, 6, .3)]
-    # the plinth
-    out.append(path(poly_d(rounded_pts([(6, 98), (122, 98), (124, 112), (4, 112)], [3, 3, 3, 3])), art.tube(wood, 0, 0, 0, 1)))
-    out.append(path(poly_d(rounded_pts([(6, 98), (122, 98), (122, 101), (6, 101)], 1)), lighter(wood['light'], .2), .6))
-    for x in (12, 116):
-        out.append(rect(x - 6, 111, 12, 6, 2, art.tube(GOLD, 0, 0, 1, 0)))
-    # the case: low wings rising in an S-curve to the central dome (the 'camel-back' profile), ONE outline; its top
-    # surface shows as a lighter molding above the front face (seen slightly from above)
-    prof = [(12, 99), (12, 84), (18, 78), (32, 73), (41, 64), (44, 47), (53, 34), (64, 30), (75, 34), (84, 47), (87, 64),
-            (96, 73), (110, 78), (116, 84), (116, 99)]
-    case = smooth_pts(prof, 4, closed=False)
-    top = [(x + 3, y - 4) for x, y in case]
-    out.append(path(poly_d(case + top[::-1]), art.lin([(0, lighter(wood['light'], .25)), (1, wood['light'])], 0, 0, 1, 1)))
-    out.append(path(poly_d(case), art.lin([(0, wood['light']), (.35, wood['base']), (1, wood['shade'])], 0, 30, 0, 99,
-                                          user=True)))
-    inner = ([(18, 99), (18, 87), (24, 82), (36, 78), (46, 68), (49, 51), (56, 40), (64, 37), (72, 40), (79, 51),
-                        (82, 68), (92, 78), (104, 82), (110, 87), (110, 99)])
-    out += crease(art, inner, 1.6, wood['deep'], .35)
-    out.append(glass(art, case, '#f0b080', hl=.45, dots=1))
-    # the brass bezel and the dial
-    cx, cy, R = 64, 64, 25
-    out.append(circle(cx, cy, R + 4, art.ball(GOLD, .35, .3, .8)))
-    out += dial(art, cx, cy, R, 10, 10, face='#fff8ea')
-    out.append(path(poly_d(clip(ellipse_pts(cx - R * .32, cy - R * .5, R * .55, R * .26, 30, -30), circle_pts(cx, cy, R * .96))),
-                    art.lin([(0, WHITE, .4), (1, WHITE, 0)], 0, 0, 1, 1)))
+    """🕰️ a mantelpiece clock: a polished wooden 'camel-back' case (a tall rounded hump in the middle, low wings to
+    the sides, a moulded plinth with brass feet) built round a big cream dial in a brass bezel, so the time reads."""
+    wood = dict(hi='#f0b88a', light='#c8804a', base='#9a5a2a', shade='#723e18', deep='#48240c', bounce='#84481e')
+    out = [contact_shadow(art, 64, 116, 60, 6, .3)]
+    # plinth: a moulded step, brass bun feet
+    for x in (14, 114):
+        out.append(ellipse(x, 112, 7, 4.4, art.ball(GOLD, .35, .3, .8)))
+    out.append(path(poly_d(rounded_pts([(4, 98), (124, 98), (126, 110), (2, 110)], 3)), art.tube(wood, 0, 98, 0, 110, user=True)))
+    out.append(path(poly_d(rounded_pts([(4, 98), (124, 98), (124, 101.5), (4, 101.5)], 1)), lighter(wood['hi'], .1), .55))
+    # the case: low wings rising in an S to the round hump that holds the dial; one outline
+    prof = [(10, 99), (10, 84), (14, 77), (24, 72), (32, 66), (34, 46), (40, 28), (52, 15), (64, 12), (76, 15), (88, 28),
+            (94, 46), (96, 66), (104, 72), (114, 77), (118, 84), (118, 99)]
+    case = smooth_pts(prof, 5, closed=False)
+    out.append(path(poly_d(case), art.lin([(0, wood['light']), (.3, wood['base']), (1, wood['shade'])], 0, 12, 0, 99, user=True)))
+    out.append(path(poly_d(case), art.lin([(0, '#ffffff', .18), (.3, '#ffffff', 0), (.75, '#000000', 0), (1, '#000000', .22)], 10, 0, 118, 0, user=True)))
+    # a lighter inlaid line following the profile, a small brass escutcheon on each wing
+    inlay = [(16, 99), (16, 86), (20, 81), (28, 77), (36, 72)]
+    out += crease(art, inlay, 1.2, wood['hi'], .45)
+    out += crease(art, [(128 - x, y) for x, y in inlay], 1.2, wood['hi'], .45)
+    out.append(glass(art, case, '#f6c090', hl=.4, dots=0, edge=.2))
+    # the bezel and the big dial
+    cx, cy, R = 64, 60, 27
+    out.append(path(poly_d(smooth_pts([(64, 18), (80, 22), (88, 36)], 5, closed=False) + smooth_pts([(84, 38), (78, 26), (64, 22)], 5, closed=False)), wood['hi'], .35))
+    out.append(circle(cx + 1, cy + 2, R + 5, '#2a1406', .3))
+    out.append(circle(cx, cy, R + 5, art.ball(GOLD, .34, .28, .8)))
+    out.append(circle(cx, cy, R + 1.6, art.lin([(0, '#a8780a'), (1, '#fff2b0')], 0, 0, 1, 1)))
+    out += dial(art, cx, cy, R, 10, 10, face='#fffaf0', hand_color='#1a1a22', centre='#c8901a')
+    out.append(path(poly_d(clip(ellipse_pts(cx - R * .3, cy - R * .5, R * .55, R * .24, 30, -30), circle_pts(cx, cy, R * .96))),
+                    art.lin([(0, WHITE, .45), (1, WHITE, 0)], 0, 0, 1, 1)))
     return out
 
 

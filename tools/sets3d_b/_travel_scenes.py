@@ -105,8 +105,8 @@ def beach(art):
     out.append(path(poly_d(sand), art.lin([(0, '#fff0c0'), (.5, '#f4d690'), (1, '#e0b868')], 0, 76, 0, 124, user=True)))
     out.append(path(poly_d(clip(strip_pts(smooth_pts([(0, 84), (40, 78), (90, 82), (128, 76)], 5, closed=False), 3), pts)), '#ffffff', .85))
     red = dict(hi='#ffb0a8', light='#ff6a5e', base='#ec3a3a', shade='#c0202a', deep='#86101c', bounce='#c42634')
-    parts = [path(poly_d(strip_pts([(64, 40), (64, 110)], 3)), art.tube(CHROME, 0, 0, 1, 0))]
-    c, _ = canopy(art, 64, 24, 40, 24, m=red, stripes=[0, 1], n=6)
+    parts = [path(poly_d(strip_pts([(64, 36), (64, 110)], 3.4)), art.tube(CHROME, 0, 0, 1, 0))]
+    c, _ = canopy(art, 66, 22, 46, 28, m=red, stripes=[0, 1], n=6)
     parts += c
     out.append(contact_shadow(art, 58, 110, 26, 4, .25, '#8a5a1a'))
     out.append(group(parts, 'rotate(-12 64 108)'))
@@ -131,7 +131,7 @@ def desert(art):
     out += hills(art, [[(0, 80), (40, 66), (80, 78), (128, 70), (128, 130), (0, 130)], [(0, 100), (30, 86), (70, 96), (110, 86), (128, 92), (128, 130), (0, 130)]],
                  [('#f0c070', '#d8a050'), ('#ffd890', '#e8a858')], pts, 66, 124)
     out.append(path(poly_d(clip(smooth_pts([(30, 86), (50, 92), (70, 96), (52, 104), (36, 98)], 4), pts)), '#b07830', .35))
-    out += cactus(art, 38, 104, 44)
+    out += cactus(art, 40, 108, 60)
     out += tile_coat(art, pts)
     return out
 
@@ -141,7 +141,7 @@ def palm(art, x, y, h, lean=10):
     out = [path(poly_d(strip_pts(smooth_pts(trunk, 6, closed=False), 6, 3.6)), art.lin([(0, '#c8946a'), (1, '#7a4e2a')], 0, 0, 1, 0))]
     top = (x + lean, y - h)
     g = dict(hi='#c8f0a0', light='#7ad05a', base='#3aa84a', shade='#257a34', deep='#145022', bounce='#2a8a3a')
-    for ang, L in ((-170, 26), (-130, 24), (-90, 18), (-50, 24), (-10, 26), (20, 18), (160, 18)):
+    for ang, L in ((-170, 34), (-130, 31), (-90, 23), (-50, 31), (-10, 34), (20, 24), (160, 24)):
         tip = polar(top[0], top[1], L, ang)
         mid = polar(top[0], top[1], L * .55, ang - 12 if ang < -90 else ang + 12)
         mid = (mid[0], mid[1] - 4)
@@ -160,7 +160,7 @@ def desert_island(art):
     out.append(ellipse(64, 96, 50, 14, art.fade('#9af0f0', .6)))
     isl = smooth_pts([(18, 96), (34, 86), (64, 82), (96, 86), (110, 96), (90, 104), (40, 104)], 5)
     out.append(path(poly_d(isl), art.lin([(0, '#fff2c8'), (.6, '#f4d690'), (1, '#d8a860')], 0, 82, 0, 104, user=True)))
-    out += palm(art, 58, 92, 52, 14)
+    out += palm(art, 56, 94, 60, 16)
     out += tile_coat(art, pts)
     return out
 
@@ -186,33 +186,103 @@ def national_park(art):
 # ---------------------------------------------------------------- city and sky scenes
 
 def foggy(art):
-    """🌁 foggy: a suspension bridge's red towers rising out of soft grey banks of fog."""
-    pts, sky = sky_tile(art, ['#b8c4d4', '#d8e0ea', '#eef2f6'])
+    """🌁 foggy: the Golden Gate in the morning fog. Its two orange towers (the near one big, the far one small,
+    so the bridge runs away from us) rise out of a thick bank of mist that hides the water and swallows the deck;
+    the main cable swings from tower to tower with its hangers."""
+    pts, sky = sky_tile(art, ['#93a9c4', '#c9d4e2', '#eceef0'])
     out = [sky]
-    red = art.lin([(0, '#e86a4a'), (1, '#a83a20')], 0, 0, 1, 0)
-    for x in (34, 94):
-        out.append(path(poly_d(clip([(x - 4, 22), (x + 4, 22), (x + 5, 124), (x - 5, 124)], pts)), red))
-        for y in (30, 46):
-            out.append(rect(x - 5, y, 10, 3, 0, '#a83a20'))
-    cable = [(0, 50), (34, 22), (64, 52), (94, 22), (128, 50)]
-    out.append(path(poly_d(clip(strip_pts(smooth_pts(cable, 6, closed=False), 1.6), pts)), '#a83a20'))
-    out.append(path(poly_d(clip([(0, 70), (128, 70), (128, 76), (0, 76)], pts)), '#a83a20'))
-    for y, op in ((56, .75), (78, .85), (98, .95)):
-        band = clip(smooth_pts([(0, y), (30, y - 6), (64, y - 2), (96, y - 8), (128, y - 2), (128, y + 16), (0, y + 16)], 5), pts)
-        out.append(path(poly_d(band), art.lin([(0, '#ffffff', op), (1, '#e6ecf2', op)], 0, y - 8, 0, y + 16, user=True)))
+    orange = dict(hi='#ffb89a', light='#f0704a', base='#d04a2a', shade='#a0321a', deep='#6a1e0e', bounce='#b03c22')
+    cl = lambda poly: poly_d(clip(poly, pts))
+    # far tower
+    for x in (91, 101):
+        out.append(path(cl([(x - 1.8, 40), (x + 1.8, 40), (x + 2.2, 124), (x - 2.2, 124)]), art.tube(orange, x - 2, 0, x + 2, 0, user=True)))
+    for y in (44, 54):
+        out.append(rect(91, y, 10, 2, 0, orange['shade']))
+    # the deck, running away from us
+    out.append(path(cl([(0, 84), (128, 72), (128, 76), (0, 92)]), art.lin([(0, orange['light']), (1, orange['deep'])], 0, 72, 0, 92, user=True)))
+    # the cable and its hangers
+    cable = smooth_pts([(-6, 44), (35, 14), (66, 66), (96, 40), (134, 56)], 8, closed=False)
+    hang = ''
+    for x, y in cable[6::3]:
+        if 4 < x < 124 and y < 80:
+            deck_y = 84 - 12 * x / 128
+            hang += poly_d([(x - .45, y), (x + .45, y), (x + .45, deck_y), (x - .45, deck_y)])
+    out.append(path(hang, orange['base'], .8))
+    out.append(path(cl(strip_pts(cable, 2.2, 1.2)), orange['shade']))
+    # near tower: two legs, the stepped portal struts, the caps
+    for x in (26, 44):
+        out.append(path(cl([(x - 3.6, 14), (x + 3.6, 14), (x + 4.4, 130), (x - 4.4, 130)]), art.tube(orange, x - 4, 0, x + 4, 0, user=True)))
+        out.append(path(poly_d(rrect_pts(x - 4.2, 10, 8.4, 5, 1.2)), art.lin([(0, orange['hi']), (1, orange['base'])])))
+    for y, h in ((20, 4), (38, 4), (58, 4)):
+        out.append(path(poly_d([(29, y), (41, y), (41, y + h), (29, y + h)]), art.lin([(0, orange['light']), (1, orange['shade'])])))
+    # the fog: a thick bank below, a thin veil across the towers
+    for ex, ey, rx, ry, c, op in ((64, 120, 90, 40, '#c8d1dc', 1), (24, 102, 44, 26, '#e2e8ef', 1), (100, 100, 46, 26, '#e2e8ef', 1),
+                                  (60, 94, 50, 18, '#f4f6f9', 1), (36, 114, 50, 18, '#ffffff', 1), (96, 116, 44, 16, '#f6f8fa', 1),
+                                  (34, 86, 30, 10, '#ffffff', .9),
+                                  (70, 66, 64, 7, '#ffffff', .7), (30, 50, 40, 5, '#f4f6f9', .5)):
+        out.append(mist(art, ex, ey, rx, ry, c, op, pts))
     out += tile_coat(art, pts)
     return out
 
 
+def city3d(art, tile_pts, rows, pal, seed=1):
+    """A city of 3D blocks in the set's three-quarter view (the house's projection): each row of buildings stands
+    on its own line, the back rows paler and smaller (air between us and them), the front rows full colour; each
+    block has its lit front, its shaded side and its top, and a grid of windows, some of them lit."""
+    out = []
+    k = seed
+    for row in rows:
+        depth, ybot, haze, blocks = row['depth'], row['ybot'], row.get('haze', 0), row['blocks']
+        front_c = mix(pal['front'], pal['haze'], haze)
+        side_c = mix(pal['side'], pal['haze'], haze)
+        top_c = mix(pal['top'], pal['haze'], haze)
+        for x0, x1, ytop in blocks:
+            f, sd, t = box_pts(x0, x1, ytop, ybot, depth)
+            for poly, fill in ((sd, art.lin([(0, side_c), (1, deeper(side_c, .25))], 0, ytop, 0, ybot, user=True)),
+                               (t, top_c),
+                               (f, art.lin([(0, lighter(front_c, pal.get('front_lift', .12))), (1, deeper(front_c, .2))], 0, ytop, 0, ybot, user=True))):
+                q = clip(poly, tile_pts)
+                if len(q) > 2:
+                    out.append(path(poly_d(q), fill))
+            lit, dark = '', ''
+            ww = 3.2 if depth > .3 else 2.4
+            cols = max(1, int((x1 - x0 - 3) // (ww + 2.6)))
+            gap = (x1 - x0 - cols * ww) / (cols + 1)
+            y = ytop + 4
+            while y + 4 < min(ybot, 124) - 2:
+                for c_ in range(cols):
+                    k = (k * 1103515245 + 12345) % 2147483648
+                    x = x0 + gap + c_ * (ww + gap)
+                    q = clip([(x, y), (x + ww, y), (x + ww, y + 4), (x, y + 4)], tile_pts)
+                    if len(q) < 3:
+                        continue
+                    if (k >> 8) % 100 < pal['lit'] * 100 * (1 - haze * .5):
+                        lit += poly_d(q)
+                    else:
+                        dark += poly_d(q)
+                y += 7
+            if dark:
+                out.append(path(dark, pal['win'], 1 - haze * .6))
+            if lit:
+                out.append(path(lit, pal['lit_c'], 1 - haze * .5))
+    return out
+
+
 def night_stars(art):
-    """🌃 night with stars: a deep blue night sky full of stars and a crescent moon over the dark city with its
-    lit windows."""
-    pts, sky = sky_tile(art, ['#0e1638', '#1a2a5a', '#2a3a7a'])
+    """🌃 night with stars: a deep blue night full of stars and a crescent moon over a city of 3D blocks, dark
+    blue-violet, their windows lit warm yellow; the glow of the streets on the horizon."""
+    pts, sky = sky_tile(art, ['#0a1030', '#16245a', '#2e3a7e'])
     out = [sky]
-    out += stars_bg([(18, 16, 3), (40, 26, 2), (58, 12, 2.4), (86, 30, 1.8), (110, 16, 2.6), (30, 44, 1.6), (70, 40, 1.6)])
-    pc = [polar(98, 32, 12, a) for a in range(60, 301, 15)] + [polar(103, 30, 10, a) for a in range(300, 59, -15)]
-    out.append(path(poly_d(pc), art.lin([(0, '#fff6c0'), (1, '#ffd23a')])))
-    out += city_silhouette(art, pts, 90, art.lin([(0, '#2a3458'), (1, '#121a30')], 0, 40, 0, 124, user=True), '#ffd86a')
+    out += stars_bg([(16, 14, 4.4), (38, 26, 3), (58, 12, 3.6), (78, 28, 2.6), (28, 42, 2.4), (62, 38, 2), (116, 46, 2.4)])
+    out.append(glow(art, 100, 24, 18, '#fff6c0', .25))
+    from sets3d_b._travel_sky import crescent_pts
+    pc = crescent_pts(100, 24, 11, 106, 20, 10, 24)
+    out.append(path(poly_d(pc), art.lin([(0, '#fffbe0'), (1, '#ffd23a')])))
+    out.append(mist(art, 64, 120, 70, 30, '#6a5aa8', .5, pts))
+    pal = dict(front='#3a4a8a', side='#232c5a', top='#5a6aa8', haze='#3a4886', win='#1a2248', lit_c='#ffd86a', lit=.42, front_lift=.1)
+    rows = [dict(depth=.22, ybot=96, haze=.55, blocks=[(4, 18, 60), (30, 42, 50), (56, 66, 64), (82, 94, 46), (104, 116, 58)]),
+            dict(depth=.35, ybot=124, haze=0, blocks=[(-4, 18, 70), (20, 40, 54), (44, 58, 76), (62, 80, 60), (86, 100, 80), (104, 128, 66)])]
+    out += city3d(art, pts, rows, pal, seed=3)
     out += tile_coat(art, pts)
     return out
 
@@ -265,21 +335,48 @@ def sunrise(art):
 
 
 def dusk(art):
-    """🌆 a cityscape at dusk: the sky turning from violet to orange behind the dark city, the first windows lit."""
-    pts, sky = sky_tile(art, ['#4a3a8a', '#b86aa0', '#ffa86a'])
+    """🌆 a cityscape at dusk: the sun has just gone; the sky runs from violet overhead to pink and a band of orange
+    on the horizon behind the city. The 3D blocks stand against it in mauve, their sides already in shade, the
+    first windows lighting up; down in the street the evening traffic draws streaks of white and red light."""
+    pts, sky = sky_tile(art, ['#3e3486', '#9a5aa0', '#f08a7a', '#ffb870'])
     out = [sky]
-    out += stars_bg([(20, 18, 1.8), (100, 14, 1.6)])
-    out += city_silhouette(art, pts, 90, art.lin([(0, '#4a3a6a'), (1, '#1e1a34')], 0, 40, 0, 124, user=True), '#ffd86a', seed=5)
+    out += stars_bg([(20, 16, 1.8), (46, 10, 1.2)])
+    out.append(mist(art, 64, 80, 70, 20, '#ffc890', .6, pts))
+    pal = dict(front='#7a5a9a', side='#4a3a6e', top='#b08ab8', haze='#c88aa8', win='#3a2e5a', lit_c='#ffd27a', lit=.22, front_lift=.18)
+    rows = [dict(depth=.22, ybot=96, haze=.5, blocks=[(6, 20, 54), (34, 46, 44), (60, 72, 58), (84, 96, 40), (106, 120, 52)]),
+            dict(depth=.35, ybot=104, haze=0, blocks=[(-4, 16, 64), (18, 38, 50), (42, 56, 70), (60, 80, 56), (84, 98, 72), (102, 128, 60)])]
+    out += city3d(art, pts, rows, pal, seed=7)
+    # the street and its light trails
+    out.append(path(poly_d(clip([(0, 104), (128, 104), (128, 130), (0, 130)], pts)), art.lin([(0, '#3a3050'), (1, '#1e1a30')], 0, 104, 0, 124, user=True)))
+    for y, c, op in ((108, '#fff2c8', .9), (112, '#ffe08a', .7), (116, '#ff5a4a', .85), (119.5, '#ff3a3a', .6)):
+        out.append(path(poly_d(clip(strip_pts([(0, y), (128, y - 1.5)], .9), pts)), c, op))
+    for x in (14, 54, 94):
+        out.append(glow(art, x, 100, 7, '#ffd27a', .7))
+        out.append(circle(x, 100, 1.4, '#fff6d0'))
     out += tile_coat(art, pts)
     return out
 
 
 def sunset(art):
-    """🌇 sunset: the big orange sun going down behind the buildings of the city, the warm sky."""
-    pts, sky = sky_tile(art, ['#ff8a5a', '#ffb05a', '#ffe08a'])
+    """🌇 sunset: the big orange sun going down in the gap between two tall towers, its rays fanning over the warm
+    sky; the towers' sides that face it glow orange, their fronts in shadow, and they throw long shadows down the
+    street towards us."""
+    pts, sky = sky_tile(art, ['#ff7a4a', '#ffa45a', '#ffd88a'])
     out = [sky]
-    out += sun_disc(art, 64, 62, 26, rays=False)
-    out += city_silhouette(art, pts, 92, art.lin([(0, '#8a3a3a'), (1, '#3a1420')], 0, 60, 0, 124, user=True), '#ffc86a', seed=3, k=.62)
+    for i in range(9):                                   # soft rays fanning out from the sun
+        a = -180 + i * 22.5
+        p1, p2 = polar(64, 80, 90, a - 4), polar(64, 80, 90, a + 4)
+        out.append(path(poly_d(clip([(64, 80), p1, p2], pts)), '#fff2b0', .18))
+    out += sun_disc(art, 64, 78, 22, rays=False)
+    # the street, the long shadows towards us
+    out.append(path(poly_d(clip([(0, 100), (128, 100), (128, 130), (0, 130)], pts)), art.lin([(0, '#e88a5a'), (1, '#a84a3a')], 0, 100, 0, 124, user=True)))
+    out.append(path(poly_d(clip([(64, 100), (112, 100), (128, 112), (128, 130), (100, 130)], pts)), '#5a1a2a', .25))
+    # two towers framing the sun (lit sides face the gap), smaller blocks in front
+    pal = dict(front='#7a3a4a', side='#ff9a5a', top='#ffc890', haze='#ffb07a', win='#4a1a2a', lit_c='#ffe08a', lit=.12, front_lift=.1)
+    rows = [dict(depth=.22, ybot=100, haze=.55, blocks=[(84, 96, 70), (100, 114, 76)]),
+            dict(depth=.42, ybot=100, haze=0, blocks=[(4, 36, 18), (92, 120, 30)])]
+    out += city3d(art, pts, rows, pal, seed=11)
+    out.append(path(poly_d(clip([(16, 100), (40, 100), (28, 124), (0, 124), (0, 112)], pts)), '#5a1a2a', .22))
     out += tile_coat(art, pts)
     return out
 

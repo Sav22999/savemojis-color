@@ -194,7 +194,7 @@ def compass(art):
     out.append(path(poly_d(rose), '#c8c0b0', .55))
     # the needle, turned a little
     a = -20
-    n = [polar(cx, cy, r * .72, a - 90), polar(cx, cy, r * .12, a), polar(cx, cy, r * .72, a + 90), polar(cx, cy, r * .12, a + 180)]
+    n = [polar(cx, cy, r * .82, a - 90), polar(cx, cy, r * .2, a), polar(cx, cy, r * .82, a + 90), polar(cx, cy, r * .2, a + 180)]
     out.append(path(poly_d([n[0], n[1], (cx, cy), n[3]]), art.lin([(0, '#ff6a5e'), (1, '#b01826')], 0, 0, 1, 0)))
     out.append(path(poly_d([n[2], n[1], (cx, cy), n[3]]), art.lin([(0, '#ffffff'), (1, '#b8c0cc')], 0, 0, 1, 0)))
     out.append(circle(cx, cy, 4, art.ball(GOLD)))
@@ -246,7 +246,7 @@ def mountain_shape(art, peaks, m, snow=None, base_y=112, green=False):
 def snow_mountain(art):
     """🏔️ a snow-capped mountain: two blue-grey rocky peaks, the big one in front, with white snow caps."""
     out = [contact_shadow(art, 64, 114, 60, 5, .25)]
-    out += mountain_shape(art, [(40, 40), (82, 14)], ROCK_BLUE, snow=.42)
+    out += mountain_shape(art, [(40, 40), (82, 14)], ROCK_BLUE, snow=.52)
     return out
 
 

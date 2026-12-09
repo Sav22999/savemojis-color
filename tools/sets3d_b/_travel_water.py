@@ -35,16 +35,19 @@ def sailboat(art):
     """⛵ a sailing boat: the white hull with a red band, the mast, the big mainsail and the jib bellied by the wind,
     a little pennant on top."""
     out = []
-    out.append(path(capsule_d((62, 10), (62, 92), 2), art.tube(dict(WHITE_M, base='#c8a070', shade='#8a6030'), 0, 0, 1, 0)))
-    out.append(path(poly_d([(62, 8), (76, 12), (62, 16)]), art.lin([(0, '#ff6a5e'), (1, '#c81a28')])))
-    sail = dict(hi='#ffffff', light='#ffffff', base='#f4f6f8', shade='#cfd6e0', deep='#9aa6b8', bounce='#b8c2d0')
-    main = smooth_pts([(58, 14), (50, 40), (34, 66), (20, 84), (58, 86)], 6, closed=False) + [(58, 86)]
-    main = [(58, 14), (44, 40), (30, 64), (16, 86), (58, 86)]
-    main = smooth_pts([(58, 14), (40, 44), (16, 86), (38, 84), (58, 86)], 6)
-    out.append(path(poly_d(main), art.lin([(0, sail['shade']), (.4, sail['hi']), (1, sail['base'])], 16, 0, 58, 0, user=True)))
-    out += crease(art, [(54, 24), (44, 52), (30, 80)], 2, '#9aa6b8', .25)
-    jib = smooth_pts([(66, 18), (88, 54), (108, 86), (84, 86), (66, 86)], 6)
-    out.append(path(poly_d(jib), art.lin([(0, sail['hi']), (.6, sail['base']), (1, sail['shade'])], 66, 0, 108, 0, user=True)))
+    out.append(path(capsule_d((62, 4), (62, 92), 2.2), art.tube(dict(WHITE_M, base='#c8a070', shade='#8a6030'), 0, 0, 1, 0)))
+    out.append(path(poly_d([(62, 2), (78, 6.5), (62, 11)]), art.lin([(0, '#ff6a5e'), (1, '#c81a28')])))
+    sail = dict(hi='#ffffff', light='#ffffff', base='#eef1f5', shade='#b4c0d0', deep='#8a98ae', bounce='#b8c2d0')
+    # big sails bellied by the wind: the mainsail behind the mast, the jib ahead of it
+    main = smooth_pts([(58, 8), (38, 40), (8, 86), (34, 85), (58, 86)], 6)
+    out.append(path(poly_d([(x + 1.5, y + 2) for x, y in main]), '#1a2a4a', .14))
+    out.append(path(poly_d(main), art.lin([(0, sail['deep']), (.35, sail['hi']), (.8, sail['base']), (1, sail['shade'])], 8, 0, 58, 0, user=True)))
+    out += crease(art, [(54, 20), (42, 50), (26, 80)], 2.4, '#7a88a0', .3)
+    jib = smooth_pts([(66, 12), (92, 50), (116, 86), (88, 86), (66, 86)], 6)
+    out.append(path(poly_d([(x + 1.5, y + 2) for x, y in jib]), '#1a2a4a', .14))
+    out.append(path(poly_d(jib), art.lin([(0, sail['hi']), (.55, sail['base']), (1, sail['deep'])], 66, 0, 116, 0, user=True)))
+    out.append(path(poly_d(clip(main, [(0, 78), (128, 78), (128, 86), (0, 86)])), art.lin([(0, '#5a9aff'), (1, '#1a4ab8')])))
+    out.append(path(poly_d(clip(jib, [(0, 78), (128, 78), (128, 86), (0, 86)])), art.lin([(0, '#5a9aff'), (1, '#1a4ab8')])))
     out.append(glass(art, main, '#ffffff', hl=.35, dots=0, edge=.25))
     out.append(glass(art, jib, '#ffffff', hl=.3, dots=0, edge=.25))
     out += sea(art, 102)
@@ -192,19 +195,19 @@ def ship(art):
 def anchor(art):
     """⚓ an anchor in dark steel: the ring, the stock across the shank, the curved arms ending in pointed flukes,
     all ONE solid."""
-    d = 'M53 15a11 11 0 1 0 22 0a11 11 0 1 0 -22 0ZM58.5 15a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0Z'
-    d += capsule_d((40, 34), (88, 34), 4.5)
-    d += capsule_d((64, 27), (64, 112), 6, 5)
-    arm = [polar(64, 70, 44, a) for a in range(158, 21, -8)]
-    d += poly_d(rounded_pts(strip_pts(arm, 10, 10), 2, 2))
+    d = 'M51 15a13 13 0 1 0 26 0a13 13 0 1 0 -26 0ZM57.5 15a6.5 6.5 0 1 1 13 0a6.5 6.5 0 1 1 -13 0Z'
+    d += capsule_d((36, 36), (92, 36), 5.6)
+    d += capsule_d((64, 27), (64, 114), 7.4, 6)
+    arm = [polar(64, 70, 46, a) for a in range(160, 19, -8)]
+    d += poly_d(rounded_pts(strip_pts(arm, 13, 13), 2, 2))
     for s_, a in ((1, 22), (-1, 158)):
-        tip = polar(64, 70, 44, a)
+        tip = polar(64, 70, 46, a)
         rx, ry = math.cos(math.radians(a)), math.sin(math.radians(a))
         tx, ty = -ry * s_ * -1, rx * s_ * -1          # along the arm, upwards
         if ty > 0:
             tx, ty = -tx, -ty
-        apex = (tip[0] + tx * 20, tip[1] + ty * 20)
-        d += poly_d([apex, (tip[0] + rx * 11 - tx * 2, tip[1] + ry * 11 - ty * 2), (tip[0] - rx * 6, tip[1] - ry * 6)])
+        apex = (tip[0] + tx * 24, tip[1] + ty * 24)
+        d += poly_d([apex, (tip[0] + rx * 13 - tx * 2, tip[1] + ry * 13 - ty * 2), (tip[0] - rx * 7.5, tip[1] - ry * 7.5)])
     m = dict(hi='#9fb4d0', light='#6a82a8', base='#3a5480', shade='#243a60', deep='#14223e', bounce='#2a426c')
     out = [path(d, '#0a1428', .18, transform='translate(2 3)')]
     out.append(path(d, art.lin([(0, m['hi']), (.3, m['light']), (.65, m['base']), (1, m['shade'])], 20, 10, 108, 118, user=True)))

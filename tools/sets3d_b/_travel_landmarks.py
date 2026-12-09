@@ -96,42 +96,82 @@ def wedding(art):
     out.append(path(smooth_d([(tx - 4, 34), (tx - 4, 26), (tx, 22), (tx + 4, 26), (tx + 4, 34)], k=.8), '#6a4a5a'))
     out.append(circle(tx, 30, 2.6, art.ball(GOLD)))
     out.append(path(poly_d([(tx - 10, 17), (tx, 6), (tx + 10, 17)]), art.lin([(0, pink['light']), (1, pink['shade'])], 0, 0, 1, 1)))
-    out += heart3d(art, tx, 0 + 2, 6.4)
+    out.append(glow(art, tx, 10, 15, '#ff6a9a', .5))
+    out += heart3d(art, tx, 10, 8.4)
     return out
 
 
 def tokyo_tower(art):
-    """🗼 Tokyo Tower: a tall lattice tower in orange and white bands, its four legs spreading in a wide arch at the
-    bottom, the two observation decks, the antenna on top."""
-    out = paving(art, 64, 120, 46, 6)
-    orange = art.lin([(0, '#ff9a5a'), (.4, '#ff6a2a'), (1, '#c8400e')], 0, 0, 1, 0)
-    white = art.lin([(0, '#ffffff'), (.5, '#f0f2f4'), (1, '#b8bec8')], 0, 0, 1, 0)
-    # silhouette: a tapering A with an arch cut out at the bottom
-    def half_w(y):
-        t = (y - 10) / (118 - 10)
-        return 4 + 42 * t ** 1.7
-    outer_l = [(64 - half_w(y), y) for y in range(28, 119, 6)]
-    outer_r = [(64 + half_w(y), y) for y in range(118, 27, -6)]
-    arch = [(64 + 28 * math.cos(math.radians(a)), 118 - 30 * math.sin(math.radians(a))) for a in range(0, 181, 15)]
-    shape = outer_l + [(36, 118)] + arch[::-1][::-1][::-1] + [(92, 118)] + outer_r
-    shape = outer_l + [(64 - 28, 118)] + [(64 - 28 * math.cos(math.radians(a)), 118 - 30 * math.sin(math.radians(a))) for a in range(0, 181, 15)] + outer_r
-    # bands
-    bands = [(28, 40, white), (40, 52, orange), (52, 64, white), (64, 80, orange), (80, 92, white), (92, 119, orange)]
-    for y0, y1, fill in bands:
-        band = [p for p in shape]
-        sub = clip(shape, [(0, y0), (128, y0), (128, y1), (0, y1)])
-        out.append(path(poly_d(clip_strip(shape, y0, y1)), fill))
-    # lattice suggestion: a few diagonal braces in a darker tone
-    for y0 in range(32, 110, 12):
-        w0, w1 = half_w(y0), half_w(y0 + 12)
-        out.append(path(poly_d(strip_pts([(64 - w0 * .8, y0), (64 + w1 * .8, y0 + 12)], 1)), '#8a2a0a', .35))
-        out.append(path(poly_d(strip_pts([(64 + w0 * .8, y0), (64 - w1 * .8, y0 + 12)], 1)), '#8a2a0a', .35))
-    # observation decks and antenna
-    for y, w, h in ((60, 18, 9), (36, 10, 6)):
-        out.append(path(poly_d(rrect_pts(64 - w, y, 2 * w, h, 2)), art.lin([(0, '#ffffff'), (1, '#9aa4b2')], 0, 0, 1, 0)))
-        out.append(rect(64 - w + 2, y + 2, 2 * w - 4, h * .4, 1, '#3a6a9a'))
-    out.append(path(capsule_d((64, 2), (64, 30), 1.6), white))
-    out.append(path(poly_d(rrect_pts(61, 18, 6, 6, 1)), orange))
+    """🗼 Tokyo Tower: a steel lattice tower painted in bands of international orange and white. Four legs spread
+    wide at the foot with a big open arch between them; above it the lattice tapers in bays braced with crosses,
+    the two-storey main deck a third of the way up, the small top deck, the striped antenna."""
+    out = paving(art, 64, 120, 48, 6)
+
+    def hw(y):                                   # half width of the tower at height y
+        if y <= 34:
+            return 5 + (y - 22) * .2
+        t = (y - 34) / (118 - 34)
+        return 7.4 + 40 * t ** 1.9
+
+    def leg(y):
+        return 1.6 + 3 * (y - 22) / 96 + (6 * ((y - 80) / 38) ** 1.3 if y > 80 else 0)
+    d = ''
+    # the two legs (outer edges), as one strip each
+    ys = list(range(22, 119, 4)) + [118]
+    for s_ in (-1, 1):
+        outer = [(64 + s_ * hw(y), y) for y in ys]
+        inner = [(64 + s_ * (hw(y) - leg(y)), y) for y in ys][::-1]
+        d += poly_d(outer + inner) if s_ < 0 else poly_d(outer[::-1] + inner[::-1])
+    # bays: girders at these heights, a cross in each bay
+    levels = [34, 40, 46, 52, 58, 68, 74, 80]
+    web = []
+    for y in levels:
+        w = hw(y) - leg(y) * .5
+        d += poly_d([(64 - w, y - 1), (64 + w, y - 1), (64 + w, y + 1), (64 - w, y + 1)])
+    for y0, y1 in zip(levels, levels[1:]):
+        a0, a1 = hw(y0) - leg(y0) * .6, hw(y1) - leg(y1) * .6
+        t = 1 + (y1 - 34) / 70
+        d += poly_d(strip_pts([(64 - a0, y0), (64 + a1, y1)], t))
+        d += poly_d(strip_pts([(64 + a0, y0), (64 - a1, y1)], t))
+    # the arch between the legs at the foot, with braces from the legs up to it
+    arch = [(64 + (hw(104) - leg(104) + .5) * math.cos(math.radians(a)), 104 - 20 * math.sin(math.radians(a))) for a in range(0, 181, 10)]
+    d += poly_d(strip_pts(arch, 2.8))
+    for s_ in (-1, 1):
+        for ya, yb, xb in ((80, 88, 20), (88, 96, 28)):
+            d += poly_d(strip_pts([(64 + s_ * (hw(ya) - 2), ya), (64 + s_ * (hw(yb) - 3), yb)], 1.6))
+            d += poly_d(strip_pts([(64 + s_ * (hw(ya) - 2), ya + 4), (64 + s_ * xb * .5, 84.5)], 1.3))
+    # each leg is a lattice too: an inner chord and a zig-zag between the chords
+    for s_ in (-1, 1):
+        inner = [(64 + s_ * (hw(y) - leg(y) - 1.2), y) for y in range(84, 119, 2)]
+        zz = []
+        for i, y in enumerate(range(84, 119, 6)):
+            zz.append((64 + s_ * (hw(y) - (leg(y) if i % 2 else 0) - .8), y))
+        d += poly_d(strip_pts(zz, 1.1))
+    # the web of the lattice seen through itself: a faint fill of the bays keeps the silhouette whole
+    sil = [(64 - hw(y), y) for y in range(30, 81, 5)] + [(64 + hw(y), y) for y in range(80, 29, -5)]
+    out.append(path(poly_d(sil), '#ff8a5a', .22))
+    out.append(path(d, '#5a2a1a', .4, transform='translate(.8 .8)'))
+    # orange and white bands (as on the real tower), one paint for the whole lattice, lit from the left
+    bands = [(22, 'w'), (30, 'o'), (37, 'w'), (44, 'o'), (51, 'w'), (66, 'o'), (77, 'w'), (88, 'o'), (124, None)]
+    stops = []
+    for (y0, c), (y1, _) in zip(bands, bands[1:]):
+        col = '#ff5a1e' if c == 'o' else '#f6f3f0'
+        stops += [((y0 - 22) / 102, col), ((y1 - 22) / 102 - .0005, col)]
+    out.append(path(d, art.lin(stops, 0, 22, 0, 124, user=True)))
+    out.append(path(d, art.lin([(0, '#ffffff', .25), (.35, '#ffffff', 0), (.55, '#000000', 0), (1, '#3a0a00', .4)], 16, 0, 112, 0, user=True)))
+    # the main deck (two storeys of glass) and the top deck
+    for y, w, h in ((58, hw(58) + 5, 10), (30, hw(30) + 3.5, 6)):
+        out.append(path(poly_d(rrect_pts(64 - w, y, 2 * w, h, 1.6)), art.lin([(0, '#ffffff'), (.5, '#e2e6ec'), (1, '#9aa4b2')], 64 - w, 0, 64 + w, 0, user=True)))
+        for k in range(1 if h < 8 else 2):
+            out.append(rect(64 - w + 1.6, y + 1.6 + k * 4.4, 2 * w - 3.2, 2.4, .6, art.lin([(0, '#bfe6ff'), (1, '#2f6aa8')], 0, 0, 1, 0)))
+    # the antenna, striped
+    ant = [(62.2, 30), (63.4, 2), (64.6, 2), (65.8, 30)]
+    stops = []
+    for i in range(7):
+        col = '#ff5a1e' if i % 2 else '#fbfbfb'
+        stops += [(i / 7, col), ((i + 1) / 7 - .001, col)]
+    out.append(path(poly_d(ant), art.lin(stops, 0, 2, 0, 30, user=True)))
+    out.append(path(poly_d(ant), art.lin([(0, '#ffffff', .2), (1, '#000000', .3)], 62, 0, 66, 0, user=True)))
     return out
 
 
@@ -152,33 +192,40 @@ def clip_strip(shape, y0, y1):
 
 
 def liberty(art):
-    """🗽 the Statue of Liberty: the green copper figure in her robe on the stone pedestal, the right arm raised
-    high with the golden torch flame, the spiked crown, the tablet held in the left arm."""
-    cu = dict(hi='#c8f0dc', light='#7ad0b0', base='#3aa888', shade='#24806a', deep='#14544a', bounce='#2a8a74')
-    out = paving(art, 64, 120, 40, 6)
+    """🗽 the Statue of Liberty: the green copper figure in her long robe on a stone pedestal; her right arm raised
+    high holding the torch with its golden flame, the crown of seven spikes, the tablet held against her left side."""
+    cu = dict(hi='#d0f6e4', light='#86d8b8', base='#46b090', shade='#2a8a70', deep='#155a4a', bounce='#2a8a74')
+    out = [contact_shadow(art, 64, 122, 34, 4, .3)]
     # pedestal
-    out.append(path(poly_d([(40, 120), (44, 100), (84, 100), (88, 120)]), art.lin([(0, '#f0e6d0'), (.6, '#d0c2a4'), (1, '#9a8c70')], 0, 0, 1, 0)))
-    out.append(path(poly_d(rrect_pts(38, 96, 52, 6, 1.5)), art.lin([(0, '#fff6e4'), (1, '#c8b898')])))
-    # the figure: robe, raised arm, head as one silhouette
-    fig = smooth_pts([(48, 96), (50, 76), (52, 58), (54, 46), (50, 40), (44, 30), (40, 16), (44, 14), (50, 28), (56, 38), (60, 36),
-                      (68, 36), (74, 44), (78, 56), (80, 76), (82, 96)], 5)
-    out.append(path(poly_d(fig), art.lin([(0, cu['light']), (.35, cu['hi']), (.6, cu['base']), (1, cu['shade'])], 44, 0, 84, 0, user=True)))
-    out += crease(art, [(58, 50), (60, 70), (58, 94)], 1.6, cu['deep'], .35)
-    out += crease(art, [(70, 52), (72, 74), (74, 94)], 1.4, cu['deep'], .3)
-    # the tablet against her left side
-    out.append(path(poly_d([(72, 52), (82, 48), (86, 70), (76, 74)]), art.lin([(0, cu['light']), (1, cu['shade'])], 0, 0, 1, 1)))
-    # head and crown
-    out.append(circle(64, 30, 7, art.ball(cu, .38, .32, .78)))
-    for a in range(-160, -15, 24):
-        p = polar(64, 30, 7, a)
-        q = polar(64, 30, 15, a)
-        out.append(path(poly_d([polar(64, 30, 6.5, a - 9), q, polar(64, 30, 6.5, a + 9)]), cu['light']))
-    out.append(path(poly_d(strip_pts([(56, 26), (72, 26)], 2.4)), cu['base']))
-    # the torch and flame
-    out.append(path(poly_d(rounded_pts([(38, 18), (46, 14), (46, 8), (38, 10)], 1.5, 3)), art.lin([(0, cu['light']), (1, cu['shade'])])))
-    out.append(glow(art, 40, 4, 10, '#ffd23a', .6))
-    out.append(path(smooth_d([(37, 9), (38, 2), (41, -4), (44, 2), (46, 8)], k=.7), art.lin([(0, '#fff6a0'), (.5, '#ffc21a'), (1, '#ff8a1e')])))
-    out.append(glass(art, fig, '#c8f0dc', hl=.35, dots=0, edge=.2))
+    out.append(path(poly_d([(42, 123), (46, 106), (82, 106), (86, 123)]), art.lin([(0, '#f4ead4'), (.55, '#d4c6a8'), (1, '#9a8c70')], 42, 0, 86, 0, user=True)))
+    out.append(path(poly_d(rrect_pts(40, 102, 48, 6, 1.5)), art.lin([(0, '#fff8e8'), (1, '#c8b898')])))
+    # the figure as ONE solid: robe, raised arm, forearm holding the tablet, head, crown spikes
+    robe = smooth_pts([(46, 103), (48, 86), (50, 68), (52, 54), (55, 46), (60, 43), (68, 43), (74, 46), (78, 54), (80, 68),
+                       (82, 86), (84, 103)], 5)
+    parts = [robe, capsule_pts((56, 50), (45, 30), 5.4, 4.4), capsule_pts((45, 30), (41, 17), 4.4, 3.6),
+             capsule_pts((76, 54), (82, 66), 4), capsule_pts((82, 66), (74, 74), 3.6), circle_pts(64, 33, 7.5, 32)]
+    for i in range(7):
+        a_ = -168 + i * 26
+        parts.append([polar(64, 33, 6, a_ - 11), polar(64, 33, 17.5, a_), polar(64, 33, 6, a_ + 11)])
+    d = solid_d(*parts)
+    body = art.lin([(0, cu['light']), (.3, cu['hi']), (.55, cu['base']), (1, cu['shade'])], 40, 0, 88, 0, user=True)
+    out.append(path(d, body))
+    # folds of the robe
+    out += crease(art, [(58, 54), (59, 76), (57, 102)], 1.6, cu['deep'], .35)
+    out += crease(art, [(68, 56), (70, 80), (71, 102)], 1.4, cu['deep'], .3)
+    # the tablet held against her left side: a slab with its thickness showing
+    tab = [(73, 48), (85, 45), (91, 72), (79, 76)]
+    out.append(path(poly_d([(85, 45), (88, 46), (94, 73), (91, 72)]), cu['deep']))
+    out.append(path(poly_d(rounded_pts(tab, 1.2, 2)), art.lin([(0, cu['hi']), (.5, cu['light']), (1, cu['base'])], 0, 0, 1, 1)))
+    out.append(path(capsule_d((88, 64), (76, 72), 3.4), art.tube(cu, 0, 60, 0, 76, user=True)))
+    # the face: a soft shade on the side away from the light
+    out.append(circle(66, 34, 6, art.fade(cu['deep'], .25)))
+    # the torch: the handle in her hand, the gilded cup, the flame and its glow
+    out.append(glow(art, 40, 7, 13, '#ffd23a', .55))
+    out.append(path(poly_d([(35.5, 13), (44.5, 13), (42.5, 18), (37.5, 18)]), art.lin([(0, '#fff2a0'), (1, '#b88a1a')], 35, 0, 45, 0, user=True)))
+    out.append(path(smooth_d([(35, 13), (35.5, 7), (38.5, 1.5), (40.5, 4.5), (42, 1), (45, 7), (45, 13)], k=.7),
+                    art.lin([(0, '#fff8c0'), (.45, '#ffcc22'), (1, '#ff8a10')], 0, 0, 0, 1)))
+    out.append(glass(art, robe, '#d0f6e4', hl=.35, dots=0, edge=.2))
     return out
 
 
@@ -207,8 +254,7 @@ def church(art):
     spire = [(tx0 - 2, 47), (51, 14), (tx1 + 2, 47)]
     out.append(path(poly_d([(51, 14), (tx1 + 2, 47), (tx1 + 14, 42)]), art.lin([(0, roof['base']), (1, roof['deep'])])))
     out.append(path(poly_d(spire), art.lin([(0, roof['hi']), (.5, roof['light']), (1, roof['shade'])], 0, 0, 1, 0)))
-    out.append(path(capsule_d((51, 2), (51, 16), 1.6), art.ball(GOLD)))
-    out.append(path(capsule_d((46.5, 6.5), (55.5, 6.5), 1.6), art.ball(GOLD)))
+    out.append(path(solid_d(capsule_pts((51, 0), (51, 17), 2.6), capsule_pts((43.5, 6), (58.5, 6), 2.6)), art.lin([(0, '#fff2a0'), (.5, '#ffc21a'), (1, '#b07a08')], 44, 0, 58, 17, user=True)))
     out.append(circle(51, 62, 6, '#ffffff'))
     out.append(circle(51, 62, 4.6, art.lin([(0, '#a8d4f0'), (1, '#3e72a8')])))
     out.append(path(smooth_d([(44, 116), (44, 92), (51, 84), (58, 92), (58, 116)], k=.8), art.lin([(0, '#a0643a'), (1, '#5a3418')])))
@@ -228,12 +274,13 @@ def mosque(art):
         out.append(path(smooth_d([(x - 7, 26), (x - 5, 18), (x, 8), (x + 5, 18), (x + 7, 26)], k=.8), art.tube(green, x - 7, 0, x + 7, 0, user=True)))
     body = rrect_pts(26, 66, 76, 50, 1)
     out.append(path(poly_d(body), art.lin([(0, white['hi']), (1, white['shade'])], 0, 0, 1, 1)))
-    out.append(path(poly_d(rrect_pts(40, 54, 48, 14, 1)), art.tube(white, 40, 0, 88, 0, user=True)))
-    dome = smooth_pts([(40, 56), (34, 42), (40, 26), (56, 16), (64, 8), (72, 16), (88, 26), (94, 42), (88, 56)], 6)
+    out.append(path(poly_d(rrect_pts(40, 58, 48, 10, 1)), art.tube(white, 40, 0, 88, 0, user=True)))
+    dome = smooth_pts([(38, 62), (29, 46), (36, 29), (54, 19), (64, 12), (74, 19), (92, 29), (99, 46), (90, 62)], 6)
     out.append(path(poly_d(dome), art.ball(green, .38, .3, .8)))
     out.append(glass(art, dome, '#b8f0c8', hl=.5, dots=1))
-    out.append(path(capsule_d((64, 2), (64, 10), 1.2), art.ball(GOLD)))
-    out.append(path(poly_d(crescent_small(64, -1, 4)), art.ball(GOLD)))
+    from sets3d_b._travel_sky import crescent_pts
+    out.append(path(capsule_d((64, 9), (64, 14), 1.4), art.ball(GOLD)))
+    out.append(path(poly_d(crescent_pts(64, 6, 5.6, 67.5, 3.6, 4.6, 16)), art.lin([(0, '#fff2a0'), (.5, '#ffc21a'), (1, '#b07a08')])))
     out.append(path(smooth_d([(54, 116), (54, 92), (64, 80), (74, 92), (74, 116)], k=.7), art.lin([(0, '#3a6a5a'), (1, '#143a2e')])))
     for x in (34, 86):
         out.append(path(smooth_d([(x - 4, 100), (x - 4, 86), (x, 80), (x + 4, 86), (x + 4, 100)], k=.7), art.lin([(0, '#a8d4f0'), (1, '#3e72a8')])))
@@ -259,20 +306,19 @@ def hindu_temple(art):
     out.append(path(smooth_d([(54, 116), (54, 96), (64, 86), (74, 96), (74, 116)], k=.7), art.lin([(0, '#5a2a10'), (1, '#2a1004')])))
     # the shikhara: a curving tower in horizontal tiers
     def w(y):
-        t = (y - 18) / (82 - 18)
-        return 6 + 30 * math.sin(t * math.pi / 2) ** 1.4
-    left = [(64 - w(y), y) for y in range(18, 83, 4)]
-    right = [(64 + w(y), y) for y in range(82, 17, -4)]
+        t = (y - 26) / (82 - 26)
+        return 7 + 30 * math.sin(t * math.pi / 2) ** 1.4
+    left = [(64 - w(y), y) for y in range(26, 83, 4)]
+    right = [(64 + w(y), y) for y in range(82, 25, -4)]
     tw = left + right
     out.append(path(poly_d(tw), art.lin([(0, m['light']), (.3, m['hi']), (.6, m['base']), (1, m['shade'])], 28, 0, 100, 0, user=True)))
-    for y in range(26, 82, 8):
-        out.append(path(poly_d(strip_pts([(64 - w(y), y), (64 + w(y), y)], 1.6)), m['deep'], .35))
-    out += crease(art, [(64, 20), (64, 50), (64, 80)], 2, m['deep'], .2)
+    out.append(path(''.join(poly_d(strip_pts([(64 - w(y), y), (64 + w(y), y)], 2.2)) for y in range(33, 82, 7)), m['deep'], .5))
+    out += crease(art, [(64, 28), (64, 54), (64, 80)], 2.4, m['deep'], .3)
     out.append(glass(art, tw, '#ffd8a0', hl=.4, dots=0, edge=.2))
-    out.append(ellipse(64, 17, 9, 3.4, art.lin([(0, m['hi']), (1, m['shade'])])))
-    out.append(path(smooth_d([(60, 15), (61, 8), (64, 4), (67, 8), (68, 15)], k=.8), art.ball(GOLD)))
-    out.append(path(capsule_d((64, -2), (64, 6), .8), '#8a5a2a'))
-    out.append(path(poly_d([(64, -2), (76, 1), (64, 4)]), art.lin([(0, '#ff8a3a'), (1, '#e8501a')])))
+    out.append(ellipse(64, 25, 12, 4.6, art.lin([(0, m['hi']), (1, m['shade'])])))
+    out.append(path(smooth_d([(58, 23), (59, 15), (64, 9), (69, 15), (70, 23)], k=.8), art.ball(GOLD)))
+    out.append(path(capsule_d((64, 2), (64, 11), 1), '#8a5a2a'))
+    out.append(path(poly_d([(64, 1.5), (82, 5.5), (64, 10)]), art.lin([(0, '#ffa04a'), (1, '#e84a10')])))
     return out
 
 
@@ -294,13 +340,14 @@ def synagogue(art):
         out.append(rect(cx - 10, 40, 20, 76, 1, art.tube(dict(STONE, hi='#fffaf0', light='#f4ead4', base='#e2d4b4'), cx - 10, 0, cx + 10, 0, user=True)))
         out.append(path(smooth_d([(cx - 11, 40), (cx - 9, 30), (cx, 22), (cx + 9, 30), (cx + 11, 40)], k=.8), art.ball(gold, .35, .3, .8)))
         out.append(path(poly_d(rrect_pts(cx - 3, 56, 6, 14, 3)), art.lin([(0, '#a8d4f0'), (1, '#3e72a8')])))
-    win = smooth_pts([(46, 92), (46, 70), (64, 54), (82, 70), (82, 92)], 6)
-    out.append(path(poly_d(win), art.lin([(0, '#bfe6ff'), (1, '#3e72a8')], 0, 0, 1, 1)))
-    a, b = star_of_david(64, 74, 12)
-    sd = poly_d(a) + poly_d(b)
-    out.append(path(sd, art.lin([(0, '#fff4c8'), (1, '#c08a14')]), evenodd=False))
-    out.append(path(poly_d([polar(64, 74, 6.4, -90 + i * 60) for i in range(6)]), art.lin([(0, '#bfe6ff'), (1, '#3e72a8')])))
-    out.append(path(smooth_d([(56, 116), (56, 100), (64, 94), (72, 100), (72, 116)], k=.7), art.lin([(0, '#8a5a2a'), (1, '#4a2a0e')])))
+    win = smooth_pts([(42, 98), (42, 70), (64, 48), (86, 70), (86, 98)], 6)
+    out.append(path(poly_d(win), art.lin([(0, '#5a9ae8'), (1, '#1a3a8a')], 0, 0, 1, 1)))
+    gold_f = art.lin([(0, '#fff4c8'), (.45, '#ffcc33'), (1, '#b07a08')], 46, 56, 82, 96, user=True)
+    for k in (0, 1):
+        o = [polar(64, 77, 19, -90 + k * 180 + i * 120) for i in range(3)]
+        n = [polar(64, 77, 12.2, -90 + k * 180 + i * 120) for i in range(3)]
+        out.append(path(poly_d(o) + poly_d(n[::-1]), gold_f))
+    out.append(path(smooth_d([(57, 116), (57, 104), (64, 99), (71, 104), (71, 116)], k=.7), art.lin([(0, '#8a5a2a'), (1, '#4a2a0e')])))
     return out
 
 
@@ -348,13 +395,14 @@ def fountain(art):
     """⛲ a fountain: the round stone basin full of water, the column with an upper bowl, the jets of water arching
     up from the top and falling into the basins."""
     out = [contact_shadow(art, 64, 118, 56, 6, .3)]
-    water = art.lin([(0, '#bfeaff'), (.5, '#5ab4f0'), (1, '#2f86d0')], 0, 0, 0, 1)
-    jet = art.lin([(0, '#e8f8ff', .95), (1, '#8ad0ff', .6)], 0, 0, 0, 1)
+    water = art.lin([(0, '#8ad8ff'), (.5, '#2f9ae8'), (1, '#1666c0')], 0, 0, 0, 1)
+    jet = art.lin([(0, '#bfeaff'), (.5, '#5ab8f5'), (1, '#2f8ae0', .8)], 0, 0, 0, 1)
     # jets
     for s in (-1, 1):
-        out.append(path(poly_d(strip_pts(bezier_pts((64, 18), (64 + s * 26, 0), (64 + s * 40, 30), n=16), 4, 2.2)), jet))
-        out.append(path(poly_d(strip_pts(bezier_pts((64 + s * 16, 52), (64 + s * 34, 44), (64 + s * 48, 80), n=16), 3.2, 1.8)), jet))
-    out.append(path(capsule_d((64, 6), (64, 24), 3), jet))
+        out.append(path(poly_d(strip_pts(bezier_pts((64, 16), (64 + s * 28, -4), (64 + s * 44, 36), n=16), 6.4, 3.4)), jet))
+        out.append(path(poly_d(strip_pts(bezier_pts((64 + s * 16, 52), (64 + s * 36, 42), (64 + s * 50, 84), n=16), 5, 2.6)), jet))
+    out.append(path(capsule_d((64, 4), (64, 24), 4.4), jet))
+    out.append(path(capsule_d((62.5, 6), (62.5, 20), 1.2), '#ffffff', .8))
     # the basin
     out.append(path(poly_d([(8, 92)] + [(64 - 56 * math.cos(math.radians(a)), 92 + 14 * math.sin(math.radians(a))) for a in range(0, 181, 12)] + [(120, 92), (118, 108)] +
                            [(64 + 54 * math.cos(math.radians(a)), 108 + 12 * math.sin(math.radians(a))) for a in range(0, 181, 12)] + [(10, 108)]),
@@ -428,24 +476,42 @@ def circus_tent(art):
 
 
 def carousel_horse(art):
-    """🎠 a carousel horse: a white wooden horse in mid-leap with a red saddle and gold trim, run through by the
-    striped golden pole."""
-    out = [contact_shadow(art, 64, 122, 30, 4, .25)]
-    out.append(path(capsule_d((64, 2), (64, 124), 3), art.tube(GOLD, 0, 0, 1, 0)))
-    for y in range(8, 124, 10):
-        out.append(path(poly_d(strip_pts([(61, y), (67, y + 5)], 1.6)), '#c88a0a', .5))
-    white = dict(hi='#ffffff', light='#ffffff', base='#f2eee8', shade='#cfc6ba', deep='#9a9080', bounce='#b8ae9e')
-    horse = smooth_pts([(28, 64), (40, 56), (66, 56), (86, 52), (92, 38), (100, 30), (112, 32), (116, 40), (110, 44), (104, 46),
-                        (100, 58), (98, 70), (104, 84), (112, 96), (104, 98), (92, 82), (80, 78), (60, 80), (44, 84), (30, 98), (22, 96),
-                        (30, 82), (26, 74)], 5)
-    out.append(path(poly_d(horse), art.ball(white, .38, .28, .85)))
-    out.append(path(smooth_d([(86, 40), (92, 30), (98, 26), (96, 36), (90, 48)], k=.7), art.lin([(0, '#ffd86a'), (1, '#c88a0a')])))
-    out.append(path(smooth_d([(28, 64), (16, 66), (8, 78), (18, 74), (26, 72)], k=.7), art.lin([(0, '#ffd86a'), (1, '#c88a0a')])))
-    out.append(path(smooth_d([(52, 54), (74, 52), (76, 66), (54, 68)], k=.6), art.ball(m_of('#e8303a'), .35, .3, .8)))
-    out.append(path(poly_d(strip_pts([(64, 68), (62, 84)], 2)), '#c88a0a'))
-    out.append(circle(106, 36, 2, '#2a1a10'))
-    out.append(path(poly_d(strip_pts([(100, 44), (88, 52), (76, 56)], 1.6)), '#c88a0a'))
-    out.append(glass(art, horse, '#ffffff', hl=.4, dots=0))
+    """🎠 a carousel horse: a white wooden horse caught mid-leap, its head and neck raised, the front legs tucked up,
+    the hind legs stretched back; a flowing golden mane and tail, a red saddle with gold trim and the reins; the
+    striped brass pole runs right through it."""
+    out = [contact_shadow(art, 62, 122, 30, 4, .25)]
+    # the pole (behind: it shows above and below the horse, so it seems to pass through)
+    out.append(path(capsule_d((58, 2), (58, 124), 3.2), art.tube(GOLD, 54, 0, 62, 0, user=True)))
+    d = ''.join(poly_d(strip_pts([(55, y), (61, y + 5)], 1.4)) for y in range(4, 122, 9))
+    out.append(path(d, '#b07a08', .5))
+    white = dict(hi='#ffffff', light='#ffffff', base='#f0ebe4', shade='#cdc3b6', deep='#968a7a', bounce='#b4a898')
+    # the far legs, a step darker
+    far = solid_d(capsule_pts((76, 70), (90, 76), 4), capsule_pts((90, 76), (86, 88), 3.4),
+                  capsule_pts((44, 72), (34, 90), 4.4), capsule_pts((34, 90), (30, 104), 3.2))
+    out.append(path(far, art.lin([(0, '#d8d0c4'), (1, '#a89c8c')], 0, 0, 1, 1)))
+    # the horse as ONE solid: barrel, chest, neck, head, near legs
+    horse = solid_d(ellipse_pts(60, 64, 27, 13.5, 36), capsule_pts((78, 62), (92, 34), 10, 7.4), capsule_pts((90, 32), (108, 42), 7.4, 5.2),
+                    capsule_pts((80, 70), (94, 82), 4.6), capsule_pts((94, 82), (86, 94), 3.6),
+                    capsule_pts((40, 68), (24, 84), 5), capsule_pts((24, 84), (12, 92), 3.6))
+    out.append(path(horse, art.rad([(0, white['hi']), (.45, white['base']), (.8, white['shade']), (1, white['deep'])], 60, 50, 60, user=True)))
+    # hooves, ear, eye, nostril
+    for x, y in ((86, 95), (11, 93)):
+        out.append(circle(x, y, 3.4, art.ball(GOLD)))
+    out.append(path(poly_d([(88, 28), (90, 18), (95, 27)]), art.lin([(0, '#ffffff'), (1, '#cdc3b6')])))
+    out.append(circle(97, 34, 2.2, '#2a1a10'))
+    out.append(circle(106, 42, 1.2, '#8a7a6a'))
+    # the mane and tail, gold, flowing back
+    mane = smooth_pts([(90, 24), (86, 34), (82, 46), (76, 56), (72, 52), (76, 40), (80, 28)], 4)
+    out.append(path(poly_d(mane), art.lin([(0, '#fff2a0'), (.5, '#ffc21a'), (1, '#c88a0a')], 0, 0, 1, 1)))
+    tail = smooth_pts([(36, 56), (24, 58), (12, 70), (8, 82), (18, 72), (28, 66), (36, 64)], 4)
+    out.append(path(poly_d(tail), art.lin([(0, '#fff2a0'), (.5, '#ffc21a'), (1, '#c88a0a')], 0, 0, 1, 1)))
+    # the saddle with its gold trim, the stirrup strap, the reins
+    out.append(path(poly_d(smooth_pts([(46, 52), (56, 48), (70, 50), (72, 64), (60, 68), (48, 64)], 4)), art.ball(m_of('#e8303a'), .35, .3, .8)))
+    out.append(path(poly_d(strip_pts(smooth_pts([(46, 54), (58, 50), (72, 52)], 4, closed=False), 1.8)), art.ball(GOLD)))
+    out.append(path(poly_d(strip_pts([(62, 66), (62, 80)], 1.2)), '#c88a0a'))
+    out.append(path(poly_d(rrect_pts(58.5, 80, 7, 3, 1)), art.ball(GOLD)))
+    out.append(path(poly_d(strip_pts(smooth_pts([(104, 44), (90, 48), (74, 52)], 4, closed=False), 1.4)), '#c88a0a'))
+    out.append(glass(art, ellipse_pts(60, 64, 27, 13.5, 36), '#ffffff', hl=.4, dots=0, edge=.2))
     return out
 
 
@@ -474,19 +540,19 @@ def ferris_wheel(art):
     out = paving(art, 64, 120, 46, 6)
     cx, cy, R = 64, 54, 44
     for s in (-1, 1):
-        out.append(path(capsule_d((cx, cy), (cx + s * 30, 118), 3), art.tube(CHROME, 0, 0, 1, 0)))
-    ring = f'M{cx - R} {cy}a{R} {R} 0 1 0 {2 * R} 0a{R} {R} 0 1 0 {-2 * R} 0ZM{cx - R + 4} {cy}a{R - 4} {R - 4} 0 1 1 {2 * (R - 4)} 0a{R - 4} {R - 4} 0 1 1 {-2 * (R - 4)} 0Z'
-    out.append(path(ring, art.lin([(0, '#ffffff'), (.5, '#c9ced6'), (1, '#6e7684')], 0, 0, 1, 1), evenodd=True))
+        out.append(path(capsule_d((cx, cy), (cx + s * 32, 118), 4.2), art.tube(dict(CHROME, base='#9aa4b4', shade='#4e5a6e'), 0, 0, 1, 0)))
+    ring = f'M{cx - R} {cy}a{R} {R} 0 1 0 {2 * R} 0a{R} {R} 0 1 0 {-2 * R} 0ZM{cx - R + 6} {cy}a{R - 6} {R - 6} 0 1 1 {2 * (R - 6)} 0a{R - 6} {R - 6} 0 1 1 {-2 * (R - 6)} 0Z'
+    out.append(path(ring, art.lin([(0, '#ff8ab0'), (.5, '#e83a7a'), (1, '#9a1a4a')], 0, 0, 1, 1), evenodd=True))
     d = ''
     for k in range(8):
-        d += poly_d(strip_pts([(cx, cy), polar(cx, cy, R - 2, k * 45)], 1.4))
-    out.append(path(d, '#8a929e'))
+        d += poly_d(strip_pts([(cx, cy), polar(cx, cy, R - 3, k * 45)], 2.2))
+    out.append(path(d, '#6e7a8e'))
     out.append(circle(cx, cy, 6, art.ball(CHROME)))
     cols = ['#e8303a', '#ffc21a', '#2fa860', '#2f7fe6', '#e8303a', '#ffc21a', '#2fa860', '#2f7fe6']
     for k in range(8):
         x, y = polar(cx, cy, R, k * 45 + 22.5)
         out.append(path(capsule_d((x, y), (x, y + 4), .8), '#5a626e'))
-        out.append(path(poly_d(rrect_pts(x - 7, y + 4, 14, 11, 4)), art.ball(m_of(cols[k]), .35, .3, .85)))
+        out.append(path(poly_d(rrect_pts(x - 8.5, y + 3, 17, 13, 4.4)), art.ball(m_of(cols[k]), .35, .3, .85)))
         out.append(rect(x - 5, y + 6, 10, 3.4, 1, '#ffffff', .6))
     return out
 
@@ -498,16 +564,16 @@ def roller_coaster(art):
     curve = smooth_pts(track, 8, closed=False)
     for x, y in curve[::7]:
         if y < 108:
-            out.append(path(poly_d(strip_pts([(x, y + 3), (x, 118)], 2.2)), art.lin([(0, '#ffffff'), (1, '#b8c0cc')], 0, 0, 1, 0)))
-    out.append(path(poly_d(strip_pts(curve, 6)), art.lin([(0, '#ff6a5e'), (1, '#b01826')], 0, 0, 0, 1)))
-    out.append(path(poly_d(strip_pts([(x, y - 2) for x, y in curve], 1.6)), '#ffffff', .5))
+            out.append(path(poly_d(strip_pts([(x, y + 3), (x, 118)], 2.8)), art.lin([(0, '#c8d4e6'), (1, '#6a7a94')], 0, 0, 1, 0)))
+    out.append(path(poly_d(strip_pts(curve, 9)), art.lin([(0, '#ff6a5e'), (.5, '#e8202e'), (1, '#9a0c1a')], 0, 0, 0, 1)))
+    out.append(path(poly_d(strip_pts([(x, y - 2.6) for x, y in curve], 2)), '#ffd0c8', .7))
     # the cars on the drop
-    for i, t in enumerate((.3, .36, .42)):
+    for i, t in enumerate((.135, .18, .225)):
         idx = int(t * (len(curve) - 1))
         (x, y), (x2, y2) = curve[idx], curve[idx + 1]
         ang = math.degrees(math.atan2(y2 - y, x2 - x))
-        car = [rect(-7, -12, 14, 10, 3, art.ball(m_of('#ffc21a'), .35, .3, .85)), circle(0, -14, 3, art.ball(m_of('#ff8a5a'))),
-               rect(-5, -10, 10, 3, 1, '#ffffff', .6)]
+        car = [circle(-1, -17, 4.4, art.ball(m_of('#ffb08a'))),
+               rect(-9, -15, 18, 12, 3.4, art.ball(m_of('#2f7fe6'), .35, .3, .85)), rect(-6.5, -13, 13, 3.4, 1.2, '#ffffff', .65)]
         out.append(group(car, f'translate({num(x)} {num(y)}) rotate({num(ang)})'))
     return out
 

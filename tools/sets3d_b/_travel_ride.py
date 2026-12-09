@@ -34,34 +34,61 @@ def spoked_wheel(art, x, y, r, tyre_w=4, spokes=10, hub='#c9ced6', rim_c='#d8dde
 
 
 def motorcycle(art):
-    """🏍️ a motorcycle: the red tank and side cover as one body over the engine, the black seat, the chrome front
-    fork and exhaust, the mudguards over two spoked wheels, the round headlight."""
-    red = dict(hi='#ffb0a8', light='#ff6a5e', base='#e8303a', shade='#b01826', deep='#760c18', bounce='#c42634')
-    out = [contact_shadow(art, 64, 114, 58, 5, .35)]
-    # exhaust (behind), engine block
-    out.append(path(capsule_d((18, 84), (64, 90), 4, 3.4), art.tube(CHROME, 0, 0, 0, 1)))
-    eng = rounded_pts([(48, 64), (78, 64), (80, 88), (52, 92)], 4, 4)
-    out.append(path(poly_d(eng), art.lin([(0, '#b8bec8'), (.5, '#6e7684'), (1, '#3a3f48')], 0, 0, 1, 1)))
-    for y in (70, 76, 82):
-        out.append(rect(54, y, 22, 2, 1, '#2a2e36', .5))
-    # the wheels
-    for x in (26, 102):
-        out += spoked_wheel(art, x, 92, 20, 6, 8)
-    # the front fork, handlebar
-    out.append(path(capsule_d((88, 46), (102, 92), 3.4), art.tube(CHROME, 0, 0, 1, 0)))
-    out.append(path(capsule_d((80, 42), (90, 44), 2.6), art.tube(DARK, 0, 0, 0, 1)))
-    # the body: rear mudguard, side cover, tank: ONE red shape
-    shape = [(8, 70), (16, 62), (34, 60), (48, 58), (54, 50), (68, 46), (82, 50), (86, 58), (78, 64), (56, 66), (40, 70), (24, 74),
-             (12, 76)]
-    pts = smooth_pts(shape, 6)
-    out.append(path(poly_d(pts), art.ball(red, .4, .2, .9)))
-    out.append(glass(art, pts, '#ff9a8a', hl=.5, dots=1))
-    # the seat
-    out.append(path(smooth_d([(22, 60), (34, 55), (50, 54), (54, 58), (40, 62), (24, 64)], k=.8), art.lin([(0, '#5a606a'), (1, '#16181c')])))
-    # front mudguard and headlight
-    out.append(path(band_d(102, 92, 23, 4, 200, 300), art.lin([(0, red['light']), (1, red['shade'])])))
-    out.append(circle(94, 52, 6, art.rad([(0, '#ffffff'), (.6, '#fff2b0'), (1, '#c8a050')], .4, .4, .6)))
-    out.append(taillight(art, [(7, 68), (11, 66), (12, 72), (7, 73)]))
+    """🏍️ a motorcycle (a classic standard bike, side view facing right): the glossy red teardrop tank on top, the long
+    black seat behind it, the silver engine with its finned cylinders under the tank, the chrome exhaust sweeping
+    back to the muffler, the rear shock and swingarm, the raked chrome fork, the round headlight, the handlebar,
+    red mudguards over two spoked wheels."""
+    red = dict(hi='#ffb8b0', light='#ff6a5e', base='#e02a34', shade='#a81624', deep='#6e0a16', bounce='#c02432')
+    out = [contact_shadow(art, 64, 114, 60, 5, .35)]
+    # wheels
+    for x in (25, 103):
+        out += spoked_wheel(art, x, 92, 21, 6, 10)
+    # swingarm and rear shock, the frame backbone
+    out.append(tubes(art, [((26, 92), (56, 86)), ((56, 86), (60, 64)), ((60, 62), (88, 48))], DARK, 2.6))
+    out.append(path(capsule_d((30, 64), (27, 90), 2.4), art.tube(CHROME, 26, 0, 32, 0, user=True)))
+    d = ''.join(poly_d(strip_pts([(31.6 - .1 * i * 4, 68 + i * 4), (28.4 - .1 * i * 4, 69 + i * 4)], .9)) for i in range(5))
+    out.append(path(d, '#c8a020'))
+    # the engine: crankcase below, two finned cylinders leaning forward
+    case_ = rounded_pts([(52, 78), (84, 76), (86, 88), (80, 94), (56, 94), (50, 88)], 4, 3)
+    out.append(path(poly_d(case_), art.lin([(0, '#d8dde4'), (.5, '#8a929e'), (1, '#4a505a')], 0, 76, 0, 94, user=True)))
+    cyl = [(58, 60), (78, 58), (84, 78), (56, 80)]
+    out.append(path(poly_d(rounded_pts(cyl, 2, 3)), art.lin([(0, '#f0f2f6'), (.4, '#b8bec8'), (1, '#5e6672')], 56, 0, 84, 0, user=True)))
+    fins = ''
+    for i in range(1, 6):
+        t = i / 6
+        y0, y1 = 60 - 2 * t + 20 * t, 0
+        xl, xr = 58 + (56 - 58) * t, 78 + (84 - 78) * t
+        yl, yr = 60 + 20 * t, 58 + 20 * t
+        fins += poly_d(strip_pts([(xl, yl), (xr, yr)], .9))
+    out.append(path(fins, '#3a404a', .55))
+    out.append(circle(66, 86, 5, art.ball(CHROME)))
+    # the exhaust: from the cylinder head down under the engine and back to the muffler
+    pipe = smooth_pts([(84, 70), (88, 82), (82, 96), (64, 98), (46, 96)], 5, closed=False)
+    out.append(path(poly_d(strip_pts(pipe, 3, 3)), art.tube(CHROME, 0, 94, 0, 101, user=True)))
+    out.append(path(capsule_d((48, 96), (14, 86), 4.6, 3.6), art.tube(CHROME, 0, 84, 0, 100, user=True)))
+    # the fork, the handlebar, the mirror
+    out.append(tubes(art, [((88, 44), (103, 92))], CHROME, 3.2))
+    out.append(path(capsule_d((88, 42), (76, 36), 2.2), art.tube(DARK, 0, 33, 0, 44, user=True)))
+    out.append(path(capsule_d((80, 37.5), (74, 35), 3), art.tube(DARK, 0, 32, 0, 39, user=True)))
+    out.append(path(capsule_d((86, 40), (84, 30), 1), '#5a626e'))
+    out.append(ellipse(84, 28, 3.4, 2.2, art.ball(CHROME)))
+    # rear mudguard + tail light, front mudguard
+    out.append(path(band_d(25, 92, 26, 4.4, 195, 290), art.lin([(0, red['light']), (1, red['shade'])], 0, 0, 1, 1)))
+    out.append(taillight(art, [(4, 74), (9, 71), (11, 76), (5, 78)]))
+    out.append(path(band_d(103, 92, 25, 4, 215, 320), art.lin([(0, red['light']), (1, red['shade'])], 0, 0, 1, 1)))
+    # side cover under the seat
+    out.append(path(poly_d(rounded_pts([(36, 60), (56, 60), (54, 76), (40, 74)], 3, 3)), art.lin([(0, red['base']), (1, red['deep'])], 0, 0, 1, 1)))
+    # the seat: long, padded, black
+    seat = smooth_pts([(12, 62), (22, 56), (40, 53), (56, 52), (60, 57), (48, 61), (26, 64), (14, 66)], 5)
+    out.append(path(poly_d(seat), art.lin([(0, '#6a707a'), (.4, '#2e3238'), (1, '#121418')], 0, 52, 0, 66, user=True)))
+    # the tank: a big glossy teardrop, the rear tucked under the seat's nose
+    tank = smooth_pts([(54, 54), (60, 44), (74, 38), (88, 40), (92, 46), (88, 56), (74, 62), (60, 62)], 6)
+    out.append(path(poly_d(tank), art.ball(red, .45, .25, .85)))
+    out.append(path(poly_d(strip_pts(smooth_pts([(60, 52), (72, 46), (88, 46)], 4, closed=False), 1.6, .6)), '#ffffff', .8))
+    out.append(glass(art, tank, '#ff9a8a', hl=.55, dots=1))
+    # the headlight: a chrome bucket with its lens facing forward
+    out.append(circle(95, 50, 7.4, art.ball(CHROME)))
+    out.append(ellipse(100.5, 50, 3, 6.4, art.rad([(0, '#ffffff'), (.6, '#fff2b0'), (1, '#c8a050')], .4, .4, .6)))
     return out
 
 
@@ -213,15 +240,19 @@ def wheelchair(art, motor=False):
     out = [contact_shadow(art, 64, 118, 56, 5, .3)]
     blue = m_of('#2f7fe6')
     if not motor:
-        out.append(tubes(art, [((30, 22), (40, 68)), ((40, 68), (92, 68)), ((88, 68), (98, 104)), ((98, 104), (110, 104)),
-                               ((92, 68), (100, 98))], CHROME, 2.6))
-        out.append(path(capsule_d((24, 22), (32, 22), 3.2), art.tube(DARK, 0, 0, 0, 1)))
-        out.append(path(poly_d(rounded_pts([(34, 28), (40, 26), (48, 64), (40, 66)], 2, 3)), art.tube(blue, 0, 0, 1, 0)))
-        out.append(path(poly_d(rrect_pts(40, 60, 50, 9, 3)), art.lin([(0, lighter('#2f7fe6', .35)), (1, deeper('#2f7fe6', .3))])))
-        out += spoked_wheel(art, 50, 82, 32, 5, 12)
-        out.append(path(f'M22 82a28 28 0 1 0 56 0a28 28 0 1 0 -56 0ZM24.5 82a25.5 25.5 0 1 1 51 0a25.5 25.5 0 1 1 -51 0Z',
+        # the frame: push-handle post, seat rail, the front post down to the footplate, the caster fork, armrest
+        out.append(tubes(art, [((30, 18), (38, 64)), ((38, 64), (94, 64)), ((88, 64), (100, 100)), ((100, 100), (114, 102)),
+                               ((84, 66), (98, 102)), ((40, 46), (42, 62)), ((70, 46), (72, 62))], CHROME, 2.4))
+        out.append(path(capsule_d((20, 18), (31, 18), 3.4), art.tube(DARK, 0, 14, 0, 22, user=True)))
+        # the backrest and the seat cushion, padded
+        out.append(path(poly_d(rounded_pts([(31, 24), (42, 22), (49, 60), (38, 62)], 3, 3)), art.tube(blue, 31, 0, 49, 0, user=True)))
+        out.append(path(poly_d(rounded_pts([(38, 54), (96, 54), (98, 64), (38, 64)], 4, 3)), art.lin([(0, lighter('#2f7fe6', .4)), (.5, '#2f7fe6'), (1, deeper('#2f7fe6', .35))], 0, 54, 0, 64, user=True)))
+        out.append(path(capsule_d((38, 45), (74, 45), 3.2), art.tube(DARK, 0, 41, 0, 49, user=True)))
+        # the big rear wheel with its push rim, in front of the seat; the small caster at the front
+        out += spoked_wheel(art, 48, 84, 30, 5, 12)
+        out.append(path(f'M22 84a26 26 0 1 0 52 0a26 26 0 1 0 -52 0ZM24.4 84a23.6 23.6 0 1 1 47.2 0a23.6 23.6 0 1 1 -47.2 0Z',
                         art.lin([(0, '#ffffff'), (1, '#7a828e')], 0, 0, 1, 1), evenodd=True))
-        out += small_wheel(art, 102, 110, 7)
+        out += small_wheel(art, 100, 108, 6.5)
     else:
         out.append(path(poly_d(rrect_pts(26, 76, 76, 20, 5)), art.lin([(0, '#5a606a'), (1, '#1e2228')], 0, 0, 0, 1)))
         out.append(path(poly_d(rounded_pts([(30, 14), (44, 12), (50, 60), (36, 62)], 4, 3)), art.ball(blue, .35, .3, .8)))

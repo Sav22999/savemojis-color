@@ -46,28 +46,42 @@ def sedan(art, base, roof=None, band=None, light=None, glass_tint=None, shade=No
 
 
 def taxi(art):
-    """🚕 a yellow sedan with the lit TAXI sign on its roof and a black-and-white checker band on the doors."""
-    sign = [path(poly_d(rounded_pts([(58, 37), (60, 26), (82, 26), (84, 37)], [1, 3, 3, 1])),
-                 art.lin([(0, '#fff6c0'), (.5, '#ffe066'), (1, '#e8a81a')])),
-            path(poly_d(rounded_pts([(61, 30), (81, 30), (81, 33.5), (61, 33.5)], 1)), '#3a2a10', .75)]
+    """🚕 a yellow sedan with the big lit TAXI sign on its roof and a bold black-and-white checker band on the doors."""
+    sign = [path(poly_d(rounded_pts([(54, 38), (57, 21), (85, 21), (88, 38)], [1, 4, 4, 1])),
+                 art.lin([(0, '#fffbe0'), (.45, '#ffe066'), (1, '#e8a01a')])),
+            path(poly_d(rounded_pts([(59, 26.5), (83, 26.5), (83, 33), (59, 33)], 1.4)), '#2a1e08', .9),
+            path(''.join(poly_d(rrect_pts(61.5 + i * 5.6, 28, 3.6, 3.6, .6)) for i in range(4)), '#ffe066')]
     band = []
-    for i in range(12):
-        x = 14 + i * 8.6
-        y = 77 - (i * .2)
-        band.append(rect(x, y, 4.3, 4.3, .6, '#2a2d33', .9))
-        band.append(rect(x + 4.3, y + 4.3, 4.3, 4.3, .6, '#2a2d33', .9))
+    d = ''
+    for i in range(10):
+        x = 14 + i * 10.4
+        y = 75.5 - (i * .2)
+        d += poly_d(rrect_pts(x, y, 5.2, 5.2, .6)) + poly_d(rrect_pts(x + 5.2, y + 5.2, 5.2, 5.2, .6))
+    band.append(path(d, '#1e2026'))
     return sedan(art, '#ffc21a', roof=sign, band=band, light='#fff2a0', glass_tint='#fff09a', shade='#c86400')
 
 
+def light_bar(art, x0, x1, y0, y1):
+    """A roof light bar: a white housing with a big red lamp and a big blue lamp, both glowing."""
+    xm = (x0 + x1) / 2
+    h = y1 - y0
+    return [glow(art, (x0 + xm) / 2, y0 + h * .5, h * 1.6, '#ff3a3a', .45), glow(art, (xm + x1) / 2, y0 + h * .5, h * 1.6, '#3a8aff', .45),
+            path(poly_d(rounded_pts([(x0, y1), (x0 + 2, y0), (x1 - 2, y0), (x1, y1)], [1, 3, 3, 1])), art.lin([(0, '#ffffff'), (1, '#8a929e')])),
+            path(poly_d(rrect_pts(x0 + 2.4, y0 + 1.4, xm - x0 - 3.4, h - 3, 2)), art.lin([(0, '#ffb0b0'), (.5, '#ff3a3a'), (1, '#b0101e')])),
+            path(poly_d(rrect_pts(xm + 1, y0 + 1.4, x1 - xm - 3.4, h - 3, 2)), art.lin([(0, '#b0d4ff'), (.5, '#3a8aff'), (1, '#103aa8')])),
+            ellipse((x0 + xm) / 2 - 1, y0 + h * .38, (xm - x0) * .28, h * .14, WHITE, .75),
+            ellipse((xm + x1) / 2 - 1, y0 + h * .38, (x1 - xm) * .28, h * .14, WHITE, .75)]
+
+
 def police_car(art):
-    """🚓 a white sedan with blue doors, the red-and-blue light bar on the roof."""
-    bar = [path(poly_d(rounded_pts([(56, 37), (58, 28), (86, 28), (88, 37)], [1, 3, 3, 1])), art.lin([(0, '#f4f6f8'), (1, '#9aa2ae')])),
-           path(poly_d(rounded_pts([(58, 29), (71, 29), (71, 35), (58, 35)], 2)), art.lin([(0, '#ff8a8a'), (1, '#d01a2a')])),
-           path(poly_d(rounded_pts([(73, 29), (86, 29), (86, 35), (73, 35)], 2)), art.lin([(0, '#8ac0ff'), (1, '#1a5ad0')])),
-           ellipse(64, 31, 4, 1.4, WHITE, .7), ellipse(79, 31, 4, 1.4, WHITE, .7)]
-    blue = art.lin([(0, '#4a8aff'), (1, '#1a4ab8')], 0, 66, 0, 90, user=True)
-    door = clip(smooth_pts(CAR_BODY, 6), [(42, 66), (106, 66), (106, 90), (42, 90)])
+    """🚓 a white police sedan: the big red-and-blue light bar glowing on the roof, bold blue doors with a white
+    stripe and a gold star badge."""
+    bar = light_bar(art, 50, 94, 25, 38)
+    blue = art.lin([(0, '#3a7aff'), (1, '#123a9a')], 0, 64, 0, 92, user=True)
+    door = clip(smooth_pts(CAR_BODY, 6), [(40, 64), (108, 64), (108, 92), (40, 92)])
     band = [path(poly_d(door), blue)] if len(door) > 2 else []
+    band.append(path(poly_d(clip(door, [(0, 74), (128, 74), (128, 77), (0, 77)])), '#ffffff', .9))
+    band.append(path(poly_d([polar(56, 84, 5.4 if i % 2 == 0 else 2.3, i * 36 - 90) for i in range(10)]), art.ball(GOLD)))
     return sedan(art, '#f2f4f7', roof=bar, band=band, light='#ffffff', glass_tint='#ffffff')
 
 
@@ -173,17 +187,15 @@ def ambulance(art):
     base = '#f4f6f9'
     out = []
     # roof lights (behind the body line)
-    out.append(path(poly_d(rrect_pts(70, 17, 9, 8, 2.5)), art.lin([(0, '#ff8a8a'), (1, '#d01a2a')])))
-    out.append(path(poly_d(rrect_pts(80, 17, 9, 8, 2.5)), art.lin([(0, '#8ac0ff'), (1, '#1a5ad0')])))
+    out += light_bar(art, 56, 90, 13, 25)
     top = [(8, 97), (4, 88), (4, 28), (8, 23), (88, 23), (90, 26), (90, 36), (100, 38), (112, 54), (121, 58), (124, 68),
            (124, 90), (120, 97)]
     bout, outline = van_body(art, base, top, wheels=(30, 102))
     out = bout[:1] + out + bout[1:]
-    out.append(path(poly_d(clip(outline, [(0, 68), (128, 68), (128, 77), (0, 77)])), art.lin([(0, '#ff5a5a'), (1, '#c81a28')])))
+    out.append(path(poly_d(clip(outline, [(0, 76), (128, 76), (128, 84), (0, 84)])), art.lin([(0, '#ff5a5a'), (1, '#c81a28')])))
     # the red cross on the box
     red = art.lin([(0, '#ff5a5a'), (1, '#c81a28')], 0, 0, 1, 1)
-    out.append(path(poly_d(rrect_pts(36, 32, 12, 32, 2)), red))
-    out.append(path(poly_d(rrect_pts(26, 42, 32, 12, 2)), red))
+    out.append(path(poly_d(rrect_pts(33, 28, 18, 44, 2.4)) + poly_d(rrect_pts(20, 41, 44, 18, 2.4)), red))
     out += win_band(art, rounded_pts([(93, 41), (99, 41), (110, 56), (93, 56)], 2.5, 3), 41, 56)
     out += crease(art, [(90.5, 40), (91, 70), (90.5, 92)], 1.3, '#6a7280', .45)
     out.append(headlight(art, [(116, 62), (122.5, 62), (123.5, 68), (117, 68)]))
@@ -210,12 +222,15 @@ def fire_engine(art):
     out += body(art, outline, paint(art, base, 26, 104, horizon=.5), '#ff7a7a', hl_shift=(0, -4))
     # lockers: brushed metal shutters
     for x0, x1 in ((8, 40), (44, 84)):
-        out.append(path(poly_d(rrect_pts(x0, 50, x1 - x0, 26, 2.5)), art.lin([(0, '#f4f6f9'), (.5, '#c9ced6'), (1, '#8a929e')], 0, 0, 1, 1)))
-        for y in (57, 64, 71):
-            out.append(rect(x0 + 1.5, y, x1 - x0 - 3, 1.2, .6, '#6a7280', .45))
+        out.append(path(poly_d(rrect_pts(x0, 49, x1 - x0, 27, 2.5)), art.lin([(0, '#f4f6f9'), (.5, '#c9ced6'), (1, '#8a929e')], 0, 0, 1, 1)))
+        out.append(path(''.join(poly_d(rrect_pts(x0 + 1.5, y, x1 - x0 - 3, 1.2, .6)) for y in (57, 64, 71)), '#6a7280', .45))
     # the cab window, the light, the ladder
     out += win_band(art, rounded_pts([(94, 33), (110, 33), (116, 50), (94, 50)], 2.5, 3), 33, 50)
-    out.append(path(poly_d(rrect_pts(98, 21, 12, 7, 2.5)), art.lin([(0, '#ff9a8a'), (1, '#c81a1a')])))
+    out.append(glow(art, 104, 22, 14, '#ff3a3a', .5))
+    out.append(path(poly_d(rounded_pts([(94, 28), (96, 17), (112, 17), (114, 28)], [1, 3, 3, 1])), art.lin([(0, '#ffffff'), (1, '#8a929e')])))
+    out.append(path(poly_d(rrect_pts(97, 18.4, 14, 8, 2.4)), art.lin([(0, '#ffb0b0'), (.5, '#ff3a3a'), (1, '#b0101e')])))
+    out.append(ellipse(102, 21, 4, 1.4, WHITE, .75))
+    out.append(path(poly_d(clip(outline, [(0, 79), (128, 79), (128, 84), (0, 84)])), art.lin([(0, '#ffffff'), (1, '#c9ced6')])))
     ladder = art.lin([(0, '#ffffff'), (.5, '#c9ced6'), (1, '#7a828e')], 0, 30, 0, 40, user=True)
     out.append(path(poly_d(rrect_pts(6, 31, 88, 3, 1.5)), ladder))
     out.append(path(poly_d(rrect_pts(6, 37, 88, 3, 1.5)), ladder))
@@ -264,9 +279,15 @@ def lorry(art):
     # the trailer (long box, dark chassis), its two axles at the back
     trailer = rrect_pts(2, 26, 86, 60, 4)
     out.append(path(poly_d(rrect_pts(4, 84, 90, 6, 2)), art.lin([(0, '#4a505a'), (1, '#1e2228')])))
-    out.append(path(poly_d(trailer), art.lin([(0, '#9a7aff'), (.6, '#7048e0'), (1, '#4a2aa8')], 0, 0, 1, 1)))
-    out.append(path(poly_d(rrect_pts(2, 26, 86, 4, 2)), '#ffffff', .35))
-    out.append(glass(art, trailer, '#c8b8ff', hl=.4, dots=0))
+    # a flat box side: lit evenly from above, ribbed panels, a bright top rail and a dark bottom rail (no dome light)
+    out.append(path(poly_d(trailer), art.lin([(0, '#a68cff'), (.15, '#8a68f4'), (.85, '#6a44d8'), (1, '#4a2aa8')], 0, 26, 0, 86, user=True)))
+    ribs_l = ''.join(poly_d([(x, 31), (x + 1.2, 31), (x + 1.2, 81), (x, 81)]) for x in range(10, 86, 9))
+    ribs_d = ''.join(poly_d([(x + 1.2, 31), (x + 2.2, 31), (x + 2.2, 81), (x + 1.2, 81)]) for x in range(10, 86, 9))
+    out.append(path(ribs_l, '#ffffff', .22))
+    out.append(path(ribs_d, '#2a1070', .22))
+    out.append(path(poly_d(rrect_pts(2, 26, 86, 5, 2)), art.lin([(0, '#e8e0ff'), (1, '#9a80f0')])))
+    out.append(path(poly_d(rrect_pts(2, 80, 86, 6, 2)), art.lin([(0, '#5a3ac0'), (1, '#2e1880')])))
+    out.append(path(poly_d([(2, 31), (88, 31), (88, 44), (2, 52)]), art.lin([(0, '#ffffff', .18), (1, '#ffffff', 0)], 0, 31, 0, 50, user=True)))
     # the tractor unit
     base = '#e8303a'
     top = [(84, 97), (84, 74), (88, 70), (92, 70), (92, 30), (96, 24), (114, 24), (118, 28), (122, 52), (124, 58), (124, 90),
@@ -394,13 +415,12 @@ def front_car(art, base, kind='car', shade=None):
     for x in (24, 104):
         out.append(path(poly_d(rrect_pts(x - 9, 92, 18, 22, 4)), art.lin([(0, '#3a3f48'), (1, '#0e1014')], 0, 0, 1, 0)))
     if kind == 'taxi':
-        out.append(path(poly_d(rounded_pts([(48, 26), (51, 14), (77, 14), (80, 26)], [1, 3, 3, 1])),
-                        art.lin([(0, '#fff6c0'), (.5, '#ffe066'), (1, '#e8a81a')])))
-        out.append(path(poly_d(rrect_pts(53, 18, 22, 3.5, 1)), '#3a2a10', .75))
+        out.append(path(poly_d(rounded_pts([(44, 29), (48, 10), (80, 10), (84, 29)], [1, 4, 4, 1])),
+                        art.lin([(0, '#fffbe0'), (.45, '#ffe066'), (1, '#e8a01a')])))
+        out.append(path(poly_d(rrect_pts(50, 15, 28, 7.4, 1.4)), '#2a1e08', .9))
+        out.append(path(''.join(poly_d(rrect_pts(52.6 + i * 6.4, 16.6, 4.2, 4.2, .6)) for i in range(4)), '#ffe066'))
     if kind == 'police':
-        out.append(path(poly_d(rrect_pts(40, 18, 48, 9, 3)), art.lin([(0, '#f4f6f8'), (1, '#9aa2ae')])))
-        out.append(path(poly_d(rrect_pts(42, 19.5, 21, 6, 2)), art.lin([(0, '#ff8a8a'), (1, '#d01a2a')])))
-        out.append(path(poly_d(rrect_pts(65, 19.5, 21, 6, 2)), art.lin([(0, '#8ac0ff'), (1, '#1a5ad0')])))
+        out += light_bar(art, 32, 96, 14, 29)
     # mirrors
     for s in (-1, 1):
         x = 64 + s * 52
@@ -418,10 +438,11 @@ def front_car(art, base, kind='car', shade=None):
     if kind == 'police':
         out.append(path(poly_d(clip(pts, [(0, 66), (128, 66), (128, 74), (0, 74)])), art.lin([(0, '#4a8aff'), (1, '#1a4ab8')])))
     if kind == 'taxi':
-        for i in range(11):
-            x = 14 + i * 9.4
-            out.append(rect(x, 66, 4.7, 4, .5, '#2a2d33', .9))
-            out.append(rect(x + 4.7, 70, 4.7, 4, .5, '#2a2d33', .9))
+        d = ''
+        for i in range(9):
+            x = 10 + i * 12
+            d += poly_d(rrect_pts(x, 64, 6, 5, .5)) + poly_d(rrect_pts(x + 6, 69, 6, 5, .5))
+        out.append(path(clip_d(d, pts) if False else d, '#1e2026'))
     # headlights, grille, plate, bumper
     for s in (-1, 1):
         cx = 64 + s * 40

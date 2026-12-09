@@ -106,7 +106,7 @@ GOLD_MOON = dict(hi='#fff8d0', light='#ffe680', base='#ffcf3a', shade='#f0a820',
 
 
 def crescent_moon(art):
-    pts = crescent_pts(60, 64, 52, 84, 48, 44)
+    pts = crescent_pts(60, 64, 54, 90, 46, 42)
     out = [path(poly_d([(x + 2, y + 3) for x, y in pts]), '#0e1830', .12)]
     out.append(path(poly_d(pts), art.ball(GOLD_MOON, .3, .45, .8)))
     out.append(ellipse(34, 74, 6, 5.5, art.fade('#c8800e', .35)))
@@ -119,13 +119,13 @@ def profile_moon(art, mirror=False):
     """🌛: a crescent whose inner edge is a face in profile (forehead, nose, lips, chin) looking right; 🌜 is the
     same face looking left (the points are mirrored, the light stays at the top left)."""
     outer = [polar(72, 64, 55, a) for a in [292 - 224 * i / 36 for i in range(37)]]
-    prof = [(87, 115), (74, 108), (64, 100), (61, 93), (64, 89), (60.5, 85), (63, 81), (60, 77.5), (69, 73), (60, 63),
+    prof = [(87, 115), (74, 108), (66, 101), (62, 95), (67, 90.5), (62, 87), (66, 83), (61, 80), (75, 72), (62, 63),
             (58, 54), (57, 44), (62, 32), (74, 20), (86, 13.5)]
     inner = smooth_pts(prof, 5, closed=False)
     pts = outer + inner[1:-1]
-    eye = (47, 58)
-    mouth = [(52, 84), (56, 86.5), (60, 85.5)]
-    cheek = (45, 74)
+    eye = (46, 57)
+    mouth = [(49, 85), (54, 88.5), (59, 87.5)]
+    cheek = (43, 74)
     if mirror:
         pts = [(128 - x, y) for x, y in pts]
         eye = (128 - eye[0], eye[1])
@@ -133,9 +133,9 @@ def profile_moon(art, mirror=False):
         cheek = (128 - cheek[0], cheek[1])
     out = [path(poly_d([(x + 2, y + 3) for x, y in pts]), '#0e1830', .12)]
     out.append(path(poly_d(pts), art.ball(GOLD_MOON, .34, .3, .85)))
-    out.append(ellipse(cheek[0], cheek[1], 8, 5, art.fade(BLUSH, .45, .4)))
-    out += closed_eye(art, eye[0], eye[1], 6.5, 3.6, up=False)
-    out += mouth_line(art, mouth, 3.4)
+    out.append(ellipse(cheek[0], cheek[1], 10, 6.4, art.fade(BLUSH, .6, .4)))
+    out += closed_eye(art, eye[0], eye[1], 9, 5, up=False)
+    out += mouth_line(art, mouth, 4.8)
     out.append(glass(art, pts, '#fff0a0', hl=.45, dots=0))
     return out
 
@@ -147,19 +147,19 @@ def moon_face(art, full=True):
     if full:
         out.append(circle(cx, cy, r, art.ball(MOON_LIT, .4, .34, .75)))
         out += craters(art, cx, cy, r, True, .55, [(-.5, -.5, .12), (.52, -.42, .1), (.55, .5, .1), (-.58, .45, .09)])
-        out += closed_eye(art, 44, 58, 9, 4.6, up=False)
-        out += closed_eye(art, 84, 58, 9, 4.6, up=False)
-        out += cheeks(art, 76, 32, 10, 6, .4)
-        out += smile_line(art, 64, 74, 14, 4.2, 35, 145)
+        out += closed_eye(art, 43, 57, 11, 5.6, up=False)
+        out += closed_eye(art, 85, 57, 11, 5.6, up=False)
+        out += cheeks(art, 76, 33, 11, 7, .55)
+        out += smile_line(art, 64, 72, 17, 5.4, 32, 148)
     else:
         out.append(circle(cx, cy, r, art.ball(MOON_DARK, .4, .34, .75)))
         out += craters(art, cx, cy, r, False, .6, [(-.5, -.5, .12), (.52, -.42, .1), (.55, .5, .1), (-.58, .45, .09)])
         for ex in (44, 84):
-            out.append(ellipse(ex, 56, 10, 8, art.lin([(0, '#e6e9f0'), (1, '#b8bfcc')])))
-            out.append(ellipse(ex + 5, 57, 5.2, 6.4, '#141820'))
-            out.append(glint(ex + 3.6, 54.4, 1.6))
-            out.append(path(poly_d(strip_pts([(ex - 11, 50), (ex + 11, 49)], 2.6)), '#2a3040'))
-        out += mouth_line(art, [(54, 84), (66, 85), (78, 80)], 4)
+            out.append(ellipse(ex, 56, 12, 9.6, art.lin([(0, '#ffffff'), (1, '#c8cfdc')])))
+            out.append(ellipse(ex + 5.6, 57, 6.4, 7.6, '#0e1218'))
+            out.append(glint(ex + 3.8, 54, 2))
+            out.append(path(poly_d(strip_pts([(ex - 13, 48.5), (ex + 13, 47.5)], 3.4)), '#14181f'))
+        out += mouth_line(art, [(52, 85), (66, 86), (80, 80)], 5)
     out.append(glass(art, circle_pts(cx, cy, r), '#fff2c0' if full else '#a8b4d0', element=lambda f: circle(cx, cy, r, f),
                      hl=.35, dots=0, edge=.25))
     return out
@@ -167,10 +167,10 @@ def moon_face(art, full=True):
 
 def sun_face(art):
     out = sun_disc(art, 64, 64, 36, ray_len=1.62)[:-1]
-    out += closed_eye(art, 52, 60, 6.5, 3.6, up=True)
-    out += closed_eye(art, 76, 60, 6.5, 3.6, up=True)
-    out += cheeks(art, 72, 20, 6.5, 4, .5)
-    out += smile_line(art, 64, 68, 9, 3.4, 30, 150)
+    out += closed_eye(art, 51, 59, 8, 4.4, up=True)
+    out += closed_eye(art, 77, 59, 8, 4.4, up=True)
+    out += cheeks(art, 72, 22, 7.5, 4.6, .6)
+    out += smile_line(art, 64, 67, 11.5, 4.4, 28, 152)
     out.append(glass(art, circle_pts(64, 64, 36), '#fff07a', element=lambda f: circle(64, 64, 36, f)))
     return out
 
@@ -209,9 +209,16 @@ def ringed_planet(art):
 
 
 def glowing_star(art):
-    out = [glow(art, 64, 66, 64, '#ffd84a', .55)]
-    out.append(group(_symbols3d.star(art), 'translate(64 66) scale(.8) translate(-64 -68)'))
-    out += [sparkle(18, 22, 9), sparkle(110, 26, 7), sparkle(108, 106, 6), sparkle(20, 104, 5)]
+    out = [glow(art, 64, 66, 66, '#ffc21a', .8)]
+    rays = ''
+    for i in range(16):
+        a = i * 22.5 - 90
+        L = 62 if i % 2 == 0 else 46
+        rays += poly_d([polar(64, 66, 20, a - 5), polar(64, 66, L, a), polar(64, 66, 20, a + 5)])
+    out.append(path(rays, art.rad([(0, '#fff6b0', .95), (.6, '#ffd23a', .6), (1, '#ffb02a', 0)], 64, 66, 62, user=True)))
+    out.append(group(_symbols3d.star(art), 'translate(64 66) scale(.78) translate(-64 -68)'))
+    out += [sparkle(16, 20, 10, color='#ffb81a'), sparkle(112, 22, 8, color='#ffb81a'), sparkle(110, 108, 7, color='#ffb81a'),
+            sparkle(18, 106, 6, color='#ffb81a')]
     return out
 
 

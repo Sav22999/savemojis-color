@@ -9,26 +9,27 @@ BLUE = dict(hi='#bfe0ff', light='#6fb2ff', base='#2f7fe6', shade='#1d5fc0', deep
 
 
 def airliner_top(art):
-    """✈️ an airliner seen from above, climbing to the top right: the white fuselage (a long tube), the swept wings
-    with their engines, the tailplane and the blue fin."""
+    """✈️ an airliner seen from above, climbing to the top right: the white fuselage (a long tube with the dark cockpit
+    windows at the nose), the swept grey-blue wings each carrying a big engine that sticks out ahead of the leading
+    edge, the tailplane and the blue fin; a soft shadow under it keeps it clear of a white page."""
     parts = []
-    # far wing and engines first, built pointing up then turned 45°
-    wing = lambda s: [(s * 5, -2), (s * 54, 24), (s * 56, 32), (s * 5, 14)]
-    tail = lambda s: [(s * 4, 44), (s * 22, 56), (s * 22, 60), (s * 4, 54)]
-    tube = art.lin([(0, '#c4ccd8'), (.25, '#ffffff'), (.6, '#eef2f7'), (1, '#9aa6b8')], -9, 0, 9, 0, user=True)
+    wing = lambda s: [(s * 6, -4), (s * 56, 24), (s * 58, 32), (s * 6, 16)]
+    tail = lambda s: [(s * 4, 42), (s * 24, 55), (s * 24, 60), (s * 4, 54)]
+    tube = art.lin([(0, '#a8b4c6'), (.22, '#ffffff'), (.6, '#eef2f7'), (1, '#7a889e')], -9, 0, 9, 0, user=True)
+    body = capsule_pts((0, -54), (0, 58), 9.5, 6.5, 10)
+    shadow = [path(poly_d(rounded_pts(wing(s), 2.5, 3)), '#1a2a4a', .16) for s in (-1, 1)] + [path(poly_d(body), '#1a2a4a', .16)]
+    parts.append(group(shadow, 'translate(3 5)'))
     for s in (-1, 1):
-        parts.append(path(poly_d(rounded_pts(wing(s), 2.5, 3)), art.lin([(0, '#ffffff'), (1, '#b8c2d0')], 0, -2, 0, 32, user=True)))
-        parts.append(path(poly_d(rounded_pts(tail(s), 2, 3)), art.lin([(0, '#ffffff'), (1, '#b8c2d0')], 0, 44, 0, 60, user=True)))
-        for ex in (22, 38):
-            x = s * ex
-            parts.append(path(capsule_d((x, 4 + ex * .45), (x, 18 + ex * .45), 4), art.lin([(0, '#c4ccd8'), (.3, '#ffffff'), (1, '#6e7a8e')],
-                                                                                    x - 4, 0, x + 4, 0, user=True)))
-    body = capsule_pts((0, -52), (0, 58), 9, 7, 10)
+        parts.append(path(poly_d(rounded_pts(wing(s), 2.5, 3)), art.lin([(0, '#f4f7fb'), (.5, '#d4dbe6'), (1, '#8e9cb2')], 0, -4, 0, 32, user=True)))
+        parts.append(path(poly_d(rounded_pts(tail(s), 2, 3)), art.lin([(0, '#f4f7fb'), (1, '#9aa8bc')], 0, 42, 0, 60, user=True)))
+        x = s * 23
+        parts.append(path(capsule_d((x, -3), (x, 17), 6.4, 5.4), art.lin([(0, '#8a96aa'), (.3, '#ffffff'), (.65, '#c4ccd8'), (1, '#4e5a6e')], x - 6, 0, x + 6, 0, user=True)))
+        parts.append(ellipse(x, -2.4, 4.8, 2.4, art.lin([(0, '#3a4456'), (1, '#12161e')])))
     parts.append(path(poly_d(body), tube))
-    parts.append(path(poly_d(rounded_pts([(-1.6, 40), (1.6, 40), (2, 62), (-2, 62)], 1, 3)), art.lin([(0, '#5a9aff'), (1, '#1a4ab8')])))
-    parts.append(path(smooth_d([(-6, -44), (0, -50), (6, -44), (4, -41), (-4, -41)], k=.8), art.lin([(0, '#3a6a9a'), (1, '#16304e')])))
+    parts.append(path(poly_d(rounded_pts([(-2.2, 36), (2.2, 36), (2.6, 63), (-2.6, 63)], 1.2, 3)), art.lin([(0, '#5a9aff'), (1, '#1a4ab8')])))
+    parts.append(path(smooth_d([(-6.6, -45), (0, -51), (6.6, -45), (4.6, -41.5), (-4.6, -41.5)], k=.8), art.lin([(0, '#3a6a9a'), (1, '#16304e')])))
     parts.append(glass(art, body, '#ffffff', light=(-1, 0), hl=.4, dots=1))
-    return [ellipse(70, 112, 40, 5, art.fade('#3a4a6a', .12)), group(parts, 'translate(64 62) rotate(45) scale(1.05)')]
+    return [group(parts, 'translate(66 62) rotate(45) scale(.92)')]
 
 
 def airliner_side(art, angle=0.0, gear=False):
@@ -272,7 +273,11 @@ def satellite(art):
 
 def flying_saucer(art):
     """🛸 a flying saucer: the wide metal disc with a ring of lights, the glass dome on top, the soft beam below."""
-    out = [path(poly_d([(48, 74), (80, 74), (110, 124), (18, 124)]), art.lin([(0, '#c8ffb0', .55), (1, '#c8ffb0', 0)], 0, 74, 0, 124, user=True))]
+    beam = [glow(art, 64, 100, 40, '#9aff7a', .35),
+            path(poly_d([(42, 60), (86, 60), (116, 122), (12, 122)]), art.lin([(0, '#a8ff80', .9), (.6, '#c8ffa8', .55), (1, '#c8ffa8', .15)], 0, 60, 0, 124, user=True)),
+            path(poly_d([(54, 60), (74, 60), (88, 122), (40, 122)]), art.lin([(0, '#ffffff', .85), (1, '#f0ffe0', .1)], 0, 60, 0, 124, user=True)),
+            ellipse(64, 120, 50, 5, art.fade('#7aff5a', .7))]
+    out = []
     dome = [polar(64, 56, 24, a) for a in range(180, 361, 10)]
     out.append(path(poly_d(dome), art.rad([(0, '#ffffff', .9), (.4, '#c8f6e0', .8), (1, '#4ab49a', .9)], .4, .35, .7)))
     out.append(glass(art, dome, '#ffffff', hl=.6, dots=1.2))
@@ -285,7 +290,7 @@ def flying_saucer(art):
         out.append(glow(art, x, y, 6, col, .6))
         out.append(circle(x, y, 2.8, art.ball(m_of(col))))
     out.append(glass(art, disc, '#ffffff', hl=.45, dots=1, edge=.2))
-    return out
+    return beam + [group(out, 'translate(0 -16)')]
 
 
 def bellhop_bell(art):

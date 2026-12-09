@@ -1,3 +1,4 @@
 # review sheets: python3 tools/draw.py --set <name> --sheet
 preview/sheets/
 __pycache__/
+preview/clip3d/

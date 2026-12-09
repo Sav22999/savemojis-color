@@ -14,13 +14,14 @@ def hearts_face(art):
 
 
 def star_struck(art):
-    """🤩 star-struck: dazzled, the eyes turned into shining gold stars, a huge open grin."""
-    m = dict(hi='#fff8c8', light='#ffe45a', base='#ffc81e', shade='#f59f0e', deep='#c87006', bounce='#f0a83a')
+    """🤩 star-struck: dazzled, the eyes turned into shining sky-blue stars (gold would vanish on the yellow face), a huge
+    open grin."""
+    m = dict(hi='#f0fbff', light='#8fd8ff', base='#3cb0f4', shade='#1d87d8', deep='#0f58a6', bounce='#5cbcf2')
     out = [face(art)]
     for x, rot in ((41, -96), (87, -84)):
         parts, outline = faceted_star(art, x, 47, 24, 10.8, m, 2.6, rot=rot)
         out += [ellipse(x + 1, 50, 22, 21, art.fade('#c86a06', .35))] + parts
-        out.append(path(poly_d(outline), art.lin([(0, '#ff7a1a', 0), (.6, '#ff7a1a', 0), (1, '#e0560a', .45)])))
+        out.append(path(poly_d(outline), art.lin([(0, '#1e78c8', 0), (.6, '#1e78c8', 0), (1, '#0d4c96', .45)])))
         out.append(glint(x - 5, 41, 2.6, .9))
     out.append(mouth_open(art, 75, 108, 30, curve=2.5))
     return out

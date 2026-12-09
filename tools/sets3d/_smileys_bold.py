@@ -15,8 +15,7 @@ def tears_of_joy(art):
            brow(art, 30, 34, 52, 30, 4.6, -2), brow(art, 76, 30, 98, 34, 4.6, -2),
            mouth_open(art, 70, 108, 36, curve=2, tongue_w=.5),
            cheeks(art, 74, 40, 9, 6, .4)]
-    out += tear3d(art, 21, 74, 19, 40) + tear3d(art, 107, 74, 19, -40)
-    out += tear3d(art, 11, 48, 10, 70) + tear3d(art, 117, 48, 10, -70)
+    out += tear3d(art, 21, 72, 20, 40) + tear3d(art, 107, 72, 20, -40)
     return out
 
 

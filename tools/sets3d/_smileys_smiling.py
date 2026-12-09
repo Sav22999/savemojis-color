@@ -58,7 +58,7 @@ def rofl(art):
     feats = [squint_pair(art, 48, 22, 15, 8), brows(art, 27, 22, 18, 0, -2.5, 4.4),
              mouth_open(art, 66, 110, 37, curve=2, tongue_w=.6),
              tear3d(art, 13, 52, 15, 80), tear3d(art, 115, 52, 15, -80)]
-    return [face(art), group(feats, 'rotate(-32 64 64)'), tear3d(art, 24, 110, 9, 40)]
+    return [face(art), group(feats, 'rotate(-32 64 64)')]
 
 
 def slight_smile(art):

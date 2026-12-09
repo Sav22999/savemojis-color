@@ -44,21 +44,30 @@ def grawlix(art, x0=30, x1=98, y0=77, y1=101):
            rect(x0 + 3, y0 + 1.6, x1 - x0 - 6, 3, 1.5, WHITE, .12)]
     cy = (y0 + y1) / 2
     WH, YE, RE = ('#ffffff', '#dfe6ee'), ('#fff3a0', '#ffc81e'), ('#ff7a6a', '#ff3a2a')
+    out = mark('bar', out)
+    k = len(out)
     x = x0 + 10                                                              # '#'
     for d in (-2.9, 2.9):
         out += ink(art, [(x + d + 1.4, cy - 7.4), (x + d - 1.4, cy + 7.4)], 2.8, 1, 0, WH, k=2)
         out += ink(art, [(x - 6.4, cy + d), (x + 6.4, cy + d)], 2.8, 1, 0, WH, k=2)
+    out[k:] = mark('symbol', out[k:])
+    k = len(out)
     x = x0 + 25                                                              # '!'
     out += ink(art, [(x, cy - 8), (x, cy + 2.6)], 4.2, .55, 0, RE, k=2)
     out.append(circle(x, cy + 6.6, 2.3, '#ff4a3a'))
+    out[k:] = mark('symbol', out[k:])
+    k = len(out)
     x = x0 + 42                                                              # '@': a small 'a' inside an open ring
     out += ink(art, [polar(x, cy, 3.3, a) for a in range(0, 361, 30)], 2.6, 1, 0, WH, k=3)
     tail = [(x + 3.4, cy - 3.6), (x + 3.4, cy + 1.6), (x + 5.4, cy + 3.6), (x + 7.6, cy + 1.4)]
     tail += [polar(x, cy, 8, a) for a in range(-10, -321, -25)]
     out += ink(art, tail, 2.6, 1, 0, WH, k=3)
+    out[k:] = mark('symbol', out[k:])
+    k = len(out)
     x = x0 + 58                                                              # '*'
     for a in (90, 30, 150):
         out += ink(art, [polar(x, cy, 7.4, a), polar(x, cy, 7.4, a + 180)], 3, 1, 0, YE, k=2)
+    out[k:] = mark('symbol', out[k:])
     return out
 
 
@@ -120,11 +129,13 @@ def skull_parts(art, ox=0, oy=0, s=1.0):
     nose = T([(64, 80), (71, 92), (67, 96), (64, 93), (61, 96), (57, 92)])
     out.append(path(smooth_d(nose, k=.7), socket))
     # the teeth: a row of rounded teeth with dark gaps
+    k = len(out)
     out.append(path(smooth_d(T([(42, 101), (64, 103), (86, 101), (84, 112), (64, 116), (44, 112)])), '#4a3428', .55))
     for i in range(6):
         x = 46.5 + i * 7
         out.append(rect(*Tp(x - 3, 101.5), 6 * s, 11 * s, 2.6 * s, art.lin([(0, '#fffdf6'), (1, '#d8ccb4')])))
     out += crease(art, T([(44, 107), (64, 108.5), (84, 107)]), 1.2 * s, '#4a3428', .55, soft=False)
+    out[k:] = mark('teeth', out[k:])
     return out
 
 

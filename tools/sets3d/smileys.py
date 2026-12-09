@@ -6,7 +6,7 @@ bigger (_smileys_bold.py); every other one is drawn in the modules _smileys_*.py
 face vocabulary of _smileys_kit.py (the sample's face sphere and features). The style is in STYLE3D.md.
 """
 
-from kit3d import Art, group
+from kit3d import Art, group, mark
 from sets3d import _faces3d, _symbols3d, _hands_new
 from sets3d._smileys_kit import compact, smooth_pts
 from sets3d._smileys_hands import hand_rim, POINT
@@ -39,7 +39,7 @@ def thinking_rim(art):
     parts = _hands_new.DRAW['1f914'](art)
     rim = hand_rim(smooth_pts(POINT, 3), '#a8560c')        # the hand of 🤔 has the outline POINT, unmoved
     # (the approved drawing as it is, 4 % smaller from near the top so the fist clears the bottom edge)
-    return [group(parts[:6] + rim + parts[6:], 'translate(64 24) scale(.96) translate(-64 -24)')]
+    return [group(parts[:6] + mark('hand', rim + parts[6:]), 'translate(64 24) scale(.96) translate(-64 -24)')]
 
 
 def drawings():

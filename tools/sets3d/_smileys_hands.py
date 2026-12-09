@@ -149,6 +149,7 @@ class Hand:
 
 # ---------------------------------------------------------------- the three hands
 
+@marked('hand', at=lambda art, at, *r, **k: dict(x=at[0], y=at[1]))
 def flat_hand(art, at, rot=0, scale=.6, flip=False, back=False, m=None, shadow=True, lite=False, tucked=False):
     """Fingers together. back=True: the back of the hand to the viewer (nails, knuckles); else the palm.
     tucked=True: the thumb folded along the palm (a salute). lite=True leaves out the finest carving."""
@@ -194,6 +195,7 @@ def flat_hand(art, at, rot=0, scale=.6, flip=False, back=False, m=None, shadow=T
     return out
 
 
+@marked('hand', at=lambda art, at, *r, **k: dict(x=at[0], y=at[1]))
 def open_hand(art, at, rot=0, scale=.42, flip=False, back=False, m=None, shadow=True):
     """The approved 👋 outline: four fingers spread, the thumb out to the side (local coordinates of
     _hands3d.open_hand_contour, wrist at y ≈ 64)."""
@@ -227,6 +229,7 @@ POINT = [(33.4, 62.6), (29, 65.6), (27.2, 72), (28, 82), (30.2, 92), (27, 101), 
          (52, 87.6), (46, 86.6), (42.6, 80), (40.4, 71), (37.8, 64.6)]
 
 
+@marked('hand', at=lambda art, at, *r, **k: dict(x=at[0], y=at[1]))
 def pointing_fist(art, at, rot=0, scale=1.0):
     """The fist with the index finger up (the hand of 🤔), the index tip at `at`."""
     loc = [(x - 34.6, y - 62.6) for x, y in POINT]
@@ -295,6 +298,7 @@ SHH = [(-5.2, -33), (-3.6, -36), (0, -37.2), (3.6, -36), (5.2, -33), (5.6, -20),
        (-10.6, -12), (-6.4, -14), (-5.6, -22)]
 
 
+@marked('hand', at=lambda art, at, *r, **k: dict(x=at[0], y=at[1]))
 def shushing_hand(art, at, scale=.8):
     """The fist with the index finger straight up, back of the hand to the viewer (`at`: the middle of the fist)."""
     H = Hand(art, SHH, at, 0, scale, False, None, light=(.42, .3), r=.8)

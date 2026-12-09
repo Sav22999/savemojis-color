@@ -481,6 +481,7 @@ def bovine_far(art, color, belly=90):
     return out
 
 
+@marked('tail', at=lambda art, pts, *r, **k: dict(x=pts[0][0], y=pts[0][1]))
 def tail(art, pts, w, m, tuft=None):
     out = [strip(art, pts, w, w * .6, art.lin([(0, m['light']), (1, m['shade'])], 0, 0, 1, 0))]
     if tuft:

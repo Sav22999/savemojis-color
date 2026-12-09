@@ -106,7 +106,7 @@ def lightning_cloud(art):           # 🌩️
 def storm_cloud(art):               # ⛈️
     out = a_cloud(art, 64, 50, 112, 52, dark=True)
     out += rain(art, [(26, 100), (92, 106), (110, 94)], 8.4)
-    out += bolt(art, 44, 58, 1.15)
+    out += mark('bolt', bolt(art, 44, 58, 1.15))
     return out
 
 

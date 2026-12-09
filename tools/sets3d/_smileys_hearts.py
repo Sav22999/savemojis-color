@@ -103,11 +103,13 @@ def ribbon_heart(art):
             path(poly_d(clip(hp, [(58.5, 0), (72.6, 0), (72.6, 128), (58.5, 128)])), '#8a2a5a', .3),
             path(poly_d(hband), art.lin([(0, gold['light']), (.5, gold['base']), (1, gold['shade'])])),
             path(poly_d(vband), art.lin([(0, gold['light']), (.5, gold['base']), (1, gold['shade'])], 0, 0, 1, 0))]
+    k0 = len(out)
     for d in (-1, 1):
         loop = [(64, 26), (64 + d * 12, 12), (64 + d * 26, 10), (64 + d * 28, 22), (64 + d * 14, 28)]
         out.append(path(smooth_d(loop), art.ball(gold, .35, .3, .85)))
         out.append(path(smooth_d([(64 + d * 2, 30), (64 + d * 10, 42), (64 + d * 18, 50), (64 + d * 14, 52), (64 + d * 4, 38)]), art.lin([(0, gold['base']), (1, gold['deep'])])))
     out.append(ellipse(64, 26, 6.5, 6, art.ball(gold, .35, .3, .8)))
+    out[k0:] = mark('bow', out[k0:], x=64, y=26)
     return out
 
 
@@ -122,8 +124,8 @@ def sparkling(art):
 def growing(art):
     """💗 growing heart: a heart swelling with feeling: rings of heart within heart, pale outside, deep in the middle."""
     out = heart(art, dict(hi='#ffe6f0', light='#ffc2dc', base='#ff9cc6', shade='#f07aae', deep='#c8508a', bounce='#ec7ab0'), 64, 68, 58)
-    out += [heart3d(art, 64, 70, 41, PINK, gloss=False), heart3d(art, 64, 72, 25, HRED, gloss=False)]
-    out.append(glass(art, heart_pts(64, 72, 25), '#ff8a9a', hl=.5, dots=1))
+    out += mark('inner', [heart3d(art, 64, 70, 41, PINK, gloss=False), heart3d(art, 64, 72, 25, HRED, gloss=False),
+                          glass(art, heart_pts(64, 72, 25), '#ff8a9a', hl=.5, dots=1)], x=64, y=72)
     return out
 
 
@@ -133,14 +135,14 @@ def beating(art):
     for d in (-1, 1):
         for k, r in enumerate((54, 60)):
             pts = [polar(64, 64, r, (180 if d < 0 else 0) + a) for a in range(-24, 25, 6)]
-            out += ink(art, pts, 4.6 - k * 1.2, .3, 0, ('#ff8ab8', '#e04a8a'))
+            out += mark('lines', ink(art, pts, 4.6 - k * 1.2, .3, 0, ('#ff8ab8', '#e04a8a')), side=d)
     return out
 
 
 def revolving(art):
     """💞 revolving hearts: two hearts chasing each other round in a circle."""
-    out = [path(poly_d(strip_pts(ellipse_pts(64, 64, 46, 46, 30, a0=-40, a1=110), 6, 1)), '#ec5c9c', .9),
-           path(poly_d(strip_pts(ellipse_pts(64, 64, 46, 46, 30, a0=140, a1=290), 6, 1)), '#ec5c9c', .9)]
+    out = mark('orbit', [path(poly_d(strip_pts(ellipse_pts(64, 64, 46, 46, 30, a0=-40, a1=110), 6, 1)), '#ec5c9c', .9),
+                         path(poly_d(strip_pts(ellipse_pts(64, 64, 46, 46, 30, a0=140, a1=290), 6, 1)), '#ec5c9c', .9)])
     out += heart(art, PINK, 86, 40, 26, 18) + heart(art, PINK, 40, 90, 20, -16)
     return out
 
@@ -161,8 +163,8 @@ def decoration(art):
 
 def exclamation(art):
     """❣️ heart exclamation: a red heart as the stroke of an exclamation mark, its point toward the round dot below."""
-    return heart(art, HRED, 64, 48, 46) + [circle(64, 113, 11, art.ball(HRED, .38, .3, .75)),
-                                           glass(art, circle_pts(64, 113, 11), '#ff8a9a', element=lambda f: circle(64, 113, 11, f), hl=.6)]
+    return heart(art, HRED, 64, 48, 46) + mark('dot', [circle(64, 113, 11, art.ball(HRED, .38, .3, .75)),
+                                                       glass(art, circle_pts(64, 113, 11), '#ff8a9a', element=lambda f: circle(64, 113, 11, f), hl=.6)])
 
 
 CRACK = [(64, 31), (57, 46), (69, 58), (55, 74), (67, 88), (59, 102), (64, 119)]
@@ -185,7 +187,7 @@ def broken(art):
                  path(poly_d(strip_pts([(x + d * 1.6, y) for x, y in CRACK], 2.6)), "#7a0818", .4),
                  glass(art, poly, '#ff8a9a', hl=.5, dots=0, edge=.3)]
         parts.append(spec(art, 40, 38, 12, 6, -35, .55) if d < 0 else spec(art, 94, 36, 8, 4, 32, .45))
-        out.append(group(parts, f'rotate({7 * d} 64 112) translate({3 * d} 0)'))
+        out += mark('half', [group(parts, f'rotate({7 * d} 64 112) translate({3 * d} 0)')], side=d)
     return [group(out, 'translate(64 70) scale(.9) translate(-64 -70)')]           # a 2-unit margin all round
 
 
@@ -193,8 +195,8 @@ def heart_fire(art):
     """❤️‍🔥 heart on fire: a red heart with flames leaping up from behind it."""
     outer = art.rad([(0, '#ffd23a'), (.5, '#ff8a1e'), (.85, '#ff4a1a'), (1, '#d8281a')], cx=.5, cy=.85, r=.85)
     inner = art.lin([(0, '#ffc23a'), (1, '#fff2a0')], 0, 1, 0, 0)
-    out = [path(smooth_d(flame_pts(1.0, 64, 122), k=.9), outer),
-           path(smooth_d(flame_pts(.62, 64, 106), k=.9), inner)]
+    out = [mark('flame', [path(smooth_d(flame_pts(1.0, 64, 122), k=.9), outer)], x=64, y=110),
+           mark('flame', [path(smooth_d(flame_pts(.62, 64, 106), k=.9), inner)], x=64, y=100)]
     out += heart(art, HRED, 64, 86, 38)
     return out
 
@@ -209,7 +211,7 @@ def mending(art):
         for x in (30, 36, 88, 94):
             for y in (56, 63):
                 parts.append(circle(x, y, .9, '#c8a07a'))
-        out.append(group(parts, t))
+        out += mark('plaster', [group(parts, t)])
     return out
 
 

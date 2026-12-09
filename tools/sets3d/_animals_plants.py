@@ -38,6 +38,7 @@ def leaf_outline(base, tip, width, bend=.12, asym=.12, blunt=.9, n=6):
     return [base] + left + [tip] + right, mid, (ux, uy, nx, ny)
 
 
+@marked('leaf', at=lambda art, base, *r, **k: dict(x=base[0], y=base[1]))
 def leaf3(art, base, tip, width, m=GREEN, bend=.12, asym=.12, blunt=.9, rib=True, veins=0, gl=True, hl=.3, stops=None):
     """One leaf: one outline, a gradient across it, the half turned away from the light a tone deeper (a soft step
     along the midrib), a light midrib, a few side veins, the glass coat (gl)."""
@@ -77,6 +78,7 @@ def stem3(art, pts, w0, w1, m=GREEN):
     return [path(poly_d(r1(outline)), side_gradient(art, m, pts[0], pts[-1], max(w0, w1) / 2))]
 
 
+@marked('leaf', at=lambda art, c, *r, **k: dict(x=c[0], y=c[1]))
 def heart_leaflet(art, c, ang, s, m=GREEN, gl=True, gap=0):
     """A heart-shaped leaflet (clover, shamrock): its point at c (moved out by gap), its notch outward along ang."""
     rot = ang + 90

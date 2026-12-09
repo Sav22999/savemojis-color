@@ -192,7 +192,7 @@ def volleyball(art):
     P = sphere_proj(cx, cy, R, (math.radians(-30), math.radians(38), math.radians(10)))
     cols = {0: '#ffffff', 1: '#2e64d8', 2: '#ffd23a'}
     fills = {c: art.rad([(0, lighter(c, .5)), (.5, c), (.85, deeper(c, .12)), (1, deeper(c, .3))], cx - R * .25, cy - R * .3,
-                        R * 1.25, user=True) for c in set(cols.values())}
+                        R * 1.25, user=True) for c in sorted(set(cols.values()))}
     faces = [(0, 1), (0, -1), (1, 1), (1, -1), (2, 1), (2, -1)]
     for fi, (k, s) in enumerate(faces):
         j = (k + 1 + (fi % 2)) % 3          # the strips run along axis j, alternating between faces

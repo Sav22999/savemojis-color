@@ -585,6 +585,7 @@ def finger_poly(base, ang, L, wb, wt=None, bend=0.0, n=4):
     return left + end + right
 
 
+@marked('cuff')
 def cuff(art, cx, cy, ax, ay, hw, length, color='#4f86e8', bulge=.2):
     """The shared MATTE sleeve cuff: a fabric band that wraps the wrist, the hand coming out of its opening.
     (cx, cy) is the middle of the opening, (ax, ay) the direction from the hand into the sleeve (it runs on out of
@@ -618,6 +619,7 @@ def cuff(art, cx, cy, ax, ay, hw, length, color='#4f86e8', bulge=.2):
     return out
 
 
+@marked('cuff')
 def cuff_shadow(h, cx, cy, ax, ay, hw, op=.42):
     """The soft shadow of the cuff on the wrist, just out of its opening (h: the hand solid, page coordinates)."""
     L = math.hypot(ax, ay) or 1

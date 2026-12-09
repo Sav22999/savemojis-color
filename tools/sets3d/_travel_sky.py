@@ -208,14 +208,14 @@ def ringed_planet(art):
 
 
 def glowing_star(art):
-    out = [glow(art, 64, 66, 66, '#ffc21a', .8)]
+    out = mark('glow', [glow(art, 64, 66, 66, '#ffc21a', .8)])
     rays = ''
     for i in range(16):
         a = i * 22.5 - 90
         L = 62 if i % 2 == 0 else 46
         rays += poly_d([polar(64, 66, 20, a - 5), polar(64, 66, L, a), polar(64, 66, 20, a + 5)])
-    out.append(path(rays, art.rad([(0, '#fff6b0', .95), (.6, '#ffd23a', .6), (1, '#ffb02a', 0)], 64, 66, 62, user=True)))
-    out.append(group(_symbols3d.star(art), 'translate(64 66) scale(.78) translate(-64 -68)'))
+    out += mark('rays', [path(rays, art.rad([(0, '#fff6b0', .95), (.6, '#ffd23a', .6), (1, '#ffb02a', 0)], 64, 66, 62, user=True))], x=64, y=66)
+    out += mark('star', [group(_symbols3d.star(art), 'translate(64 66) scale(.78) translate(-64 -68)')], x=64, y=66)
     out += [sparkle(16, 20, 10, color='#ffb81a'), sparkle(112, 22, 8, color='#ffb81a'), sparkle(110, 108, 7, color='#ffb81a'),
             sparkle(18, 106, 6, color='#ffb81a')]
     return out

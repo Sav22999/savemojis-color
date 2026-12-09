@@ -84,7 +84,8 @@ def party(art):
                 rect(84, 8, 5, 10, 2, art.face_lit(ramp('#ffd23a')), rot=(-50, 86, 13))]
     return [face_sphere(art),
             closed_eye(art, 46, 58, 9, 5.5, up=True), closed_eye(art, 84, 56, 9, 5.5, up=True),
-            cheeks(art, 76, 36, 10, 6, .55), mouthpiece, tube, curl, hat, confetti]
+            cheeks(art, 76, 36, 10, 6, .55), mark('horn', [mouthpiece, tube], x=65, y=88), mark('curl', curl, x=104, y=98),
+            mark('hat', hat, x=36, y=38), [mark('confetti', [c])[0] for c in confetti]]
 
 
 def sunglasses(art):
@@ -107,7 +108,7 @@ def sunglasses(art):
         out.append(glass(art, lens, '#5a7aa8', hl=0, rim=.6, edge=.45, dots=0))
         out.append(spec(art, x0 + 9 * s, 47, 6, 2.6, -15 * s, .6))
     out.append(path(poly_d(strip_pts(bezier_pts((54, 45), (64, 41), (74, 45), n=10), 4.5)), frame))
-    return out
+    return out[:2] + [mark('glasses', out[2:])]
 
 
 def loudly_crying(art):

@@ -388,12 +388,14 @@ def _flute(art, cx):
 
 def clinking_glasses(art):
     out = [shadow(art, 64, 120, 54, 5, .28)]
-    out.append(group(_flute(art, 40), 'rotate(14 40 118)'))
-    out.append(group(_flute(art, 88), 'rotate(-14 88 118)'))
+    out += mark('glass', [group(_flute(art, 40), 'rotate(14 40 118)')], x=40, y=118, side=-1)
+    out += mark('glass', [group(_flute(art, 88), 'rotate(-14 88 118)')], x=88, y=118, side=1)
     out.append(sparkle(64, 12, 14, 1, '#ffd84a'))
+    k0 = len(out)
     for a in (-160, -125, -55, -20):
         p0, p1 = polar(64, 14, 16, a), polar(64, 14, 24, a)
         out.append(path(poly_d(strip([p0, p1], 2.6, .8)), '#ffc21a'))
+    out[k0:] = mark('clink', out[k0:], x=64, y=14)
     out.append(sparkle(46, 6, 4, .9, '#ffd84a'))
     out.append(sparkle(84, 4, 3.4, .9, '#ffd84a'))
     return out

@@ -128,18 +128,19 @@ def dollar(art, x, y, s=1.0):
 
 def money_mouth(art):
     """🤑 money-mouth face: dollar signs for eyes, a greedy grin, the tongue a green banknote."""
-    out = [face(art), dollar(art, 42, 46, 1.35), dollar(art, 86, 46, 1.35), brows(art, 20, 22, 18, 0, -3, 4.4)]
+    out = [face(art), mark('eye', dollar(art, 42, 46, 1.35), cx=42, cy=46), mark('eye', dollar(art, 86, 46, 1.35), cx=86, cy=46),
+           brows(art, 20, 22, 18, 0, -3, 4.4)]
     pts = smile_pts(33, 95, 74, 77, 96)
     out += mouth_hole(art, pts)
     out += teeth_band(art, pts, 70, 81)
     bill = [(45, 84), (83, 84), (85, 121), (43, 121)]
-    out += [path(smooth_d([(x + 1.5, y + 2) for x, y in bill], k=.25), '#1a5a24', .3),
+    out += mark('tongue', [path(smooth_d([(x + 1.5, y + 2) for x, y in bill], k=.25), '#1a5a24', .3),
             path(smooth_d(bill, k=.25), art.lin([(0, '#c8f0a8'), (.5, '#8fd27a'), (1, '#3f9a48')])),
             path(poly_d(rounded_pts([(49, 89), (79, 89), (80, 116), (48, 116)], 2.5)), '#2e8a3e', .45),
             path(poly_d(rounded_pts([(51.5, 91.5), (76.5, 91.5), (77.2, 113.5), (50.8, 113.5)], 2.5)), '#aee494'),
             ellipse(64, 102.5, 7.5, 8.5, art.lin([(0, '#3c9a4a'), (1, '#1e6a32')])),
             ellipse(56, 96, 6, 2, art.fade(WHITE, .6)),
-            path(smooth_d([(45, 84), (64, 89), (83, 84)], closed=False) + 'Z', '#2a5a2a', .3)]
+            path(smooth_d([(45, 84), (64, 89), (83, 84)], closed=False) + 'Z', '#2a5a2a', .3)])
     return out
 
 

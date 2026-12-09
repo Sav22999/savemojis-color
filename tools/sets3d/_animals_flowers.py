@@ -27,6 +27,7 @@ def cd(pts, k=1.0, dec=1):
     return (d + 'Z').replace(' -', '-')
 
 
+@marked('petals', at=lambda art, cx, cy, *r, **k: dict(x=cx, y=cy))
 def ring(art, cx, cy, petal, fill, n, a0=0, scale=1.0, shadow_op=.16, angles=None, sx=None):
     """n petals (anchors in a frame where the petal points up from the centre) around (cx, cy), one shared fill;
     each petal casts a soft shadow on what is under it."""
@@ -44,6 +45,7 @@ def ring(art, cx, cy, petal, fill, n, a0=0, scale=1.0, shadow_op=.16, angles=Non
     return out
 
 
+@marked('leaf', at=lambda art, base, *r, **k: dict(x=base[0], y=base[1]))
 def leaf2(art, base, tip, width, m=None, bend=.12, asym=.15, rib=True):
     """A matte leaf, compact: the organic outline with a gradient across it and a soft pale midrib."""
     m = m or LEAF_M

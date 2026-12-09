@@ -40,8 +40,8 @@ def clown(art):
     out += [path(poly_d([(64 + (x - 64) * 1.12, 93 + (y - 93) * 1.25) for x, y in lips]), art.lin([(0, '#ff5a5a'), (1, '#c81e2e')]))]
     mp = smile_pts(38, 90, 82, 86, 102)
     out += mouth_hole(art, mp, rim=False) + teeth_band(art, mp, 80, 89) + tongue_in(art, mp, 64, 102, 10, 5)
-    out += [circle(66, 76, 16.5, '#8a1020', .3), circle(64, 72, 16, art.ball(RED, .38, .3, .75)),
-            glass(art, circle_pts(64, 72, 16), '#ff9a9a', element=lambda f: circle(64, 72, 16, f), hl=.6)]
+    out += mark('nose', [circle(66, 76, 16.5, '#8a1020', .3), circle(64, 72, 16, art.ball(RED, .38, .3, .75)),
+                         glass(art, circle_pts(64, 72, 16), '#ff9a9a', element=lambda f: circle(64, 72, 16, f), hl=.6)])
     return out
 
 
@@ -85,11 +85,12 @@ def goblin(art):
     nose = [(54, 54), (64, 50), (76, 56), (96, 68), (113, 80), (120, 88), (116, 95), (104, 92), (84, 84), (64, 78),
             (52, 70), (50, 61)]
     m = soft(RED_SKIN, .25)
-    out += [ellipse(90, 92, 20, 6, art.fade('#7a1206', .5), rot=28), ellipse(70, 84, 16, 6, art.fade('#7a1206', .35), rot=20),
+    out += [ellipse(90, 92, 20, 6, art.fade('#7a1206', .5), rot=28), ellipse(70, 84, 16, 6, art.fade('#7a1206', .35), rot=20)]
+    out += mark('nose', [
             path(smooth_d(nose), art.lin([(0, m['light']), (.5, m['base']), (1, m['deep'])], 0, 0, .35, 1)),
             path(smooth_d(nose), art.lin([(0, RED_SKIN['base'], .95), (.22, RED_SKIN['base'], 0)], 50, 60, 120, 92, user=True)),
             ellipse(57, 64, 7, 10, art.fade('#9a1a0a', .35)),
-            ellipse(113, 85, 4.4, 2.6, art.fade(WHITE, .7), rot=34), ellipse(88, 70, 15, 2.4, art.fade(WHITE, .5), rot=30)]
+            ellipse(113, 85, 4.4, 2.6, art.fade(WHITE, .7), rot=34), ellipse(88, 70, 15, 2.4, art.fade(WHITE, .5), rot=30)], x=56, y=60)
     return out
 
 
@@ -107,7 +108,8 @@ def ghost(art):
            ellipse(56, 104, 30, 10, art.fade('#9aa8c4', .25)),
            glass(art, pts, '#ffffff', hl=.5, dots=0, edge=.3)]
     for x, y, r in ((46, 48, 9.6), (79, 46, 10.6)):
-        out += [ellipse(x, y, r, r * 1.3, art.rad([(0, '#3a3a4a'), (1, '#0e0e16')], .45, .6, .6)), glint(x - r * .3, y - r * .5, r * .32)]
+        out += mark('eye', [ellipse(x, y, r, r * 1.3, art.rad([(0, '#3a3a4a'), (1, '#0e0e16')], .45, .6, .6)),
+                            glint(x - r * .3, y - r * .5, r * .32)], cx=x, cy=y)
     mp = ellipse_pts(63, 78, 13, 11, 32)
     out += mouth_hole(art, mp, rim=False)
     out += tongue_out(art, 65, 83, 10, 19, 10)
@@ -125,10 +127,10 @@ def alien(art):
     for d in (-1, 1):
         e = [(64 + d * 6, 68), (64 + d * 12, 53), (64 + d * 28, 40), (64 + d * 44, 42), (64 + d * 45, 55), (64 + d * 32, 71),
              (64 + d * 15, 78)]
-        out += [path(smooth_d([(x + .5, y + 2) for x, y in e]), m['deep'], .5),
-                path(smooth_d(e), art.rad([(0, '#3a4a4a'), (.6, '#141c1e'), (1, '#050808')], .45, .4, .7)),
-                ellipse(64 + d * 30, 52, 5, 2.6, WHITE, .75, d * -25), circle(64 + d * 22, 64, 1.6, WHITE, .5)]
-    out += ink(art, [(58, 100), (64, 101), (70, 100)], 3.6, .5, .25)
+        out += mark('eye', [path(smooth_d([(x + .5, y + 2) for x, y in e]), m['deep'], .5),
+                            path(smooth_d(e), art.rad([(0, '#3a4a4a'), (.6, '#141c1e'), (1, '#050808')], .45, .4, .7)),
+                            ellipse(64 + d * 30, 52, 5, 2.6, WHITE, .75, d * -25), circle(64 + d * 22, 64, 1.6, WHITE, .5)])
+    out += mark('mouth', ink(art, [(58, 100), (64, 101), (70, 100)], 3.6, .5, .25))
     return out
 
 
@@ -169,8 +171,8 @@ def robot(art):
     """🤖 robot: a friendly robot head in brushed silver: rounded box head, a dark glass visor with glowing cyan eyes
     and smile, ear bolts, an antenna with a red light."""
     metal = dict(hi='#ffffff', light='#eef1f5', base='#cfd5dd', shade='#a9b2bd', deep='#7c8693', bounce='#98a2ae')
-    out = [path(capsule_d((64, 10), (64, 24), 2.6), side_gradient(art, metal, (64, 10), (64, 24), 3)),
-           circle(64, 9, 6, art.ball(RED, .38, .3, .75)), glint(62, 7, 1.6)]
+    out = mark('antenna', [path(capsule_d((64, 10), (64, 24), 2.6), side_gradient(art, metal, (64, 10), (64, 24), 3)),
+                           mark('light', [circle(64, 9, 6, art.ball(RED, .38, .3, .75)), glint(62, 7, 1.6)])], x=64, y=24)
     for d in (-1, 1):
         out.append(rect(64 + d * 56 - 6, 54, 12, 26, 5, art.lin([(0, metal['light']), (1, metal['deep'])], 0, 0, 1, 1)))
     out += [rect(12, 24, 104, 94, 30, metal['deep'], .4), rect(12, 20, 104, 94, 30, art.ball(metal, .4, .25, .9))]
@@ -179,8 +181,8 @@ def robot(art):
     out += [rect(22, 40, 84, 58, 20, '#5a6470', .5), rect(22, 38, 84, 58, 20, art.lin([(0, '#3a4656'), (.5, '#1a222c'), (1, '#0c1016')]))]
     cyan = art.lin([(0, '#c8fbff'), (1, '#38d8f0')])
     for x in (45, 83):
-        out += [ellipse(x, 59, 14, 14, art.fade('#38e0ff', .45)), ellipse(x, 59, 8, 10, cyan)]
-    out += [path(band_d(64, 70, 17, 5.6, 30, 150), cyan), ellipse(64, 86, 22, 7, art.fade('#38e0ff', .3))]
+        out += mark('eye', [ellipse(x, 59, 14, 14, art.fade('#38e0ff', .45)), ellipse(x, 59, 8, 10, cyan)], cx=x, cy=59)
+    out += [mark('mouth', [path(band_d(64, 70, 17, 5.6, 30, 150), cyan)])[0], ellipse(64, 86, 22, 7, art.fade('#38e0ff', .3))]
     out.append(path(poly_d(clip([(24, 38), (60, 38), (40, 96), (24, 96)], rounded_pts([(22, 38), (106, 38), (106, 96), (22, 96)], 20))), WHITE, .08))
     return out
 

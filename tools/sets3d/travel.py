@@ -66,7 +66,7 @@ def house_on_slab(art):
 
 def star_glow(art):
     """⭐ the sample star with a warm golden glow round it."""
-    return [glow(art, 64, 66, 64, '#ffd23a', .5)] + _symbols3d.DRAW['2b50'](art)
+    return mark('glow', [glow(art, 64, 66, 64, '#ffd23a', .5)]) + mark('star', _symbols3d.DRAW['2b50'](art), x=64, y=68)
 
 
 def fire_glow(art):

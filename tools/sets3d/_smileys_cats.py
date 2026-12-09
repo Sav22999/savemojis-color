@@ -128,7 +128,7 @@ def heart_eyes_cat(art):
 def wry_cat(art):
     """😼 cat with wry smile: smug: lids half down over a sideways look, one corner of the mouth curled up."""
     out = cat_head(art) + fur_lids(art, 60, .45, .1) + cat_nose(art, 78)
-    out += ink(art, [(52, 91), (64, 88), (78, 88), (90, 79)], 6, .5, .3)
+    out += mark('mouth', ink(art, [(52, 91), (64, 88), (78, 88), (90, 79)], 6, .5, .3))
     return out + whiskers(art, 88)
 
 
@@ -164,8 +164,8 @@ def weary_cat(art):
     for x in (44, 84):
         out += [ellipse(x + .5, 59, 12.5, 13.5, art.fade('#3a1a05', .3)), ellipse(x, 58, 11.6, 12.8, art.rad([(0, '#ffffff'), (1, '#e8e2d6')])),
                 ellipse(x, 59, 5, 5.4, art.rad([(0, '#d4f07a'), (1, '#4a8a1a')])), circle(x, 59, 2.4, '#120a04'), glint(x - 2.6, 54.5, 2)]
-    out += cat_nose(art, 77) + o_mouth(art, 64, 95, 10, 13) + whiskers(art, 87)
-    out += paw(art, 22, 98, -12) + paw(art, 106, 98, 12)
+    out += cat_nose(art, 77) + mark('mouth', o_mouth(art, 64, 95, 10, 13)) + whiskers(art, 87)
+    out += mark('paw', paw(art, 22, 98, -12), x=22, y=110) + mark('paw', paw(art, 106, 98, 12), x=106, y=110)
     return out
 
 
@@ -179,7 +179,7 @@ def crying_cat(art):
 def pouting_cat(art):
     """😾 pouting cat: grumpy: the lids slanted down in a scowl, the mouth a sulky downturn."""
     out = cat_head(art) + fur_lids(art, 60, .45, .7) + cat_nose(art, 78)
-    out += ink(art, [(50, 97), (64, 89), (78, 97)], 6.4, .5, .3)
+    out += mark('mouth', ink(art, [(50, 97), (64, 89), (78, 97)], 6.4, .5, .3))
     return out + whiskers(art, 88)
 
 

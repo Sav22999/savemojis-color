@@ -20,10 +20,10 @@ def zipper(art, x0=28, x1=92, y=86):
         up = i % 2 == 0
         out.append(rect(x - 2.8, yy - (6 if up else -.4), 5.6, 5.6, 1.4, tooth))
     sx = x1 + 1
-    out += [rect(sx - 6.5, y - 8.5, 14, 15, 4.5, art.lin([(0, METAL[0]), (.45, METAL[1]), (1, METAL[3])], 0, 0, 1, 1)),
+    out += mark('slider', [rect(sx - 6.5, y - 8.5, 14, 15, 4.5, art.lin([(0, METAL[0]), (.45, METAL[1]), (1, METAL[3])], 0, 0, 1, 1)),
             path(smooth_d([(sx - 2, y + 4), (sx + 5, y + 4), (sx + 6.5, y + 23), (sx + 1.5, y + 26), (sx - 3.5, y + 23)], k=.5),
                  art.lin([(0, METAL[0]), (.5, METAL[1]), (1, METAL[2])], 0, 0, 1, 0)),
-            ellipse(sx + 1.5, y + 18, 2, 3.4, '#4a525c'), ellipse(sx - 2.5, y - 4.5, 2.6, 1.5, WHITE, .8)]
+            ellipse(sx + 1.5, y + 18, 2, 3.4, '#4a525c'), ellipse(sx - 2.5, y - 4.5, 2.6, 1.5, WHITE, .8)], x=sx, y=y)
     return out
 
 
@@ -50,8 +50,8 @@ def neutral(art):
 def expressionless(art):
     """😑 expressionless face: the eyes shut as flat lines, a flat mouth: nothing at all."""
     return [face(art), brows(art, 36, 20, 18, 0, -.5, 4.4),
-            ink(art, [(31, 54), (44, 54), (57, 54)], 8.4, .7), ink(art, [(71, 54), (84, 54), (97, 54)], 8.4, .7),
-            ink(art, [(40, 87), (64, 87), (88, 87)], 8, .7)]
+            mark('eyec', ink(art, [(31, 54), (44, 54), (57, 54)], 8.4, .7)), mark('eyec', ink(art, [(71, 54), (84, 54), (97, 54)], 8.4, .7)),
+            mark('mouth', ink(art, [(40, 87), (64, 87), (88, 87)], 8, .7))]
 
 
 def no_mouth(art):
@@ -71,8 +71,8 @@ def dotted(art):
         out += ink(art, pts, 6.4, .7, 0, ('#ffbf2a', '#e8860e'), k=4)
     out.append(glass(art, circle_pts(64, 64, 55), '#ffe46a', element=lambda f: circle(64, 64, 55, f), hl=.5, dots=0, edge=0))
     for x in (45, 83):
-        out += [ellipse(x, 56, 8, 10.6, '#fffaf0', .9), ellipse(x, 58, 5.4, 6, art.rad([(0, '#8a5a33'), (1, '#3a2210')]), .85),
-                circle(x - 1.8, 55.5, 1.8, WHITE, .9)]
+        out += mark('eye', [ellipse(x, 56, 8, 10.6, '#fffaf0', .9), ellipse(x, 58, 5.4, 6, art.rad([(0, '#8a5a33'), (1, '#3a2210')]), .85),
+                            circle(x - 1.8, 55.5, 1.8, WHITE, .9)], cx=x, cy=56)
     for i in range(5):                                         # the mouth, fading too: a line of dashes
         x = 46 + i * 9
         out += ink(art, [(x - 2.6, 88), (x + 2.6, 88)], 5, .8, 0, ('#d8901e', '#b0700e'), k=2)
@@ -142,12 +142,12 @@ def lying(art):
             (80, 71.5), (57, 75)]
     out = [face(art), eyes(art, 46, 19, 8.6, 11.4, look=(-3, 0), lid=.15), brows(art, 30, 20, 18, 2, -1.5, 4.4)]
     out += ink(art, [(42, 92), (56, 96), (72, 95), (84, 90)], 5.6)
-    out += [ellipse(84, 79, 32, 6.5, art.fade('#a8520a', .5)), ellipse(98, 77, 14, 4, art.fade('#a8520a', .4)),
+    out += mark('nose', [ellipse(84, 79, 32, 6.5, art.fade('#a8520a', .5)), ellipse(98, 77, 14, 4, art.fade('#a8520a', .4)),
             ellipse(58, 66, 9, 11, art.fade('#a8520a', .45)),
             path(smooth_d(nose, k=.8), art.lin([(0, NOSE['hi']), (.25, NOSE['light']), (.6, NOSE['base']), (.9, NOSE['shade']), (1, NOSE['deep'])],
                                               0, 0, 0, 1)),
             path(smooth_d(nose, k=.8), art.lin([(0, FACE['base'], .9), (.18, FACE['base'], 0)], 0, 0, 1, 0)),
-            ellipse(119, 59.5, 4, 2, art.fade(WHITE, .75)), ellipse(94, 59.5, 22, 1.8, art.fade(WHITE, .55))]
+            ellipse(119, 59.5, 4, 2, art.fade(WHITE, .75)), ellipse(94, 59.5, 22, 1.8, art.fade(WHITE, .55))], x=56, y=66)
     return out
 
 
@@ -206,8 +206,8 @@ def sleepy(art):
     out = [face(art), calm_pair(art, 56, 20, 10, 5.2), brows(art, 40, 20, 18, 2, -1, 4.2)]
     out += o_mouth(art, 62, 92, 7, 6, tongue=False)
     m = soft(dict(hi='#ffffff', light='#e4f6ff', base='#9ad8fb', shade='#58b4ee', deep='#2f8ad6', bounce='#4aa2e2'), .2)
-    out += [ellipse(84, 76, 18, 17, art.rad([(0, WHITE, .45), (.55, m['light'], .6), (.85, m['base'], .85), (1, m['shade'], 1)], .4, .35, .6)),
-            ellipse(77.5, 69, 5.4, 3.6, WHITE, .9, -30), ellipse(90, 85, 5.5, 2.6, art.fade(WHITE, .6), 30)]
+    out += mark('bubble', [ellipse(84, 76, 18, 17, art.rad([(0, WHITE, .45), (.55, m['light'], .6), (.85, m['base'], .85), (1, m['shade'], 1)], .4, .35, .6)),
+                           ellipse(77.5, 69, 5.4, 3.6, WHITE, .9, -30), ellipse(90, 85, 5.5, 2.6, art.fade(WHITE, .6), 30)], x=72, y=66)
     return out
 
 
@@ -218,8 +218,8 @@ def drooling(art):
     pts = smile_pts(38, 92, 76, 79, 96)
     out += mouth_hole(art, pts) + tongue_in(art, pts, 66, 96, 15, 8)
     d = [(82, 85), (90, 83), (91, 96), (95, 108), (90.5, 118), (83, 117.5), (80.5, 108), (84, 96)]
-    out += [path(smooth_d(d, k=.8), art.lin([(0, '#bfe9ff', .9), (.5, '#5cbcf5'), (1, '#1f7fd6')], 0, 0, 1, 0)),
-            ellipse(85, 108, 2, 4.5, WHITE, .85, 10)]
+    out += mark('drool', [path(smooth_d(d, k=.8), art.lin([(0, '#bfe9ff', .9), (.5, '#5cbcf5'), (1, '#1f7fd6')], 0, 0, 1, 0)),
+                          ellipse(85, 108, 2, 4.5, WHITE, .85, 10)], x=86, y=84)
     return out
 
 
@@ -231,7 +231,7 @@ def bags(art):
         out += [ellipse(x + .5, 65, 14, 8, art.fade('#7a3a8a', .85)),
                 path(band_d(x, 58, 10.5, 3.4, 30, 150), art.fade('#5e2470', .85))]
     out += [eyes(art, 52, 19, 8.6, 10, look=(0, 2), lid=.55), brows(art, 37, 20, 18, 1, 0, 4.2),
-            ink(art, [(48, 90), (64, 89), (80, 90)], 5.6)]
+            mark('mouth', ink(art, [(48, 90), (64, 89), (80, 90)], 5.6))]
     return out
 
 

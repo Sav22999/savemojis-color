@@ -68,7 +68,7 @@ def anger(art):
         a = 45 + i * 90
         pts = stroke_pts([polar(64, 64, 57, a - 37), polar(64, 64, 42, a - 22), polar(64, 64, 30, a - 9), polar(64, 64, 26, a),
                           polar(64, 64, 30, a + 9), polar(64, 64, 42, a + 22), polar(64, 64, 57, a + 37)], 14, .25)
-        out += [path(poly_d([(x + 1.4, y + 2.4) for x, y in pts]), '#7a0a14', .3), path(poly_d(pts), art.ball(LIP, .4, .3, .9))]
+        out += mark('vein', [path(poly_d([(x + 1.4, y + 2.4) for x, y in pts]), '#7a0a14', .3), path(poly_d(pts), art.ball(LIP, .4, .3, .9))])
     out.append(spec(art, 40, 40, 6, 3, -45, .5))
     return out
 
@@ -121,7 +121,7 @@ def collision(art):
                                        ((46, 27, 9, -80, .3), [(0, '#ffd23a'), (1, '#ff6a14')]),
                                        ((28, 16, 7, -70, .25), [(0, '#ffffff'), (.5, '#fff6b0'), (1, '#ffd23a')])):
         pts = burst(r0, r1, n, rot, j)
-        out.append(path(smooth_d(pts, k=.25), art.rad(stops, .5, .5, .55)))
+        out += mark('burst', [path(smooth_d(pts, k=.25), art.rad(stops, .5, .5, .55))], x=64, y=63)
     out.append(glass(art, burst(60, 36, 9, -90, .3), '#ffb04a', hl=.35, dots=0, edge=.25))
     return out
 
@@ -130,9 +130,9 @@ def dizzy(art):
     """💫 dizzy: a shining star whirling round on a curved trail."""
     out = []
     trail = [polar(58, 70, 40, a) for a in range(60, 330, 15)]
-    out += ink(art, [(x, y) for x, y in trail], 11, .1, 0, ('#ffd23a', '#e8900a'))
+    out += mark('trail', ink(art, [(x, y) for x, y in trail], 11, .1, 0, ('#ffd23a', '#e8900a')))
     parts, outline = faceted_star(art, 90, 36, 34, 15.5, STAR, 3, rot=-80)
-    out += parts + [glass(art, outline, '#fff27a', hl=.5)]
+    out += mark('star', parts + [glass(art, outline, '#fff27a', hl=.5)], x=90, y=36)
     out += sparkle4(art, 24, 30, 6) + sparkle4(art, 108, 96, 5)
     return out
 
@@ -151,7 +151,7 @@ def dash_parts(art):
     out = []
     smoke = dict(hi='#ffffff', light='#f4f8fc', base='#dfe8f2', shade='#b4c4d8', deep='#7e94b0', bounce='#a2b4cc')
     for y, x0, x1, w in ((46, 2, 42, 8), (66, 8, 36, 7), (86, 0, 40, 8)):
-        out += ink(art, [(x0, y), (x1, y)], w, .4, 0, ('#9ab4d0', '#5a7a9e'))
+        out += mark('speed', ink(art, [(x0, y), (x1, y)], w, .4, 0, ('#9ab4d0', '#5a7a9e')), x=x1, y=y)
     out += puff(art, 78, 66, 44, 30, 6, .2, .5, m=smoke)
     out += puff(art, 113, 54, 15, 12, 4, .2, .2, m=smoke)
     return out
@@ -182,7 +182,7 @@ def speech(art):
     """💬 speech balloon: a white glossy speech bubble with three dots of 'typing…'."""
     out = bubble(art)
     for x in (39, 63, 87):
-        out += [circle(x, 56, 10, art.ball(ramp('#5a6880'), .4, .3, .8))]
+        out += mark('dot', [circle(x, 56, 10, art.ball(ramp('#5a6880'), .4, .3, .8))])
     return out
 
 
@@ -215,10 +215,10 @@ def thought(art):
     """💭 thought balloon: a cloud-shaped bubble with a trail of small puffs leading down to the thinker."""
     out = []
     pts = puff_pts(66, 50, 51, 37, 9, .14, .3)
-    out += [path(poly_d([(x + 1.5, y + 3) for x, y in pts]), '#4a5a74', .45), path(poly_d(pts), art.ball(BUBBLE, .4, .25, .9)),
-            glass(art, pts, '#ffffff', hl=.5, dots=1, edge=.3)]
+    out += mark('cloud', [path(poly_d([(x + 1.5, y + 3) for x, y in pts]), '#4a5a74', .45), path(poly_d(pts), art.ball(BUBBLE, .4, .25, .9)),
+                          glass(art, pts, '#ffffff', hl=.5, dots=1, edge=.3)])
     for x, y, r in ((30, 98, 9), (16, 116, 5.5)):
-        out += [circle(x + 1, y + 2, r, '#4a5a74', .45), circle(x, y, r, art.ball(BUBBLE, .4, .25, .9))]
+        out += mark('bubble', [circle(x + 1, y + 2, r, '#4a5a74', .45), circle(x, y, r, art.ball(BUBBLE, .4, .25, .9))])
     return out
 
 

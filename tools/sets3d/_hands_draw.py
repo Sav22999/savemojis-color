@@ -88,6 +88,7 @@ def selfie(art, tone):
     return [group(out, 'rotate(8 64 64)')]
 
 
+@marked('cuff')
 def cuff(art, pts, color):
     """A light cuff for the two-hand drawings: the fabric's rounded gradient, a soft rim light, a fold crease."""
     c = ramp(color)

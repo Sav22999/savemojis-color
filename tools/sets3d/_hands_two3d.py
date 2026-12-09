@@ -37,8 +37,8 @@ def raising(art, tone_, mode='full'):
     f = {'i': ('up', -7, 1.0), 'm': ('up', -2, 1.0), 'r': ('up', 3, 1.0), 'l': ('up', 10, 1.0)}
     for flip, x in ((True, 84.6), (False, 43.4)):                 # the right-hand one (mirrored) first
         h, o = open_hand(art, tone_, mode, f, TH_UP, place=Place(x, 74, .66, 5 if flip else -5, flip=flip))
-        out += finish(h, o, dots=0 if flip else .7)
-    return out + marks(mode, 64, 70, 56, 69, (-148, -118, -90, -62, -32))
+        out += mark('hand', finish(h, o, dots=0 if flip else .7), x=x, y=110)
+    return out + mark('lines', marks(mode, 64, 70, 56, 69, (-148, -118, -90, -62, -32)))
 
 
 def open_hands(art, tone_, mode='full'):
@@ -88,6 +88,7 @@ def clapping(art, tone_, mode='full'):
     Pf = Place(52, 72, .72, -14)
     hf = PH(art, shape.outline(None), Pf, deeper_skin(m, .26), mode, light=(.36, .3))
     out += hf.body() + finger_carving(hf, shape, 'palm', lights=.3) + hf.glass(hl=0, dots=0, rim=0, edge=0)
+    out = mark('farhand', out)
 
     def knuckles(h, shape):
         out = []
@@ -97,8 +98,8 @@ def clapping(art, tone_, mode='full'):
         return out
     P = Place(80, 76, .72, 20, flip=True)
     h2, o2 = open_hand(art, tone_, mode, FLAT4, SIDE_THUMB, view='back', place=P, extra=knuckles)
-    out += finish(h2, o2, rim=0, dots=0)
-    return out + marks(mode, 62, 70, 54, 67, (-150, -122, -58, -30), '#f59a12')
+    out += mark('hand', finish(h2, o2, rim=0, dots=0))
+    return out + mark('lines', marks(mode, 62, 70, 54, 67, (-150, -122, -58, -30), '#f59a12'))
 
 
 def handshake(art, t1, t2=None, mode='full'):

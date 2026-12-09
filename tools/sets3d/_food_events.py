@@ -39,7 +39,7 @@ def jack_o_lantern(art):
     glow = art.rad([(0, '#fffbd0'), (.4, '#ffd84a'), (1, '#ff8a10')], 64, 80, 40, user=True)
     for h in face:
         out.append(path(poly_d(r1(rounded_pts(h, 2, 2))), '#6a2402'))
-        out.append(path(poly_d(r1(rounded_pts([(x + .8, y + 1.6) for x, y in h], 2, 2))), glow))
+        out += mark('glow', [path(poly_d(r1(rounded_pts([(x + .8, y + 1.6) for x, y in h], 2, 2))), glow)])
     out.append(coat(art, body, '#ffc080', hl=.45, dots=1, edge=.35))
     out += stem_c(art, [(64, 32), (62, 22), (68, 12)], 9, 7, ramp('#6a7a2a'))
     out.append(ellipse(68, 12, 3.6, 2.2, '#c8c080', rot=-30))
@@ -67,10 +67,10 @@ def christmas_tree(art):
         out.append(path(poly_d(strip(list(pts), 3, 3)), art.lin([(0, '#fff2a0'), (1, '#e0a010')], 0, 0, 0, 1)))
     for x, y, c in ((52, 40, '#e8202e'), (74, 58, '#3aa8f0'), (46, 66, '#ffc21a'), (84, 88, '#e8202e'), (40, 92, '#3aa8f0'),
                     (64, 90, '#ffc21a'), (66, 30, '#ffc21a'), (98, 92, '#af52de')):
-        out += sphere(art, x, y, 4.6, ramp(c), hl=.5, dots=1, edge=.2)
+        out += mark('bauble', sphere(art, x, y, 4.6, ramp(c), hl=.5, dots=1, edge=.2))
     out.append(coat(art, tree, '#a0e080', hl=.35, edge=.3, k=.55))
     star = star_pts(64, 10, 11, 4.6)
-    out += solid(art, rounded_pts(star, 1.2, 2), GOLD_M, hl=.5, dots=1, edge=.3, poly=True)
+    out += mark('star', solid(art, rounded_pts(star, 1.2, 2), GOLD_M, hl=.5, dots=1, edge=.3, poly=True), x=64, y=10)
     return out
 
 
@@ -91,13 +91,11 @@ def burst(art, cx, cy, r, color, n=12, w=3.6):
 
 def fireworks(art):
     out = night_tile(art)
-    out += burst(art, 48, 48, 32, '#ff5a8a', 14)
-    out += burst(art, 48, 48, 14, '#ffd23a', 8, 2.6)
-    out += burst(art, 90, 82, 26, '#4ab8ff', 12, 3.2)
-    out += burst(art, 90, 82, 10, '#ffffff', 6, 2.2)
-    out += burst(art, 32, 96, 12, '#7ad65a', 8, 2.4)
+    out += mark('burst', burst(art, 48, 48, 32, '#ff5a8a', 14) + burst(art, 48, 48, 14, '#ffd23a', 8, 2.6), x=48, y=48)
+    out += mark('burst', burst(art, 90, 82, 26, '#4ab8ff', 12, 3.2) + burst(art, 90, 82, 10, '#ffffff', 6, 2.2), x=90, y=82)
+    out += mark('burst', burst(art, 32, 96, 12, '#7ad65a', 8, 2.4), x=32, y=96)
     for x, y in ((100, 26), (112, 46), (20, 24), (74, 112)):
-        out.append(circle(x, y, 1.6, WHITE, .8))
+        out += mark('sparkle', [circle(x, y, 1.6, WHITE, .8)])
     return out
 
 
@@ -170,11 +168,13 @@ def sparkles(art):
 
 def balloon(art):
     out = []
-    out.append(path(poly_d(strip([(64, 96), (58, 108), (66, 116), (60, 126)], 1.6, 1.6)), '#8a929e'))
+    out += mark('string', [path(poly_d(strip([(64, 96), (58, 108), (66, 116), (60, 126)], 1.6, 1.6)), '#8a929e')])
     body = [(64, 6), (88, 10), (106, 30), (108, 56), (96, 80), (76, 94), (64, 96), (52, 94), (32, 80), (20, 56), (22, 30),
             (40, 10)]
+    k = len(out)
     out += solid(art, body, RED_M, lc=(.36, .3), r=.8, tint='#ff8a90', hl=.6, dots=1, edge=.4)
     out.append(path(sd([(58, 94), (64, 92), (70, 94), (72, 101), (64, 99), (56, 101)], .7), art.lin([(0, '#e8303a'), (1, '#8a0a18')])))
+    out[k:] = mark('balloon', out[k:], x=64, y=100)
     return out
 
 
@@ -208,19 +208,20 @@ def confetti_ball(art):
     out = []
     for i, pts in enumerate((((56, 34), (44, 62), (50, 90), (38, 118)), ((61, 34), (58, 64), (64, 92), (56, 114)),
                              ((67, 34), (72, 62), (66, 90), (76, 120)), ((72, 34), (86, 60), (82, 88), (94, 116)))):
-        out.append(path(poly_d(strip(list(pts), 4, 3)), CONFETTI[i]))
+        out += mark('streamer', [path(poly_d(strip(list(pts), 4, 3)), CONFETTI[i])], x=pts[0][0], y=pts[0][1])
     for i, (x, y) in enumerate(((20, 84), (110, 86), (30, 106), (100, 104), (64, 104), (14, 112), (116, 112), (44, 82), (86, 80))):
         q = rot_pts([(x - 2.6, y - 4.4), (x + 2.6, y - 4.4), (x + 2.6, y + 4.4), (x - 2.6, y + 4.4)], i * 41, (x, y))
-        out.append(path(poly_d(r1(q)), CONFETTI[i % 6]))
+        out += mark('confetti', [path(poly_d(r1(q)), CONFETTI[i % 6])])
     # the two golden halves of the kusudama ball, hinged at the top and swung open like a clam
     H = (64, 26)
     for a0, sweep in ((150, 1), (30, -1)):
         P = polar(H[0], H[1], 46, a0)
         c = lerp(H, P, .5)
         half = [polar(c[0], c[1], 23, a0 + sweep * k * 15) for k in range(13)]
-        out += solid(art, half, GOLD_M, lc=(.42, .3), r=.8, hl=.45, dots=1, edge=.3, poly=True)
-        out.append(ellipse(c[0], c[1], 23, 6.5, art.lin([(0, '#8a4a04'), (1, '#e0a010')]), rot=a0 - 90 + (180 if sweep < 0 else 0)))
-        out.append(ellipse(c[0], c[1], 20, 4.4, art.lin([(0, '#5a2a02'), (1, '#a86a08')]), rot=a0 - 90 + (180 if sweep < 0 else 0)))
+        out += mark('half', solid(art, half, GOLD_M, lc=(.42, .3), r=.8, hl=.45, dots=1, edge=.3, poly=True)
+                    + [ellipse(c[0], c[1], 23, 6.5, art.lin([(0, '#8a4a04'), (1, '#e0a010')]), rot=a0 - 90 + (180 if sweep < 0 else 0)),
+                       ellipse(c[0], c[1], 20, 4.4, art.lin([(0, '#5a2a02'), (1, '#a86a08')]), rot=a0 - 90 + (180 if sweep < 0 else 0))],
+                    x=H[0], y=H[1], side=sweep)
     out.append(path(poly_d(strip([(64, 6), (64, 26)], 3, 3)), '#c87a06'))
     out += sphere(art, 64, 26, 5, RED_M, hl=.5, dots=1, edge=.2)
     return out

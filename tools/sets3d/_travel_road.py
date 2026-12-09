@@ -164,10 +164,11 @@ def tyre_wheel(art):
 
 def police_light(art):
     """🚨 a rotating police light: the red glass dome glowing, the beams thrown to both sides, the black base."""
-    out = [glow(art, 64, 60, 62, '#ff4a4a', .35)]
+    out = mark('glow', [glow(art, 64, 60, 62, '#ff4a4a', .35)])
     for s in (-1, 1):
         beam = [(64 + s * 20, 56), (64 + s * 62, 30), (64 + s * 62, 84), (64 + s * 20, 70)]
-        out.append(path(poly_d(beam), art.lin([(0, '#ff6a6a', .55), (1, '#ff6a6a', 0)], 64 + s * 20, 0, 64 + s * 62, 0, user=True)))
+        out += mark('beam', [path(poly_d(beam), art.lin([(0, '#ff6a6a', .55), (1, '#ff6a6a', 0)], 64 + s * 20, 0, 64 + s * 62, 0, user=True))],
+                    x=64 + s * 20, y=63, side=s)
     out.append(contact_shadow(art, 64, 116, 46, 5, .3))
     out.append(path(poly_d(rounded_pts([(20, 92), (108, 92), (112, 112), (16, 112)], 4, 4)), art.lin([(0, '#5a606a'), (.5, '#2a2e36'), (1, '#14171c')], 0, 0, 1, 1)))
     dome = [(30, 92)] + [polar(64, 72, 34, a) for a in range(180, 361, 10)] + [(98, 92)]

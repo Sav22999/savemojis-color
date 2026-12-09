@@ -490,8 +490,8 @@ def popcorn(art):
     for x, y, r in ((36, 40, 12), (56, 30, 13), (78, 32, 13), (96, 42, 12), (46, 50, 11), (68, 46, 12), (88, 52, 11),
                     (28, 54, 10), (102, 56, 10), (60, 20, 10), (40, 26, 9), (84, 18, 9)):
         lump = [polar(x, y, r * (1.04 if i % 2 else .84) * (1 - .1 * (i % 3 == 0)), i * 36 + x * 3) for i in range(10)]
-        out.append(path(sd(lump), art.ball(pop, .38, .3, .8)))
-        out.append(blob(art, x + r * .3, y + r * .4, r * .45, r * .35, '#f0c040', .5))
+        out += mark('kernel', [path(sd(lump), art.ball(pop, .38, .3, .8)),
+                               blob(art, x + r * .3, y + r * .4, r * .45, r * .35, '#f0c040', .5)], x=x, y=y + r)
     # the striped paper bucket
     prof = [(54, 44), (118, 34)]
     pts = lathe(64, prof, e=.18, smooth=False)

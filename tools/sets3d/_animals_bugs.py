@@ -32,6 +32,7 @@ def volume(art, pts, light, dark, r=30, lop=.35, dop=.45, k=1.0):
     return [rtone(art, pts, WHITE, lop, light, r * .8, k), rtone(art, pts, '#1a0e06', dop, dark, r, k, mid=.6)]
 
 
+@marked('wing')
 def wing(art, pts, tint='#dff0ff', edge='#7d94ad', op=.55, veins=()):
     """A translucent insect wing: a faint darker edge, a pale glassy fill lit from the top left, a few soft veins."""
     out = [path(sd(pts), edge, op * .55),

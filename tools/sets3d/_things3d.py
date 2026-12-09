@@ -175,9 +175,9 @@ def cake(art):
             out.append(path(poly_d(band), WHITE, .55))
         out.append(glass(art, cand, lighter(c, .5), hl=.35, dots=0, edge=.3, rim=.6))
         out += crease(art, [(x, y - 25.6), (x - .4, y - 28), (x + .6, y - 30.5)], 1.4, '#2a1a0e', 1, soft=False)
-        out.append(circle(x, y - 34, 9, art.fade('#ffd25a', .45)))
-        out.append(path(smooth_d([(x, y - 44), (x + 3.6, y - 34), (x, y - 29), (x - 3.6, y - 34)], k=.8),
-                        art.lin([(0, '#ff8a1e'), (.5, '#ffc83a'), (1, '#fff6c0')])))
+        out += mark('glow', [circle(x, y - 34, 9, art.fade('#ffd25a', .45))])
+        out += mark('flame', [path(smooth_d([(x, y - 44), (x + 3.6, y - 34), (x, y - 29), (x - 3.6, y - 34)], k=.8),
+                                   art.lin([(0, '#ff8a1e'), (.5, '#ffc83a'), (1, '#fff6c0')]))], x=x, y=y - 29)
     return out
 
 
@@ -297,8 +297,10 @@ def gift(art):
     # the edges catch light
     out.append(path(poly_d([L, B, (B[0], B[1] + 1.5), (L[0], L[1] + 1.5)]), WHITE, .35))
     out.append(glass(art, [L, T, Rr, (Rr[0], Rr[1] + h), (B[0], B[1] + h), (L[0], L[1] + h)], '#ff8a90', hl=.45, dots=0))
+    out[1:] = mark('box', out[1:])
     # bow: two loops, a knot and two tails
     cx, cy = 64, 44
+    k = len(out)
     for s in (-1, 1):
         loop = smooth_pts([(cx, cy), (cx + s * 12, cy - 18), (cx + s * 28, cy - 22), (cx + s * 30, cy - 10), (cx + s * 18, cy - 2)], 6)
         out.append(path(poly_d(loop), art.lin([(0, gold['hi']), (.5, gold['base']), (1, gold['shade'])], 0, 0, 1 if s < 0 else 0, 1)))
@@ -308,6 +310,7 @@ def gift(art):
         out.append(path(smooth_d(tail, k=.6), art.lin([(0, gold['light']), (1, gold['shade'])])))
     out.append(ellipse(cx, cy - 2, 7, 6, art.ball(gold, .4, .3, .8)))
     out.append(glass(art, circle_pts(cx, cy - 2, 6.5), '#fff2a0', element=lambda f: ellipse(cx, cy - 2, 7, 6, f), hl=.6, edge=.3))
+    out[k:] = mark('bow', out[k:], x=cx, y=cy)
     return out
 
 

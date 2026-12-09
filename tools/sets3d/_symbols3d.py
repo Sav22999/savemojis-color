@@ -128,24 +128,25 @@ def rainbow(art):
         mid = (r_out + r_in) / 2
         g = art.rad([(0, deeper(c, .3)), (r_in / r_out, deeper(c, .25)), ((r_in + w * .35) / r_out, lighter(c, .35)),
                      ((r_in + w * .6) / r_out, c), (1, deeper(c, .2))], cx, cy, r_out, user=True)
-        out.append(path(band_d(cx, cy, mid, w + .4, 180, 360), g))
+        out += mark('band', [path(band_d(cx, cy, mid, w + .4, 180, 360), g)])
     arch = ellipse_pts(cx, cy, ro, ro, 40, a0=180, a1=360) + ellipse_pts(cx, cy, ro - 6 * w, ro - 6 * w, 40, a0=360, a1=180)
     out.append(glass(art, arch, '#ffffff', hl=.5, edge=0, dots=.8, hl_shift=(0, 8)))
-    out += cloud(art, [(18, 100, 11), (30, 94, 13), (42, 102, 10), (10, 108, 8), (24, 108, 11), (38, 109, 9)])
-    out += cloud(art, [(110, 100, 11), (98, 94, 13), (86, 102, 10), (118, 108, 8), (104, 108, 11), (90, 109, 9)])
+    out += mark('cloud', cloud(art, [(18, 100, 11), (30, 94, 13), (42, 102, 10), (10, 108, 8), (24, 108, 11), (38, 109, 9)]))
+    out += mark('cloud', cloud(art, [(110, 100, 11), (98, 94, 13), (86, 102, 10), (118, 108, 8), (104, 108, 11), (90, 109, 9)]))
     return out
 
 
 def sun(art):
-    out = [glow(art, 64, 64, 64, '#ffb020', .35)]
+    out = mark('glow', [glow(art, 64, 64, 64, '#ffb020', .35)])
     for i in range(12):
         a = i * 30 - 90
         long = 58 if i % 2 == 0 else 51
         p0, p1, p2 = polar(64, 64, 34, a - 9), polar(64, 64, long, a), polar(64, 64, 34, a + 9)
-        out.append(path(smooth_d([p0, p1, p2], k=.25), art.lin([(0, '#ff9a1a'), (1, '#ffd23a')], *polar(64, 64, 34, a), *p1, user=True)))
+        out += mark('rays', [path(smooth_d([p0, p1, p2], k=.25), art.lin([(0, '#ff9a1a'), (1, '#ffd23a')], *polar(64, 64, 34, a), *p1, user=True))],
+                    x=64, y=64)
     m = dict(hi='#fffbe0', light='#ffe866', base='#ffc928', shade='#ff9f1a', deep='#f07a12', bounce='#ffa630')
-    out += [circle(64, 64, 36, art.ball(m, .4, .35, .72)),
-            glass(art, circle_pts(64, 64, 36), '#fff07a', element=lambda f: circle(64, 64, 36, f))]
+    out += mark('sun', [circle(64, 64, 36, art.ball(m, .4, .35, .72)),
+                        glass(art, circle_pts(64, 64, 36), '#fff07a', element=lambda f: circle(64, 64, 36, f))])
     return out
 
 

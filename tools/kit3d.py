@@ -275,11 +275,14 @@ def mark(name, parts, **data):
     return _mark_all(parts, name, data)
 
 
-def marked(name, **data):
-    """The decorator form of mark(): everything the drawing helper returns is the part `name`."""
+def marked(name, at=None, **data):
+    """The decorator form of mark(): everything the drawing helper returns is the part `name` (at: a function of the
+    helper's arguments -> more data, such as the point a leaf grows from)."""
     def wrap(fn):
         def inner(*a, **kw):
-            return mark(name, fn(*a, **kw), **data)
+            if not MARK:
+                return fn(*a, **kw)
+            return mark(name, fn(*a, **kw), **data, **(at(*a, **kw) if at else {}))
         inner.__name__, inner.__doc__, inner.__wrapped__ = fn.__name__, fn.__doc__, fn
         return inner
     return wrap
@@ -730,6 +733,10 @@ def inside(pt, pts):
     return c
 
 
+# the small sharp white specular dot of the glass coat: removed on 2026-12-09 at the owner's request (it read as a speck)
+SPECULAR_DOT = False
+
+
 def glass(art, pts, tint, light=(-1, -1), hl=.6, rim=.8, edge=.55, dots=1.0, element=None, hl_size=1.0,
           hl_shift=(0, 0), dot_at=None, rich=False):
     """The glass finish on top of a shaded volume whose outline is `pts` (a sampled polygon):
@@ -774,7 +781,7 @@ def glass(art, pts, tint, light=(-1, -1), hl=.6, rim=.8, edge=.55, dots=1.0, ele
         if len(lens) > 2:
             g = art.lin([(0, WHITE, hl), (.35, WHITE, hl * .35), (.7, WHITE, 0)], .5 + lx * .5, .5 + ly * .5, .5 - lx * .3, .5 - ly * .3)
             out.append(path(poly_d(lens), g))
-    if dots:
+    if dots and SPECULAR_DOT:
         s = min(w, h)
         if dot_at:
             px, py = cx + dot_at[0] * w, cy + dot_at[1] * h
@@ -813,7 +820,7 @@ def _glass_a(art, pts, tint, light, hl, rim, edge, dots, element, hl_size, hl_sh
         if len(lens) > 2:
             g = art.lin([(0, WHITE, hl), (.5, WHITE, hl * .4), (1, WHITE, 0)], .5 + lx * .5, .5 + ly * .5, .5 - lx * .3, .5 - ly * .3)
             out.append(path(poly_d(lens), g))
-    if dots:
+    if dots and SPECULAR_DOT:
         s = min(w, h)
         if dot_at:
             px, py = cx + dot_at[0] * w, cy + dot_at[1] * h

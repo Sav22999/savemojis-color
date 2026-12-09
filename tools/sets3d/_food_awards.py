@@ -137,8 +137,8 @@ def trophy(art):
     out.append(path(poly_d(r1(rounded_pts([(50, 109), (78, 109), (78, 117), (50, 117)], 2))), art.lin([(0, '#fff2a0'),
                                                                                               (1, '#c87a06')], 0, 0, 1, 1)))
     star = star_pts(64, 42, 14, 6)
-    out.append(path(poly_d(r1([(x + 1, y + 1.4) for x, y in star])), '#b86a06', .5))
-    out.append(path(poly_d(r1(star)), art.lin([(0, '#fffbe0'), (1, '#ffd23a')], 0, 0, 1, 1)))
+    out += mark('star', [path(poly_d(r1([(x + 1, y + 1.4) for x, y in star])), '#b86a06', .5),
+                         path(poly_d(r1(star)), art.lin([(0, '#fffbe0'), (1, '#ffd23a')], 0, 0, 1, 1))], x=64, y=42)
     return out
 
 

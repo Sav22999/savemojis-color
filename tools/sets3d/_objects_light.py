@@ -6,11 +6,12 @@ from sets3d._objects_tech import screen_fill, reflection, GREY_PL
 LENS_GLASS = [(0, '#bfe8ff'), (.35, '#3a7ad8'), (.75, '#14204a'), (1, '#05070e')]
 
 
+@marked('flame', at=lambda art, x, y, *r, **k: dict(x=x, y=y))
 def flame(art, x, y, s=1.0, glow_=True):
     """A candle flame standing at (x, y) (its base): a soft glow, the orange outer flame, the pale core."""
     out = []
     if glow_:
-        out.append(circle(x, y - 12 * s, 22 * s, art.fade('#ffd25a', .45)))
+        out += mark('glow', [circle(x, y - 12 * s, 22 * s, art.fade('#ffd25a', .45))])
     out.append(path(smooth_d([(x, y - 26 * s), (x + 7 * s, y - 10 * s), (x + 5 * s, y - 1 * s), (x, y + 1 * s), (x - 5 * s, y - 1 * s),
                               (x - 7 * s, y - 10 * s)], k=.8), lg(art, [(0, '#ff8a1e'), (.55, '#ffc83a'), (1, '#fff2b0')], (x, y - 26 * s), (x, y))))
     out.append(path(smooth_d([(x, y - 13 * s), (x + 3 * s, y - 4 * s), (x, y - .5 * s), (x - 3 * s, y - 4 * s)], k=.8), '#fffbe8', .9))
@@ -258,7 +259,7 @@ def flashlight(art):
 
 
 def lantern(art):
-    out = [glow(art, 64, 62, 60, '#ff6a3a', .25)]
+    out = mark('glow', [glow(art, 64, 62, 60, '#ff6a3a', .25)])
     # the gold cap and hanging ring, the ribbed red paper body, the bottom cap and the tassel
     out.append(path(band_d(64, 10, 6, 3, 180, 360), '#c88a20'))
     body = [(64, 18), (96, 26), (114, 50), (114, 74), (96, 98), (64, 106), (32, 98), (14, 74), (14, 50), (32, 26)]

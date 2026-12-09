@@ -75,6 +75,7 @@ def curled(x0, y, x1, h, lift=1.2):
             (x0 + L * .6, b + lift * .15), (x0 + L * .25, b - .2), (x0, b - 1.4)]
 
 
+@marked('cuff')
 def sleeve(art, x0, y0, x1, y1, color='#4f86e8', tilt=0.0):
     """A shirt cuff at the bottom of a hand (version A's): a soft fabric band with gently curved edges, a gentle glass
     coat and a fold crease. (x0, y0)–(x1, y1) is its box; tilt lifts its right end."""
@@ -88,6 +89,7 @@ def sleeve(art, x0, y0, x1, y1, color='#4f86e8', tilt=0.0):
     return out
 
 
+@marked('cuff')
 def sleeve_side(art, x0, y0, x1, y1, color='#4f86e8'):
     """A cuff on the left of a hand that comes in from the side (👍): the same fabric, standing upright."""
     c = ramp(color)

@@ -25,7 +25,7 @@ def locomotive(art):
     blk = dict(hi='#8a929e', light='#5a606a', base='#353a44', shade='#22262e', deep='#121418', bounce='#2a2e36')
     # smoke from the chimney
     for x, y, r, op in ((101, 18, 9, 1), (85, 14, 11.5, .95), (66, 14, 10, .85), (49, 17, 7.5, .7)):
-        out.append(circle(x, y, r, art.rad([(0, '#ffffff', op), (.6, '#d8e0ea', op), (.9, '#a8b4c4', op * .8), (1, '#a8b4c4', 0)], .4, .35, .6)))
+        out += mark('steam', [circle(x, y, r, art.rad([(0, '#ffffff', op), (.6, '#d8e0ea', op), (.9, '#a8b4c4', op * .8), (1, '#a8b4c4', 0)], .4, .35, .6))])
     # the chimney and dome
     out.append(path(poly_d(rounded_pts([(94, 48), (96, 34), (92, 26), (110, 26), (106, 34), (108, 48)], 2, 3)), art.tube(blk, 0, 0, 1, 0)))
     out.append(path(poly_d(rrect_pts(90, 23, 22, 5, 2)), art.tube(RED, 0, 0, 0, 1)))

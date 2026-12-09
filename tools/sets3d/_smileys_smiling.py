@@ -20,6 +20,15 @@ def smiling_eyes(art):
             mouth_open(art, 66, 110, 37, curve=2, tongue_w=.55)]
 
 
+def _edge_y(pts, x, pick):
+    """Where the vertical line at x crosses the outline pts: the top (pick=min) or bottom (pick=max) crossing."""
+    ys = []
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
+        if (x0 - x) * (x1 - x) <= 0 and x0 != x1:
+            ys.append(y0 + (y1 - y0) * (x - x0) / (x1 - x0))
+    return pick(ys)
+
+
 def beaming(art):
     """😁 beaming face with smiling eyes: happy squeezed eyes over a very wide grin showing both rows of teeth,
     clenched (no open mouth, no tongue)."""
@@ -27,11 +36,13 @@ def beaming(art):
     out = [face(art), blush(art, 70, 42, 9, 5.5, .4), happy_pair(art, 47, 21, 11, 7.4),
            brows(art, 31, 20, 19, 0, -2.5, 4.4)]
     out += mouth_hole(art, pts)
-    out.append(path(poly_d(pts), art.lin([(0, '#efe8df'), (.25, WHITE), (.55, '#fbf8f4'), (.62, '#e6ddd2'), (.7, WHITE), (1, '#e9e1d6')])))
+    out.append(path(poly_d(pts), art.lin([(0, '#efe8df'), (.3, WHITE), (1, '#ece5db')])))
     out.append(path(poly_d(pts), art.lin([(0, '#6a3a20', 0), (.6, '#6a3a20', 0), (1, '#6a3a20', .3)])))
-    out += ink(art, [(25, 70), (44, 81), (64, 86), (84, 81), (103, 70)], 3.6, .15, 0, ('#6a4434', '#4a2a1a'))           # the line between the rows
-    for x, y0, y1 in ((44, 77, 97), (64, 79, 101), (84, 77, 97)):
-        out.append(path(poly_d(strip_pts([(x, y0), (x, y1)], 1.3, 1)), '#b8a898', .35))
+    # the gaps between the teeth: from the top edge of the mouth to the bottom one, fanning out a little downwards
+    for x in (43, 64, 85):
+        xb = 64 + (x - 64) * 1.12
+        top, bot = _edge_y(pts, x, min), _edge_y(pts, xb, max)
+        out.append(path(poly_d(strip_pts([(x, top + .6), (xb, bot - .6)], 1.3, 1)), '#b8a898', .4))
     out.append(path(poly_d(clip(pts, [(0, 56), (128, 56), (128, 74), (0, 74)])), art.lin([(0, '#5a3020', .3), (1, '#5a3020', 0)])))
     return out
 

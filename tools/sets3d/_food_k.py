@@ -322,6 +322,7 @@ def ring3(n, f):
 
 # ---------------------------------------------------------------- compact leaves and stems
 
+@marked('leaf', at=lambda art, base, *r, **k: dict(x=base[0], y=base[1]))
 def leaf_c(art, base, tip, width, m=None, bend=.12, asym=.15, veins=2, hl=.4):
     """A leaf (as kit3d.leaf: organic outline, gradient across, midrib and side veins, the glass), compact."""
     m = m or ramp('#4caf3a')

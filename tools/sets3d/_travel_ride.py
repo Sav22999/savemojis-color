@@ -28,9 +28,8 @@ def spoked_wheel(art, x, y, r, tyre_w=4, spokes=10, hub='#c9ced6', rim_c='#d8dde
         p = polar(x, y, ri - 1.5, a)
         q = polar(x, y, 2.5, a + 90)
         d += poly_d(strip_pts([q, p], 1.1))
-    out.append(path(d, '#8a929e', .75))
-    out.append(circle(x, y, 3.6, art.ball(CHROME)))
-    return out
+    out += mark('spokes', [path(d, '#8a929e', .75), circle(x, y, 3.6, art.ball(CHROME))], cx=x, cy=y)
+    return mark('wheel', out, cx=x, cy=y, r=r)
 
 
 def motorcycle(art):

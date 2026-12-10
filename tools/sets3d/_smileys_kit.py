@@ -430,7 +430,20 @@ def fear_wash(art, end=76, op=.95, color='#3f7cf2'):
 
 @marked('sweat')
 def bold_drop(art, cx, cy, s, rot=0):
-    """A drop of sweat that must read on a blue (or pale) ground: a deeper blue drop inside a thin white rim."""
+    """A drop of sweat that must read on a blue (or pale) ground, as a glass bead: a soft shadow cast on the face, a
+    deep blue body (dark at its edge away from the light), a thin bright rim on the lit side only, the bright
+    refraction at the bottom and a sharp highlight. (bold_drop_v1, the drop inside a full white rim, read flat.)"""
+    t = f'translate({num(cx)} {num(cy)}) rotate({num(rot)})'
+    fill = art.rad([(0, '#e8f7ff'), (.28, '#74c2fa'), (.62, '#2c82e4'), (.88, '#1652bc'), (1, '#0b3888')], cx=.36, cy=.58, r=.66)
+    shadow = group([path(DROP_D, '#0a2c6a', .3)], f'translate({num(cx + s * .1)} {num(cy + s * .13)}) rotate({num(rot)}) scale({num(s * 1.02)})')
+    return [shadow, group([group([path(DROP_D, '#f2fbff', .9)], f'scale({num(s * 1.06)})'),
+                           group([path(DROP_D, fill), ellipse(.1, .56, .34, .24, art.fade('#ffffff', .6)),
+                                  ellipse(-.24, .04, .12, .3, WHITE, .95, 15), ellipse(-.06, -.32, .05, .07, WHITE, .8)],
+                                 f'translate({num(s * .035)} {num(s * .04)}) scale({num(s)})')], t)]
+
+
+def bold_drop_v1(art, cx, cy, s, rot=0):
+    """Rejected 2026-12-10 (read flat, like a sticker): a deeper blue drop inside a thin white rim."""
     t = f'translate({num(cx)} {num(cy)}) rotate({num(rot)})'
     fill = art.rad([(0, '#d4f0ff'), (.35, '#4aa8f4'), (.8, '#1a62cc'), (1, '#0e449a')], cx=.4, cy=.62, r=.6)
     return [group([group([path(DROP_D, WHITE)], f'translate(0 .02) scale({num(s * 1.2)})'),

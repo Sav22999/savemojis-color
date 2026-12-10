@@ -129,9 +129,27 @@ def wry_cat(art):
     """😼 cat with wry smile: smug: lids half down over a sideways look, one corner of the mouth curled up."""
     out = cat_head(art) + fur_lids(art, 60, .45, .1) + cat_nose(art, 78)
     # kept well inside the cream muzzle (the first one, ending at x 90, ran out onto the fur): a level line that curls up
-    # at the right corner only
+    # at the right corner only. Chosen by the owner over the cat-mouth variants of wry_mouth_rejected().
     out += mark('mouth', ink(art, [(52.5, 90.6), (60, 92), (69, 91.2), (75.5, 88.6), (79.4, 84.8)], 4.8, .5, .3))
     return out + whiskers(art, 88)
+
+
+def wry_mouth_rejected(art, v='B'):
+    """😼's smirk, inside the cream muzzle. Archived: the first line (52,91)-(90,79), 6 wide, ran out onto the fur; the
+    second, a plain line (52.5,90.6)-(79.4,84.8) 4.8 wide, stayed inside but read as a bare stroke, not a cat's mouth. Rejected 2026-12-10 (A, B, C): the owner prefers the plain line (in wry_cat)."""
+    if v == 'A':  # a cat's mouth: the line down from the nose, a small flat left half, the right half curled up + dimple
+        return (ink(art, [(64, 84.6), (64, 89.4)], 3.2, .8, .25, k=2) +
+                ink(art, [(64, 89.2), (60.6, 91), (56.6, 90.8), (54, 89.4)], 3.6, .55, .3, k=6) +
+                ink(art, [(64, 89.2), (68.6, 91), (73.6, 90), (77.4, 86.8), (78.8, 83.6)], 3.8, .5, .3, k=6) +
+                ink(art, [(76.6, 82.6), (79.6, 84), (81.2, 86.4)], 2.6, .6, .2, k=4))
+    if v == 'B':  # a lopsided ω: the left lobe small and low, the right lobe bigger and lifted into a smirk
+        return (ink(art, [(64, 84.6), (64, 88.6)], 3.2, .8, .25, k=2) +
+                ink(art, [(64, 88.4), (61.4, 91), (57.8, 91.2), (55.4, 89.6)], 3.6, .55, .3, k=6) +
+                ink(art, [(64, 88.4), (67.4, 90.6), (72, 90.4), (75.8, 87.6), (77.6, 84.2)], 3.8, .5, .3, k=6))
+    # C: one smooth smirk under the nose, a short line down to it, a dimple at the raised corner
+    return (ink(art, [(64, 84.6), (64.4, 89.6)], 3, .8, .25, k=2) +
+            ink(art, [(54.6, 90.4), (60, 91.6), (66.6, 91.2), (72.6, 89.2), (77, 85.4)], 4, .5, .3, k=6) +
+            ink(art, [(75.4, 83.4), (78.4, 84.8), (79.6, 87.2)], 2.6, .6, .2, k=4))
 
 
 def kissing_cat(art):

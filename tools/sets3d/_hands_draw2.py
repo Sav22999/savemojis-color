@@ -316,8 +316,23 @@ def _back_fist(art, tone, mode, up, place, ang=-1.5, lk=1.04):
         out += h.l(-19, 28, 5, 16, 6, .3)                    # the base of the thumb on the edge
         out += h.g([(-21, 2), (-18, 14), (-14, 26)], 5, .22)
         return out
-    h, out = open_hand(art, tone, mode, f, None, view='back', place=place, extra=extra, mound=.8, valley=False)
+    h, out = open_hand(art, tone, mode, f, None, view='back', place=place, extra=extra, mound=.8, valley=False,
+                       loc_fn=lambda loc: _smooth_left(_densify(loc), *((-3, 22) if up == 'i' else (-1, 20))))
     return finish(h, out)
+
+
+def _densify(loc, step=6.0, only=12.0):
+    """Points added along the long straight runs of an outline (a raised finger's sides are one long segment each):
+    the smoothing of the outline then follows them, instead of swinging out where a side meets the round tip (the
+    tip read as a cap with two shoulders, narrower than the finger)."""
+    out = []
+    n = len(loc)
+    for i in range(n):
+        (xa, ya), (xb, yb) = loc[i], loc[(i + 1) % n]
+        d = math.hypot(xb - xa, yb - ya)
+        k = int(d // step) if d > only else 0        # only the long runs: the short ones keep their rounding
+        out += [(xa + (xb - xa) * j / (k + 1), ya + (yb - ya) * j / (k + 1)) for j in range(k + 1)]
+    return out
 
 
 def backhand_up(art, tone, mode='full'):

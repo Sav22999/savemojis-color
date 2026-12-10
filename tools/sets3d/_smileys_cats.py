@@ -128,7 +128,9 @@ def heart_eyes_cat(art):
 def wry_cat(art):
     """😼 cat with wry smile: smug: lids half down over a sideways look, one corner of the mouth curled up."""
     out = cat_head(art) + fur_lids(art, 60, .45, .1) + cat_nose(art, 78)
-    out += mark('mouth', ink(art, [(52, 91), (64, 88), (78, 88), (90, 79)], 6, .5, .3))
+    # kept well inside the cream muzzle (the first one, ending at x 90, ran out onto the fur): a level line that curls up
+    # at the right corner only
+    out += mark('mouth', ink(art, [(52.5, 90.6), (60, 92), (69, 91.2), (75.5, 88.6), (79.4, 84.8)], 4.8, .5, .3))
     return out + whiskers(art, 88)
 
 

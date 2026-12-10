@@ -9,7 +9,7 @@ Made for the Emoji add-on and [emojiaddon.com](https://www.emojiaddon.com), with
 animated emojis) · **See them all:** [emojiaddon.com/emojis/savemojis-color](https://www.emojiaddon.com/emojis/savemojis-color/)
 and [the animated ones](https://www.emojiaddon.com/emojis/savemojis-color/animated/)
 
-**Version 2.0.1 — every emoji of Unicode (Emoji) 18.0 drawn again in 3D**, 3,972 drawings: all the fully-qualified
+**Version 2.0.2 — every emoji of Unicode (Emoji) 18.0 drawn again in 3D**, 3,972 drawings: all the fully-qualified
 emojis of `data/emoji-test.txt` with every skin tone and combination, plus the components (skin tones, hair).
 The flat drawings of versions 1.x are still in `svg/`.
 
@@ -39,7 +39,7 @@ The flat drawings of versions 1.x are still in `svg/`.
 python3 tools/draw3d.py                        # every set -> svg3d/ (+ coverage)
 python3 tools/draw3d.py --set animals --sheet  # one set, with review sheets in preview/sheets3d/
 python3 tools/clip3d.py                        # drawings cut by the edges
-python3 tools/build-font3d.py --version 2.0.1  # fonts/ (pip install fonttools; brotli for WOFF2)
+python3 tools/build-font3d.py --version 2.0.2  # fonts/ (pip install fonttools; brotli for WOFF2)
 python3 tools/preview.py
 python3 tools/animate3d.py --mark && python3 tools/animate3d.py && python3 tools/animate3d.py --export-only --jobs 7   # animated/ (Chrome, img2webp, ffmpeg)
 ```

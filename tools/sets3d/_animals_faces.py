@@ -117,7 +117,7 @@ def lion_face(art):
                     polar(cx, cy, r - notch - (i % 3), a + step * .5)]
         return pts
     locks = lobes(64, 67, [61, 57, 62, 58, 60, 56, 61, 57, 60, 57, 62, 58, 59, 56], -90, 8)
-    out += solid(art, locks, mane, (.42, .32), .78, '#f09a50', hl=.3)
+    out += solid(art, locks, mane, (.42, .32), .78, '#f09a50', hl=.3, glass=False)   # (with the glass: a pale disc showed offset on the locks)
     out.append(rtone(art, locks, '#6a2a06', .45, (64, 70), 60, mid=.8))
     inner = lobes(64, 66, [47, 45, 48, 45, 47, 45, 48, 45, 47, 45], -72, 5)
     out.append(path(sd(inner), art.ball(inner_mane, .4, .3, .8)))
@@ -421,17 +421,17 @@ def cow_face(art):
     for s in (-1, 1):
         out += solid(art, X([(78, 31), (87, 20), (94, 9), (99, 4), (102, 11), (98, 26), (89, 37)], s), horn, (.4, .3), .85,
                      glass=False)
-    head = [(64, 26), (82, 28), (92, 36), (104, 36), (120, 40), (122, 50), (110, 56), (96, 58), (94, 72), (100, 88),
-            (98, 106), (84, 116), (64, 119), (44, 116), (30, 106), (28, 88), (34, 72), (32, 58), (18, 56), (6, 50), (8, 40),
-            (24, 36), (36, 36), (46, 28)]
-    out += solid(art, head, white, (.42, .3), .8, '#eef2ff')
+    # the ears: two black solids of their own behind the head (the first: the ears were part of the white head, under
+    # black patches - when the head turned the patches slid and a white-grey ear showed beside them, rejected 2026-12-10)
     for s in (-1, 1):
-        out.append(blob(art, 64 + s * 47, 47, 9, 4, '#f2a2ae', .9, mid=.6))
-    # the black patches: one over an eye and an ear, one on the other side of the forehead
-    out.append(path(sd([(80, 30), (94, 36), (112, 38), (118, 48), (100, 56), (94, 70), (82, 72), (74, 62), (74, 46)]),
+        out += solid(art, X([(90, 38), (104, 36), (120, 40), (122, 50), (110, 56), (94, 58)], s), black, (.4, .3), .85, hl=.3)
+    head = [(64, 26), (82, 28), (92, 36), (97, 46), (96, 58), (94, 72), (100, 88), (98, 106), (84, 116), (64, 119),
+            (44, 116), (30, 106), (28, 88), (34, 72), (32, 58), (31, 46), (36, 36), (46, 28)]
+    out += solid(art, head, white, (.42, .3), .8, '#eef2ff')
+    # the black patches: one over an eye, one on the other side of the forehead
+    out.append(path(sd([(80, 30), (91, 35), (96, 46), (95, 57), (93, 70), (82, 72), (74, 62), (74, 46)]),
                     art.ball(black, .4, .3, .85)))
     out.append(path(sd([(44, 28), (54, 28), (56, 38), (48, 46), (38, 42), (36, 34)]), art.ball(black, .4, .3, .85)))
-    out.append(path(sd([(28, 37), (10, 40), (7, 49), (18, 55), (31, 56), (36, 48)]), art.ball(black, .4, .3, .85)))
     muzzle = [(64, 76), (90, 78), (103, 92), (99, 109), (82, 118), (64, 119), (46, 118), (29, 109), (25, 92), (38, 78)]
     out += solid(art, muzzle, pinkm, (.42, .25), .85, '#ffd8e0', hl=.35)
     for s in (-1, 1):

@@ -86,7 +86,9 @@ def clapping(art, tone_, mode='full'):
     far_f = {'i': ('up', -3, 1.0), 'm': ('up', -1, 1.0), 'r': ('up', 1.5, 1.0), 'l': ('up', 4, 1.0)}
     shape = HandShape(far_f)
     Pf = Place(52, 72, .72, -14)
-    hf = PH(art, shape.outline(None), Pf, deeper_skin(m, .26), mode, light=(.36, .3))
+    # no thumb is drawn on the far hand: its socket left a dent in the left side (2026-12-10), set smooth here
+    from sets3d._hands_draw2 import _smooth_left
+    hf = PH(art, _smooth_left(shape.outline(None), -20, 26), Pf, deeper_skin(m, .26), mode, light=(.36, .3))
     out += hf.body() + finger_carving(hf, shape, 'palm', lights=.3) + hf.glass(hl=0, dots=0, rim=0, edge=0)
     out = mark('farhand', out)
 
@@ -105,8 +107,9 @@ def clapping(art, tone_, mode='full'):
 def handshake(art, t1, t2=None, mode='full'):
     """🤝 handshake: two right hands clasped, seen from the side, each person's hand as much in view as the other's:
     A (the left person, tone t1) comes in from the left, the back of the hand toward us; B (the right person, tone
-    t2) comes in from the right, and B's four fingers wrap over the back of A's hand, slanting down to the left
-    (a groove between each, the nails at their ends); A's thumb lies over the top of B's hand, pointing right. Two
+    t2) comes in from the right, and B's four fingers come round A's hand from below and lie across its back,
+    slanting up to the left (a groove between each, the nails at their tips); A's thumb lies over the top of B's hand,
+    pointing right. Two
     solids, one per hand: A's thumb is A's own gradient painted over B (the "front part"), so each hand is one
     piece; soft shadows where they overlap."""
     same = t2 is None or t2 == t1
@@ -116,36 +119,42 @@ def handshake(art, t1, t2=None, mode='full'):
         mb = deeper_skin(mb, .2)
     out = []
     # A: forearm and the back of the hand, from the left cuff; its thumb (drawn last) over B
-    ca = [(14, 54), (30, 51.4), (46, 50.6), (58, 52), (66, 57), (68, 68), (64, 80), (54, 86.4), (38, 87.6), (24, 87),
+    ca = [(14, 54), (30, 51.4), (46, 50.6), (60, 50.6), (66.4, 55.4), (68, 68), (64, 80), (54, 86.4), (38, 87.6), (24, 87),
           (14, 87)]
-    tax = [(44, 55), (56, 47.6), (70, 43.4), (84, 43)]
-    a = PH(art, thin(union(smooth_pts(ca, 3), capsule_side(tax, 12.6, 15)), .5), Place(0, 0, 1), ma, mode,
+    tax = [(46, 57.4), (56.4, 47.8), (70, 43.4), (84, 43)]   # the round base of the thumb just inside the back of the hand: no notch over it
+    a = PH(art, thin(union(smooth_pts(ca, 3), capsule_side(tax, 12.6, 12.6)), .5), Place(0, 0, 1), ma, mode,
            light=(.36, .3), r=.86)
     out += a.body()
     out += a.l(30, 60, 14, 5, -3, .4)
     out += a.glass(hl=.06, dots=0, rim=.3, edge=0)
     # B: forearm and hand from the right cuff, its four fingers wrapping over A's back
-    cb = [(114, 47), (98, 45.4), (84, 46), (72, 48.4), (66, 52), (68, 66), (74, 78), (86, 84.4), (100, 85.4),
-          (114, 85)]
-    fingers = [([(66, 50), (55, 60), (47.6, 74)], 10.4, 11.6), ([(73, 51), (63, 63), (56.6, 78)], 10.8, 12),
-               ([(80, 53), (71, 65.4), (65.6, 80.6)], 10.4, 11.6), ([(87, 56), (80, 68), (75, 82)], 9.6, 10.8)]
+    cb = [(114, 47), (98, 45.4), (84, 46), (72, 48.4), (63, 51), (62.4, 57), (68, 66), (74, 78), (86, 86), (100, 89),
+          (114, 87.4)]
+    # as in a real handshake the thumbs are on top and each hand's fingers go round the other hand from below (the
+    # little-finger side): B's four fingers come up from under A's hand and lie across its back, slanting up to the
+    # left, the nails at their tips (2026-12-09: they came down from the top before, which no handshake does)
+    fingers = [([(68, 86), (59, 77.4), (54, 65.4)], 9.2, 10.4), ([(75.6, 86.6), (67, 76.4), (62.4, 63.4)], 9.6, 10.8),
+               ([(83, 86), (75, 75.8), (70.6, 63.6)], 9.2, 10.4), ([(90, 84.6), (83, 75), (79, 65.6)], 8.4, 9.6)]
     polys = [capsule_side(ax, w, w0) for ax, w, w0 in fingers]
-    b = PH(art, thin(union(smooth_pts(cb, 3), *polys), .5), Place(0, 0, 1), mb, mode, light=(.42, .3), r=.86)
+    # where the fingers bend round the bottom of A's hand: one smooth row of knuckles, not four separate ends
+    bend = smooth_pts([(60, 82), (72, 80.4), (86, 80), (97, 79), (100.4, 84.6), (97, 90), (86, 92.4), (73, 92.6),
+                       (63.4, 90.6), (59, 86.4)], 3)
+    b = PH(art, thin(union(smooth_pts(cb, 3), bend, *polys), .5), Place(0, 0, 1), mb, mode, light=(.42, .3), r=.86)
     # B's shadow on A (the fingers stand off A's back a little)
-    out += a.g([(44, 60), (46, 74), (52, 84)], 6, .5, taper=(.2, .2))
+    out += a.g([(50, 84), (45.6, 73), (46, 61)], 6, .5, taper=(.2, .2))
     out += b.body()
     for (pa, _, _), (pb, _, _) in zip(fingers, fingers[1:]):
         mid = [((x0 + x1) / 2, (y0 + y1) / 2) for (x0, y0), (x1, y1) in zip(pa, pb)]
-        out += b.g(mid, 3.4, .62, taper=(.2, .2))
+        out += b.g(mid, 2.4, .42, taper=(.25, .3))
     for ax, w, w0 in fingers:
         tx, ty = ax[-1]
-        out += b.n(tx + 1.2, ty - 2.2, 3, 3.6, 30, .85, 0)
+        out += b.n(tx + 1.2, ty + 1.6, 2.5, 3, -36, .7, 0)
     out += b.l(96, 56, 18, 5, -3, .35)
     out += b.glass(hl=.06, dots=0, rim=.3, edge=0)
     # A's thumb over B: its shadow on B, then the thumb in A's own gradient, its light and nail
     out += b.g(_off(tax[1:], 7), 6, .55, taper=(.3, .05))
     out += b.b(88, 46, 4, 5, 0, .4)
-    out += a.front(capsule_side(tax, 12.6, 15))
+    out += a.front(capsule_side(tax, 12.6, 12.6))
     out += a.n(80.4, 40.6, 4.2, 3, -2, .9, 0)
     out += keep(mode, cuff_lite(art, 2, 46, 17, 95))
     out += keep(mode, cuff_lite(art, 111, 40, 126, 92, '#8a63d2', 'right'))

@@ -484,7 +484,47 @@ def _off(pts, k):
     return out
 
 
-def across(h, axis, w, nail=True, op=.55, shadow_side=1, w0=None, nail_t=.26):
+def _cut_to(pts, region, step=1.0, inset_by=1.2):
+    """The polygon `pts` kept inside `region` (any simple polygon): the outline is walked in small steps, and every
+    point outside is moved onto the nearest point of the region's edge (good for a part that only runs a little way
+    out of one side)."""
+    dense = []
+    for i in range(len(pts)):
+        (x0, y0), (x1, y1) = pts[i], pts[(i + 1) % len(pts)]
+        n = max(1, int(math.hypot(x1 - x0, y1 - y0) / step))
+        dense += [(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n) for k in range(n)]
+    edges = [(region[i], region[(i + 1) % len(region)]) for i in range(len(region))]
+
+    def near(p):
+        best, bd = p, 1e9
+        for (ax, ay), (bx, by) in edges:
+            dx, dy = bx - ax, by - ay
+            t = max(0, min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / ((dx * dx + dy * dy) or 1)))
+            q = (ax + dx * t, ay + dy * t)
+            d = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2
+            if d < bd:
+                best, bd = q, d
+        return best
+    # points near or past the edge go onto it and then a little way in, so the part never adds a bump to the
+    # outline (it is painted in the hand's own fill: only the silhouette would show it)
+    cx = sum(p[0] for p in dense) / len(dense)
+    cy = sum(p[1] for p in dense) / len(dense)
+
+    def inset(q, d=inset_by):
+        vx, vy = cx - q[0], cy - q[1]
+        L = math.hypot(vx, vy) or 1
+        return (q[0] + vx / L * d, q[1] + vy / L * d)
+    out = []
+    for p in dense:
+        q = near(p)
+        if not _inside(p, region) or (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 < inset_by ** 2:
+            out.append(inset(q))
+        else:
+            out.append(p)
+    return out if len(out) > 2 else []
+
+
+def across(h, axis, w, nail=True, op=.55, shadow_side=1, w0=None, nail_t=.26, mound=False):
     """A thumb folded ACROSS the palm or a fist: `axis` its centre line from the mound to the tip (local), `w` its
     width (`w0` at the base). Soft shadows are carved where it lies on the hand (a contact shade just above it, the
     cast shadow below it and round its end), then the thumb is painted with the hand's own gradient (no outline, no
@@ -500,8 +540,20 @@ def across(h, axis, w, nail=True, op=.55, shadow_side=1, w0=None, nail_t=.26):
     out = h.g(_off(axis[1:], -s * w * .55), w * .32, op * 1.1, taper=(.4, .05))         # contact shade above
     out += h.g(_off(axis[1:], s * w * .5), w * .58, op * 1.5, taper=(.45, .02))         # its shadow below
     out += h.b(tx + ux * w * .45 + 1, ty + uy * w * .45 + 1.4, w * .3, w * .55, ang, op * 1.2)   # round its end
-    out += h.front(capsule_side(axis, w, w0 or w * 1.15))
-    out += h.gl(_off(axis[1:-1], -s * w * .16), w * .34, .5)
+    if mound:
+        # the base runs on out of the hand's side (the thumb grows from the mound at the heel of the palm): the
+        # shadows fade out before it, and the part painted in front is cut to the hand's outline, so no end shows
+        out = h.g(_off(axis[2:], -s * w * .55), w * .32, op * 1.1, taper=(.5, .05))
+        out += h.g(_off(axis[2:], s * w * .5), w * .58, op * 1.5, taper=(.6, .02))
+        out += h.b(tx + ux * w * .45 + 1, ty + uy * w * .45 + 1.4, w * .3, w * .55, ang, op * 1.2)
+        poly = _cut_to(h.P.ps(capsule_side(axis, w, w0 or w * 1.15)), h.pts)
+        if poly and h.mode == 'full':
+            out += [path(re.sub(r'(\d+\.\d)\d', r'\1', smooth_d(poly, k=.9)), h.user_fill())]
+        elif poly and h.mode == 'shade':
+            out += [path(smooth_d(poly, k=.9), '#ffffff')]
+    else:
+        out += h.front(capsule_side(axis, w, w0 or w * 1.15))
+    out += h.gl(_off(axis[2 if mound else 1:-1], -s * w * .16), w * .34, .5)
     out += h.g(_off(axis[1:], s * w * .3), w * .26, op * .6, taper=(.3, .1))          # its own shade side
     if nail:
         nx, ny = tx - ux * w * nail_t, ty - uy * w * nail_t

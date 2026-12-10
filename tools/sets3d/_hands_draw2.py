@@ -78,7 +78,7 @@ def open_hand(art, tone_, mode='full', fingers=None, thumb=THUMB_OUT, view='palm
     out += palm_carving(h, shape, view, valley=valley)
     out += finger_carving(h, shape, view, nails=nails, hide=hide, skip=skip, **nail_kw)
     if fold:
-        out += across(h, *fold)
+        out += across(h, fold[0], fold[1], mound=len(fold) > 2 and fold[2])
     if th is not None:
         out += thumb_back(h, th) if view == 'back' else thumb_palm(h, th)
     if extra:
@@ -245,8 +245,8 @@ def victory(art, tone, mode='full'):
     the knuckles), the ring and little finger curled into the palm, held down by the thumb folded across them (its
     nail toward us)."""
     f = {'i': ('up', -13, 1.0), 'm': ('up', 7, 1.0), 'r': ('curl', 0), 'l': ('curl', -1)}
-    fold = ([(-13, 35), (-3, 24), (8, 16), (19, 12)], 13.5)
-    h, out = open_hand(art, tone, mode, f, None, fold=fold, hide='rl', place=Place(68, 61, .92))
+    fold = ([(-34, 50), (-20, 37), (-5, 24), (7, 16), (19, 12)], 13.5, True)   # from the mound
+    h, out = open_hand(art, tone, mode, f, None, fold=fold, hide='rl', place=Place(68, 61, .92), loc_fn=lambda loc: _smooth_left(loc, -3, 22))
     return finish(h, out)
 
 
@@ -254,8 +254,8 @@ def index_up(art, tone, mode='full'):
     """☝️ index pointing up: the palm to the viewer, the index straight up, the other three fingers curled into the
     palm, the thumb folded across the middle and ring finger (its nail toward us). (👆 is the back of the hand.)"""
     f = {'i': ('up', -2, 1.02), 'm': ('curl', 1), 'r': ('curl', 0), 'l': ('curl', -1)}
-    fold = ([(-13, 35), (-4, 22), (6, 14), (15, 10)], 13.5)
-    h, out = open_hand(art, tone, mode, f, None, fold=fold, hide='mr', place=Place(70, 64, .92))
+    fold = ([(-34, 50), (-20, 37), (-6, 23), (5, 14.6), (15, 10)], 13.5, True)   # from the mound
+    h, out = open_hand(art, tone, mode, f, None, fold=fold, hide='mr', place=Place(70, 64, .92), loc_fn=lambda loc: _smooth_left(loc, -3, 22))
     return finish(h, out)
 
 
@@ -263,8 +263,8 @@ def horns(art, tone, mode='full'):
     """🤘 sign of the horns: the palm to the viewer, the index and the little finger up (leaning a little apart), the
     middle and ring finger curled into the palm and held by the thumb folded across them."""
     f = {'i': ('up', -9, 1.0), 'm': ('curl', 0), 'r': ('curl', 0), 'l': ('up', 12, 1.12)}
-    fold = ([(-13, 35), (-4, 22), (5, 14), (14, 10)], 13.5)
-    h, out = open_hand(art, tone, mode, f, None, fold=fold, hide='mr', place=Place(68, 61, .92))
+    fold = ([(-34, 50), (-20, 37), (-6, 23), (4, 14.6), (14, 10)], 13.5, True)   # from the mound
+    h, out = open_hand(art, tone, mode, f, None, fold=fold, hide='mr', place=Place(68, 61, .92), loc_fn=lambda loc: _smooth_left(loc, -3, 22))
     return finish(h, out)
 
 
@@ -390,7 +390,7 @@ def crossed(art, tone, mode='full'):
     # the index painted again in front: a hair inside its outline, so its base never pokes past the hand's side
     ip, mp = ('up', ib, ia, il, iw), ('up', mb, ma, ml, mw)
     front_index = offset_pts(finger_poly((ib[0], ib[1] + 1.5), ia, il + 1.5, iw, iwt), -.8)
-    fold = ([(-13, 35), (-3, 24), (8, 16), (19, 12)], 13.5)
+    fold = ([(-34, 50), (-20, 37), (-5, 24), (7, 16), (19, 12)], 13.5, True)   # from the mound
     side = {}
 
     def extra(h, shape):
@@ -461,8 +461,39 @@ def ok_hand(art, tone, mode='full'):
     return finish(h, out, dots=0, hl=.04)
 
 
+def pinching(art, tone, mode='full'):
+    """🤏 pinching hand ("a tiny bit"): the palm to the viewer, the wrist at the bottom; the index bends forward and
+    points to the left, the thumb comes up and points to the left as well, the two nearly PARALLEL, one above the
+    other, with a small clear gap between their pads (the background shows): the size of something tiny; the middle,
+    ring and little finger curled into the palm. (2026-12-10: the owner rejected an arched index meeting the thumb,
+    which read as 👌.)"""
+    f = {'i': ('curl', -3), 'm': ('curl', 0), 'r': ('curl', 0), 'l': ('curl', 0)}
+    th = dict(base=(-20, 28), joint=(-31, 1), tip=(-47, -7.6), wb=22, wj=13.4, wt=13, back=-1, bump=.5, dent=.3)
+    ix = [(-14, -2), (-17, -15), (-24, -22.6), (-35, -25), (-48, -25.4)]
+    index = capsule_side(ix, 12, 14)
+
+    def extra(h, shape):
+        out = []
+        out += h.g(_off(ix[1:], 4), 3.4, .5, taper=(.2, .3))                     # the underside of the index in shade
+        out += h.g([(-33, 2), (-27, -1.6), (-22, -6)], 4, .36)                     # the web between them
+        out += h.gl(_off(ix[1:-1], -3.4), 3.4, .32)                               # the top of the index lit
+        out += h.n(-45.6, -27.6, 3.4, 2.6, 0, .85, .3)                             # the index nail, seen from the side
+        for k in 'mrl':                                                            # the curled fingers: soft pads
+            x, y = fpt(shape.parts[k], .5)
+            out += h.b(x, y + 5, shape.parts[k][4] * .36, 3, 0, .22)
+        for a, b in zip('mr', 'rl'):
+            (ax_, ay_), (bx_, by_) = fpt(shape.parts[a], .5), fpt(shape.parts[b], .5)
+            mx, my = (ax_ + bx_) / 2, (ay_ + by_) / 2
+            out += h.g([(mx, my - 3), (mx + .3, my + 4), (mx + .6, my + 9)], 3, .45, taper=(.1, .6))
+        return out
+    h, out = open_hand(art, tone, mode, f, th, place=Place(80, 64, .94), polys=[index], extra=extra,
+                       skip='imrl', light=(.54, .46), nails=False)
+    return finish(h, out, dots=0, hl=.04)
+
+
 DRAW = {
     '1f44c': ok_hand,
+    # '1f90f': pinching,   # palm view, rejected 2026-12-10 (the owner wants the side view): _hands_draw3.pinch_side
     '1f446': backhand_up,
     '1f447': backhand_down,
     '1f595': middle_finger,

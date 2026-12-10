@@ -143,9 +143,8 @@ def biting_lip(art, tone='', mode='full'):
     """🫦 biting lip: the upper teeth sinking into the lower lip, a little left of centre, the mouth tilted ~6°.
     The upper lip with its Cupid's bow lifted, so the two big upper front teeth and the next ones show under it;
     their edges vanish INTO the plump lower lip, which bulges up round them (a scalloped edge) with a soft dent of
-    shade under the teeth; its outer part rolls forward with one soft light. At the far corner, away from the bite,
-    the lower lip drops off the upper one: a small dark wine gap (the mouth open there) over the lip's moist inner
-    edge. One light from the top left, no glassy bands."""
+    shade under the teeth; its outer part rolls forward with one soft light. Both corners closed, the lips meeting
+    (2026-12-09: an open dark gap at the right corner read as a missing tooth). One light from the top left."""
     P = _Tilt(64, 64, 1.0, -6)
     out = [path(smooth_d(P.ps([(18, 60), (40, 55), (64, 55), (90, 56), (111, 59.6), (104, 67), (84, 70), (60, 69),
                                (30, 63)]), k=.7), MOUTH_IN)]
@@ -164,10 +163,10 @@ def biting_lip(art, tone='', mode='full'):
     out += t.b(60, 56.4, 28, 2.4, 0, .4)                                      # the upper lip's shadow on them
     out += finish(t, [], hl=.06, dots=0, rim=.25)
     # the lower lip: its edge scalloped round the teeth sinking into it; off the bite it drops from the upper lip
-    lower = [(14, 60.4), (20, 60), (26, 59), (31, 59), (34.4, 61.6), (37.8, 63.4), (41.5, 63), (45.8, 64.4),
+    lower = [(17, 60.8), (21, 59.8), (26, 58.4), (31, 58), (34.4, 61.2), (37.8, 63.4), (41.5, 63), (45.8, 64.4),
              (50, 63.8), (55, 65.2), (60, 64.6), (65, 65.4), (70, 64.4), (74.2, 64.8), (78.5, 63.6), (82.2, 63.8),
-             (86, 62.8), (90, 64.2), (96, 66.6), (103, 67.2), (109, 65), (115.4, 59.6),
-             (113, 70), (105, 80.4), (92, 88.4), (78, 93.6), (64, 95.2), (50, 93.6), (36, 88.4), (24, 79.4), (17, 69)]
+             (86, 62), (88.6, 59.6), (93.6, 59.4), (98, 59.6), (103, 60), (109, 60.2), (115.4, 59.6),
+             (113, 70), (105, 80.4), (92, 88.4), (78, 93.6), (64, 95.2), (50, 93.6), (36, 88.4), (25, 79.4), (19, 69.4)]   # its corner tucked under the upper lip's
     lo = PH(art, lower, P, LIP, mode, light=(.4, .34), r=.86)
     out += lo.body()
     out += lo.g([(36, 63.6), (50, 65), (60, 65.6), (72, 65.2), (84, 64)], 2.2, .5, color=LIP['deep'],
@@ -175,10 +174,7 @@ def biting_lip(art, tone='', mode='full'):
     out += lo.b(60, 70, 22, 3, 0, .4, LIP['deep'])                            # the dent where they press
     out += lo.l(32.4, 66, 4.6, 2.2, 14, .4) + lo.l(88.4, 67.4, 4, 2, -14, .35)  # the lip bulging round them
     out += lo.l(58, 81.6, 17, 4.4, -3, .5)                                    # the outer part rolling forward
-    out += lo.b(66, 91, 24, 3, 0, .3, LIP['deep']) + lo.b(108, 72, 5, 8, -30, .25, LIP['deep'])
-    # the moist inner edge in the open corner
-    out += lo.g([(90, 65.4), (96, 67.8), (103, 68.4), (109, 66.2)], 2.6, .45, color=LIP_IN['deep'], taper=(.3, .5))
-    out += lo.g([(94, 69.4), (101, 70.2), (106, 69.2)], 1.4, .4, color=WHITE, taper=(.3, .3))
+    out += lo.b(66, 91, 24, 3, 0, .3, LIP['deep'])
     out += finish(lo, [], hl=.05, dots=0, rim=.25)
     # the upper lip, lifted, with its Cupid's bow
     upper = [(12, 60), (24, 52), (38, 44), (50, 39.4), (58, 40.6), (64, 44.6), (70, 40.6), (78, 39.4), (90, 44),
@@ -190,7 +186,8 @@ def biting_lip(art, tone='', mode='full'):
     out += up.g([(57, 43.4), (64, 47.6), (71, 43.4)], 2.6, .3, taper=(.3, .3))  # the dip of the bow
     out += up.b(64, 55, 30, 2.4, 0, .25)
     out += finish(up, [], hl=.14, dots=0, rim=.3)
-    out += [path(smooth_d(P.ps([(12.4, 60.2), (22, 60.8), (30, 61.8), (22, 61.8)]), k=.6), DARK, .6)]  # the corner
+    for c in ([(13.4, 60.2), (21, 60.6), (28, 61.4), (21, 61.4)], [(114.6, 59.8), (107, 60.2), (100, 61), (107, 61)]):
+        out += [path(smooth_d(P.ps(c), k=.6), DARK, .45)]                     # the corners, where the lips meet
     return out
 
 

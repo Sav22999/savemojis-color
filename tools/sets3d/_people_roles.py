@@ -484,8 +484,9 @@ def pregnant_figure(art, who, top):
         reg_ = biggest(outline((lim,), 1.4, .45))
         sl += _carve(art, (reg_,), (torso, belly), c['deep'], .32, 3.2, 1.2)
         sl += vol(art, list(reg_[0]), sc, lighter(sc['base'], .4), .38, .2, .9, edge=.35, hl=0, bs=True)
-    hands = (hand(art, m, 'back', 75, 141, -84, .82, spread=.2, arm=([(64, 142)], 5.4, 4.6)) +
-             hand(art, m, 'back', 104, 102, -62, .82, spread=.2, arm=([(97, 106)], 5.4, 4.6)))
+    # each hand goes on from its arm (2026-12-10: they were turned back over their own wrists, under the cuffs)
+    hands = (hand(art, m, 'back', 71, 142.4, 78, .82, spread=.2, arm=([(64, 142)], 5.4, 4.6)) +
+             hand(art, m, 'back', 100.4, 109.4, 146, .8, spread=.2, arm=([(97, 106)], 5.4, 4.6)))
     hands += cuff(art, deeper(top, .1), (64, 142), (42, 136), 6.4) + cuff(art, deeper(top, .1), (97.4, 105.6), (92, 102), 6.6)
     back, hd = head(art, who, 'serene', turn=.3)
     nk = _neck(art, who)

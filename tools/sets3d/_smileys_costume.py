@@ -29,8 +29,8 @@ def clown(art):
     paint = dict(hi='#ffffff', light='#ffffff', base='#f7f4f0', shade='#e2dcd4', deep='#c9c0b4', bounce='#d8d0c4')
     hair = dict(hi='#ffc28a', light='#ff9a4a', base='#f2702a', shade='#d2521a', deep='#a03810', bounce='#c84a18')
     out = []
-    for d in (-1, 1):
-        out += puff(art, 64 + d * 43, 50, 16, 29, 6, .18, .4 if d < 0 else 1.2, m=hair, gloss=False)
+    for d in (-1, 1):   # (the first hair: puff(..., gloss=False), one softly shaded shape, read flat)
+        out += mark('puff', clown_hair(art, 64 + d * 43, 50, 16, 29, 6, .2, .4 if d < 0 else 1.2, hair))
     out += face(art, paint, '#ffffff', r=54)
     for x in (44, 84):
         out.append(path(poly_d([(x, 28), (x + 11, 50), (x, 72), (x - 11, 50)]), art.lin([(0, '#7ab8ff'), (1, '#1a5ad0')])))
@@ -42,6 +42,22 @@ def clown(art):
     out += mouth_hole(art, mp, rim=False) + teeth_band(art, mp, 80, 89) + tongue_in(art, mp, 64, 102, 10, 5)
     out += mark('nose', [circle(66, 76, 16.5, '#8a1020', .3), circle(64, 72, 16, art.ball(RED, .38, .3, .75)),
                          glass(art, circle_pts(64, 72, 16), '#ff9a9a', element=lambda f: circle(64, 72, 16, f), hl=.6)])
+    return out
+
+
+def clown_hair(art, cx, cy, rx, ry, bumps, depth, phase, m):
+    """A tuft of a clown's curly hair as ONE solid (the puff outline) with volume: lit from the upper left and dark
+    away from it, each curl rounded by a soft highlight on top and a soft shade under it, and a glossy finish."""
+    pts = smooth_pts(puff_pts(cx, cy, rx, ry, bumps, depth, phase, n=6), 3)
+    out = [path(poly_d(pts), art.rad([(0, m['hi']), (.3, m['light']), (.62, m['base']), (.86, m['shade']), (1, m['deep'])],
+                                     .34, .26, .82))]
+    for k in range(bumps):
+        t = (math.pi / 2 + k * math.pi - phase) * 2 / bumps            # the middle of a curl
+        c, s = math.cos(t), math.sin(t)
+        # each curl: a soft shade under it (where it turns away) and a soft highlight on its top-left
+        out.append(ellipse(cx + rx * .74 * c + .8, cy + ry * .8 * s + 1.4, rx * .3, ry * .15, art.fade(m['deep'], .3)))
+        out.append(ellipse(cx + rx * .8 * c - 1.2, cy + ry * .82 * s - 1.6, rx * .24, ry * .12, art.fade('#ffe2c4', .6)))
+    out.append(glass(art, pts, '#ffd0a0', hl=.4, dots=0, edge=.35))
     return out
 
 

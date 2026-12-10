@@ -9,7 +9,7 @@ Made for the Emoji add-on and [emojiaddon.com](https://www.emojiaddon.com), with
 animated emojis) · **See them all:** [emojiaddon.com/emojis/savemojis-color](https://www.emojiaddon.com/emojis/savemojis-color/)
 and [the animated ones](https://www.emojiaddon.com/emojis/savemojis-color/animated/)
 
-**Version 2.0 — every emoji of Unicode (Emoji) 18.0 drawn again in 3D**, 3,972 drawings: all the fully-qualified
+**Version 2.0.1 — every emoji of Unicode (Emoji) 18.0 drawn again in 3D**, 3,972 drawings: all the fully-qualified
 emojis of `data/emoji-test.txt` with every skin tone and combination, plus the components (skin tones, hair).
 The flat drawings of versions 1.x are still in `svg/`.
 
@@ -31,7 +31,7 @@ The flat drawings of versions 1.x are still in `svg/`.
 | `tools/kit.py`, `tools/sets/`, `tools/draw.py`, `tools/build-font.py` | The tools of the flat 1.x set (`STYLE.md`) |
 | `archive/3d-a/` | The other 3D style that was tried, and the variants that were not chosen |
 | `tools/preview.py` | Writes `preview/index.html` |
-| `animated/svg/`, `animated/webp/`, `animated/gif/` | **SavEmojis Color Animated**: every emoji, moving (see below) |
+| `animated/svg/`, `animated/webp/`, `animated/gif/` | **SavEmojis Color Animated**: the emojis of the add-on's main sections, moving (see below) |
 | `tools/animate3d.py` | Writes `animated/` from the drawing sets |
 | `data/emoji-test.txt` | Unicode's list of emojis (Unicode License v3): the coverage and every way of writing an emoji |
 
@@ -39,7 +39,7 @@ The flat drawings of versions 1.x are still in `svg/`.
 python3 tools/draw3d.py                        # every set -> svg3d/ (+ coverage)
 python3 tools/draw3d.py --set animals --sheet  # one set, with review sheets in preview/sheets3d/
 python3 tools/clip3d.py                        # drawings cut by the edges
-python3 tools/build-font3d.py --version 2.0    # fonts/ (pip install fonttools; brotli for WOFF2)
+python3 tools/build-font3d.py --version 2.0.1  # fonts/ (pip install fonttools; brotli for WOFF2)
 python3 tools/preview.py
 python3 tools/animate3d.py --mark && python3 tools/animate3d.py && python3 tools/animate3d.py --export-only --jobs 7   # animated/ (Chrome, img2webp, ffmpeg)
 ```
@@ -74,11 +74,13 @@ On a website:
 
 ## SavEmojis Color Animated
 
-**Every emoji moves**: all 3,972 drawings of `svg3d/`, in a short loop. 271 emojis have their own choreography (😂 the
-tears fly, ❤️ a heartbeat, 👋 the hand waves, 🔥 the flames flicker, 🤥 the nose grows…), the others move the way their
-group does: faces blink with a motion that fits their mood, hands make their gesture, animals breathe, wag and flap,
-plants sway, vehicles roll on turning wheels, the weather drifts and rains, objects ring, tick and glow, symbols
-pulse and flags wave. Skin-tone variants move like their base emoji.
+**The emojis of the Emoji add-on's sections Smileys, Animals, Symbols, Food and drinks, Flags, Technologies and office,
+Hands and parts of body and Other move** (the list is `tools/animated-keep.txt`: 1,393 emojis, 1,638 files with the skin
+tones), in a short loop and in 3D. Many have their own choreography (😂 the tears fly, ❤️ a heartbeat, 👋 the hand
+waves, 🔥 the flames flicker, 🤥 the nose grows, 🐋 the tail beats up and down, 🪩 the mirrors go round…), the others
+move the way their group does: faces blink with a motion that fits their mood, hands make their gesture, animals
+breathe, wag and flap, plants sway, objects ring, tick and glow, solid signs turn with their thickness and flags wave.
+Skin-tone variants move like their base emoji.
 
 They are the drawings of `svg3d/`, not drawn again: `tools/animate3d.py` draws the sets with their parts named (eyes,
 mouth, tears, hands, wheels, flames, cloth…) and moves those parts with CSS animations, so the animated emoji always

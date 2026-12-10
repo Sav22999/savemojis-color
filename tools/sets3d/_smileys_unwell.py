@@ -117,14 +117,17 @@ def cold(art):
     frost = [(6, 56), (16, 34), (34, 16), (64, 6), (94, 16), (112, 34), (122, 56), (116, 48), (110, 54), (104, 42), (96, 50),
              (90, 38), (82, 46), (74, 36), (66, 44), (58, 34), (50, 44), (42, 36), (34, 48), (26, 40), (20, 52), (12, 48)]
     fp = disc_clip(smooth_pts(frost, 5), 58.4)
-    out += [path(poly_d(fp), art.lin([(0, '#ffffff'), (.6, '#eaf8ff'), (1, '#bfe6fb')]))]
+    # the frost and its icicles are part of the head's surface (marked 'face'): an animation keeps them on the head,
+    # never sliding as loose features
+    ice = [path(poly_d(fp), art.lin([(0, '#ffffff'), (.6, '#eaf8ff'), (1, '#bfe6fb')]))]
     for x, y, l in ((26, 44, 15), (46, 40, 11), (66, 40, 17), (88, 42, 13), (106, 49, 12)):
-        out.append(path(smooth_d([(x - 4.4, y - 2), (x + 4.4, y - 2), (x + .3, y + l)], k=.4), art.lin([(0, '#ffffff'), (1, '#9ad6fa')])))
+        ice.append(path(smooth_d([(x - 4.4, y - 2), (x + 4.4, y - 2), (x + .3, y + l)], k=.4), art.lin([(0, '#ffffff'), (1, '#9ad6fa')])))
+    out += mark('face', ice)
     out += [eyes(art, 66, 19, 9.4, 12.4), brows(art, 52, 20, 17, 3, -1, 4.6, )]
     pts = rounded_pts([(34, 88), (94, 88), (92, 110), (36, 110)], 9, 5)
     out += mouth_hole(art, pts)
     out += teeth_band(art, pts, 70, 98.6, True, (49, 64, 79), .4) + teeth_band(art, pts, 100.6, 118, False, (49, 64, 79), .4)
-    out.append(glass(art, fp, '#ffffff', hl=.4, dots=0, edge=.2))
+    out += mark('face', [glass(art, fp, '#ffffff', hl=.4, dots=0, edge=.2)])
     return out
 
 

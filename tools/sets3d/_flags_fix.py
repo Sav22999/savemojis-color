@@ -11,7 +11,7 @@ from sets import _flags_kit as K
 from sets._flags_data_m import keys, tiara, inset
 from sets3d._flags_cloth import Cloth, FLAG
 from sets3d._flags_designs import flat_layers, square_corners
-from kit3d import rect, circle, path, poly_d
+from kit3d import rect, circle, path, poly_d, mark
 from sets3d import _flags_emblems as E
 from sets3d import _symbols3d
 
@@ -323,7 +323,9 @@ def wf(art):
         d += sum((K.shape(t, '#ffffff') for t in tri), [])
         lift = sum((K.shape(t, '#ffffff', .5) for t in tri), [])
     # they sit in the deepest fold: half of their white is laid again over the shading, so they stay white
-    return FLAG.flag(art, d, rigid_size=40) + FLAG.design(lift, rigid_size=40)
+    # (marked as cloth too: the animation carries them with the waving cloth)
+    return FLAG.flag(art, d, rigid_size=40) + mark('cloth', FLAG.design(lift, rigid_size=40), x0=FLAG.x0, W=FLAG.W,
+                                                    amp=FLAG.amp, waves=FLAG.waves, phase=FLAG.phase)
 
 
 def sz(art):

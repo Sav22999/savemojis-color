@@ -351,13 +351,25 @@ def mirror_ball(art):
     out = [path(poly_d(strip([(64, 2), (64, 16)], 1.6, 1.6, per=1)), '#8a929e')]
     out.append(circle(cx, cy, R, art.ball(dict(hi='#ffffff', light='#e8eef6', base='#a8b4c4', shade='#6e7a8c', deep='#2e3644',
                                                bounce='#8894a6'), .4, .32, .8)))
+    out += mark('tiles', [path(poly_d(r1(pts)), c) for pts, c in mirror_tiles(cx, cy, R)])
+    out += ball_finish_simple(art, cx, cy, R)
+    out.append(sparkle(cx - 20, cy - 22, 9, 1, '#ffffff'))
+    out.append(sparkle(cx + 24, cy + 18, 5, .9, '#ffffff'))
+    return out
+
+
+def mirror_tiles(cx=64, cy=66, R=50, spin=0.0):
+    """The mirror ball's little mirrors as (outline, colour), the ball turned `spin` degrees round its upright axis: the
+    mirrors move round with it, the light on them stays where it is (each one's brightness from where it is on the
+    picture). The animation draws them at a series of turns."""
     P = sphere_proj(cx, cy, R, (math.radians(-18), 0, 0))
     rows = 9
+    out = []
     for i in range(rows):
         la0, la1 = -90 + i * 180 / rows, -90 + (i + 1) * 180 / rows
         n = max(4, int(18 * math.cos(math.radians((la0 + la1) / 2))))
         for j in range(n):
-            lo0, lo1 = j * 360 / n + i * 7, (j + 1) * 360 / n + i * 7
+            lo0, lo1 = j * 360 / n + i * 7 + spin, (j + 1) * 360 / n + i * 7 + spin
             corners = []
             for la, lo in ((la0 + 1.2, lo0 + 1.2), (la0 + 1.2, lo1 - 1.2), (la1 - 1.2, lo1 - 1.2), (la1 - 1.2, lo0 + 1.2)):
                 v = (math.cos(math.radians(la)) * math.sin(math.radians(lo)), math.sin(math.radians(la)),
@@ -365,7 +377,6 @@ def mirror_ball(art):
                 corners.append(P(v))
             if min(z for _, z in corners) < .05:
                 continue
-            zc = sum(z for _, z in corners) / 4
             pts = [s for s, _ in corners]
             mx, my = sum(p[0] for p in pts) / 4, sum(p[1] for p in pts) / 4
             k = ((i * 7 + j * 3) % 5) / 4
@@ -373,10 +384,7 @@ def mirror_ball(art):
             c = mix('#5a6678', '#ffffff', min(1, .25 + .6 * light + .25 * k))
             if (i * 5 + j * 11) % 9 == 0:
                 c = mix(c, ['#ff8ad0', '#7ad0ff', '#ffe07a'][(i + j) % 3], .55)
-            out.append(path(poly_d(r1(pts)), c))
-    out += ball_finish_simple(art, cx, cy, R)
-    out.append(sparkle(cx - 20, cy - 22, 9, 1, '#ffffff'))
-    out.append(sparkle(cx + 24, cy + 18, 5, .9, '#ffffff'))
+            out.append((pts, c))
     return out
 
 

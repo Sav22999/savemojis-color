@@ -341,12 +341,23 @@ SPECS = {
         + star(36, 15, 3.6, WH) + star(32, 22, 2.4, WH),
     'XK': lambda: bg('#244aa5') + shape(xf(kosovo_map(), CX, 46, 19), '#d0a650') + stars_arc(CX, 52, 33, 238, 302, 6, 3.4, WH),
     'YE': lambda: hs('#ce1126', WH, BLACK),
-    'ZA': lambda: hs('#e03c31', '#001489') + bar(0, 0, 38, CY, 25.3, WH, ext=12) + bar(0, H, 38, CY, 25.3, WH, ext=12)
-        + box(36, CY - 12.65, 72, 25.3, WH) + bar(0, 0, 38, CY, 15.2, '#007749', ext=12) + bar(0, H, 38, CY, 15.2, '#007749', ext=12)
-        + box(36, CY - 7.6, 72, 15.2, '#007749') + poly([(0, 7), (31, CY), (0, H - 7)], '#ffb81c')
+    'ZA': lambda: hs('#e03c31', '#001489') + za_y(25.3, WH) + za_y(15.2, '#007749') + poly([(0, 7), (31, CY), (0, H - 7)], '#ffb81c')
         + poly([(0, 13), (25, CY), (0, H - 13)], BLACK),
     'ZM': lambda: bg('#198a00') + vs('#de2010', BLACK, '#ef7d00', area=(72, 32, 36, 44)) + eagle(90, 19, 11, '#ef7d00', 1, '#ef7d00'),
     'ZW': lambda: hs('#319208', '#ffd200', '#de2010', BLACK, '#de2010', '#ffd200', '#319208') + hoist_tri(BLACK, 46)
         + poly([(0, 3), (41, CY), (0, H - 3)], WH) + star(15, CY, 9, '#de2010')
         + shape([(12, 44), (12, 32), (16, 29), (19, 31), (17, 34), (18, 44)], '#ffd200'),
 }
+
+
+def za_y(t, c, xm=38.0):
+    """🇿🇦 the Y of South Africa, one band of thickness t: the two arms from the hoist corners to the middle and the
+    band on to the fly, mitred where they meet - each arm kept to its own half and ending where its outer edge meets
+    the band's (the first: arms with square ends poked out above and below the band, a step on each side)."""
+    s = CY / xm
+    k = t / 2 * math.hypot(1, s)
+    xa = (CY - t / 2 + k) / s          # an arm's outer edge meets the band's edge here
+    xi = (CY - k) / s                   # the two arms' inner edges meet on the middle line here
+    return (bar(0, 0, xm, CY, t, c, clip=rect_pts(-2, -2, xa + 2, CY + 2), ext=12)
+            + bar(0, H, xm, CY, t, c, clip=rect_pts(-2, CY, xa + 2, H - CY + 2), ext=12)
+            + box(xi, CY - t / 2, W - xi, t, c))

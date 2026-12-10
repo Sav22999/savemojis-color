@@ -364,8 +364,10 @@ def sneezing(art):
     out += tissue_sheet(art, [(24, 64), (50, 46), (92, 52), (74, 108), (32, 98)],
                         [(40, 58), (70, 54), (90, 82), (52, 96), (34, 80)], (80, 84))
     out += flat_hand(art, (94, 96), -52, .5, flip=True, back=True)
+    # the spray flies out from the nose behind the tissue: each drop's round head leads, its point trails back towards
+    # the nose (the first drawing had them all pointing out, at -70 deg, as if flying in)
     for x, y, sz in ((14, 70, 5.5), (10, 86, 4.4), (18, 102, 4.8), (22, 54, 4)):
-        out.append(tear3d(art, x, y, sz, -70))
+        out.append(tear3d(art, x, y, sz, math.degrees(math.atan2(46 - x, -(76 - y)))))
     return out
 
 
